@@ -9,9 +9,10 @@ import "trigger.js" as Trigger
 Scope {
   id: root
 
-  // By target, each call by name, given the rest of the line: the functions the IPC targets call.
+  // By target, each call by name, given the rest of the line.
   required property var targets
-  readonly property string path: Trigger.path(Quickshell.env("XDG_RUNTIME_DIR") ?? "", Quickshell.env("WAYLAND_DISPLAY") ?? "")
+  // One per Wayland display, as foot's server does, so a nested session's shell never answers the outer one.
+  readonly property string path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/quick-key-" + (Quickshell.env("WAYLAND_DISPLAY") || "wayland-0") + ".sock"
 
   // Kept over a reload, which hands the socket on; a new process checks first.
   PersistentProperties {
