@@ -1942,18 +1942,21 @@ ShellRoot {
         until: () => Array.from(compactRow.content).find(child => child instanceof MenuStatus).detail === "by due date"
       },
       {
-        name: "reopened, the input shows its draft, the caret at its end and nothing selected",
+        name: "reopened, the input shows its draft, nothing selected, the caret at its end and hidden while the body has the keys",
         start: () => {
           menu.hide();
           Config.menu.input = { desc: "Note", cmd: "true" };
           menu.show();
           root.inputPrompt().set("a draft", true);
+          // Typed in, then the keys back to the body as the close gives them.
+          root.fieldOf(root.inputPrompt()).forceActiveFocus();
+          bodyView.forceActiveFocus();
           menu.hide();
           menu.show();
         },
         until: () => {
           const field = root.fieldOf(root.inputPrompt());
-          const settled = field.text === "a draft" && field.selectedText === "" && field.cursorPosition === field.length;
+          const settled = field.text === "a draft" && field.selectedText === "" && field.cursorPosition === field.length && !field.cursorVisible;
           if (settled) {
             root.inputPrompt().clear();
             menu.hide();

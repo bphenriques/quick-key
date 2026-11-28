@@ -20,7 +20,8 @@ Flickable {
   function set(text, selected) {
     field.text = text;
     if (selected) field.selectAll();
-    else field.cursorPosition = field.length;
+    // Moved only when it is elsewhere: moving the caret of a field without the keys can draw it.
+    else if (field.selectionStart !== field.length || field.selectionEnd !== field.length) field.cursorPosition = field.length;
   }
 
   implicitHeight: Math.min(field.contentHeight, maxLines * Metrics.line)
