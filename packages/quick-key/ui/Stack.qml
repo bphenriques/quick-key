@@ -82,10 +82,10 @@ Scope {
     }
   }
 
-  // The islands, in the window of the screen holding them, moved with them when another does; keys the focused island leaves reach the owner.
+  // The islands, in the window of the screen holding them, moved with them when another does, and in none while closed, so a change in them draws no frame; keys the focused island leaves reach the owner.
   FocusScope {
     id: frame
-    parent: root.home?.contentItem ?? null
+    parent: root.shown ? root.home?.contentItem ?? null : null
     width: root.home?.area.width ?? 0
     height: root.home?.area.height ?? 0
     visible: root.shown
