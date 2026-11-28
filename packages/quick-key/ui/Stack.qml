@@ -57,12 +57,13 @@ Scope {
       onHeightChanged: if (open && height > 1) area = Qt.size(width, height)
 
       screen: modelData
-      anchors.top: open
+      anchors.top: true
       anchors.bottom: true
-      anchors.left: open
-      anchors.right: open
-      implicitWidth: 1
-      implicitHeight: 1
+      anchors.left: true
+      anchors.right: true
+      // Closed, a pixel in the corner: the anchors never change, as a change with the size races the render thread's commit.
+      margins.top: open ? 0 : area.height - 1
+      margins.left: open ? 0 : area.width - 1
       WlrLayershell.layer: open ? WlrLayer.Overlay : WlrLayer.Background
       WlrLayershell.namespace: "quick-key-" + root.namespace
       WlrLayershell.keyboardFocus: open && holds ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
