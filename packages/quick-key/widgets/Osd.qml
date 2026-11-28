@@ -8,6 +8,7 @@ import qs
 import qs.builtins
 import qs.services
 import qs.ui
+import "osd.js" as Lib
 
 // A slim bar at the screen's right edge, on a change to any listed status or plugin, so it never reads as a notification.
 Scope {
@@ -15,12 +16,12 @@ Scope {
 
   // What is or was last shown, a status or a plugin; kept while the window closes.
   property string kind: ""
-  // The output it shows on, the focused one as a showing starts, so it never moves while shown.
+  // The output it shows on as a showing starts, so it never moves while shown: the one its status concerns (brightness's panel), else the focused one.
   property string output: ""
 
   function show(newKind) {
     if (root.covered) return;
-    if (!transient.shown) output = Compositor.focusedOutput;
+    if (!transient.shown) output = Lib.output(Statuses.of(newKind).output, Quickshell.screens.map(screen => screen.name), Compositor.focusedOutput);
     kind = newKind;
     transient.show();
   }

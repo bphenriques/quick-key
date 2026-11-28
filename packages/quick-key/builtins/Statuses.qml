@@ -11,7 +11,7 @@ import "statuses.js" as Lib
 Singleton {
   id: root
 
-  // Each: glyph(), fields(pinned), names (the fields a format may name), value(fields) as { text, detail, glyphs }; optional fieldTones(), tone(), phase(), strong, meter() (below 0, none), muted(), adjust (the pair action the OSD wheel runs), popup and popupWidth (the OSD pill text and its widest), change() (what is worth a pop-up), ready() (its first value is state, not a change), brief (its value beside its icon in a bar).
+  // Each: glyph(), fields(pinned), names (the fields a format may name), value(fields) as { text, detail, glyphs }; optional fieldTones(), tone(), phase(), strong, meter() (below 0, none), muted(), adjust (the pair action the OSD wheel runs), output() (the output it concerns, which its pop-up shows on), popup and popupWidth (the OSD pill text and its widest), change() (what is worth a pop-up), ready() (its first value is state, not a change), brief (its value beside its icon in a bar).
   readonly property var builtin: Object.assign(Object.create(null), {
     // The default audio output.
     sink: {
@@ -79,7 +79,7 @@ Singleton {
       change: () => [Bluez.enabled, Bluez.connected.map(device => device.address)],
       ready: () => Bluez.present
     },
-    // The backlight's level; nothing while the output it lights is off.
+    // The backlight's level, its pop-up on the output it lights; nothing while that output is off.
     brightness: {
       names: ["level"],
       // Unlit, no level to report, not even in its glyph: the row dims for that, "off" would read as the screen being off, and a level changing unseen is no change to pop up.
@@ -88,6 +88,7 @@ Singleton {
       format: "|{level}",
       meter: () => Brightness.lit ? Brightness.percentage / 100 : -1,
       adjust: "brightness",
+      output: () => Brightness.panel,
       ready: () => Brightness.ready
     },
     // When the next event in calendar.file is; `more` is how many more start today (`+2`), `updated` how old the events are.
@@ -152,7 +153,7 @@ Singleton {
 
   // What a name neither built in nor a plugin's shows: nothing; change, when set, is all a pop-up watches.
   readonly property var none: ({ glyph: "", text: "", detail: "", glyphs: [], fields: {}, fieldTones: {}, tone: "", phase: "idle", active: false,
-    strong: false, brief: false, meter: -1, muted: false, popup: "", popupWidth: 0, change: null, ready: false, adjust: "" })
+    strong: false, brief: false, meter: -1, muted: false, popup: "", popupWidth: 0, change: null, ready: false, adjust: "", output: "" })
 
   function formatted(format, fields) {
     return Lib.formatted(format, fields);
@@ -175,7 +176,7 @@ Singleton {
     return Object.assign({}, none, own, {
       glyph: status.glyph(), fields, fieldTones: call("fieldTones"), tone: call("tone"), phase: call("phase"), meter: call("meter"), muted: call("muted"),
       strong: !!status.strong, brief: !!status.brief, popup: status.popup ? status.popup() : own.text, popupWidth: call("popupWidth"),
-      change: call("change"), ready: !status.ready || status.ready(), adjust: status.adjust ?? ""
+      change: call("change"), ready: !status.ready || status.ready(), adjust: status.adjust ?? "", output: call("output")
     });
   }
 

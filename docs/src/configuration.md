@@ -49,6 +49,6 @@ Unset, the menu is a starter one (audio, network, Bluetooth, music), with the ca
 | Battery warnings | `notify-send` |
 | The `ask` plugin's notifications | `notify-send` |
 
-`popups.show` lists what pops up as it changes, so another on-screen display can take any of it over. A plugin pops up as a pill with its glyph and text on every change of its text, so list only plugins that change rarely (not a recording's timer). None shows while a menu or panel is open, which shows the value itself.
+`popups.show` lists what pops up as it changes, so another on-screen display can take any of it over. A plugin pops up as a pill with its glyph and text on every change of its text, so list only plugins that change rarely (not a recording's timer). None shows while a menu or panel is open, which shows the value itself. A pop-up shows on the focused output, except brightness's, which shows on the panel it lights (`brightness.panel`) while that is a screen, wherever the focus is.
 
 Setting `menu.entries` replaces the starter menu ([Extend the starter](recipes.md#extend-the-starter)). Do-not-disturb (the `dunst` or `mako` plugin, or your own) and display layouts are plugins you list ([Plugins](plugins.md)).
