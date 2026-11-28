@@ -41,7 +41,7 @@ Scope {
     id: nothing
   }
 
-  // A window per screen, kept, so opening only resizes and raises one: closed, a pixel on the bottom layer taking no input; open, the whole screen, where a click beside the islands dismisses it.
+  // A window per screen, kept, so opening only resizes and raises one: closed, a pixel taking no input, on the overlay layer still, since a window covering it holds back the frame an open waits on; open, the whole screen, where a click beside the islands dismisses it.
   Variants {
     id: windows
     model: Quickshell.screens
@@ -64,7 +64,6 @@ Scope {
       // Closed, a pixel in the corner: the anchors never change, as a change with the size races the render thread's commit.
       margins.top: open ? 0 : area.height - 1
       margins.left: open ? 0 : area.width - 1
-      WlrLayershell.layer: open ? WlrLayer.Overlay : WlrLayer.Background
       WlrLayershell.namespace: "quick-key-" + root.namespace
       WlrLayershell.keyboardFocus: open && holds ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
       // Unset, the whole window takes input.
