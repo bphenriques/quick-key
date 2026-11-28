@@ -1985,6 +1985,35 @@ ShellRoot {
         until: () => Qt.colorEqual(easedLabel.color, Tone.color("alert"))
       },
       {
+        name: "reopened from the input of a pinned level, the menu rests on the body, its height before a held key its own",
+        start: () => {
+          const tasks = root.pinning(2);
+          menu.focusIsland(tasks.island);
+          menu.focusOn("input");
+          bodyView.restHeight = 999;
+          menu.hide();
+          menu.show();
+        },
+        until: () => {
+          const rests = menu.focused === menu.body && !menu.inputFocused && !menu.cursorOnBar && bodyView.restHeight === bodyView.implicitHeight;
+          if (rests) root.unpinning();
+          return rests;
+        }
+      },
+      {
+        name: "a bar of keys alone is a row tall, as one with the slots' items is",
+        start: () => {
+          menu.show();
+          menu.push({ kind: "entry", entry: { submenu: [] } });
+        },
+        until: () => {
+          const keysAlone = menu.bar.legend.length > 0 && menu.bar.actions.length === 0 && ["left", "center", "right"].every(slot => menu.bar.slots[slot].length === 0);
+          const tall = header.implicitHeight >= Metrics.row;
+          if (keysAlone && tall) menu.hide();
+          return keysAlone && tall;
+        }
+      },
+      {
         name: "a tip shows once the pointer rests",
         start: () => tip.hovered = true,
         until: () => tip.opacity === 1
