@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs
+import qs.services
 import "places.js" as Places
 
 // A surface the keyboard opens (the menu, a plugin panel): its islands, listed top to bottom, stacked up from the screen's edge and centred; a click elsewhere dismisses it.
@@ -17,77 +18,74 @@ Scope {
   property string focus
   property list<Island> islands
   // The width every island takes: `width`, no wider than the screen leaves within its margins.
-  readonly property real room: window.item ? Math.min(width, window.item.width - 2 * window.item.edgeMargin) : width
+  readonly property real room: home ? Math.min(width, home.area.width - 2 * home.edgeMargin) : width
+  // The height the islands stack within.
+  readonly property real screenHeight: home?.area.height ?? 0
+  // The screen holding the islands: the compositor's focused output as it opens, so they never move while open.
+  readonly property var screen: Quickshell.screens.find(each => each.name === internal.output) ?? Quickshell.screens[0] ?? null
+  readonly property var home: Array.from(windows.instances).find(window => window.modelData === screen) ?? null
 
   signal dismissed
   // The keys the focused island leaves, to accept or not.
   signal keyPressed(var event)
   signal keyReleased(var event)
 
-  // Hidden at once and then unloaded: torn down while still on screen, it would show its blur over nothing for a frame.
-  onShownChanged: {
-    if (shown) internal.loaded = true;
-    else Qt.callLater(() => internal.loaded = root.shown);
-  }
+  onShownChanged: if (shown) internal.output = Compositor.focusedOutput
 
   QtObject {
     id: internal
-    property bool loaded: false
+    property string output: ""
   }
 
-  // Built once, hidden, past start (the tray's apps registered), and torn down as a close does: Qt is slowest at a type's first creation, so the first open costs what later ones do.
-  Timer {
-    running: true
-    interval: 2000
-    onTriggered: if (!root.shown) {
-      internal.loaded = true;
-      Qt.callLater(() => internal.loaded = root.shown);
-    }
+  Region {
+    id: nothing
   }
 
-  LazyLoader {
-    id: dismiss
-    active: internal.loaded
-
-    Variants {
-      model: Quickshell.screens
-
-      DismissArea {
-        required property var modelData
-        screen: modelData
-        visible: root.shown
-        onDismissed: root.dismissed()
-      }
-    }
-  }
-
-  // Created after the dismiss areas, so it stacks above them on the same layer.
-  LazyLoader {
-    id: window
-    active: internal.loaded && dismiss.item !== null
+  // A window per screen, kept, so opening only resizes and raises one: closed, a pixel on the bottom layer taking no input; open, the whole screen, where a click beside the islands dismisses it.
+  Variants {
+    id: windows
+    model: Quickshell.screens
 
     OverlayWindow {
       id: overlay
-      visible: root.shown
-      // The whole screen, so islands of different sizes never resize the window: a resize shows the old size for a frame.
-      anchors.top: true
+      required property var modelData
+      readonly property bool open: root.shown
+      readonly property bool holds: modelData === root.screen
+      // Its size when last open, which the islands keep while closed, so a reopen lays nothing out again.
+      property size area: Qt.size(modelData.width, modelData.height)
+      onWidthChanged: if (open && width > 1) area = Qt.size(width, height)
+      onHeightChanged: if (open && height > 1) area = Qt.size(width, height)
+
+      screen: modelData
+      anchors.top: open
       anchors.bottom: true
-      anchors.left: true
-      anchors.right: true
+      anchors.left: open
+      anchors.right: open
+      implicitWidth: 1
+      implicitHeight: 1
+      WlrLayershell.layer: open ? WlrLayer.Overlay : WlrLayer.Background
       WlrLayershell.namespace: "quick-key-" + root.namespace
-      WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-      // Clicks beside the islands reach the dismiss area below.
-      mask: Region {
-        regions: frame.surfaces.map(island => island?.mask ?? null)
-      }
-      BackgroundEffect.blurRegion: Region {
+      WlrLayershell.keyboardFocus: open && holds ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+      // Unset, the whole window takes input.
+      mask: open ? null : nothing
+      BackgroundEffect.blurRegion: open && holds ? blur : nothing
+
+      Region {
+        id: blur
         regions: frame.surfaces.map(island => island?.blur ?? null)
+      }
+
+      MouseArea {
+        anchors.fill: parent
+        onClicked: root.dismissed()
       }
 
       // Keys the focused island leaves reach the owner.
       FocusScope {
         id: frame
-        anchors.fill: parent
+        width: overlay.area.width
+        height: overlay.area.height
+        visible: overlay.open && overlay.holds
         focus: true
         Keys.onPressed: event => root.keyPressed(event)
         Keys.onReleased: event => root.keyReleased(event)
@@ -107,7 +105,7 @@ Scope {
           id: islands
           // By name, so an island kept across layouts keeps its content and what it holds.
           model: ScriptModel {
-            values: Array.from(root.islands)
+            values: overlay.holds ? Array.from(root.islands) : []
             objectProp: "name"
           }
           onItemAdded: frame.made++
@@ -135,10 +133,6 @@ Scope {
               onTriggered: island.held = island.modelData.holdKey ? Math.max(island.held, island.fit) : 0
             }
             readonly property var place: frame.places[frame.surfaces.indexOf(island)] ?? ({ y: 0, height: 0 })
-            readonly property Region mask: Region {
-              item: island.visible && !island.modelData.split ? island : null
-              regions: parts.regions
-            }
             readonly property Region blur: Region {
               item: island.visible && !island.modelData.split ? island : null
               radius: Config.theme.radius
@@ -148,7 +142,7 @@ Scope {
             // Centred, on whole pixels, so a layer inside (a faded conversation) is not resampled.
             x: Math.round((frame.width - width) / 2)
             y: Math.round(place.y)
-            width: modelData.width < 0 ? root.room : Math.min(modelData.width, overlay.width - 2 * overlay.edgeMargin)
+            width: modelData.width < 0 ? root.room : Math.min(modelData.width, overlay.area.width - 2 * overlay.edgeMargin)
             height: place.height
             clip: own > height
 
