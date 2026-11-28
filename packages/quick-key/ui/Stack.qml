@@ -79,128 +79,129 @@ Scope {
         anchors.fill: parent
         onClicked: root.dismissed()
       }
+    }
+  }
 
-      // Keys the focused island leaves reach the owner.
-      FocusScope {
-        id: frame
-        width: overlay.area.width
-        height: overlay.area.height
-        visible: overlay.open && overlay.holds
-        focus: true
-        Keys.onPressed: event => root.keyPressed(event)
-        Keys.onReleased: event => root.keyReleased(event)
+  // The islands, in the window of the screen holding them, moved with them when another does; keys the focused island leaves reach the owner.
+  FocusScope {
+    id: frame
+    parent: root.home?.contentItem ?? null
+    width: root.home?.area.width ?? 0
+    height: root.home?.area.height ?? 0
+    visible: root.shown
+    focus: true
+    Keys.onPressed: event => root.keyPressed(event)
+    Keys.onReleased: event => root.keyReleased(event)
 
-        // Read again once every island is made: a binding that read one before it was made does not know it came. In the islands' order, by name, however far the Repeater has moved them.
-        property int made: 0
-        readonly property var surfaces: {
-          void made;
-          const items = Array.from({ length: islands.count }, (_, i) => islands.itemAt(i));
-          return Array.from(root.islands).map(given => items.find(island => island?.modelData.name === given.name) ?? null);
+    // Read again once every island is made: a binding that read one before it was made does not know it came. In the islands' order, by name, however far the Repeater has moved them.
+    property int made: 0
+    readonly property var surfaces: {
+      void made;
+      const items = Array.from({ length: islands.count }, (_, i) => islands.itemAt(i));
+      return Array.from(root.islands).map(given => items.find(island => island?.modelData.name === given.name) ?? null);
+    }
+    readonly property var shown: Places.shown(surfaces.map(island => island?.modelData.empty ?? true))
+    readonly property var places: Places.of(surfaces.map(island => island?.natural ?? 0), shown,
+      surfaces.findIndex(island => island?.modelData.cut ?? false), height, root.home?.edgeMargin ?? 0, Config.theme.spacing / 2)
+
+    Repeater {
+      id: islands
+      // By name, so an island kept across layouts keeps its content and what it holds.
+      model: ScriptModel {
+        values: Array.from(root.islands)
+        objectProp: "name"
+      }
+      onItemAdded: frame.made++
+
+      Item {
+        id: island
+        required property Island modelData
+        readonly property real side: Config.theme.padding + modelData.inset
+        readonly property real own: content.implicitHeight + 2 * modelData.padding
+        readonly property real fit: Math.max(modelData.minimumHeight, own)
+        readonly property real natural: Math.max(fit, held)
+        // The tallest it has been while its holdKey stays, once laid out, so a height it has only for a moment is not kept.
+        property real held: 0
+        readonly property var holdKey: modelData.holdKey
+        onHoldKeyChanged: {
+          held = 0;
+          hold.restart();
         }
-        readonly property var shown: Places.shown(surfaces.map(island => island?.modelData.empty ?? true))
-        readonly property var places: Places.of(surfaces.map(island => island?.natural ?? 0), shown,
-          surfaces.findIndex(island => island?.modelData.cut ?? false), height, overlay.edgeMargin, Config.theme.spacing / 2)
+        onFitChanged: if (modelData.holdKey) hold.restart()
+        Component.onCompleted: if (modelData.holdKey) hold.restart()
 
+        Timer {
+          id: hold
+          interval: 100
+          onTriggered: island.held = island.modelData.holdKey ? Math.max(island.held, island.fit) : 0
+        }
+        readonly property var place: frame.places[frame.surfaces.indexOf(island)] ?? ({ y: 0, height: 0 })
+        readonly property Region blur: Region {
+          item: island.visible && !island.modelData.split ? island : null
+          radius: Config.theme.radius
+          regions: parts.regions
+        }
+        visible: frame.shown[frame.surfaces.indexOf(island)] ?? false
+        // Centred, on whole pixels, so a layer inside (a faded conversation) is not resampled.
+        x: Math.round((frame.width - width) / 2)
+        y: Math.round(place.y)
+        width: modelData.width < 0 ? root.room : Math.min(modelData.width, frame.width - 2 * (root.home?.edgeMargin ?? 0))
+        height: place.height
+        clip: own > height
+
+        Surface {
+          anchors.fill: parent
+          visible: !island.modelData.split
+        }
+
+        // Split, a surface behind each part, by the island it sits on, so it follows the island too.
         Repeater {
-          id: islands
-          // By name, so an island kept across layouts keeps its content and what it holds.
-          model: ScriptModel {
-            values: overlay.holds ? Array.from(root.islands) : []
-            objectProp: "name"
+          id: parts
+          property int made: 0
+          readonly property var regions: {
+            void made;
+            return Array.from({ length: count }, (_, i) => itemAt(i)?.region);
           }
-          onItemAdded: frame.made++
+          onItemAdded: made++
+          model: island.modelData.split ? content.item?.parts ?? [] : []
 
-          Item {
-            id: island
-            required property Island modelData
-            readonly property real side: Config.theme.padding + modelData.inset
-            readonly property real own: content.implicitHeight + 2 * modelData.padding
-            readonly property real fit: Math.max(modelData.minimumHeight, own)
-            readonly property real natural: Math.max(fit, held)
-            // The tallest it has been while its holdKey stays, once laid out, so a height it has only for a moment is not kept.
-            property real held: 0
-            readonly property var holdKey: modelData.holdKey
-            onHoldKeyChanged: {
-              held = 0;
-              hold.restart();
+          Surface {
+            id: part
+            required property Item modelData
+            readonly property Region region: PlacedRegion {
+              over: part
+              at: Qt.point(island.x + part.x, island.y + part.y)
             }
-            onFitChanged: if (modelData.holdKey) hold.restart()
-            Component.onCompleted: if (modelData.holdKey) hold.restart()
-
-            Timer {
-              id: hold
-              interval: 100
-              onTriggered: island.held = island.modelData.holdKey ? Math.max(island.held, island.fit) : 0
+            visible: modelData.visible && modelData.width > 0
+            // Its item's place in the content, each holder's offset up to it, read again as any moves; widened by the island's padding, so the outer parts meet its edges.
+            x: {
+              let x = content.x;
+              for (let item = modelData; item && item !== content; item = item.parent)
+                x += item.x;
+              return x - island.side;
             }
-            readonly property var place: frame.places[frame.surfaces.indexOf(island)] ?? ({ y: 0, height: 0 })
-            readonly property Region blur: Region {
-              item: island.visible && !island.modelData.split ? island : null
-              radius: Config.theme.radius
-              regions: parts.regions
-            }
-            visible: frame.shown[frame.surfaces.indexOf(island)] ?? false
-            // Centred, on whole pixels, so a layer inside (a faded conversation) is not resampled.
-            x: Math.round((frame.width - width) / 2)
-            y: Math.round(place.y)
-            width: modelData.width < 0 ? root.room : Math.min(modelData.width, overlay.area.width - 2 * overlay.edgeMargin)
-            height: place.height
-            clip: own > height
-
-            Surface {
-              anchors.fill: parent
-              visible: !island.modelData.split
-            }
-
-            // Split, a surface behind each part, by the island it sits on, so it follows the island too.
-            Repeater {
-              id: parts
-              property int made: 0
-              readonly property var regions: {
-                void made;
-                return Array.from({ length: count }, (_, i) => itemAt(i)?.region);
-              }
-              onItemAdded: made++
-              model: island.modelData.split ? content.item?.parts ?? [] : []
-
-              Surface {
-                id: part
-                required property Item modelData
-                readonly property Region region: PlacedRegion {
-                  over: part
-                  at: Qt.point(island.x + part.x, island.y + part.y)
-                }
-                visible: modelData.visible && modelData.width > 0
-                // Its item's place in the content, each holder's offset up to it, read again as any moves; widened by the island's padding, so the outer parts meet its edges.
-                x: {
-                  let x = content.x;
-                  for (let item = modelData; item && item !== content; item = item.parent)
-                    x += item.x;
-                  return x - island.side;
-                }
-                width: modelData.width + 2 * island.side
-                height: island.height
-              }
-            }
-
-            MouseArea {
-              anchors.fill: parent
-              acceptedButtons: Qt.LeftButton | Qt.RightButton
-              onClicked: mouse => mouse.button === Qt.RightButton ? island.modelData.secondaryClicked() : island.modelData.clicked()
-            }
-
-            Loader {
-              id: content
-              anchors.verticalCenter: parent.verticalCenter
-              // Held or kept taller than it is, against the screen's edge.
-              anchors.verticalCenterOffset: Math.max(0, island.height - island.own) / 2
-              anchors.left: parent.left
-              anchors.right: parent.right
-              anchors.leftMargin: island.side
-              anchors.rightMargin: island.side
-              focus: island.modelData.name === root.focus
-              sourceComponent: island.modelData.content
-            }
+            width: modelData.width + 2 * island.side
+            height: island.height
           }
+        }
+
+        MouseArea {
+          anchors.fill: parent
+          acceptedButtons: Qt.LeftButton | Qt.RightButton
+          onClicked: mouse => mouse.button === Qt.RightButton ? island.modelData.secondaryClicked() : island.modelData.clicked()
+        }
+
+        Loader {
+          id: content
+          anchors.verticalCenter: parent.verticalCenter
+          // Held or kept taller than it is, against the screen's edge.
+          anchors.verticalCenterOffset: Math.max(0, island.height - island.own) / 2
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.leftMargin: island.side
+          anchors.rightMargin: island.side
+          focus: island.modelData.name === root.focus
+          sourceComponent: island.modelData.content
         }
       }
     }
