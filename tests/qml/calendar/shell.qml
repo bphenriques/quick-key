@@ -111,6 +111,10 @@ ShellRoot {
         until: () => root.rested > shownAgain.originY && Math.abs(shownAgain.contentY - root.rested) <= shownAgain.headingHeight
       },
       {
+        name: "no row is current, so nothing eases after the rows as they move",
+        until: () => shownAgain.count > 0 && shownAgain.currentIndex === -1 && events.count > 0 && events.currentIndex === -1
+      },
+      {
         name: "after the width changes, a day's heading shows only with its first row whole under it",
         start: () => widened.width = 400,
         until: () => {
