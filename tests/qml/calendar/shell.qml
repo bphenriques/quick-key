@@ -7,6 +7,11 @@ import qs.widgets.menu.calendar
 
 // The calendar's dates and the events it shows on them; the events are events.json's, around 12 November 2026.
 ShellRoot {
+  id: root
+
+  // Where the events rested before a case scrolled them away.
+  property real rested: -1
+
   // An event's times on a day, as the time column says them.
   function times(title, day) {
     const row = Calendar.timeline.find(row => row.event.title === title && row.key === Clock.dayKey(day));
@@ -93,6 +98,17 @@ ShellRoot {
           const item = events.itemAtIndex(events.rows.findIndex(row => row.key === "2026-11-26"));
           return !!item && Math.abs(item.y - events.contentY - events.headingHeight) < 1;
         }
+      },
+      {
+        name: "shown again, the events rest where new ones would, a scroll away dropped",
+        start: () => {
+          root.rested = shownAgain.contentY;
+          shownAgain.positionViewAtBeginning();
+          shownAgain.visible = false;
+          shownAgain.visible = true;
+        },
+        // Within a heading: ListView places what is above from its estimate.
+        until: () => root.rested > shownAgain.originY && Math.abs(shownAgain.contentY - root.rested) <= shownAgain.headingHeight
       },
       {
         name: "after the width changes, a day's heading shows only with its first row whole under it",
@@ -192,6 +208,19 @@ ShellRoot {
 
   CalendarModel {
     id: calendar
+  }
+
+  // Hidden and shown again, as the menu's surface is; visibility needs a window.
+  FloatingWindow {
+    implicitWidth: 400
+    implicitHeight: 100
+
+    CalendarEvents {
+      id: shownAgain
+      width: 400
+      height: 100
+      selected: new Date(2026, 10, 26)
+    }
   }
 
   CalendarMonth {

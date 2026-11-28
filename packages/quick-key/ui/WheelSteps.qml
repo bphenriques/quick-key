@@ -8,6 +8,9 @@ MouseArea {
 
   signal stepped(bool up)
 
+  // What part of a notch is left as its surface closes counts toward none.
+  onVisibleChanged: delta = 0
+
   onWheel: wheel => {
     delta += wheel.angleDelta.y;
     while (Math.abs(delta) >= 120) {

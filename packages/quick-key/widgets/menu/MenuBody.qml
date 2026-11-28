@@ -17,6 +17,14 @@ ColumnLayout {
   onImplicitHeightChanged: if (!hinting) restHeight = implicitHeight
   spacing: Config.theme.padding
 
+  Connections {
+    target: body.menu
+
+    function onOpened() {
+      body.restHeight = body.implicitHeight;
+    }
+  }
+
   // Fewer keys than rows leave the body's far side empty rather than shrink it, the keys next to the bar, below it.
   Item {
     visible: body.hinting && body.restHeight > hints.implicitHeight + body.spacing

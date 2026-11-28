@@ -34,6 +34,8 @@ Flickable {
     focus: true
     color: Tone.color("normal")
     Behavior on color {
+      enabled: root.visible
+
       ColorAnimation {
         duration: Config.theme.animationDuration
       }

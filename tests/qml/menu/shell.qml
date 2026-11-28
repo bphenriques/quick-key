@@ -169,6 +169,16 @@ ShellRoot {
     return null;
   }
 
+  function inputPrompt() {
+    return Array.from(inputView.children).find(child => child instanceof Prompt);
+  }
+
+  // The text a prompt edits, for its caret and selection.
+  function fieldOf(prompt) {
+    const area = Array.from(prompt.children).find(child => child instanceof TextArea);
+    return Array.from(area.contentItem.children).find(child => child instanceof TextEdit);
+  }
+
   function tipOf(item) {
     return Array.from(item.children).find(child => child instanceof Tip)?.text;
   }
@@ -244,6 +254,22 @@ ShellRoot {
       id: iconItem
       menu: menu
       item: ({ desc: "Calendar", icon: Glyphs.search })
+    }
+
+    // Kept built as the menu closes, as its surface is.
+    MenuInput {
+      id: inputView
+      y: 60
+      width: 300
+      menu: menu
+    }
+
+    Label {
+      id: easedLabel
+    }
+
+    WheelSteps {
+      id: wheel
     }
   }
 
@@ -1908,6 +1934,44 @@ ShellRoot {
         name: "a crowded bar keeps an action's value beside its glyph while it warns",
         start: () => compactRow.item = Object.assign({}, compactRow.item, { tone: "warning" }),
         until: () => Array.from(compactRow.content).find(child => child instanceof MenuStatus).detail === "by due date"
+      },
+      {
+        name: "reopened, the input shows its draft, the caret at its end and nothing selected",
+        start: () => {
+          menu.hide();
+          Config.menu.input = { desc: "Note", cmd: "true" };
+          menu.show();
+          root.inputPrompt().set("a draft", true);
+          menu.hide();
+          menu.show();
+        },
+        until: () => {
+          const field = root.fieldOf(root.inputPrompt());
+          const settled = field.text === "a draft" && field.selectedText === "" && field.cursorPosition === field.length;
+          if (settled) {
+            root.inputPrompt().clear();
+            menu.hide();
+            Config.menu.input = null;
+          }
+          return settled;
+        }
+      },
+      {
+        name: "a hidden label takes its tone at once, so a surface opens on it settled",
+        timeout: 0,
+        start: () => {
+          easedLabel.visible = false;
+          easedLabel.tone = "alert";
+        },
+        until: () => Qt.colorEqual(easedLabel.color, Tone.color("alert"))
+      },
+      {
+        name: "a part of a wheel notch is dropped as its surface hides",
+        start: () => {
+          wheel.delta = 60;
+          wheel.visible = false;
+        },
+        until: () => wheel.delta === 0
       },
       {
         name: "the keyed plugin lists one item with a menu of its own, and runs the actions the table's rows name",

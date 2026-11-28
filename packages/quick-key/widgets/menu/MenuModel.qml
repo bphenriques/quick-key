@@ -13,7 +13,12 @@ Scope {
   readonly property bool open: Panels.top === root
   readonly property bool inStack: Panels.owners.includes(root)
   onInStackChanged: if (!inStack) reset()
-  onOpenChanged: input.settle()
+  onOpenChanged: {
+    input.settle();
+    if (open) opened();
+  }
+  // Each time it shows, on top of the stack: its surface stays built, so a view resets what it keeps for itself (a scroll, a caret) here.
+  signal opened
   // Levels past the top one: an entry ("entry"), an app menu ("menu") or an item menu ("actions"), each keeping the island, input and bar stop it was opened from for Escape to restore.
   property var levels: []
   // How deep a shortcut or key path opened it: Escape closes there.

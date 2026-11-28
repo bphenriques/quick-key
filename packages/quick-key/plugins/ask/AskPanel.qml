@@ -124,6 +124,15 @@ Scope {
                 thread.page(down);
               }
             }
+
+            // It stays built: each showing rests at its end again.
+            Connections {
+              target: panel.plugin
+
+              function onShownChanged() {
+                if (panel.plugin.shown) thread.positionViewAtBeginning();
+              }
+            }
           }
         }
       },
@@ -164,6 +173,11 @@ Scope {
             // A failed prompt put back, selected so typing replaces it, or dropped with its conversation.
             function onDraftChanged() {
               if (prompt.text !== panel.plugin.draft) prompt.set(panel.plugin.draft, true);
+            }
+
+            // As it first showed: the draft, the caret at its end.
+            function onShownChanged() {
+              if (panel.plugin.shown) prompt.set(panel.plugin.draft);
             }
           }
         }

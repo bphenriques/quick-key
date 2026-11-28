@@ -92,6 +92,15 @@ ColumnLayout {
       if (!root.model.submit(text, background)) prompt.set(text);
     }
 
+    // As it first showed: the draft, the caret at its end.
+    Connections {
+      target: root.menu
+
+      function onOpened() {
+        prompt.set(prompt.filter ? "" : root.model.draftOf(prompt.owner));
+      }
+    }
+
     Connections {
       target: root.model
 

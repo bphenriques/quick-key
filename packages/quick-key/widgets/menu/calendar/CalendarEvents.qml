@@ -60,6 +60,8 @@ ListView {
   }
 
   onModelChanged: follow()
+  // Kept built while its surface is closed, or pinned: shown again, it rests where a new one would.
+  onVisibleChanged: if (visible) follow()
   onSelectedKeyChanged: follow()
   onFocusedChanged: follow()
   onHeightChanged: follow()

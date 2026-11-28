@@ -24,18 +24,25 @@ Rectangle {
     height: root.vertical ? parent.height * root.filled : parent.height
     radius: parent.radius
     color: Tone.color(root.tone)
+    // Only while shown, as Label eases.
     Behavior on color {
+      enabled: root.visible
+
       ColorAnimation {
         duration: Config.theme.animationDuration
       }
     }
 
     Behavior on width {
+      enabled: root.visible
+
       NumberAnimation {
         duration: Config.theme.animationDuration
       }
     }
     Behavior on height {
+      enabled: root.visible
+
       NumberAnimation {
         duration: Config.theme.animationDuration
       }

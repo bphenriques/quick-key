@@ -63,6 +63,8 @@ Item {
     opacity: root.tone === "dim" ? Config.theme.dimOpacity : 1
 
     Behavior on opacity {
+      enabled: root.visible
+
       NumberAnimation {
         duration: Config.theme.animationDuration
       }
