@@ -2042,38 +2042,22 @@ ShellRoot {
       },
       {
         name: "the bundled client sends its arguments as one line and prints the answer",
-        start: () => send.running = true,
+        start: () => send.run(["menu", "press", "b", "3"]),
         until: () => send.code === 0 && send.output === "true\n" && root.socketPressed === "b 3"
       },
       {
         name: "the bundled client says so and fails when no shell listens",
-        start: () => {
-          send.code = -1;
-          send.output = "";
-          send.env = { WAYLAND_DISPLAY: "nowhere" };
-          send.running = true;
-        },
+        start: () => send.run(["menu", "press", "b", "3"], { WAYLAND_DISPLAY: "nowhere" }),
         until: () => send.code === 1 && send.output.startsWith("quick-key-send: no quick-key listens on ")
       },
       {
         name: "the bundled client refuses a socket path too long for Unix",
-        start: () => {
-          send.code = -1;
-          send.output = "";
-          send.env = { XDG_RUNTIME_DIR: "/" + "x".repeat(120) };
-          send.running = true;
-        },
+        start: () => send.run(["menu", "press", "b", "3"], { XDG_RUNTIME_DIR: "/" + "x".repeat(120) }),
         until: () => send.code === 2 && send.output.startsWith("quick-key-send: the socket's path is too long")
       },
       {
         name: "a call that throws is answered with its error, and the client fails with it",
-        start: () => {
-          send.code = -1;
-          send.output = "";
-          send.env = {};
-          send.args = ["menu", "broken"];
-          send.running = true;
-        },
+        start: () => send.run(["menu", "broken"]),
         until: () => send.code === 1 && send.output === "quick-key-send: no menu\n"
       },
       {
@@ -2145,15 +2129,20 @@ ShellRoot {
     }
   }
 
-  // The bundled client, as a binding spawns it: given a display, one no shell listens on.
+  // The bundled client, as a binding spawns it, given its arguments and what to change in its environment.
   Process {
     id: send
-    property var env: ({})
     property string output: ""
     property int code: -1
-    property var args: ["menu", "press", "b", "3"]
-    command: ["quick-key-send"].concat(args)
-    environment: env
+
+    function run(args, env = {}) {
+      code = -1;
+      output = "";
+      command = ["quick-key-send"].concat(args);
+      environment = env;
+      running = true;
+    }
+
     stdout: StdioCollector {
       onStreamFinished: send.output = text
     }

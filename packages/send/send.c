@@ -20,27 +20,12 @@ int main(int argc, char **argv) {
     return 2;
   }
 
-  char line[4096] = "";
-  size_t length = 0;
-  for (int i = 1; i < argc; i++) {
-    int wrote = snprintf(line + length, sizeof line - length, "%s%s", i > 1 ? " " : "", argv[i]);
-    if (wrote < 0 || (size_t)wrote >= sizeof line - length - 1) {
-      fprintf(stderr, "quick-key-send: the line is too long\n");
-      return 2;
-    }
-    length += wrote;
-  }
-  line[length++] = '\n';
-
   int fd = socket(AF_UNIX, SOCK_STREAM, 0);
   if (fd < 0 || connect(fd, (struct sockaddr *)&addr, sizeof addr) < 0) {
     fprintf(stderr, "quick-key-send: no quick-key listens on %s\n", addr.sun_path);
     return 1;
   }
-  if (write(fd, line, length) != (ssize_t)length) {
-    perror("quick-key-send");
-    return 1;
-  }
+  for (int i = 1; i < argc; i++) dprintf(fd, "%s%c", argv[i], i < argc - 1 ? ' ' : '\n');
 
   // The shell answers and closes; a shell that never does is given up on.
   struct timeval timeout = {.tv_sec = 5};
@@ -50,12 +35,11 @@ int main(int argc, char **argv) {
   ssize_t n;
   while (got < sizeof answer - 1 && (n = read(fd, answer + got, sizeof answer - 1 - got)) > 0) got += n;
   answer[got] = '\0';
-  close(fd);
-  if (n < 0) {
+  if (n < 0 || got == 0) {
     fprintf(stderr, "quick-key-send: no answer from %s\n", addr.sun_path);
     return 1;
   }
-  if (strncmp(answer, "error:", 6) == 0) {
+  if (strncmp(answer, "error: ", 7) == 0) {
     fprintf(stderr, "quick-key-send: %s", answer + 7);
     return 1;
   }
