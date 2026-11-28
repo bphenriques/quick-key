@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Io
 import Quickshell
 import qs
 import qs.builtins
@@ -28,6 +29,10 @@ ShellRoot {
   property bool pathClosed: false
   // The keyed plugin's action a key ran.
   property string ran: ""
+  // The key path a socket line pressed, and the line it answered.
+  property string socketPressed: ""
+  property string socketAnswer: ""
+  property bool asked: false
   // A dim bar value, long enough to give way.
   readonly property string neighbour: "tomorrow 11:00 Grocery run at the market"
 
@@ -274,6 +279,7 @@ ShellRoot {
   }
 
   Suite {
+    id: suite
     cases: [
       {
         name: "the filter's cursor stays on a row it shows when its item leaves the list",
@@ -1974,6 +1980,27 @@ ShellRoot {
         until: () => wheel.delta === 0
       },
       {
+        name: "a line on the socket runs its call with the rest of the line, answers it and closes",
+        start: () => caller.connected = true,
+        until: () => root.socketPressed === "a 2" && root.socketAnswer === "true" && !caller.connected
+      },
+      {
+        name: "a second shell on the display leaves the socket to the first",
+        start: () => {
+          root.socketAnswer = "";
+          second.active = true;
+        },
+        until: () => {
+          // Asked once the second has had time to take the socket, which it must not.
+          if (suite.waited < 1000) return false;
+          if (!root.asked) {
+            root.asked = true;
+            caller.connected = true;
+          }
+          return root.socketAnswer === "true";
+        }
+      },
+      {
         name: "the keyed plugin lists one item with a menu of its own, and runs the actions the table's rows name",
         until: () => {
           const plugin = Plugins.get("keyed");
@@ -1996,6 +2023,37 @@ ShellRoot {
 
   MenuModel {
     id: menu
+  }
+
+  SocketTrigger {
+    id: trigger
+    targets: ({ menu: { press: path => {
+          root.socketPressed = path;
+          return true;
+        } } })
+  }
+
+  // A binding's client: a line once connected, then the answer.
+  Socket {
+    id: caller
+    path: trigger.path
+    onConnectedChanged: if (connected) {
+      write("menu press a 2\n");
+      flush();
+    }
+    parser: SplitParser {
+      onRead: line => root.socketAnswer = line
+    }
+  }
+
+  // A second shell on the same display.
+  LazyLoader {
+    id: second
+    active: false
+
+    SocketTrigger {
+      targets: ({})
+    }
   }
 
   Connections {

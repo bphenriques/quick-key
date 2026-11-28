@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs
+import qs.services
 import qs.ui
 
 Scope {
@@ -37,24 +38,36 @@ Scope {
     value: statuses
   }
 
+  // What a binding calls, by name, through IPC or the socket.
+  readonly property var calls: ({
+      toggle: () => root.menu.toggle(),
+      toggleEntry: key => root.menu.toggleEntry(key),
+      press: path => root.menu.press(path),
+      keys: () => root.menu.keyMap()
+    })
+
   IpcHandler {
     target: "menu"
 
     function toggle(): void {
-      root.menu.toggle();
+      root.calls.toggle();
     }
 
     function toggleEntry(key: string): void {
-      root.menu.toggleEntry(key);
+      root.calls.toggleEntry(key);
     }
 
     function press(path: string): bool {
-      return root.menu.press(path);
+      return root.calls.press(path);
     }
 
     function keys(): string {
-      return root.menu.keyMap();
+      return root.calls.keys();
     }
+  }
+
+  SocketTrigger {
+    targets: ({ menu: root.calls })
   }
 
   Timer {
