@@ -48,6 +48,8 @@ RowLayout {
     // Shrinks, never grows: past their glyphs alone, its rows' text gives way, as the slots' does.
     Layout.fillWidth: true
     Layout.maximumWidth: implicitWidth
+    // A row tall, as the slots' items are, so a bar of keys alone is as tall as the top level's.
+    Layout.minimumHeight: Metrics.row
     spacing: Config.theme.padding
 
     Repeater {
