@@ -1997,10 +1997,31 @@ ShellRoot {
         start: () => {
           send.code = -1;
           send.output = "";
-          send.display = "nowhere";
+          send.env = { WAYLAND_DISPLAY: "nowhere" };
           send.running = true;
         },
         until: () => send.code === 1 && send.output.startsWith("quick-key-send: no quick-key listens on ")
+      },
+      {
+        name: "the bundled client refuses a socket path too long for Unix",
+        start: () => {
+          send.code = -1;
+          send.output = "";
+          send.env = { XDG_RUNTIME_DIR: "/" + "x".repeat(120) };
+          send.running = true;
+        },
+        until: () => send.code === 2 && send.output.startsWith("quick-key-send: the socket's path is too long")
+      },
+      {
+        name: "a call that throws is answered with its error, and the client fails with it",
+        start: () => {
+          send.code = -1;
+          send.output = "";
+          send.env = {};
+          send.args = ["menu", "broken"];
+          send.running = true;
+        },
+        until: () => send.code === 1 && send.output === "quick-key-send: no menu\n"
       },
       {
         name: "a second shell on the display leaves the socket to the first",
@@ -2045,10 +2066,17 @@ ShellRoot {
 
   SocketTrigger {
     id: trigger
-    targets: ({ menu: { press: path => {
-          root.socketPressed = path;
-          return true;
-        } } })
+    targets: ({
+        menu: {
+          press: path => {
+            root.socketPressed = path;
+            return true;
+          },
+          broken: () => {
+            throw new Error("no menu");
+          }
+        }
+      })
   }
 
   // A binding's client: a line once connected, then the answer.
@@ -2067,11 +2095,12 @@ ShellRoot {
   // The bundled client, as a binding spawns it: given a display, one no shell listens on.
   Process {
     id: send
-    property string display: ""
+    property var env: ({})
     property string output: ""
     property int code: -1
-    command: ["quick-key-send", "menu", "press", "b", "3"]
-    environment: display ? { WAYLAND_DISPLAY: display } : ({})
+    property var args: ["menu", "press", "b", "3"]
+    command: ["quick-key-send"].concat(args)
+    environment: env
     stdout: StdioCollector {
       onStreamFinished: send.output = text
     }

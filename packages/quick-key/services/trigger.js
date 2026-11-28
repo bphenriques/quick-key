@@ -16,6 +16,11 @@ function answer(line, targets) {
   const parsed = parse(line);
   const own = (table, name) => !!table && Object.prototype.hasOwnProperty.call(table, name);
   if (!parsed || !own(targets, parsed.target) || !own(targets[parsed.target], parsed.call)) return "error: no such call: " + line.trim();
-  const result = targets[parsed.target][parsed.call](parsed.argument);
-  return result === undefined ? "" : String(result);
+  try {
+    const result = targets[parsed.target][parsed.call](parsed.argument);
+    return result === undefined ? "" : String(result);
+  } catch (error) {
+    // Answered all the same, so the client never waits on a call that threw.
+    return "error: " + (error?.message ?? error);
+  }
 }

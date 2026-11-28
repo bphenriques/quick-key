@@ -10,7 +10,10 @@ TestCase {
       menu: {
         toggle: () => undefined,
         press: path => path === "a 2",
-        keys: () => "- `a` Audio"
+        keys: () => "- `a` Audio",
+        broken: () => {
+          throw new Error("no menu");
+        }
       }
     })
 
@@ -37,5 +40,6 @@ TestCase {
     // Only the table's own calls, never what every object has.
     compare(Trigger.answer("menu toString", targets), "error: no such call: menu toString");
     compare(Trigger.answer("menu", targets), "error: no such call: menu");
+    compare(Trigger.answer("menu broken", targets), "error: no menu");
   }
 }
