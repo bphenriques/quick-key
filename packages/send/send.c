@@ -1,4 +1,5 @@
 // Sends its arguments to quick-key's socket as one line (`menu toggle`) and prints the answer; for compositor bindings, as it starts in a millisecond.
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,16 +21,18 @@ int main(int argc, char **argv) {
     return 2;
   }
 
+  // A hung shell is given up on: its full backlog would block connect, its silence read; a closed socket fails a write, never kills.
+  struct timeval timeout = {.tv_sec = 5};
+  signal(SIGPIPE, SIG_IGN);
   int fd = socket(AF_UNIX, SOCK_STREAM, 0);
+  setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof timeout);
+  setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof timeout);
   if (fd < 0 || connect(fd, (struct sockaddr *)&addr, sizeof addr) < 0) {
     fprintf(stderr, "quick-key-send: no quick-key listens on %s\n", addr.sun_path);
     return 1;
   }
   for (int i = 1; i < argc; i++) dprintf(fd, "%s%c", argv[i], i < argc - 1 ? ' ' : '\n');
 
-  // The shell answers and closes; a shell that never does is given up on.
-  struct timeval timeout = {.tv_sec = 5};
-  setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof timeout);
   char answer[65536];
   size_t got = 0;
   ssize_t n;
