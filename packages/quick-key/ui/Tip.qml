@@ -19,6 +19,8 @@ Surface {
   Fade {
     id: fade
     shown: root.hovered && rest.done
+    // While what it names shows: its own visibility follows the fade.
+    eases: root.parent?.visible ?? true
   }
 
   onHoveredChanged: if (!hovered) rest.done = false

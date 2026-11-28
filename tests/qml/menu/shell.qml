@@ -276,6 +276,16 @@ ShellRoot {
     WheelSteps {
       id: wheel
     }
+
+    Item {
+      id: tipHost
+      y: 90
+
+      Tip {
+        id: tip
+        text: "Named"
+      }
+    }
   }
 
   Suite {
@@ -1973,6 +1983,20 @@ ShellRoot {
           easedLabel.tone = "alert";
         },
         until: () => Qt.colorEqual(easedLabel.color, Tone.color("alert"))
+      },
+      {
+        name: "a tip shows once the pointer rests",
+        start: () => tip.hovered = true,
+        until: () => tip.opacity === 1
+      },
+      {
+        name: "a tip whose surface hides is gone at once, not fading out unseen",
+        timeout: 0,
+        start: () => {
+          tipHost.visible = false;
+          tip.hovered = false;
+        },
+        until: () => tip.opacity === 0
       },
       {
         name: "a part of a wheel notch is dropped as its surface hides",
