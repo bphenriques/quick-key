@@ -60,6 +60,13 @@ Found in the beta.7 round, real but rare or low impact; reopen on a sighting in 
 - Qt's `textinput` warning, twice per close; silencing the category could hide real ones.
 - KeyList's rows (Ask's keys) wash on hover though a click does nothing.
 
+From the fast-open correctness pass (2026-11-28; kept windows, the socket and quick-key-send, stress-tested in the preview):
+
+- A config reload drops about one socket call in flight (55 of 60 answered over 5 reloads); reloads are rare under systemd.
+- A second shell that finds the socket held never takes it over if the first then exits.
+- A connection that sends nothing is held until its client leaves; several lines in one write each run; an answer past 64 KB is cut. Local and exotic: no fix.
+- Two-screen focus switching while opening is untested in the preview (one nested output); measured live it held.
+
 From the review before a week of use (2026-11-26, beta.18; navigation, design and config each 8/10):
 
 - `TAB` while filtering types a tab into the query (A4).
