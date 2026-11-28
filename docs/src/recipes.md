@@ -59,7 +59,7 @@ Both are built in, so neither needs a command: the profiles take the digits, the
 Mod+P { spawn "qs" "-c" "quick-key" "ipc" "call" "menu" "toggleEntry" "d"; }
 ```
 
-`d` is the entry's key. With Nix, `Mod+P { spawn-sh "${config.programs.quick-key.exec.ipc} menu toggleEntry d"; }`.
+`d` is the entry's key. With Nix, `Mod+P { spawn "${config.programs.quick-key.exec.send}" "menu" "toggleEntry" "d"; }`.
 
 ### Keep a device on its digit
 

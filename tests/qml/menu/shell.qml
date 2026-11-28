@@ -1985,6 +1985,21 @@ ShellRoot {
         until: () => root.socketPressed === "a 2" && root.socketAnswer === "true" && !caller.connected
       },
       {
+        name: "the bundled client sends its arguments as one line and prints the answer",
+        start: () => send.running = true,
+        until: () => send.code === 0 && send.output === "true\n" && root.socketPressed === "b 3"
+      },
+      {
+        name: "the bundled client says so and fails when no shell listens",
+        start: () => {
+          send.code = -1;
+          send.output = "";
+          send.display = "nowhere";
+          send.running = true;
+        },
+        until: () => send.code === 1 && send.output.startsWith("quick-key-send: no quick-key listens on ")
+      },
+      {
         name: "a second shell on the display leaves the socket to the first",
         start: () => {
           root.socketAnswer = "";
@@ -2044,6 +2059,23 @@ ShellRoot {
     parser: SplitParser {
       onRead: line => root.socketAnswer = line
     }
+  }
+
+  // The bundled client, as a binding spawns it: given a display, one no shell listens on.
+  Process {
+    id: send
+    property string display: ""
+    property string output: ""
+    property int code: -1
+    command: ["quick-key-send", "menu", "press", "b", "3"]
+    environment: display ? { WAYLAND_DISPLAY: display } : ({})
+    stdout: StdioCollector {
+      onStreamFinished: send.output = text
+    }
+    stderr: StdioCollector {
+      onStreamFinished: if (text) send.output = text
+    }
+    onExited: code => send.code = code
   }
 
   // A second shell on the same display.

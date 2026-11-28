@@ -10,6 +10,8 @@ let
       {
         nativeBuildInputs = [
           pkgs.quickshell
+          # The socket's client, as a binding runs it.
+          self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key-send
           # The stand-in ACP agent (agent.py), in every suite's config.
           (pkgs.python3.withPackages (ps: [ ps.agent-client-protocol ]))
         ]

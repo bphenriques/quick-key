@@ -29,6 +29,7 @@
         quick-key = pkgs.callPackage ./packages/quick-key { };
         quick-key-calendar-sync = pkgs.callPackage ./packages/calendar-sync { };
         quick-key-preview = pkgs.callPackage ./packages/preview { };
+        quick-key-send = pkgs.callPackage ./packages/send { };
         default = quick-key;
       };
     in

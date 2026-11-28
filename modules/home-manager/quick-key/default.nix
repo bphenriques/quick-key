@@ -133,6 +133,13 @@ in
       defaultText = lib.literalExpression ''"''${lib.getExe config.programs.quickshell.package} -c quick-key ipc call"'';
       description = "Prefix for the shell's IPC calls; append the target and function, e.g. `menu toggle`";
     };
+
+    exec.send = lib.mkOption {
+      type = lib.types.str;
+      default = lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key-send;
+      defaultText = lib.literalExpression "lib.getExe quick-key.packages.\${pkgs.stdenv.hostPlatform.system}.quick-key-send";
+      description = "Client for the shell's socket, quicker to start than `exec.ipc`; give it the target, the call and its argument, e.g. `menu toggle`";
+    };
   };
 
   config = lib.mkIf cfg.enable {
