@@ -17,5 +17,5 @@ _: {
     ruff-check.enable = true;
   };
 
-  # No nushell formatter: nufmt (pre-1.0) rewrites valid scripts into broken ones; writeNushellApplication nu-checks at build.
+  # No nushell formatter: nufmt (pre-1.0) rewrites valid scripts into broken ones; `pkgs.writers.writeNu` nu-checks at build.
 }
