@@ -11,15 +11,7 @@ export NIRI_SOCKET
 cfg=${XDG_CONFIG_HOME:-$HOME/.config}/quick-key/config.json
 
 # Events dated from today, so the month always has something to show.
-jq '
-  def date(d): now + d * 86400 | localtime | strftime("%Y-%m-%d");
-  { updated: (now | localtime | strftime("%Y-%m-%dT%H:%M")),
-    events: map(
-      { title, color, location }
-      + if .start then { allDay: false, start: "\(date(.day))T\(.start)", end: "\(date(.day))T\(.end)" }
-        else { allDay: true, start: date(.day), end: date(.day + (.days // 1) - 1) } end
-      | with_entries(select(.value != null))) }
-' "$here/events.json" > "$work/events.json"
+jq -f "$here/events.jq" "$here/events.json" > "$work/events.json"
 
 # The live config with those events, minus Wi-Fi, whose status names the network.
 jq --arg file "$work/events.json" '

@@ -12,15 +12,7 @@ NIRI_SOCKET=${NIRI_SOCKET:-$(ls "$XDG_RUNTIME_DIR"/niri.*.sock | head -1)}
 export NIRI_SOCKET
 python=$(nix build --no-link --print-out-paths --impure --expr '(builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}.python3.withPackages (ps: [ ps.agent-client-protocol ])')/bin/python3
 
-jq '
-  def date(d): now + d * 86400 | localtime | strftime("%Y-%m-%d");
-  { updated: (now | localtime | strftime("%Y-%m-%dT%H:%M")),
-    events: map(
-      { title, color, location }
-      + if .start then { allDay: false, start: "\(date(.day))T\(.start)", end: "\(date(.day))T\(.end)" }
-        else { allDay: true, start: date(.day), end: date(.day + (.days // 1) - 1) } end
-      | with_entries(select(.value != null))) }
-' "$here/../../record-tour/scripts/events.json" > "$work/events.json"
+jq -f "$here/../../record-tour/scripts/events.jq" "$here/../../record-tour/scripts/events.json" > "$work/events.json"
 
 # The live config with those events and made-up tasks, minus Wi-Fi, whose status names the network, the canned agent under a generic name, and the sizes the frames below expect.
 mkdir -p "$work/config/quick-key"
