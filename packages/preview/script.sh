@@ -5,7 +5,7 @@ config=$(realpath "${2:-$config_home/quick-key/config.json}")
 : "${WAYLAND_DISPLAY:?run inside a Wayland session}"
 
 work=$(mktemp -d)
-trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$work"' EXIT
+trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$work"; [ -n "${display:-}" ] && rm -f "${XDG_RUNTIME_DIR:-/tmp}/quick-key-$display.sock"' EXIT
 
 # Your config, for fonts and icons, and the shell's folder (themes, plugins) with this config.json in place of its own.
 mkdir "$work/config" "$work/config.shell"
