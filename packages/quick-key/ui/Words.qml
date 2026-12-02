@@ -20,11 +20,6 @@ Singleton {
     return phase === "working" ? "" : replyPrompt;
   }
 
-  // A list's rows at rest of all it holds, when it holds more (1-9 of 14).
-  function shownOf(total) {
-    return "1-9 of " + total;
-  }
-
   // Rows shown of all there are, from the first shown (2-10 of 14).
   function rangeOf(first, count, total) {
     return (count > 1 ? (first + 1) + "-" + (first + count) : String(first + 1)) + " of " + total;

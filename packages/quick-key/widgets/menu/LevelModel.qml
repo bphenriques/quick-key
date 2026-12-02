@@ -68,7 +68,7 @@ Scope {
   // Only keys the state changes; fixed ones are listed on `?`, and show here too as its entry's `legend` names them.
   readonly property var levelLegend: (viewModel ? viewModel.legend : Lists.builtin[level?.entry?.list]?.legend ?? [])
     .concat(more ? [{ key: "0", what: Words.rangeOf(0, limit, unhidden), clickable: true }]
-      : slashFilters && unhidden > 9 ? [{ key: "/", what: Words.shownOf(unhidden), clickable: true }] : [])
+      : slashFilters && unhidden > 9 ? [{ key: "/", what: Words.rangeOf(0, 9, unhidden), clickable: true }] : [])
     // The key listing the rest, which every surface with such a list shows so.
     .concat(Config.menu.keysHint ? [{ key: "?", what: Words.help, clickable: true }] : [])
     .concat(MenuKeys.pick(menu.help, level?.entry?.legend))
