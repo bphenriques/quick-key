@@ -214,8 +214,15 @@ Scope {
   // "body" or "input": the input, or the island it shows the input of.
   function focusOn(where) {
     if (where === "input" && !inputFocused) internal.tabFrom = focused.island;
-    internal.focus = where;
-    internal.cursorOnBar = false;
+    place(internal.island, where, false);
+  }
+
+  // The cursor's one place: the island with it, whether that island's input has the keys, whether it stands on that island's bar.
+  function place(island, focus, onBar) {
+    internal.island = island;
+    internal.focus = focus;
+    internal.cursorOnBar = onBar;
+    input.settle();
   }
 
   // ↑↓ past the cursor's first or last row cross onto the nearest row of the island above or below, or the bar's nearest stop, where it leaves that arrow free too: never into an input or a view, which leave none.
@@ -224,7 +231,7 @@ Scope {
     const next = places[places.indexOf(cursorAt) + (name === "Down" ? 1 : -1)];
     if (!next?.cursor.free.includes(name) || !cursorAt.cursor.atEdge(name)) return false;
     // The bar is the bar of the island with the cursor, which keeps it.
-    if (next === bar) internal.cursorOnBar = true;
+    if (next === bar) place(internal.island, internal.focus, true);
     else focusIsland(next.island);
     next.cursor.point(next.cursor.ids[name === "Down" ? 0 : next.cursor.ids.length - 1]);
     return true;
@@ -235,27 +242,21 @@ Scope {
     const from = inputFocused && modelOf(internal.tabFrom) ? internal.tabFrom : focused.island;
     const stops = [""].concat(inputs.filter(name => name === from), inputs.filter(name => name !== from));
     const next = stops[(stops.indexOf(inputFocused ? focused.island : "") + step + stops.length) % stops.length];
-    focusIsland(next || from);
-    internal.focus = next ? "input" : "body";
+    focusIsland(next || from, next ? "input" : "body");
     internal.tabFrom = from;
   }
 
-  // The island by its name takes the keys from the input and the island that had them, whose filter stops.
-  function focusIsland(name) {
-    if (name !== focused.island) {
-      focused.stopFilter();
-      internal.focus = "body";
-    }
-    internal.island = name;
-    internal.cursorOnBar = false;
-    input.settle();
+  // The island by its name takes the keys from the input and the island that had them, whose filter stops; given `focus`, its input or its rows.
+  function focusIsland(name, focus) {
+    const moved = name !== focused.island;
+    if (moved) focused.stopFilter();
+    place(name, focus ?? (moved ? "body" : internal.focus), false);
   }
 
   // A click on a bar item runs it as its RET would, the cursor standing on it.
   function clickBar(item) {
     focused.stopFilter();
-    internal.focus = "body";
-    internal.cursorOnBar = true;
+    place(internal.island, "body", true);
     bar.cursor.point(String(item.uid));
     activate(item, item.key, body);
   }
@@ -290,10 +291,7 @@ Scope {
     }
     bar.cursor.point(undefined);
     internal.held = "";
-    internal.focus = "body";
-    internal.island = "body";
-    internal.cursorOnBar = false;
-    input.settle();
+    place("body", "body", false);
   }
 
   // The island it was opened from takes the keys again, the body if the layout no longer shows it, and the cursor the bar's stop it stood on.
@@ -301,13 +299,10 @@ Scope {
     const left = level;
     levels = levels.slice(0, -1);
     body.stopFilter();
-    internal.island = modelOf(left?.island) ? left.island : "body";
-    internal.focus = left?.inputFocused ? "input" : "body";
-    internal.cursorOnBar = !!left?.cursorOnBar;
     bar.cursor.point(left?.barAt);
     body.cursor.point(left?.cursor);
     body.clearViews();
-    input.settle();
+    place(modelOf(left?.island) ? left.island : "body", left?.inputFocused ? "input" : "body", !!left?.cursorOnBar);
   }
 
   // Opened from any island, a level shows in the body.
@@ -315,12 +310,9 @@ Scope {
     levels = levels.concat([Object.assign({}, next, { inputFocused: inputFocused, island: focused.island, cursor: body.cursor.current, cursorOnBar: cursorOnBar, barAt: bar.cursor.current })]);
     focused.stopFilter();
     body.stopFilter();
-    internal.island = "body";
-    internal.focus = "body";
-    internal.cursorOnBar = false;
     body.cursor.point(undefined);
     body.clearViews();
-    input.settle();
+    place("body", "body", false);
   }
 
   function find(candidates, name) {
