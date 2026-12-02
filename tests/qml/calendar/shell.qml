@@ -175,6 +175,28 @@ ShellRoot {
           reminded.reload();
           return reminded.text().split("\n").includes("Soon") && Array.from(Kept.value("calendar.reminded") ?? []).some(id => id.endsWith(" soon"));
         }
+      },
+      {
+        name: "today opens under its heading when its events fit, those all day and over in view above what is next",
+        // Today: one all day, one over at its first minute, one ahead at its last; then days enough to scroll past it.
+        start: () => {
+          const day = Clock.dayKey(new Date());
+          const later = days => Clock.dayKey(Clock.moved(new Date(), 0, 0, days));
+          write({ events: [
+            { uid: "birthday", title: "Birthday", start: day, end: day, allDay: true, color: "#33b679" },
+            { uid: "standup", title: "Standup", start: day + "T00:00", end: day + "T00:01", location: "Office", color: "#4285f4" },
+            { uid: "dinner", title: "Dinner", start: day + "T23:58", end: day + "T23:59", location: "Home", color: "#4285f4" }
+          ].concat([1, 2, 3, 4].map(days => ({ uid: "trip" + days, title: "Trip", start: later(days), end: later(days), allDay: true, color: "#33b679" }))) });
+        },
+        until: () => {
+          if (!Calendar.timeline.some(row => row.event.title === "Dinner")) return false;
+          if (!today.active) {
+            today.active = true;
+            today.item.height = 240;
+          }
+          const list = today.item;
+          return list.count === 7 && Math.abs(list.contentY - list.originY) < 1 && !!list.itemAtIndex(0)?.visible;
+        }
       }
     ]
   }
@@ -212,6 +234,22 @@ ShellRoot {
 
   CalendarModel {
     id: calendar
+  }
+
+  // Made once today's events are written, then given its height, as the menu opens on them; in a window, which lays its rows out later.
+  FloatingWindow {
+    implicitWidth: 400
+    implicitHeight: 240
+
+    Loader {
+      id: today
+      active: false
+      sourceComponent: CalendarEvents {
+        width: 400
+        height: 0
+        selected: new Date()
+      }
+    }
   }
 
   // Hidden and shown again, as the menu's surface is; visibility needs a window.

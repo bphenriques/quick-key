@@ -48,6 +48,8 @@ ListView {
     const at = rows.findIndex(row => focused ? row.id === focused : row.key === selectedKey);
     if (at < 0) return;
     positionViewAtIndex(at, focused ? ListView.Contain : ListView.Beginning);
+    // Its rows for a new size are made as the window next draws: until then itemAtIndex has none to measure.
+    forceLayout();
     showHeading(at, !focused);
     const now = focused ? at : Calendar.firstOn(rows, selectedKey);
     const item = itemAtIndex(now);
