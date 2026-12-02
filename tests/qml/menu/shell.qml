@@ -1083,7 +1083,7 @@ ShellRoot {
           root.inputPrompt().text = "Buy milk";
           root.inputPrompt().sent(false);
         },
-        until: () => Plugins.get("refusing")?.turn?.phase === "error" && root.inputPrompt().text === "Buy milk" && root.fieldOf(root.inputPrompt()).selectedText === "Buy milk"
+        until: () => Plugins.get("refusing")?.turn?.phase === "error" && root.inputPrompt().text === "Buy milk" && root.fieldOf(root.inputPrompt()).selectedText === "Buy milk" && Plugins.get("refusing").error === ""
       },
       {
         name: "in the body Tab and Shift+Tab both move to a level's one input, and back",
