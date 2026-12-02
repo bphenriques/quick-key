@@ -22,8 +22,9 @@ Plugin {
   })
   // In the order chosen, those done as the menu opened last: a tick in the visit keeps its digit, so the same key unticks it. A tick shows before the file has it.
   readonly property var tasks: Array.from(state.tasks ?? []).map(task => Object.prototype.hasOwnProperty.call(pending, task.id) ? Object.assign({}, task, { done: pending[task.id] }) : task).sort((a, b) => Lib.compare(a, b, root.sort, root.settled))
-  // A task being added shows in the input, as a turn does, so no row moves under the keys until it is listed.
-  turn: adding.length > 0 ? { question: adding.join(" · "), text: "", phase: "working", activity: words.adding } : null
+  // A task being added shows in the input, as a turn does, so no row moves under the keys until it is listed; one whose add failed, in error, gives its text back to the input.
+  turn: adding.length > 0 ? { question: adding.join(" · "), text: "", phase: "working", activity: words.adding }
+    : refused ? { question: refused, text: failure, phase: "error" } : null
   // Kept once the level's actions step them, over a reload or a restart.
   readonly property string sort: keptSort.value ?? settings.sort
   readonly property string completed: keptCompleted.value ?? settings.completed
@@ -33,6 +34,8 @@ Plugin {
   property var queue: []
   // The last tick or add that failed, until the next one or opening: it shows above the file's own error.
   property string failure: ""
+  // The title of the last add that failed, while its failure shows.
+  property string refused: ""
   readonly property var due: tasks.filter(task => !task.done && task.due && task.due.slice(0, 10) <= today)
   readonly property var late: due.filter(task => Lib.isLate(task, root.now, root.today))
   readonly property var updated: state.updated ? Clock.parse(state.updated) : null
@@ -88,6 +91,7 @@ Plugin {
     const task = tasks.find(task => task.id === id);
     if (!task) return;
     failure = "";
+    refused = "";
     pending = Object.assign({}, pending, { [id]: !task.done });
     queue = queue.some(job => ticks(job, id)) ? queue.filter(job => !ticks(job, id)) : queue.concat([{ verb: task.done ? "reopen" : "done", arg: id, title: task.title }]);
     next();
@@ -105,6 +109,7 @@ Plugin {
   // Shows at once, dim until the file has it.
   function submit(text, after) {
     failure = "";
+    refused = "";
     adding = adding.concat([text]);
     queue = queue.concat([{ verb: "add", arg: text, after: after }]);
     next();
@@ -138,6 +143,7 @@ Plugin {
   // As the menu opens, a sync when the file is old (syncAfter), and what is done by then hides; a failed tick is old news by then.
   function refresh() {
     failure = "";
+    refused = "";
     settled = tasks.filter(task => task.done).map(task => task.id);
     if (!updated || Clock.stale(updated, settings.syncAfter)) exec(settings.sync);
   }
@@ -188,12 +194,14 @@ Plugin {
       // An add is over as its command is, whatever title the file gave it (a command may read a date out of it).
       if (job.verb === "add") root.adding = root.adding.filter(title => title !== job.arg);
       if (code === 0) {
+        if (job.verb === "add") root.refused = "";
         root.exec(job.after);
         root.landed();
         settle.restart();
       }
       if (code !== 0 && job.verb === "add") {
         root.failure = root.words.addFailed(job.arg);
+        root.refused = job.arg;
       } else if (code !== 0) {
         // Its queued reverse goes too, which would run against the file's state and fail again.
         root.queue = root.queue.filter(other => !root.ticks(other, job.arg));

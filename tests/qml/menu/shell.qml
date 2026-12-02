@@ -1074,6 +1074,17 @@ ShellRoot {
         }
       },
       {
+        name: "a task whose add fails gives its text back to the input, selected, as a failed turn does",
+        start: () => {
+          menu.levels = [];
+          menu.push({ kind: "entry", entry: { list: "refusing", input: { desc: "Add" } } });
+          menu.handleKey({ key: Qt.Key_Tab, modifiers: Qt.NoModifier, text: "\t" });
+          root.inputPrompt().text = "Buy milk";
+          root.inputPrompt().sent(false);
+        },
+        until: () => Plugins.get("refusing")?.turn?.phase === "error" && root.inputPrompt().text === "Buy milk" && root.fieldOf(root.inputPrompt()).selectedText === "Buy milk"
+      },
+      {
         name: "in the body Tab and Shift+Tab both move to a level's one input, and back",
         until: () => {
           menu.levels = [{ kind: "entry", entry: { submenu: [], input: { desc: "Add", cmd: "true" } } }];

@@ -58,6 +58,11 @@
     "numbered": {
       "type": "command",
       "read": "echo '{\"items\": [{\"id\": 7, \"label\": 7}, {\"id\": \"t\", \"label\": \"Tea\"}]}'"
+    },
+    "refusing": {
+      "type": "tasks",
+      "read": "echo '{\"tasks\": []}'",
+      "add": "exit 1"
     }
   },
   "menu": {
