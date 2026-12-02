@@ -122,6 +122,7 @@ ShellRoot {
     ["a name in a bar neither a status nor a plugin", { menu: { bar: { left: ["nope"] } } }, "'nope' in the top level's bar is neither a status nor a plugin"],
     ["a list's name in a bar, as a status's would be", { menu: { bar: { right: ["tray"] } } }, "'tray' in the top level's bar is neither a status nor a plugin: it is a list, so write { desc = \"Tray\"; list = \"tray\"; }"],
     ["a pop-up that is neither a status nor a plugin", { popups: { show: ["nope"] } }, "popups.show"],
+    ["a bar entry without a desc, named by its status", { menu: { bar: { left: [{ status: "battery" }] } } }, "menu: 'battery' in the top level's bar needs a desc"],
     ["a bar key the body binds with Ctrl", { menu: { bar: { left: [{ key: "x", desc: "X", icon: "x", cmd: "true" }] }, entries: [{ key: "Ctrl+x", desc: "Y", icon: "x", cmd: "true" }] } }, "menu: the top level puts two things on Ctrl+x: 'Y' and 'X' on the bar"],
     ["two lists without a key in one bar, across its slots", { menu: { bar: { left: [{ desc: "Wi-Fi", list: "wifi" }], right: [{ desc: "Tray", list: "tray" }] } } },
       "menu: the top level's bar shows 'Wi-Fi' and 'Tray' as lists without a key, whose items would share its digits"],
