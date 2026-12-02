@@ -6,6 +6,9 @@ import qs
 
 // Each tone's colour; dim is the normal one at reduced alpha, so widgets never set opacity to dim.
 Singleton {
+  // The tones color tells apart, as the check names them.
+  readonly property var names: ["normal", "primary", "warning", "alert", "dim"]
+
   function color(tone) {
     switch (tone) {
     case "primary": return Config.colors.primary;

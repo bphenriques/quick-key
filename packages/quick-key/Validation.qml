@@ -260,6 +260,10 @@ Singleton {
       items.forEach((item, i) => {
         if (Config.kind(item) !== "map" || typeof item.id !== "string") found.push(at + ".items[" + i + "] takes a map with a string id");
       });
+      // Any other tone draws as normal; `show` is open to a plugin's own fields, so only its tone is checked.
+      const looks = Config.kind(plugin.show) === "map" ? Object.keys(plugin.show).map(value => [".show." + value, plugin.show[value]]) : [];
+      for (const [where, look] of looks.concat(items.map((item, i) => [".items[" + i + "]", item])))
+        if (Config.kind(look) === "map" && look.tone != null && look.tone !== "") found.push(...valueProblems(at + where + ".tone is ", look.tone, { choices: Tone.names }));
       let settings = null;
       for (const url of Config.pluginUrls(name, plugin)) {
         const component = Qt.createComponent(url.replace(/[^/]*$/, "Settings.qml"));
