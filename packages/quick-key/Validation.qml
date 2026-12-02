@@ -63,10 +63,15 @@ Singleton {
       .concat(noInput ? ["menu.input is set, but menu.layout shows no input"] : []);
     return values.concat(pluginProblems(json.plugins ?? {}), glyphProblems(json.glyphs ?? {}), patternProblems(json.music?.titleMatch ?? ""),
       // A pop-up draws a status or a plugin; anything else would sit armed on nothing.
-      (json.popups?.show ?? []).filter(name => !(name in Statuses.builtin) && !plugins.includes(name)).map(name => "popups.show: '" + name + "' is neither a status nor a plugin"),
+      (json.popups?.show ?? []).filter(name => !(name in Statuses.builtin) && !plugins.includes(name)).map(name => "popups.show: '" + name + "' " + noStatus()),
       levelProblems("the top level", json.menu?.entries ?? [], bar, plugins, null, noInput, pinsOf(json.menu?.layout).map(pin => pin.level)), input,
       json.menu?.layout == null ? [] : layoutProblems("menu.layout", json.menu.layout, json.menu.entries ?? Config.starterEntries, bar, "top-level entry"),
       json.menu?.height == null ? [] : Config.kind(json.menu.height) === "number" ? valueProblems("menu.height is ", json.menu.height, fields.height) : ["menu.height takes a number"]);
+  }
+
+  // A name a status or a plugin takes, which is neither, told the statuses there are.
+  function noStatus() {
+    return "is neither a status (" + Object.keys(Statuses.builtin).join(", ") + ") nor a plugin under plugins";
   }
 
   // The islands a layout names, each at most once.
@@ -322,7 +327,7 @@ Singleton {
     const lists = barEntries.filter(entry => entry.list != null && !entry.key).map(entry => "'" + (entry.desc ?? entry.list) + "'");
     if (lists.length > 1) found.push("menu: " + path + "'s bar shows " + lists.join(" and ") + " as lists without a key, whose items would share its digits: give all but one a key");
     for (const name of parts.filter(part => typeof part === "string"))
-      if (!(name in Statuses.builtin) && !plugins.includes(name)) found.push("menu: '" + name + "' in " + path + "'s bar is neither a status nor a plugin"
+      if (!(name in Statuses.builtin) && !plugins.includes(name)) found.push("menu: '" + name + "' in " + path + "'s bar " + noStatus()
         + (name in Lists.builtin ? ": it is a list, so write { desc = \"" + name[0].toUpperCase() + name.slice(1) + "\"; list = \"" + name + "\"; }" : ""));
     // An entry by its desc, else its key or what it shows or runs, as a bar entry may have neither.
     const called = entry => entry.desc ?? entry.key ?? entry.status ?? entry.list ?? entry.action;
