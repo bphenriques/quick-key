@@ -261,10 +261,10 @@ ShellRoot {
         until: () => Plugins.get("tasks").turn === null && Plugins.get("tasks").items.some(item => item.label === "New") && Plugins.get("tasks").adding.length === 0 && Plugins.get("added")?.text === "added"
       },
       {
-        name: "an add whose command fails drops it, says so, and skips its after",
+        name: "an add whose command fails drops it, says so in its turn alone, and skips its after",
         start: () => Plugins.get("tasks").submit("Fail", "echo wrong > \"$XDG_RUNTIME_DIR/added\""),
         until: () => !Plugins.get("tasks").items.some(item => item.label === "Fail") && Plugins.get("tasks").queue.length === 0
-          && Plugins.get("tasks").error === "Could not add Fail" && Plugins.get("added")?.text === "added"
+          && Plugins.get("tasks").turn?.text === "Could not add Fail" && Plugins.get("tasks").error === "" && Plugins.get("added")?.text === "added"
       },
       {
         name: "a timed task reminds as it falls due",
