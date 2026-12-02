@@ -56,7 +56,7 @@ Singleton {
     const plugins = Object.keys(json.plugins ?? {});
     // The top level's bar as it will be, the starter's slots included.
     const bar = Object.assign({}, json.menu?.bar);
-    for (const slot of ["left", "center", "right"]) bar[slot] = bar[slot] ?? Config.starterBar[slot];
+    for (const slot of barSlots) bar[slot] = bar[slot] ?? Config.starterBar[slot];
     // An input shows only on a layout's input island: what hides it, else "".
     const noInput = json.menu?.layout == null || Array.from(json.menu.layout).includes("input") ? "" : "menu.layout";
     // The top level's input is checked as an entry's would be.
@@ -73,6 +73,13 @@ Singleton {
   // A name a status or a plugin takes, which is neither, told the statuses there are.
   function noStatus() {
     return "is neither a status (" + Object.keys(Statuses.builtin).join(", ") + ") nor a plugin under plugins";
+  }
+
+  readonly property var barSlots: ["left", "center", "right"]
+
+  // What a bar's slots hold, in order; a slot of another kind is its own problem.
+  function barParts(bar) {
+    return barSlots.reduce((parts, slot) => parts.concat(Config.kind(bar?.[slot]) === "list" ? Array.from(bar[slot]) : []), []);
   }
 
   // The islands a layout names, each at most once.
@@ -92,7 +99,7 @@ Singleton {
     if (!count("body")) found.push(said + " shows no body, where levels draw");
     found.push(...islands.filter(name => count(name) > 1).map(name => said + " shows " + name + " more than once"));
     const entries = Array.from(given).filter(entry => Config.kind(entry) === "map");
-    const barred = ["left", "center", "right"].reduce((all, slot) => all.concat(Config.kind(bar[slot]) === "list" ? Array.from(bar[slot]) : []), []);
+    const barred = barParts(bar);
     const keys = pinsOf(layout).map(pin => pin.level);
     for (const [i, pin] of pinsOf(layout).entries()) {
       const entry = entries.find(entry => entry.key === pin.level);
@@ -304,15 +311,14 @@ Singleton {
   function levelProblems(path, given, bar, plugins, list, noInput, pinned = [], view = "") {
     if (Config.kind(given) !== "list") return ["menu: " + path + " takes a list of entries"];
     const entries = Array.from(given).filter(entry => Config.kind(entry) === "map");
-    const slots = ["left", "center", "right"];
-    const parts = slots.reduce((found, slot) => found.concat(Config.kind(bar?.[slot]) === "list" ? Array.from(bar[slot]) : []), []);
+    const parts = barParts(bar);
     const barEntries = parts.filter(part => Config.kind(part) === "map");
     // Key names only: one of another kind is its entry's own problem.
     const keys = entries.reduce((keys, entry) => keys.concat(entry.key ?? []), []).filter(key => typeof key === "string");
     const barKeys = barEntries.reduce((keys, entry) => keys.concat(entry.key ?? []), []).filter(key => typeof key === "string");
     const found = [];
     for (const slot of Object.keys(bar ?? {})) {
-      if (!slots.includes(slot)) found.push("menu: " + path + "'s bar sets " + slot + ", none of left, center, right");
+      if (!barSlots.includes(slot)) found.push("menu: " + path + "'s bar sets " + slot + ", none of " + barSlots.join(", "));
       else if (bar[slot] != null && Config.kind(bar[slot]) !== "list") found.push((path === "the top level" ? "menu.bar." : "menu: " + path + "'s bar.") + slot + " takes a list");
     }
     if (entries.length < given.length || parts.some(part => Config.kind(part) !== "map" && typeof part !== "string")) found.push("menu: " + path + " holds something that is not an entry");
