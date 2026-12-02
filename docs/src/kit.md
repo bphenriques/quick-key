@@ -65,7 +65,7 @@ A `Stack` places its islands against the screen's edge; each `Island` is one sur
 
 A surface is built once, as the shell starts, and kept, as an app's view loads once and then appears and disappears many times. Opening builds nothing: the islands move into a window and show. Closed, they sit in no window, so nothing in them draws or lays out, whatever changes.
 
-Its views hear it appear on one signal: `MenuModel.opened` for the menu's, a panel's `shown` turning true for a plugin's. A view follows one pattern:
+A view hears its surface appear on its model's signal: `MenuModel.opened` for the menu's, a panel's `shown` turning true for a plugin's. A kit piece, which knows no model, follows its own `visible`. Either way, one pattern:
 
 - What it keeps for itself, a scroll or a caret, it resets as its surface appears, never as it hides.
 - What moves runs only while the view is `visible`, which a closed surface makes false: `running: visible` on a timer or an animation, `Behavior { enabled: visible }` on an ease, as the kit's eases and spinner do.
