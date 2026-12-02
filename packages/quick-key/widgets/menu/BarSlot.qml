@@ -20,7 +20,7 @@ Item {
   // Set on the sides: at least what their items need, or what either side needs when there is a centre to keep centred.
   property real sideMinimum: 0
   property bool centred: false
-  // The menu's bar, whose items the cursor may stand on (HeaderItem).
+  // The menu's bar, whose items the cursor may stand on (BarItem).
   property bool menuBar: false
 
   visible: !centre || slot.items.length > 0
@@ -47,7 +47,7 @@ Item {
         objectProp: "uid"
       }
 
-      HeaderItem {
+      BarItem {
         required property var modelData
         item: modelData
         menu: slot.menu

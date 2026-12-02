@@ -153,7 +153,7 @@ ShellRoot {
     size: 3
   }
 
-  HeaderItem {
+  BarItem {
     id: barItem
     menu: menu
   }
@@ -193,7 +193,7 @@ ShellRoot {
     implicitWidth: 300
     implicitHeight: 100
 
-    HeaderItem {
+    BarItem {
       id: cutItem
       menu: menu
       width: 80
@@ -204,7 +204,7 @@ ShellRoot {
       id: crowded
       y: 80
 
-      HeaderSlot {
+      BarSlot {
         id: crowdedSlot
         menu: menu
         items: [{ key: "", desc: "clock", status: "clock", uid: "clock" }, { key: "", desc: "Calendar", status: "calendar", format: root.neighbour, uid: "next" }]
@@ -235,8 +235,8 @@ ShellRoot {
       item: ({ key: "s", desc: "Sort", icon: Glyphs.search, detail: "by due date" })
     }
 
-    MenuHeader {
-      id: header
+    MenuBar {
+      id: bar
       y: 40
       menu: menu
       room: 300
@@ -255,7 +255,7 @@ ShellRoot {
       width: 300
     }
 
-    HeaderItem {
+    BarItem {
       id: iconItem
       menu: menu
       item: ({ desc: "Calendar", icon: Glyphs.search })
@@ -706,8 +706,8 @@ ShellRoot {
           // Only the menu's bar shows the cursor, never a panel's strip of statuses.
           barItem.item = menu.bar.items.find(item => item.key === "x");
           const onBar = menu.dispatch("Down") && menu.cursorOnBar && menu.bar.cursorItem?.key === "x" && !menu.body.bodyActions[1].current
-            && xOf(header.parts[1].children)?.current && !barItem.current && menu.dispatch("Right") && menu.bar.cursorItem?.desc === "Volume" && menu.dispatch("Left");
-          const up = menu.dispatch("Up") && !menu.cursorOnBar && menu.body.cursor.current === "t" && menu.body.bodyActions[1].current && !xOf(header.parts[1].children)?.current
+            && xOf(bar.parts[1].children)?.current && !barItem.current && menu.dispatch("Right") && menu.bar.cursorItem?.desc === "Volume" && menu.dispatch("Left");
+          const up = menu.dispatch("Up") && !menu.cursorOnBar && menu.body.cursor.current === "t" && menu.body.bodyActions[1].current && !xOf(bar.parts[1].children)?.current
             && menu.dispatch("Left");
           if (!moved || !onBar || !up) console.info("# " + [moved, onBar, up, (menu.bar.stops ?? []).map(stop => stop.id)].join(" | "));
           const opened = menu.dispatch("Return") && menu.level?.entry?.desc === "Audio" && !menu.body.cursorItem;
@@ -777,7 +777,7 @@ ShellRoot {
           const back = menu.cursorOnBar && menu.bar.cursorItem?.desc === "Calendar" && menu.level?.entry?.list === "keyed";
           const up = menu.dispatch("Up") && !menu.cursorOnBar && menu.body.cursorItem?.id === "b" && menu.body.rows[1].current;
           // A click on an item gives it the cursor too, so Escape back from what it opened lands on it.
-          Array.from(header.parts[1].children).find(child => child.item?.desc === "Calendar")?.activated();
+          Array.from(bar.parts[1].children).find(child => child.item?.desc === "Calendar")?.activated();
           menu.stepBack();
           const clicked = menu.cursorOnBar && menu.bar.cursorItem?.desc === "Calendar";
           if (!entered || !digit || !ctrl || !ctrlBack || !opened || !back || !up || !clicked) console.info("# " + [entered, digit, ctrl, ctrlBack, opened, back, up, clicked].join(" | "));
@@ -801,15 +801,15 @@ ShellRoot {
         until: () => {
           const at = root.acted;
           if (at.passed !== undefined) return at.passed;
-          if (at.step === 1) header.room += header.labelledWidth + 1 - header.actionsRoom;
-          if (at.step > 1) at.seen.push(header.compact);
+          if (at.step === 1) bar.room += bar.labelledWidth + 1 - bar.actionsRoom;
+          if (at.step > 1) at.seen.push(bar.compact);
           // On a row, the legend it shows is all the room kept for it.
-          if (at.step === 3) at.seen.push(header.room - header.slotsWidth - header.actionsRoom < Array.from(header.parts[0].children).find(child => child.keys).implicitWidth);
+          if (at.step === 3) at.seen.push(bar.room - bar.slotsWidth - bar.actionsRoom < Array.from(bar.parts[0].children).find(child => child.keys).implicitWidth);
           if (at.step > 1 && at.step < 5) menu.dispatch("Down");
           if (++at.step <= 5) return false;
           at.passed = !at.seen.some(compact => compact) && menu.cursorOnBar;
           if (!at.passed) console.info("# " + [at.seen, menu.cursorOnBar].join(" | "));
-          header.room = 300;
+          bar.room = 300;
           menu.hide();
           Plugins.get("keyed").items = at.was;
           if (at.passed) root.acted = null;
@@ -826,7 +826,7 @@ ShellRoot {
           menu.hide();
           menu.show();
           menu.push({ kind: "entry", entry: { list: "keyed", bar: { left: [{ key: "c", desc: "Calendar", status: "clock", view: "calendar" }] } } });
-          const click = () => Array.from(header.parts[1].children).find(child => child.item?.desc === "Calendar")?.activated();
+          const click = () => Array.from(bar.parts[1].children).find(child => child.item?.desc === "Calendar")?.activated();
           menu.body.startFilter();
           click();
           menu.stepBack();
@@ -1496,9 +1496,9 @@ ShellRoot {
           let flipped = 0;
           plugin.actions = { flip: { icon: () => "", available: () => true, run: () => flipped++ } };
           root.pinning(1);
-          const shown = () => Array.from(header.parts[0].children).filter(child => child.item?.desc).map(child => child.item.desc).join();
-          const legend = () => Array.from(header.parts[0].children).find(child => child.keys)?.keys.map(key => [].concat(key.key).join("+")).join() ?? "";
-          const slots = () => JSON.stringify(menu.bar.slots) + Array.from(header.parts[1].children).filter(child => child.item).length;
+          const shown = () => Array.from(bar.parts[0].children).filter(child => child.item?.desc).map(child => child.item.desc).join();
+          const legend = () => Array.from(bar.parts[0].children).find(child => child.keys)?.keys.map(key => [].concat(key.key).join("+")).join() ?? "";
+          const slots = () => JSON.stringify(menu.bar.slots) + Array.from(bar.parts[1].children).filter(child => child.item).length;
           const listed = () => menu.help.some(key => key.key === "f" && key.desc === "Flip");
           const [bodyActions, bodySlots, bodyLegend, ctrl] = [shown(), slots(), legend(), menu.holds.Ctrl.length];
           const body = bodyActions === "" && bodyLegend === "?" && listed() && menu.dispatch("f") && flipped === 1 && menu.focused === menu.body && slots().endsWith("3");
@@ -1946,7 +1946,7 @@ ShellRoot {
         name: "a crowded bar keeps the clock whole and cuts its neighbour",
         start: () => crowded.width = crowdedSlot.wanted - 30,
         until: () => {
-          const statuses = Array.from(crowdedSlot.content.children).filter(child => child instanceof HeaderItem).map(item => Array.from(item.content).find(child => child instanceof MenuStatus));
+          const statuses = Array.from(crowdedSlot.content.children).filter(child => child instanceof BarItem).map(item => Array.from(item.content).find(child => child instanceof MenuStatus));
           return crowdedSlot.width < crowdedSlot.wanted && statuses.length === 2 && statuses[0].strong && !statuses[0].cut && statuses[1].cut;
         }
       },
@@ -2019,7 +2019,7 @@ ShellRoot {
         },
         until: () => {
           const keysAlone = menu.bar.legend.length > 0 && menu.bar.actions.length === 0 && ["left", "center", "right"].every(slot => menu.bar.slots[slot].length === 0);
-          const tall = header.implicitHeight >= Metrics.row;
+          const tall = bar.implicitHeight >= Metrics.row;
           if (keysAlone && tall) menu.hide();
           return keysAlone && tall;
         }

@@ -24,7 +24,7 @@ Scope {
   Component {
     id: statuses
 
-    HeaderSlot {
+    BarSlot {
       implicitWidth: Layout.preferredWidth
       menu: root.menu
       alignment: Qt.AlignRight
@@ -156,7 +156,7 @@ Scope {
     padding: Config.theme.padding / 4
     // At least a padded line, so a level's bar without the clock is as tall as the top level's and the body holds still.
     minimumHeight: Metrics.line + 2 * Metrics.itemPaddingY + Config.theme.padding / 2
-    content: MenuHeader {
+    content: MenuBar {
       menu: root.menu
       room: stack.room - 2 * Config.theme.padding
       onPicked: key => key === "Escape" && root.menu.focused.filtering ? root.menu.input.escaped() : root.menu.dispatch(key)

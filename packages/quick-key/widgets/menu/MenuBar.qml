@@ -7,7 +7,7 @@ import qs.ui
 
 // The bar of the island with the cursor: its actions and legend, then its level's slots like waybar's modules-left, -center and -right; as in waybar, nothing grows the menu.
 RowLayout {
-  id: header
+  id: bar
 
   required property MenuModel menu
   // The width it is given (the Stack's room past its padding): deciding from its laid-out width, which follows what it decides, loops.
@@ -29,7 +29,7 @@ RowLayout {
   Timer {
     id: settle
     interval: 100
-    onTriggered: if (header.overflows) console.warn("menu: the bar needs " + Math.ceil(header.needed) + " px, more than its " + Math.floor(header.width)
+    onTriggered: if (bar.overflows) console.warn("menu: the bar needs " + Math.ceil(bar.needed) + " px, more than its " + Math.floor(bar.width)
       + ": widen menu.width or the level's width, or list fewer items")
   }
 
@@ -44,7 +44,7 @@ RowLayout {
   // As their rows draw them, so an action keeps its icon, state and value on the bar; filtering, the filter's keys alone.
   RowLayout {
     id: actions
-    visible: header.menu.bar.actions.length > 0 || header.menu.bar.legend.length > 0
+    visible: bar.menu.bar.actions.length > 0 || bar.menu.bar.legend.length > 0
     // Shrinks, never grows: past their glyphs alone, its rows' text gives way, as the slots' does.
     Layout.fillWidth: true
     Layout.maximumWidth: implicitWidth
@@ -53,15 +53,15 @@ RowLayout {
     spacing: Config.theme.padding
 
     Repeater {
-      model: header.menu.bar.actions.length
+      model: bar.menu.bar.actions.length
 
       MenuRow {
         required property int index
-        item: header.menu.bar.actions[index]?.item ?? ({})
-        menu: header.menu
-        level: header.menu.bar.actions[index]?.model ?? header.menu.body
+        item: bar.menu.bar.actions[index]?.item ?? ({})
+        menu: bar.menu
+        level: bar.menu.bar.actions[index]?.model ?? bar.menu.body
         hugs: true
-        compact: header.compact
+        compact: bar.compact
         Layout.fillWidth: true
         Layout.maximumWidth: implicitWidth
         chars: MenuKeys.label(item.key ?? "", item.paired ?? false).length
@@ -70,9 +70,9 @@ RowLayout {
 
     KeyLegend {
       id: legend
-      visible: header.menu.bar.legend.length > 0
-      keys: header.menu.bar.legend
-      onPicked: key => header.picked(key)
+      visible: bar.menu.bar.legend.length > 0
+      keys: bar.menu.bar.legend
+      onPicked: key => bar.picked(key)
     }
   }
 
@@ -82,13 +82,13 @@ RowLayout {
     visible: false
 
     Repeater {
-      model: header.menu.bar.actions.length
+      model: bar.menu.bar.actions.length
 
       MenuRow {
         required property int index
-        item: header.menu.bar.actions[index]?.item ?? ({})
-        menu: header.menu
-        level: header.menu.bar.actions[index]?.model ?? header.menu.body
+        item: bar.menu.bar.actions[index]?.item ?? ({})
+        menu: bar.menu
+        level: bar.menu.bar.actions[index]?.model ?? bar.menu.body
         hugs: true
         chars: MenuKeys.label(item.key ?? "", item.paired ?? false).length
       }
@@ -101,34 +101,34 @@ RowLayout {
 
     KeyLegend {
       id: widestLegend
-      keys: header.menu.bar.widestLegend
+      keys: bar.menu.bar.widestLegend
     }
   }
 
-  HeaderSlot {
+  BarSlot {
     id: leftSlot
-    menu: header.menu
+    menu: bar.menu
     menuBar: true
-    centred: header.centred
-    sideMinimum: header.centred ? header.sideMinimum : contentMinimum
-    items: header.menu.bar.slots.left
+    centred: bar.centred
+    sideMinimum: bar.centred ? bar.sideMinimum : contentMinimum
+    items: bar.menu.bar.slots.left
   }
 
-  HeaderSlot {
+  BarSlot {
     id: centreSlot
-    menu: header.menu
+    menu: bar.menu
     menuBar: true
     alignment: Qt.AlignHCenter
-    items: header.menu.bar.slots.center
+    items: bar.menu.bar.slots.center
   }
 
-  HeaderSlot {
+  BarSlot {
     id: rightSlot
-    menu: header.menu
+    menu: bar.menu
     menuBar: true
-    centred: header.centred
-    sideMinimum: header.centred ? header.sideMinimum : contentMinimum
+    centred: bar.centred
+    sideMinimum: bar.centred ? bar.sideMinimum : contentMinimum
     alignment: Qt.AlignRight
-    items: header.menu.bar.slots.right
+    items: bar.menu.bar.slots.right
   }
 }
