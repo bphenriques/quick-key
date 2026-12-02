@@ -44,6 +44,7 @@ ShellRoot {
       },
       {
         name: "brightness is not ready on its maximum alone, before its level is read",
+        timeout: 5000,
         until: () => Brightness.present && Compositor.read && !Statuses.of("brightness").ready
       },
       {
@@ -66,6 +67,7 @@ ShellRoot {
       },
       {
         name: "with its daemon on the bus, power profiles are offered: the ones the machine has, the one in use lit",
+        timeout: 5000,
         until: () => Power.profilesPresent && Power.profiles.join() === "power-saver,balanced" && Power.profile === "balanced" && Actions.builtin.powerProfile.available()
           && Lists.items("powerProfiles").map(item => item.desc + (item.active ? "*" : "")).join() === "Power saver,Balanced*"
       },
@@ -89,6 +91,7 @@ ShellRoot {
       },
       {
         name: "a line the same as the last changes nothing",
+        timeout: 5000,
         until: () => suite.waited >= 1000 && Plugins.get("repeated")?.text === "same" && root.repeats === 1
       },
       {
@@ -254,6 +257,7 @@ ShellRoot {
       },
       {
         name: "once the file has it, it runs like the rest, and its after has run",
+        timeout: 5000,
         until: () => Plugins.get("tasks").turn === null && Plugins.get("tasks").items.some(item => item.label === "New") && Plugins.get("tasks").adding.length === 0 && Plugins.get("added")?.text === "added"
       },
       {

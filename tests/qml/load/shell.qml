@@ -29,6 +29,7 @@ ShellRoot {
     cases: [
       {
         name: "the shell's views are found",
+        timeout: 5000,
         until: () => root.files.length > 50
       },
       {

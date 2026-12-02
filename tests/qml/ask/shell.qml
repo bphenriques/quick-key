@@ -102,6 +102,8 @@ ShellRoot {
   }
 
   Suite {
+    // Each case steps an agent's turns behind guards.
+    wait: 5000
     cases: [
       {
         name: "without a terminal to open, C-o keeps the conversation and is not offered",

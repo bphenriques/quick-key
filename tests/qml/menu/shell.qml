@@ -928,6 +928,7 @@ ShellRoot {
       },
       {
         name: "an empty list's words sit where a row's label would, the body as tall as one row",
+        timeout: 5000,
         until: () => {
           const words = root.findIn(bodyView, child => child instanceof Label && child.text === "Nothing found");
           return words?.visible && words.height === Metrics.row && words.verticalAlignment === Text.AlignVCenter && bodyView.implicitHeight === Metrics.row;
@@ -1125,6 +1126,7 @@ ShellRoot {
       },
       {
         name: "every message of a visit carries the input's context, each shown as typed; expanding holds the visit, and stepping back returns to the level with the input focused",
+        timeout: 5000,
         until: () => {
           const agent = Plugins.get("agent");
           if (!agent || agent.busy) return false;
@@ -1175,6 +1177,7 @@ ShellRoot {
       },
       {
         name: "C-r in an input to a plugin that recalls lists its conversations on a level over it, filtering, and ? names it",
+        timeout: 5000,
         until: () => {
           menu.hide();
           menu.levels = [{ kind: "entry", entry: { submenu: [], input: { desc: "Ask", plugin: "agent" } } }];
@@ -1865,6 +1868,7 @@ ShellRoot {
       },
       {
         name: "a one-line prompt's island is as tall as the bar's, and three lines grow it by two",
+        timeout: 5000,
         until: () => {
           // Padded as Menu pads their islands: half the theme's padding for the input, a quarter for the bar; once the bar's item is laid out at the font the case before restored.
           if (!root.promptLine && iconItem.implicitHeight === Metrics.row && linePrompt.implicitHeight + Config.theme.padding === iconItem.implicitHeight + Config.theme.padding / 2) {
@@ -1876,6 +1880,7 @@ ShellRoot {
       },
       {
         name: "a bar's glyph is as wide as its ink, which meets the item's padding as a letter does, never its icon square",
+        timeout: 5000,
         until: () => glyphInk.tightBoundingRect.width > 0 && glyphInk.tightBoundingRect.width !== Config.theme.iconSize
           && Math.abs(iconItem.implicitWidth - glyphInk.tightBoundingRect.width - 2 * Metrics.itemPaddingX) < 0.5
       },

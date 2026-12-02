@@ -1,12 +1,14 @@
 import QtQuick
 import Quickshell
 
-// Runs `cases` in order and prints a TAP line for each: `start` once, then up to its `timeout` (five seconds) for `until` to hold, checked at once and every 50 ms after.
-// `until` runs on every check, so a case that waits starts what it waits on once, in `start` or behind a guard: a key or a submit that runs a command, or `menu.show()`, which re-reads every plugin.
+// Runs `cases` in order and prints a TAP line for each: `start` once, then `until` at once and every 50 ms after, up to its `timeout`.
+// That is five seconds after a `start`, else the suite's `wait`: `until` runs on every check, so a case waits on what it started once.
 Scope {
   id: root
 
   required property var cases
+  // How long a case without `start` waits: none, unless the suite's cases step what they wait on behind guards.
+  property int wait: 0
   // Milliseconds the current case has waited.
   property int waited: 0
   property int index: -1
@@ -25,7 +27,7 @@ Scope {
 
   function check() {
     const passed = cases[index].until();
-    if (!passed && waited < (cases[index].timeout ?? 5000)) {
+    if (!passed && waited < (cases[index].timeout ?? (cases[index].start ? 5000 : wait))) {
       poll.start();
       return;
     }
