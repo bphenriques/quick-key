@@ -73,7 +73,7 @@ From the review before a week of use (2026-11-26, beta.18; navigation, design an
 - `TAB` while filtering types a tab into the query (A4).
 - `0` from the body steps back to the body, not the pin, which menu.md implies (A5).
 - Holding Ctrl listed no bar keys under wtype in the preview (A6); unconfirmed on a real keyboard.
-- Which island has the cursor shows only in the input's placeholder and the bar (A8).
+- Which island has the cursor: outlined in primary while a pin shows (2026-12-02, option A; a key label on the pin was tried and rejected as it overlapped the island above).
 - Bluetooth says off twice, glyph and text (B4); English day names beside a localised date (B7).
 - README's pitch and a tour at its top (B6): after the week.
 - `desc`/`label` and `icon`/`glyph` name one thing twice (C4): renaming churns every config.
