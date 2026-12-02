@@ -32,7 +32,7 @@ Scope {
   readonly property var home: levels.filter(level => Config.kind(level.entry?.layout) === "list").pop() ?? null
   readonly property var homeLayout: layoutOf(home)
   // A pinned level shows on the level declaring it only, stepping aside on those opened from it.
-  readonly property var layout: level === home ? homeLayout : homeLayout.filter(name => ["input", "body", "bar"].includes(name))
+  readonly property var layout: level === home ? homeLayout : homeLayout.filter(name => Validation.islands.includes(name))
   // The keys of the entries the layout pins, on the level declaring it.
   readonly property var pinnedKeys: pinsOf(layout)
   // While the menu shows the declaring level's layout, which a pinned level never shrinks within; the input's visit is a level's within it (InputModel.settle).
@@ -148,7 +148,7 @@ Scope {
   }
 
   function pinsOf(layout) {
-    return layout.filter(name => !["input", "body", "bar"].includes(name));
+    return layout.filter(name => !Validation.islands.includes(name));
   }
 
   // An island's level by its name: the body's, or a pinned level's.
@@ -454,14 +454,12 @@ Scope {
     const path = (prefix, key) => MenuKeys.names(key).map(name => "`" + (prefix + " " + name).trim() + "`").join(" ");
     // A bar's entries, on Ctrl in the level they sit on: a list without a key on its digits, the rest on 0.
     const bar = (slots, prefix, depth) => {
-      for (const slot of ["left", "center", "right"]) {
-        for (const part of Array.from(slots?.[slot] ?? [])) {
-          if (typeof part === "string" || !part.key && !part.list) continue;
-          const shown = Math.min(part.limit ?? 9, 9);
-          const names = part.key ? MenuKeys.names(part.key) : [shown > 1 ? "1-" + shown : "1", "0"];
-          const keys = names.map(name => "`" + (prefix + " Ctrl+" + name).trim() + "`").join(" ");
-          lines.push("  ".repeat(depth) + "- " + keys + " " + (part.desc ?? part.status ?? ""));
-        }
+      for (const part of Validation.barParts(slots)) {
+        if (typeof part === "string" || !part.key && !part.list) continue;
+        const shown = Math.min(part.limit ?? 9, 9);
+        const names = part.key ? MenuKeys.names(part.key) : [shown > 1 ? "1-" + shown : "1", "0"];
+        const keys = names.map(name => "`" + (prefix + " Ctrl+" + name).trim() + "`").join(" ");
+        lines.push("  ".repeat(depth) + "- " + keys + " " + (part.desc ?? part.status ?? ""));
       }
     };
     const walk = (entries, prefix, depth) => {
