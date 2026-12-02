@@ -19,7 +19,20 @@ function abbreviated(names) {
   return new Set(cut).size === cut.length ? cut : plain;
 }
 
-// strftime as waybar takes it (%a %A %b %B, the short names as `names` says them, %d %m %y %Y %H %I %M %p %%, %-d unpadded), plus %o, the English ordinal.
+// The strftime codes format takes, after % (%-d unpadded), as the check names them.
+var taken = "aAbBdmyYHIMpo%";
+
+// The codes of a pattern format draws as written, once each.
+function untaken(pattern) {
+  const found = [];
+  pattern.replace(/%-?([a-zA-Z%])/g, (all, code) => {
+    if (!taken.includes(code) && !found.includes("%" + code)) found.push("%" + code);
+    return all;
+  });
+  return found;
+}
+
+// strftime's %a %A %b %B (the short names as `names` says them), %d %m %y %Y %H %I %M %p %%, %-d unpadded, plus %o, the English ordinal.
 function format(date, pattern, names) {
   const pad = (value, flag) => flag === "-" ? String(value) : String(value).padStart(2, "0");
   return pattern.replace(/%(-?)([a-zA-Z%])/g, (all, flag, code) => {

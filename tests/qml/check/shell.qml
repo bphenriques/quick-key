@@ -125,6 +125,8 @@ ShellRoot {
     ["a status by a name it does not have, in a bar and a pop-up", { popups: { show: ["volume"] }, menu: { bar: { left: ["volume"] } } },
       ["popups.show: 'volume' is neither a status (sink, source", "'volume' in the top level's bar is neither a status (sink, source"]],
     ["a bar entry without a desc, named by its status", { menu: { bar: { left: [{ status: "battery" }] } } }, "menu: 'battery' in the top level's bar needs a desc"],
+    ["a clock format with codes the clock does not take", { clock: { format: "%a %e %b %R:%S %%S" } }, "clock.format takes %e, %R, %S, which the clock does not"],
+    ["a clock format as Waybar writes it", { clock: { format: "{:%H:%M}" } }, "clock.format: '{:%H:%M}' is written as Waybar's: write %H:%M"],
     ["a bar key the body binds with Ctrl", { menu: { bar: { left: [{ key: "x", desc: "X", icon: "x", cmd: "true" }] }, entries: [{ key: "Ctrl+x", desc: "Y", icon: "x", cmd: "true" }] } }, "menu: the top level puts two things on Ctrl+x: 'Y' and 'X' on the bar"],
     ["two lists without a key in one bar, across its slots", { menu: { bar: { left: [{ desc: "Wi-Fi", list: "wifi" }], right: [{ desc: "Tray", list: "tray" }] } } },
       "menu: the top level's bar shows 'Wi-Fi' and 'Tray' as lists without a key, whose items would share its digits"],
@@ -244,6 +246,11 @@ ShellRoot {
         name: "a plugin's own settings, an ask legend included, have nothing wrong",
         timeout: 0,
         until: () => root.names({ plugins: { t: { type: "tasks", add: "true", sync: "true" }, a: { type: "ask", ask: "true", legend: ["Page_Up", "Page_Down"] } } }, [])
+      },
+      {
+        name: "a clock format of the codes the clock takes has nothing wrong",
+        timeout: 0,
+        until: () => root.names({ clock: { format: "%A, %-d%o %B %I:%M %p %y%Y%m%d%H %a %b 100%%" } }, [])
       },
       {
         name: "a command ending in an escaped semicolon has nothing wrong",

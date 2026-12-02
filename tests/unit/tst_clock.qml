@@ -59,6 +59,12 @@ TestCase {
     compare(Clock.ordinal(22) + Clock.ordinal(23) + Clock.ordinal(13), "ndrdth");
   }
 
+  // What format draws as written, once each, %% starting none; every code taken is one it says.
+  function test_untaken() {
+    compare(Clock.untaken("%a %q %%q %-S %S %e %-d %o %%"), ["%q", "%S", "%e"]);
+    compare(Clock.taken.split("").filter(code => Clock.format(now, "%" + code, names) === "%" + code), []);
+  }
+
   // Short names cut to three letters only where that still tells them apart, without a closing dot.
   function test_abbreviated() {
     compare(names.months[8], "Sep");

@@ -7,6 +7,7 @@ import qs
 import qs.builtins
 import qs.ui
 import "widgets/menu/keymap.js" as Keymap
+import "services/clock.js" as ClockLib
 
 // What is wrong with config.json: the shell logs it as it starts, and check.qml fails on it (docs/src/configuration.md).
 Singleton {
@@ -61,7 +62,7 @@ Singleton {
     // The top level's input is checked as an entry's would be.
     const input = json.menu?.input == null ? [] : inputProblems({ submenu: [], input: json.menu.input }, plugins).map(problem => "menu.input " + problem)
       .concat(noInput ? ["menu.input is set, but menu.layout shows no input"] : []);
-    return values.concat(pluginProblems(json.plugins ?? {}), glyphProblems(json.glyphs ?? {}), patternProblems(json.music?.titleMatch ?? ""),
+    return values.concat(pluginProblems(json.plugins ?? {}), glyphProblems(json.glyphs ?? {}), patternProblems(json.music?.titleMatch ?? ""), clockProblems(json.clock?.format ?? ""),
       // A pop-up draws a status or a plugin; anything else would sit armed on nothing.
       (json.popups?.show ?? []).filter(name => !(name in Statuses.builtin) && !plugins.includes(name)).map(name => "popups.show: '" + name + "' " + noStatus()),
       levelProblems("the top level", json.menu?.entries ?? [], bar, plugins, null, noInput, pinsOf(json.menu?.layout).map(pin => pin.level)), input,
@@ -218,6 +219,15 @@ Singleton {
     } catch (error) {
       return ["music.titleMatch: '" + titleMatch + "' is no regular expression: " + error.message];
     }
+  }
+
+  // A code the clock does not take would draw as written; %S would need a tick a second.
+  function clockProblems(format) {
+    const waybar = format.match(/^\{:(.*)\}$/);
+    if (waybar) return ["clock.format: '" + format + "' is written as Waybar's: write " + waybar[1]];
+    const untaken = ClockLib.untaken(format);
+    return untaken.length ? ["clock.format takes " + untaken.join(", ") + ", which the clock does not: it takes "
+      + ClockLib.taken.split("").map(code => "%" + code).join(" ") + ", and %-d for a day unpadded"] : [];
   }
 
   // A glyph by its name in Glyphs, of the same kind: a glyph, a list of them, or a map (audioDevices); objectName is what Glyphs inherits as a QObject.
