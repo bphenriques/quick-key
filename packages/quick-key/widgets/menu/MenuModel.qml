@@ -51,6 +51,8 @@ Scope {
   readonly property var cursorAt: cursorOnBar ? bar : focused
   // The pinned levels showing, which the menu draws.
   readonly property var pinnedLevels: Array.from(pinnedModels.instances).filter(model => pinnedKeys.includes(model.island))
+  // The level island whose outline marks the cursor, while a pinned level shows: none on the input, a filter or the bar, which mark it themselves.
+  readonly property var outlined: pinnedLevels.length > 0 && !cursorOnBar && !inputFocused && !focused.filtering ? focused : null
   // What the shown islands list, for a list that works while shown (Lists.scanning).
   readonly property var lists: [body].concat(pinnedLevels).map(model => model.level?.entry?.list ?? "")
   readonly property InputModel input: InputModel {

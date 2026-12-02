@@ -6,7 +6,6 @@ import qs
 Surface {
   id: root
 
-  property string tone: ""
   property real padding: Config.theme.spacing
   default property alias content: row.data
 
@@ -14,7 +13,6 @@ Surface {
   implicitHeight: row.implicitHeight + padding
   // A capsule, unless the theme squares its corners.
   radius: Math.min(height / 2, 2 * Config.theme.radius)
-  border.color: tone ? Tone.color(tone) : Config.colors.border
 
   RowLayout {
     id: row

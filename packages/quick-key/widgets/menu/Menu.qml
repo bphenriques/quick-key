@@ -117,6 +117,7 @@ Scope {
   Island {
     id: bodyIsland
     name: "body"
+    tone: root.menu.outlined === root.menu.body ? "primary" : ""
     cut: true
     minimumHeight: root.menu.body.minHeight + 2 * padding
     onClicked: root.menu.focusIsland("body")
@@ -140,6 +141,7 @@ Scope {
       name: modelData?.island ?? ""
       width: modelData?.width ?? -1
       holdKey: root.menu.visit
+      tone: root.menu.outlined === modelData ? "primary" : ""
       onClicked: root.menu.focusIsland(modelData.island)
       content: MenuBody {
         menu: root.menu

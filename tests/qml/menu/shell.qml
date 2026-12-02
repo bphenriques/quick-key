@@ -1781,6 +1781,26 @@ ShellRoot {
         }
       },
       {
+        name: "while a pin shows, the level island with the cursor is outlined: the body at rest, the pin after its key, none on the input or a level opened from it",
+        until: () => {
+          const pin = root.pinning(2);
+          const rest = menu.outlined === menu.body;
+          menu.dispatch("t");
+          const pinned = menu.outlined === pin;
+          menu.dispatch("Tab");
+          const typing = menu.inputFocused && menu.outlined === null;
+          menu.dispatch("Escape");
+          const opened = menu.dispatch("a") && menu.level?.entry?.desc === "Audio" && menu.outlined === null;
+          menu.stepBack();
+          const back = menu.outlined === pin;
+          root.unpinning();
+          menu.show();
+          const unpinned = menu.outlined === null;
+          menu.hide();
+          return rest && pinned && typing && opened && back && unpinned;
+        }
+      },
+      {
         name: "toggleEntry on a pinned entry gives its island the keys, and hides the menu once it has them",
         until: () => {
           const pin = root.pinning(2);

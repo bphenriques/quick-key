@@ -20,6 +20,8 @@ QtObject {
   property bool split: false
   // Cut to what the screen leaves past the other islands, when it must be.
   property bool cut: false
+  // Its outline's tone, for a state (the island with the cursor); unset, the theme's border.
+  property string tone: ""
 
   signal clicked
   signal secondaryClicked

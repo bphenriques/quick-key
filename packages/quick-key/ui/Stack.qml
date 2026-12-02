@@ -152,6 +152,7 @@ Scope {
         Surface {
           anchors.fill: parent
           visible: !island.modelData.split
+          tone: island.modelData.tone
         }
 
         // Split, a surface behind each part, by the island it sits on, so it follows the island too.
@@ -182,6 +183,7 @@ Scope {
             }
             width: modelData.width + 2 * island.side
             height: island.height
+            tone: island.modelData.tone
           }
         }
 
