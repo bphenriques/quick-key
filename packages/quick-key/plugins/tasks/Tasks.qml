@@ -119,7 +119,7 @@ Plugin {
     if (toggler.running || queue.length === 0) return;
     toggler.job = queue[0];
     queue = queue.slice(1);
-    toggler.command = commandLine(settings[toggler.job.verb],toggler.job.arg, ...("title" in toggler.job ? [toggler.job.title] : []));
+    toggler.command = commandLine(settings[toggler.job.verb], toggler.job.arg, ...("title" in toggler.job ? [toggler.job.title] : []));
     toggler.running = true;
   }
 
