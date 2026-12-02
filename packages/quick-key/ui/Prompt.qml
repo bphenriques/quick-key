@@ -95,9 +95,11 @@ RowLayout {
       }
     }
 
-    TapHandler {
+    // Over the text, which takes the press itself: focused, it gives the text the pointer again.
+    MouseArea {
+      anchors.fill: parent
       enabled: !root.focused
-      onTapped: root.tapped()
+      onClicked: root.tapped()
     }
   }
 
