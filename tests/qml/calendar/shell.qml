@@ -138,6 +138,16 @@ ShellRoot {
         }
       },
       {
+        name: "the legend names Return only with an event on or after the selected day for it to focus",
+        until: () => {
+          const returns = () => calendar.legend.some(key => key.key === "Return");
+          calendar.select(new Date(2026, 10, 27));
+          const after = returns();
+          calendar.select(new Date(2026, 10, 26));
+          return !after && returns();
+        }
+      },
+      {
         name: "an event's details take the place of the rows, which hold still, until they close",
         start: () => {
           events.selected = new Date(2026, 10, 12);

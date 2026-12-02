@@ -1,0 +1,6 @@
+{
+  "synced": { "from": "2026-01-01", "to": "2099-12-31" },
+  "events": [
+    { "title": "Far ahead", "start": "2099-01-01", "end": "2099-01-01", "allDay": true, "color": "#33b679" }
+  ]
+}

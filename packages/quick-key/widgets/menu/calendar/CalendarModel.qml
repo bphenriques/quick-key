@@ -17,8 +17,9 @@ QtObject {
 
   readonly property string title: Clock.monthHeading(selected)
   readonly property var keys: Views.builtin.calendar.keys
+  // RET only with an event on or after the selected day for it to focus.
   readonly property var legend: focused ? [{ key: ["Up", "Down"], what: Words.event }].concat(details ? [] : [{ key: "Return", what: Words.details }])
-    : keys.filter(entry => entry.what)
+    : keys.filter(entry => entry.what && (entry.key !== "Return" || Calendar.firstOn(Calendar.timeline, Clock.dayKey(selected)) >= 0))
   readonly property string error: Calendar.syncing ? "" : Calendar.error
 
   // Today, with no event in focus: how a calendar level opens.
