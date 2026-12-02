@@ -49,6 +49,11 @@ for file in $(grep -rlE 'Config\.(theme|colors)\.(primary|foreground|background|
   fail "$file: picks a theme colour itself"
 done
 
+# A surface stays built while closed, so an ease runs only while it shows.
+for file in $(grep -rlE "Behavior on" --include="*.qml" .); do
+  grep -A1 "Behavior on" "$file" | grep -qvE "Behavior on|enabled:|^--\$" && fail "$file: an ease with no enabled: gate (Behavior { enabled: visible })"
+done
+
 # Rule 11: emphasis is Label's strong.
 for file in $(grep -rlE 'font\.bold:' --include='*.qml' . | grep -v '^\./ui/Label\.qml$'); do
   fail "$file: sets bold itself; Label's strong does"
