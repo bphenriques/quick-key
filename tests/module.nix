@@ -126,7 +126,7 @@ assert lib.assertMsg (
 ) "a calendar file set by hand wins over calendar-sync's";
 assert lib.assertMsg
   (lib.hasSuffix " -f %t/quick-key-\${WAYLAND_DISPLAY}.sock" cfg.systemd.user.services.quick-key.Service.ExecStopPost)
-  "a stop removes the socket (services/trigger.js names it), so the next start finds none stale";
+  "a stop removes the socket (services/SocketTrigger.qml names it), so the next start finds none stale";
 assert lib.assertMsg (
   (evalHome { programs.quick-key.calendarSync.enable = true; })
   .systemd.user.services.quick-key-calendar-sync.Service.RestartMaxDelaySec == "30min"
