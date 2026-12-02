@@ -23,7 +23,7 @@ Rule 10: a change is done when it is seen working. The preview runs a tree in a 
 
 Rules:
 - Never run `qs ipc` or `quickshell ipc` against the live shell; the preview's `ipc` reaches only its own.
-- Never change output volume or brightness. To trigger the pop-up, nudge only the microphone (`wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 1%+`, then `1%-`) and check it is back at its value.
+- Never change volume or brightness. The preview has no PipeWire (its audio levels list nothing); trigger a pop-up with a fixture plugin's state or a made-up `brightness.file`.
 - A file a plugin reads (`file` sources) lives under the real `$XDG_RUNTIME_DIR`: use a name of your own, never one the live shell reads, and remove it after.
 - Strip colour codes before grepping a log (`sed 's/\x1b\[[0-9;]*m//g'`): they sit between `WARN` and its category.
 - The nested niri only draws while its window is visible: keep its workspace on screen.
