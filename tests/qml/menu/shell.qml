@@ -1796,6 +1796,23 @@ ShellRoot {
         }
       },
       {
+        name: "a pinned list past its limit shows the share its rows hold, for its thumb; within it, all",
+        until: () => {
+          const plugin = Plugins.get("keyed");
+          if (!plugin) return false;
+          const was = plugin.items;
+          const items = length => Array.from({ length }, (_, i) => ({ id: "i" + i }));
+          plugin.items = items(5);
+          root.pinning(2, [{ key: "k", desc: "Keyed", list: "keyed", limit: 3 }]);
+          const part = menu.modelOf("k")?.shownFraction;
+          plugin.items = items(3);
+          const whole = menu.modelOf("k")?.shownFraction;
+          plugin.items = was;
+          if (part !== 3 / 5 || whole !== 1) console.info("# " + [part, whole].join(" | "));
+          return part === 3 / 5 && whole === 1 && root.unpinning();
+        }
+      },
+      {
         name: "past a pin's limit 0 lists the rest in the body, the pin stepping aside, and Escape gives the keys back to the pin",
         until: () => {
           const pin = root.pinning(1);

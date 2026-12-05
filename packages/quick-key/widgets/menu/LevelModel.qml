@@ -65,6 +65,8 @@ Scope {
   readonly property int unhidden: levelList.filter(item => !item.hidden).length
   // Past a pinned list's limit, 0 lists the rest on a level of their own, as a bar's +N does.
   readonly property bool more: island !== "body" && unhidden > limit
+  // The share of its list its rows show at rest, which a thumb beside them draws when short of all.
+  readonly property real shownFraction: more && !filtering ? limit / unhidden : 1
   // Only keys the state changes; fixed ones are listed on `?`, and show here too as its entry's `legend` names them.
   readonly property var levelLegend: (viewModel ? viewModel.legend : Lists.builtin[level?.entry?.list]?.legend ?? [])
     .concat(more ? [{ key: "0", what: Words.rangeOf(0, limit, unhidden), clickable: true }]

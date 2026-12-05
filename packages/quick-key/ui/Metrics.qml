@@ -22,6 +22,8 @@ Singleton {
   // A meter's thickness, and its length in a row.
   readonly property int meterThickness: 6
   readonly property int meterLength: 48
+  // A scroll hint's thickness.
+  readonly property int thumbThickness: 3
   // The pop-up's level length and icon size, following the font: 160 and 28 at 11 points.
   readonly property int osdLength: Math.round(160 * Config.theme.fontSize / 11)
   readonly property int osdIconSize: Math.round(28 * Config.theme.fontSize / 11)

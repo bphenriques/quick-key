@@ -55,40 +55,52 @@ ColumnLayout {
     }
   }
 
-  // Filtering, as tall as its rows were, so nothing moves as the filter narrows.
-  ColumnLayout {
+  // Its rows; filtering, as tall as they were, so nothing moves as the filter narrows.
+  Item {
     Layout.fillWidth: true
-    Layout.preferredHeight: body.level.filtering ? body.level.filterSlots * Metrics.row : -1
+    implicitWidth: rowsColumn.implicitWidth
+    implicitHeight: body.level.filtering ? body.level.filterSlots * Metrics.row : rowsColumn.implicitHeight
     visible: !body.hinting && (body.level.rows.length > 0 || body.level.filtering || body.level.emptyText !== "")
-    spacing: 0
 
-    Label {
-      visible: body.level.emptyText !== ""
-      // Where a row's label would be, so an empty level is as tall as one of a row.
-      Layout.leftMargin: Metrics.itemPaddingX
-      Layout.preferredHeight: Metrics.row
-      verticalAlignment: Text.AlignVCenter
-      tone: "dim"
-      text: body.level.emptyText
+    // While they hold part of its list, centred in the island's right padding (the theme's, on a pinned island).
+    ScrollHint {
+      fraction: body.level.shownFraction
+      x: parent.width + Config.theme.padding / 2 - width / 2
     }
 
-    Repeater {
-      model: body.level.rows.length
+    ColumnLayout {
+      id: rowsColumn
+      anchors.fill: parent
+      spacing: 0
 
-      MenuRow {
-        required property int index
-        item: body.level.rows[index] ?? ({})
-        menu: body.menu
-        level: body.level
-        Layout.fillWidth: true
-        // As wide as the first column of actions too, so a list's labels start with theirs.
-        chars: Math.max(body.menu.keyChars(body.level.rows), body.level.bodyActions.length ? body.level.columnChars(0, actionsGrid.columns) : 1)
+      Label {
+        visible: body.level.emptyText !== ""
+        // Where a row's label would be, so an empty level is as tall as one of a row.
+        Layout.leftMargin: Metrics.itemPaddingX
+        Layout.preferredHeight: Metrics.row
+        verticalAlignment: Text.AlignVCenter
+        tone: "dim"
+        text: body.level.emptyText
       }
-    }
 
-    Item {
-      visible: body.level.filtering
-      Layout.fillHeight: true
+      Repeater {
+        model: body.level.rows.length
+
+        MenuRow {
+          required property int index
+          item: body.level.rows[index] ?? ({})
+          menu: body.menu
+          level: body.level
+          Layout.fillWidth: true
+          // As wide as the first column of actions too, so a list's labels start with theirs.
+          chars: Math.max(body.menu.keyChars(body.level.rows), body.level.bodyActions.length ? body.level.columnChars(0, actionsGrid.columns) : 1)
+        }
+      }
+
+      Item {
+        visible: body.level.filtering
+        Layout.fillHeight: true
+      }
     }
   }
 
