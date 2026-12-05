@@ -16,7 +16,7 @@ ColumnLayout {
   spacing: Config.theme.spacing / 2
 
   // A click opens the plugin's panel on the whole conversation.
-  // The island holds the tallest turn of the visit (Island.holdKey), so it grows and never shrinks within it.
+  // The island holds the tallest turn of the visit (Island.holdKey), so it grows and never shrinks within it but for a new conversation (InputModel.holdKey).
   ListItem {
     id: last
     // A turn it cannot hold opens the plugin's panel by itself, once, as its answer ends: while it streams in, its size is not known.

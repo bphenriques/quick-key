@@ -17,6 +17,7 @@ ShellRoot {
   property var typingLegend: []
   property int visitStep: 0
   property int newStep: 0
+  property string newHold: ""
   // The agent's visit as it changes: "watched", "unwatched", "ended".
   property var visitLog: []
   property int orderStep: 0
@@ -1156,7 +1157,7 @@ ShellRoot {
         }
       },
       {
-        name: "C-l in an input to an agent starts a new conversation, its legend offering it only while the input shows one",
+        name: "C-l in an input to an agent starts a new conversation, its legend offering it only while the input shows one, and its island stops holding the answer's height",
         timeout: 5000,
         until: () => {
           const agent = Plugins.get("agent");
@@ -1168,13 +1169,14 @@ ShellRoot {
             menu.show();
             menu.push({ kind: "entry", entry: { submenu: [], input: { desc: "Ask", plugin: "agent" } } });
             menu.focusOn("input");
-            root.newStep = !offered() && menu.input.submit("one", false) ? 1 : -1;
+            root.newHold = menu.input.holdKey ?? "";
+            root.newStep = !offered() && root.newHold !== "" && menu.input.submit("one", false) ? 1 : -1;
             return false;
           case 1:
             if (agent.turn?.question !== "one") return false;
-            const shown = offered() && root.inputPrompt().placeholder !== "Ask";
+            const shown = offered() && root.inputPrompt().placeholder !== "Ask" && menu.input.holdKey === root.newHold;
             const taken = menu.handleKey({ key: Qt.Key_L, modifiers: Qt.ControlModifier, text: "\x0c" });
-            root.newStep = shown && taken && agent.exchanges.length === 0 && agent.turn === null && root.inputPrompt().placeholder === "Ask" && !offered() ? 2 : -1;
+            root.newStep = shown && taken && agent.exchanges.length === 0 && agent.turn === null && root.inputPrompt().placeholder === "Ask" && !offered() && menu.input.holdKey !== root.newHold && menu.input.holdKey !== "" ? 2 : -1;
             return false;
           }
           menu.hide();

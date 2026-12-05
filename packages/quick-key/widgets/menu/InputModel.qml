@@ -33,6 +33,9 @@ QtObject {
   property var visiting: ({})
   // The open levels' keys the visits belong to, "" out of the menu's stack.
   property string lastVisit: ""
+  // What its island's height holds for (Island.holdKey): the visit, until a key of its plugin's ends the turn it shows.
+  property int conversation: 0
+  readonly property string holdKey: lastVisit && lastVisit + conversation
 
   // Called last by each of the menu's transitions, so it reads them settled; only the input on screen is displayed (Plugin.displayed).
   function settle() {
@@ -76,7 +79,9 @@ QtObject {
 
   function press(key) {
     const entry = keys.find(entry => entry.key === key);
-    return !!entry && entry.run() !== false;
+    if (!entry || entry.run() === false) return false;
+    if (!turn) conversation++;
+    return true;
   }
 
   // The plugin's own panel on the conversation, over the menu: stepping back from it shows this level again with its input focused, the visit going on.
