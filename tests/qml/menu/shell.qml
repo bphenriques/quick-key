@@ -16,6 +16,7 @@ ShellRoot {
   // The legend's keys while an input has the keys.
   property var typingLegend: []
   property int visitStep: 0
+  property int newStep: 0
   // The agent's visit as it changes: "watched", "unwatched", "ended".
   property var visitLog: []
   property int orderStep: 0
@@ -1152,6 +1153,32 @@ ShellRoot {
           }
           menu.hide();
           return root.visitStep === 3;
+        }
+      },
+      {
+        name: "C-l in an input to an agent starts a new conversation, its legend offering it only while the input shows one",
+        timeout: 5000,
+        until: () => {
+          const agent = Plugins.get("agent");
+          if (!agent || agent.busy) return false;
+          const offered = () => root.inputPrompt().keys.some(key => key.key === "Ctrl+l");
+          switch (root.newStep) {
+          case 0:
+            menu.hide();
+            menu.show();
+            menu.push({ kind: "entry", entry: { submenu: [], input: { desc: "Ask", plugin: "agent" } } });
+            menu.focusOn("input");
+            root.newStep = !offered() && menu.input.submit("one", false) ? 1 : -1;
+            return false;
+          case 1:
+            if (agent.turn?.question !== "one") return false;
+            const shown = offered() && root.inputPrompt().placeholder !== "Ask";
+            const taken = menu.handleKey({ key: Qt.Key_L, modifiers: Qt.ControlModifier, text: "\x0c" });
+            root.newStep = shown && taken && agent.exchanges.length === 0 && agent.turn === null && root.inputPrompt().placeholder === "Ask" && !offered() ? 2 : -1;
+            return false;
+          }
+          menu.hide();
+          return root.newStep === 2;
         }
       },
       {

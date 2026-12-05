@@ -34,13 +34,13 @@ Plugin {
     helpScrollDown: "Scroll down"
   })
   // Each key once, `what` and `shows` for the legend, which leaves out a `hidden` one; it runs only while it shows, `run` returning false to leave it to the prompt.
-  readonly property var keys: [
+  keys: [
     { key: "Ctrl+y", what: words.allow, shows: () => approval !== "", run: () => answerApproval(true) },
     { key: "Ctrl+n", what: words.deny, shows: () => approval !== "", run: () => answerApproval(false) },
     { key: "Ctrl+c", what: words.stop, shows: () => busy, run: () => stop() },
     // Shift with C-c, as terminals copy.
     { key: "Ctrl+C", what: Words.copy, shows: () => !busy && !!exchanges[exchanges.length - 1]?.reply, run: () => copy() },
-    { key: "Ctrl+l", what: words.newChat, shows: () => exchanges.length > 0, run: () => reset() },
+    { key: "Ctrl+l", what: words.newChat, shows: () => exchanges.length > 0, input: true, run: () => reset() },
     { key: "Ctrl+o", what: words.terminal, shows: () => canMove, run: () => moveToTerminal(), when: settings.open !== "" },
     { key: "Ctrl+r", what: Words.history, shows: () => recalls, run: () => recall() },
     // `?` with Ctrl, as the prompt has the keys throughout.
@@ -268,6 +268,7 @@ Plugin {
     exchanges = [];
     session = "";
     unread = false;
+    turn = null;
   }
 
   // Only between turns, so the terminal takes a settled conversation.

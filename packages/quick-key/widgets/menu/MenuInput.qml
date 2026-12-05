@@ -63,11 +63,12 @@ ColumnLayout {
     glyph: filter ? Glyphs.search : Glyphs.prompt
     detail: filter ? root.menu.focused.filter.count : ""
     placeholder: filter ? Words.filterPrompt : root.model.turn ? Words.next(root.model.turn.phase) : root.model.input?.desc ?? ""
-    // Focused, Escape while it clears, else its plugin's past conversations while it can list them.
+    // Focused, Escape while it clears, then its plugin's keys that act here, then its past conversations while it can list them and the text is empty.
     keys: filter || !root.menu.inputFocused ? []
-      : text !== "" ? [{ key: "Escape", what: Words.clear, clickable: true }]
-      : root.model.plugin?.recalls ? [{ key: "Ctrl+r", what: Words.history, clickable: true }] : []
-    onPicked: key => key === "Ctrl+r" ? root.model.recall() : stepBack()
+      : (text !== "" ? [{ key: "Escape", what: Words.clear, clickable: true }] : [])
+        .concat(root.model.keys.map(entry => ({ key: entry.key, what: entry.what, clickable: true })))
+        .concat(text === "" && root.model.plugin?.recalls ? [{ key: "Ctrl+r", what: Words.history, clickable: true }] : [])
+    onPicked: key => key === "Escape" ? stepBack() : key === "Ctrl+r" ? root.model.recall() : root.model.press(key)
     maxLines: 1
     onTapped: if (root.model.input) root.menu.focusOn("input")
     onBack: root.menu.stepBack()

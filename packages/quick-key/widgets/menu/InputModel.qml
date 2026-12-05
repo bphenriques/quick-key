@@ -1,5 +1,6 @@
 import QtQuick
 import qs.services
+import "keymap.js" as Keymap
 
 // A level's input and what it starts (docs/src/menu.md#input); the menu keeps which part has the keys.
 QtObject {
@@ -13,6 +14,8 @@ QtObject {
   readonly property var plugin: input && !input.cmd ? Plugins.get(input.plugin ?? menu.focused.level?.entry?.list ?? "") : null
   readonly property bool busy: plugin?.busy ?? false
   readonly property var turn: plugin?.turn ?? null
+  // Its plugin's keys marked `input` that act now, while a turn shows here, but those the bar holds (Plugin.keys).
+  readonly property var keys: !turn ? [] : Array.from(plugin.keys ?? []).filter(entry => entry.input && entry.shows() && !Keymap.barred(menu.bar.keyed).some(binding => binding.key === entry.key))
   // The text last sent, which a failed turn gives back to the input.
   property string lastSent: ""
 
@@ -69,6 +72,11 @@ QtObject {
 
   function recall() {
     return !!plugin?.recall();
+  }
+
+  function press(key) {
+    const entry = keys.find(entry => entry.key === key);
+    return !!entry && entry.run() !== false;
   }
 
   // The plugin's own panel on the conversation, over the menu: stepping back from it shows this level again with its input focused, the visit going on.

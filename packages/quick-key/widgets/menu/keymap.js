@@ -84,7 +84,7 @@ function filtering(at) {
   return out;
 }
 
-// Typing: every key is the input's but what leaves it and the bar's; Return and C-S-RET are the input's own, listed on `?`. `at`: { tab: an input to type in, recalls, bar, words }.
+// Typing: every key is the input's but what leaves it and the bar's; Return and C-S-RET are the input's own, listed on `?`. `at`: { tab: an input to type in, recalls, keys: its plugin's (InputModel.keys), bar, words }.
 function typing(at) {
   const words = at.words ?? {};
   const out = [];
@@ -95,6 +95,7 @@ function typing(at) {
     add("Ctrl+Shift+Return", "send", { desc: words.helpSendLeave });
   }
   if (at.tab && at.recalls) add("Ctrl+r", "recall", { desc: words.helpRecall });
+  for (const key of at.keys ?? []) add(key, "inputKey");
   out.push(...barred(at.bar));
   add("Escape", "back", { desc: words.helpEscape });
   return out;

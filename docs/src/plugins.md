@@ -108,6 +108,7 @@ What it gives:
 - `displayed` while watched and its input is the one on screen: false while the keys are on a pinned level, whose input shows instead, or a panel covers the menu. Ask notifies an answer that comes then, and marks it read once its input shows it.
 - `turn`, the conversation's turn as the menu draws it while watched, null before the first: `{ question, text, phase, kind, activity, table, steps }`. `phase` is a state line's: `working` (with `activity`), `done`, `blocked` (`kind` `permission`), `error` (the input getting the text back), or `idle` once stopped. `steps` are what you answered on the way (an approval).
 - `recall()` to show its past conversations filtered in the menu, for `C-r` in an input giving it text, while `recalls`: the picker opens over what asked for it.
+- `keys`: its own surfaces' keys, each `{ key, what, shows, run }`. An input giving it text offers one marked `input` in its legend and on its key while it shows a turn and `shows()` holds, unless the bar holds that key.
 - `expand()` to show the conversation in its own panel over the menu, when the answer over the input cannot fit it; stepping back shows the menu again where it was, the visit going on. It answers false without a panel.
 - `empty`: why its list is empty, shown in its place; by default its state's own `empty`.
 - `shortcut`, its compositor key.
