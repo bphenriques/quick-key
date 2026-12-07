@@ -133,7 +133,7 @@ What it gives:
 - `empty`: why its list is empty, shown in its place; by default its state's own `empty`.
 - `shortcut`, its compositor key.
 
-One with three or more states takes `choices`, `[{ id, desc, icon, active }]` as items are, and `choose(id)` in place of `run`. Its key opens them as a level, on digits in one column, the one in use marked; a digit runs `choose` and steps back, so `k s 2` picks the second every time. Its entry's label takes an ellipsis.
+One with three or more states takes `choices`, `[{ id, desc, icon, active }]` as items are, and `choose(id)` in place of `run`. Its key opens them as a level, on digits in one column, the one in use marked and the first arrow moving from it; a digit runs `choose` and steps back, so `k s 2` picks the second every time. Its entry's label takes an ellipsis.
 
 ```qml
 actions: ({

@@ -46,7 +46,8 @@ Scope {
     ids: root.cursorRows.map(root.idOf)
     columns: root.content ? 1 : root.columns
     free: [["Up", "Down"]].concat(root.content ? [] : [["Left", "Right"]]).filter(pair => root.cursorRows.length && !pair.some(key => root.menu.find(root.items, key))).reduce((all, pair) => all.concat(pair), [])
-    from: root.content ? root.cursorRows.find(row => row.active)?.id : undefined
+    // The one in use, where a row marks it: a list's item or an action's choice; a menu's lit rows are toggles, not one in use.
+    from: root.content || root.level?.kind === "actions" ? root.cursorRows.filter(row => row.active).map(root.idOf)[0] : undefined
   }
   readonly property var cursorItem: filtering ? filter.rows.find(row => row.current) ?? null : cursorRows.find(row => idOf(row) === cursor.current) ?? null
   readonly property int width: level?.width ?? Config.menu.width

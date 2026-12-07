@@ -253,6 +253,23 @@ ShellRoot {
         }
       },
       {
+        name: "in an action's choices, the first arrow moves from the one in use",
+        until: () => {
+          const entries = Config.menu.entries;
+          Kept.set("tasks.sort", "priority");
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }] }];
+          menu.press("k s");
+          const down = menu.dispatch("Down") && menu.body.cursorItem?.desc === "By title";
+          menu.hide();
+          menu.press("k s");
+          const up = menu.dispatch("Up") && menu.body.cursorItem?.desc === "By due date";
+          menu.hide();
+          Config.menu.entries = entries;
+          Kept.set("tasks.sort", "due");
+          return down && up;
+        }
+      },
+      {
         name: "picking an open task ticks it off, then syncs, and it stays to untick",
         start: () => Plugins.get("tasks").select("c"),
         until: () => Plugins.get("tasks").items.find(item => item.id === "c").done && !Plugins.get("tasks").items.find(item => item.id === "c").hidden && Plugins.get("tasks").items.find(item => item.id === "c").verb === "untick" && Plugins.get("synced")?.text === "synced"
