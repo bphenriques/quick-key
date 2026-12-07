@@ -2,7 +2,7 @@
 
 // How Clock says a moment, pure: each takes `now`, and a locale's `names` (below), so a unit test reads them without a shell (tests/unit).
 
-// A locale's words: its short day and month names, cut to three letters where that still tells them apart (en_GB's Sept), and its time's format; `short` is Locale.ShortFormat, which a library cannot name.
+// A locale's short day and month names, three letters if still distinct (en_GB's Sept), and time format; `short` is Locale.ShortFormat, beyond a library's reach.
 function names(locale, short) {
   return {
     locale,
@@ -69,7 +69,7 @@ function daysFrom(moment, now) {
   return Math.round((midnight(moment) - midnight(now)) / 86400000);
 }
 
-// A day as you would say it: yesterday, today or tomorrow, its weekday within the coming week, else its date (3 Nov), with its year when not this one; a past weekday would read as the next one.
+// A day as said: yesterday, today, tomorrow, a weekday within the coming week, else its date (3 Nov), its year if not this one; a past weekday reads as the next.
 function day(moment, now, names) {
   const days = daysFrom(moment, now);
   return nearDays[days] ?? (days > 0 && days < 7 ? names.weekdays[moment.getDay()] : format(moment, moment.getFullYear() === now.getFullYear() ? "%-d %b" : "%-d %b %Y", names));
@@ -86,7 +86,7 @@ function recent(moment, now, names) {
   return when(moment, daysFrom(moment, now) === 0, now, names);
 }
 
-// A day as a heading: Yesterday, Today or Tomorrow, else in full (Wednesday 26 November), with its year when not this one, in sentence case where the locale writes names lowercase (pt's terça-feira).
+// A day as a heading: Yesterday, Today, Tomorrow, else in full (Wednesday 26 November), its year if not this one, in sentence case where names are lowercase (pt).
 function heading(moment, now, names) {
   const text = nearDays[daysFrom(moment, now)] ?? format(moment, moment.getFullYear() === now.getFullYear() ? "%A %-d %B" : "%A %-d %B %Y", names);
   return text[0].toUpperCase() + text.slice(1);

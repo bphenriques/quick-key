@@ -5,14 +5,14 @@ import QtQuick.Layouts
 import qs
 import qs.ui
 
-// The bar of the island with the cursor: its actions and legend, then its level's slots like waybar's modules-left, -center and -right; as in waybar, nothing grows the menu.
+// The cursor island's bar: its actions and legend, then its level's slots like waybar's modules-left, -center and -right; as in waybar, nothing grows the menu.
 RowLayout {
   id: bar
 
   required property MenuModel menu
   // The width it is given (the Stack's room past its padding): deciding from its laid-out width, which follows what it decides, loops.
   required property real room
-  // Both sides as wide when there is a centre to keep centred and room for both at that width; crowded, each side keeps what it needs, so the shortage falls on the text that can give most.
+  // Sides as wide when a centre needs centring and both fit at that width; crowded, each side keeps what it needs, so the text that can give most gives.
   readonly property bool centred: centreSlot.visible && 2 * Math.max(leftSlot.wanted, rightSlot.wanted) + centreSlot.wanted + 2 * spacing <= room
   readonly property real sideMinimum: Math.max(leftSlot.contentMinimum, rightSlot.contentMinimum)
   // What the slots and the legend at its widest leave the actions: with less than every label needs, all show their glyphs alone, wherever the cursor is.
@@ -20,7 +20,7 @@ RowLayout {
   readonly property real actionsRoom: room - slotsWidth - (menu.bar.widestLegend.length > 0 ? widestLegend.implicitWidth + actions.spacing : 0)
   readonly property real labelledWidth: Array.from(labelled.children).reduce((sum, row) => sum + row.implicitWidth, Math.max(0, menu.bar.actions.length - 1) * actions.spacing)
   readonly property bool compact: labelledWidth > actionsRoom
-  // What the bar needs at least, every text shortened, a spacing between each two items: past its width it overflows, which only a wider menu or fewer items mends, so the log says so.
+  // Its least width, every text shortened: past it the bar overflows, which only a wider menu or fewer items mends, so the log says so.
   readonly property real needed: [leftSlot, centreSlot, rightSlot].reduce((sum, slot) => sum + (slot.visible ? slot.Layout.minimumWidth + spacing : 0), actions.visible ? 0 : -spacing)
   readonly property bool overflows: width > 0 && needed > width + 1
   onOverflowsChanged: if (overflows) settle.restart()

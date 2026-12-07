@@ -26,7 +26,7 @@ Rectangle {
   radius: Config.theme.itemRadius
   // Disabled rows dim whole, images included.
   opacity: enabled || !dimsWhenDisabled ? 1 : Config.theme.disabledOpacity
-  // Highlighted under the pointer while it takes a click (a disabled item still gets hover, for its tip) or while current, more so while pressed, so a click is felt; at once, as easing trails a moving pointer.
+  // Lit on hover only while it takes a click (a disabled item still hovers, for its tip), more when pressed so a click is felt; no easing, which trails a pointer.
   color: mouse.pressed ? Tone.wash("primary", 2) : current || hovered && enabled ? Tone.wash("primary") : "transparent"
 
   RowLayout {

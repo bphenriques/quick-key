@@ -79,7 +79,7 @@ Scope {
     return false;
   }
 
-  // Keys of its own surfaces, each { key, what, shows, run }; one with `input` is also offered by an input giving it text, while it shows a turn and the bar leaves the key free.
+  // Keys of its surfaces, each { key, what, shows, run }; with `input`, also offered by an input giving it text, while it shows a turn and the bar leaves it free.
   property var keys: []
 
   property bool recalls: false

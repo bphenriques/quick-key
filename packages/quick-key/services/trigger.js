@@ -1,6 +1,7 @@
 .pragma library
 
-// What a line `<target> <call> [argument]` answers, given each target's calls by name: the call's result as text, "" for none, else `error: <message>`. The argument is the rest of the line, so a key path keeps its spaces.
+// What a line `<target> <call> [argument]` answers: the call's result as text, "" for none, else `error: <message>`.
+// The argument is the rest of the line, so a key path keeps its spaces.
 function answer(line, targets) {
   const [, target, call, argument = ""] = /^\s*(\S+)\s+(\S+)(?:\s+(.*?))?\s*$/.exec(line) ?? [];
   const own = (table, name) => Object.prototype.hasOwnProperty.call(table, name);

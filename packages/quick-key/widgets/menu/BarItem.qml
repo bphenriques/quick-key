@@ -5,7 +5,8 @@ import qs.services
 import qs.ui
 import qs.builtins
 
-// A bar item: an entry as its status or its icon (given both, the icon, the status lending its tone, spinner, tip and its value while it warns), a listed item (a tray app) as its image, or a status or plugin by name.
+// A bar item: an entry as its status or icon (given both, the icon, the status lending tone, spinner, tip and its value while it warns), a listed item's image,
+// or a status or plugin by name.
 ListItem {
   id: root
 
@@ -58,7 +59,7 @@ ListItem {
     text: root.item.desc ?? ""
   }
 
-  // An icon alone is named on hover, a status showing only its glyph too (a plugin by its title), a value cut to fit whole; the row would lay it out, so it sits on the item itself.
+  // Hover names an icon alone or a status showing only its glyph (a plugin by its title), and shows a cut value whole; on the item, as the row would lay it out.
   Tip {
     parent: root
     hovered: root.hovered

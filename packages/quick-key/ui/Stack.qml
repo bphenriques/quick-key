@@ -7,7 +7,7 @@ import qs
 import qs.services
 import "places.js" as Places
 
-// A surface the keyboard opens (the menu, a plugin panel): its islands, listed top to bottom, stacked up from the screen's edge and centred; a click elsewhere dismisses it.
+// A surface the keyboard opens (the menu, a plugin panel): its islands, top to bottom, stacked up from the screen's edge; a click elsewhere dismisses it.
 Scope {
   id: root
 
@@ -41,7 +41,8 @@ Scope {
     id: nothing
   }
 
-  // A window per screen, kept, so opening only resizes and raises one: closed, a pixel taking no input, on the overlay layer still, since a window covering it holds back the frame an open waits on; open, the whole screen, where a click beside the islands dismisses it.
+  // A window per screen, kept, so an open only resizes and raises one. Closed, a pixel taking no input, still on the overlay layer,
+  // since a window covering it would hold back the frame an open waits on.
   Variants {
     id: windows
     model: Quickshell.screens
@@ -82,7 +83,7 @@ Scope {
     }
   }
 
-  // The islands, in the window of the screen holding them, moved with them when another does, and in none while closed, so a change in them draws no frame; keys the focused island leaves reach the owner.
+  // The islands, in their screen's window, moved when another screen holds them, and in none while closed, so a change draws no frame; keys left reach the owner.
   FocusScope {
     id: frame
     parent: root.shown ? root.home?.contentItem ?? null : null
@@ -93,7 +94,7 @@ Scope {
     Keys.onPressed: event => root.keyPressed(event)
     Keys.onReleased: event => root.keyReleased(event)
 
-    // Read again once every island is made: a binding that read one before it was made does not know it came. In the islands' order, by name, however far the Repeater has moved them.
+    // Bumped once every island is made: a binding that read one before then does not know it came. By name in the islands' order, wherever the Repeater moved them.
     property int made: 0
     readonly property var surfaces: {
       void made;

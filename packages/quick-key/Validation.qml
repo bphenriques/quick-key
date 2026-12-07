@@ -47,7 +47,7 @@ Singleton {
   // Esc steps back, ? lists the keys no row shows, Tab moves to the input and Shift+Tab back.
   readonly property var reservedKeys: ["Escape", "?", "Tab", "Backtab"]
 
-  // Renamed keys, saying what to write instead, beside what else is wrong without them; the checks after the kinds read each setting as its kind, so they read a value of another kind as unset.
+  // Renamed keys say what to write instead, beside every other problem; the checks after the kinds read a value of another kind as unset.
   function check(json) {
     const moved = renames(json, Config.renamed);
     if (moved.length) json = without(json, Object.keys(Config.renamed));
@@ -91,7 +91,7 @@ Singleton {
     return Config.kind(layout) === "list" ? Array.from(layout).filter(island => Config.kind(island) === "map") : [];
   }
 
-  // A layout draws its levels in its one body and pins each entry with a level of the level declaring it at most once; `said` names it, `whose` its own, `where` what it pins.
+  // A layout draws its levels in one body and pins each entry with a level of its level at most once; `said` names it, `whose` its own, `where` what it pins.
   function layoutProblems(said, whose, layout, given, bar, where) {
     layout = Array.from(layout);
     const count = name => layout.filter(island => island === name).length;
@@ -117,7 +117,7 @@ Singleton {
     return found;
   }
 
-  // What a number takes beyond being one: 0 or more, an opacity at most 1, and these their own [least, most]: sizes past which no screen lays the shell out, so a typo fails here rather than on screen.
+  // A number is 0 or more, an opacity at most 1, these within [least, most]: past them no screen lays the shell out, so a typo fails here, not on screen.
   readonly property var ranges: ({
       "theme.fontSize": [6, 32],
       "theme.lineHeight": [0.1, 4],
@@ -318,7 +318,8 @@ Singleton {
     return found;
   }
 
-  // A level's shape, its keys in its body and its bar, then each entry and the level under it; `noInput`, what layout hides its input, else ""; `pinned`, the keys of its entries the layout pins; `view`, what it shows.
+  // A level's shape, its keys in its body and its bar, then each entry and the level under it.
+  // `noInput`: what layout hides its input, else ""; `pinned`: the keys of its entries the layout pins; `view`: what it shows.
   function levelProblems(path, given, bar, plugins, list, noInput, pinned = [], view = "") {
     if (Config.kind(given) !== "list") return ["menu: " + path + " takes a list of entries"];
     const entries = Array.from(given).filter(entry => Config.kind(entry) === "map");
@@ -404,14 +405,16 @@ Singleton {
     return found;
   }
 
-  // A `legend` naming what is no key as `?` names one (Ctrl+Up, Page_Down, Ctrl+ for a hold), else "": what a level lists there follows its state, so no more is known here.
+  // A `legend` naming no key as `?` names one (Ctrl+Up, Page_Down, Ctrl+ for a hold), else ""; what a level lists there follows its state, unknown here.
   function legendProblem(names) {
     const key = new RegExp("^(?=.)((Ctrl|Alt|Shift|Super)\\+)*(" + Object.keys(MenuKeys.named).join("|") + "|\\S)?$");
     const wrong = Array.from(names).filter(name => typeof name !== "string" || !key.test(name));
     return wrong.length ? "legend names no key as ? names them (Ctrl+Up, Page_Down): " + wrong.join(", ") : "";
   }
 
-  // Each field an entry takes, its comment what it does (the docs' reference), and what it asks: `kind`, the kinds of value it takes; `level`, a level's (submenu, list or view); `needs`, one of these set; `bar`, only in a bar (`pinned`: or pinned); `names`, a table it names one of, else a plugin; `excludes`, fields it cannot sit beside; `range`, `whole` and `choices`, as a setting's rule; `invalid`, what else is wrong with its value, else "".
+  // Each field an entry takes, its comment the docs' reference, and what it asks: `kind`, the kinds it takes; `level`, a level's (submenu, list or view);
+  // `needs`, one of these set; `bar`, only in a bar (`pinned`: or pinned); `names`, a table it names one of, else a plugin; `excludes`, fields it cannot sit beside;
+  // `range`, `whole` and `choices`, as a setting's rule; `invalid`, what else is wrong with its value, else "".
   readonly property var fields: Object.assign(Object.create(null), {
       // Its key, or a pair of keys sharing a row (["Down", "Up"]); a bar entry needs none.
       key: { kind: ["string", "list"] },
@@ -514,7 +517,7 @@ Singleton {
     // Its island draws its level alone: no row for a status, no bar.
     if (pinned) found.push(...["bar", "layout", "status", "format"].filter(field => entry[field] != null).map(field => "is pinned, so its " + field + " shows nowhere"));
     else if (level && Config.kind(entry.layout) === "list") found.push(...layoutProblems("sets a layout that", "sets a layout whose", entry.layout, rows, Config.kind(entry.bar) === "map" ? entry.bar : {}, "entry of its level"));
-    // A pinned level fits its rows, a list's being its limit; a bar shows a list without a key, opening no level (its +N picker is an entry of its own), and with one opens its level, which lists every item.
+    // A pinned level fits its rows, a list's its limit; a bar shows a keyless list, opening no level (its +N picker is its own entry), and with a key opens its level.
     if (entry.height != null && pinned) found.push("sets height, but is pinned, so fits its rows");
     const unseen = inBar && entry.list != null && !keys.length ? ["submenu", "input", "width", "height", "columns", "legend", "layout", "bar"].filter(field => entry[field] != null) : [];
     if (unseen.length) found.push("sets " + unseen.join(", ") + ", but its list shows in the bar, opening no level");

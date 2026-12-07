@@ -15,7 +15,7 @@ Singleton {
   // A picker's filter, empty and when it leaves nothing.
   readonly property string filterPrompt: "Filter" + ellipsis
 
-  // What Return does after a turn in `phase`, for the prompt under it: nothing while it works, where the answer says so and typing ahead is free; after a failure, the input's own label (`own`); an approval's keys are the bar's.
+  // What Return does after a turn in `phase`: nothing while it works (typing ahead is free); after a failure, `own`; an approval's keys are the bar's.
   function next(phase, own) {
     return phase === "working" ? "" : phase === "error" ? own : replyPrompt;
   }

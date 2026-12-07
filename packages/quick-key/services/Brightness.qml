@@ -19,7 +19,7 @@ Singleton {
   readonly property bool lit: present && Compositor.enabled.includes(panel)
   readonly property int percentage: present ? Math.round(internal.current * 100 / internal.maximum) : 0
 
-  // A step down or up, by `percent` else Config.brightness.step, from the level last asked for while a write is under way; at least 1, so a panel with few levels still moves, and never below 1, which would turn the backlight off.
+  // From the level last asked for while a write is under way; by at least 1, so a panel with few levels moves, and never below 1, which turns the backlight off.
   function adjust(up, percent = Config.brightness.step) {
     const by = Math.max(1, Math.round(percent * internal.maximum / 100));
     const from = internal.wanted >= 0 ? internal.wanted : internal.current;

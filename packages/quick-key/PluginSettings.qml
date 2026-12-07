@@ -2,11 +2,11 @@ import QtQuick
 
 // What every plugin takes in config.json's `plugins.<name>`, beside its `type`; each plugin's Settings.qml adds its own.
 QtObject {
-  // Its one source of state, at most one set: a command printing a line per change, one run as the menu opens, or a file read on every change, relative to $XDG_RUNTIME_DIR (docs/src/plugins.md#sources).
+  // Its source, at most one set: a command printing a line per change, one run as the menu opens, or a file in $XDG_RUNTIME_DIR (docs/src/plugins.md#sources).
   property string watch
   property string read
   property string file
-  // The look of each value the source gives, by value: any state line field (icon, text, detail, active, tone, phase, a plugin's own such as stage), the line's own winning; a value without one shows as text.
+  // Each source value's look, by value: any state line field (icon, text, detail, active, tone, phase, a plugin's own), the line's own winning; else shown as text.
   property var show: ({})
   // Its items when they never change, each { id, desc, icon, detail }; the source's `value` names the one in use.
   property var items: []
@@ -19,7 +19,8 @@ QtObject {
   // What a click on it in a bar, or `<name> activate` over IPC, runs.
   property string activate
 
-  // What else is wrong with these settings, each named after plugins.<name> by Validation; bounds are data, a readonly `ranges` ({ name: [least, most] }) and `choices` ({ name: [values] }) of its own, which Validation checks and the reference lists.
+  // What else is wrong with these settings, Validation prefixing plugins.<name>; bounds go in a readonly `ranges` ({ name: [least, most] })
+  // and `choices` ({ name: [values] }) instead, which Validation checks and the reference lists.
   function problems() {
     return [];
   }

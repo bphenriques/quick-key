@@ -19,7 +19,7 @@ Scope {
   }
   // Each time it shows, on top of the stack: its surface stays built, so a view resets what it keeps for itself (a scroll, a caret) here.
   signal opened
-  // Levels past the top one: an entry ("entry"), an app menu ("menu") or an item menu ("actions"), each keeping the island, input and bar stop it was opened from for Escape to restore.
+  // Levels past the top: an entry ("entry"), app menu ("menu") or item menu ("actions"), each keeping the island, input and bar stop it opened from, for Escape.
   property var levels: []
   // How deep a shortcut or key path opened it: Escape closes there.
   property int base: 0
@@ -162,7 +162,7 @@ Scope {
     return name === "body" ? body : pinnedLevels.find(model => model.island === name) ?? null;
   }
 
-  // A pinned level, kept by its key while the level declaring it is open, so it comes back as it was; a reload, or another layout pinning that key, gives it its entry anew.
+  // A pinned level, kept by key while its declaring level is open, so it comes back as it was; a reload, or another layout pinning that key, makes it anew.
   Variants {
     id: pinnedModels
     model: root.pinsOf(root.homeLayout)
@@ -231,7 +231,7 @@ Scope {
     input.settle();
   }
 
-  // ↑↓ past the cursor's first or last row cross onto the nearest row of the island above or below, or the bar's nearest stop, where it leaves that arrow free too: never into an input or a view, which leave none.
+  // ↑↓ past the first or last row cross to the nearest row of the island beyond, or the bar's nearest stop if it leaves that arrow free; never an input or view.
   function cross(name) {
     const places = layout.map(island => island === bar.island ? bar : modelOf(island)).filter(place => place);
     const next = places[places.indexOf(cursorAt) + (name === "Down" ? 1 : -1)];

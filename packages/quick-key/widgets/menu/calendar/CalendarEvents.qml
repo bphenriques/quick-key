@@ -35,7 +35,7 @@ ListView {
   boundsBehavior: Flickable.StopAtBounds
   // Still while the details hold its place.
   interactive: !details
-  // No row is current: a ListView eases a highlight onto its current row as the rows move, drawing for seconds after each open, and makes the first current again as its count changes.
+  // No row is current: a ListView eases a highlight onto it as rows move, drawing for seconds after each open, and makes the first current on a count change.
   onCountChanged: currentIndex = -1
 
   // The focused event's row while it shows whole.

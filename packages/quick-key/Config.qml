@@ -14,7 +14,7 @@ Singleton {
   readonly property string configDir: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/quick-key"
   readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quick-key"
 
-  // A colour set in theme wins over theme.name's file (the user's, then the shipped preset), which wins over `fallback`; written as CSS writes it, read in Qt's order.
+  // A colour in theme wins over theme.name's file (the user's, then the preset), then `fallback`; written as CSS writes it, read in Qt's order.
   function colorOf(name, fallback) {
     return Colours.qt(adapter.theme[name] || userTheme.palette[name] || shippedTheme.palette[name] || fallback);
   }
@@ -56,7 +56,7 @@ Singleton {
     return Array.isArray(value) || typeof value.length === "number" ? "list" : "map";
   }
 
-  // Whether a key is one of a settings object's settings: not a helper it reads (readonly, a function) nor QtObject's own; written back to test, as QML says no other way.
+  // Whether a key is a settings object's setting, not a helper (readonly, a function) nor QtObject's own; tested by writing it back, as QML offers no other way.
   function settable(object, key) {
     if (!(key in object) || key === "objectName" || typeof object[key] === "function") return false;
     try {
@@ -81,7 +81,8 @@ Singleton {
     return kind(declared) === "map" && kind(value) === "map" ? Object.assign({}, declared, value) : value;
   }
 
-  // A plugin's part of config.json over the settings it declares (`declared`, made with their defaults): the values it can take, a map over its default map; the keys it does not declare; and what is of another kind, as `undeclared` words it, a map's own keys too. The loader and the check both read it this way.
+  // A plugin's part of config.json over its `declared` settings (made with their defaults), read alike by the loader and the check: the `values` it can take,
+  // a map over its default map; the keys it does not declare (`unknown`); and those of another kind as `undeclared` words them (`mistyped`), a map's keys too.
   function pluginSettings(declared, spec) {
     const [values, unknown, mistyped] = [{}, [], []];
     const kinds = kindsOf(declared);
@@ -187,7 +188,8 @@ Singleton {
   // Why the last save is not running, which the top level shows; a reload starts it empty.
   property string broken: ""
 
-  // A save, read first: unchanged, nothing reloads; not JSON (a typo, a write caught halfway), the running config stays and says why; else a reload, so removed settings fall back to their defaults. Not where a service restarts on a change (QUICK_KEY_WATCH_CONFIG=0, as the module sets).
+  // On a save: unchanged, nothing reloads; not JSON (a typo, a half-done write), the running config stays and says why; else a reload, so removed settings reset.
+  // Off where a service restarts on a change (QUICK_KEY_WATCH_CONFIG=0, as the module sets).
   FileView {
     path: root.configDir + "/config.json"
     watchChanges: Quickshell.env("QUICK_KEY_WATCH_CONFIG") !== "0"
@@ -264,7 +266,7 @@ Singleton {
         property int itemRadius: 6
         // An icon's size, in pixels; unset, it follows the font, 24 at 11 points.
         property int iconSize: Math.round(24 * fontSize / 11)
-        // Apps' own icons (the tray's): "colour" as drawn, "grey" like the glyphs beside them, or "tint", a symbolic icon in the text's colour so a white one reads on a light theme, any other in greys.
+        // Apps' icons (the tray's): "colour" as drawn, "grey" like the glyphs beside, or "tint", symbolic ones in the text's colour (white reads on light), else grey.
         property string appIcons: "colour"
         // The menu, pop-ups and cards keep clear of space another bar reserves, instead of covering it.
         property bool besideBars: false
@@ -304,7 +306,7 @@ Singleton {
       }
 
       property JsonObject clock: JsonObject {
-        // The clock status's format: strftime's %a %A %b %B %d %m %y %Y %H %I %M %p %% (%-d unpadded), plus %o for the English ordinal, to the minute; unset, the weekday, day and month (Tuesday 24 November) and the locale's time.
+        // The clock's strftime format: %a %A %b %B %d %m %y %Y %H %I %M %p %% (%-d unpadded) and %o (English ordinal); unset, "Tuesday 24 November" and the locale's time.
         property string format
         // The locale every date and time is said in (en_GB): its names, and 24 or 12 hours; unset, the system's (LC_TIME).
         property string locale

@@ -16,7 +16,7 @@ QtObject {
   // The cursor island's bar, as the input is its input: its actions and legend, then its level's slots, a pinned level having none.
   readonly property var slots: slotsAt(menu.focused)
   readonly property var items: itemsOf(slots)
-  // Its left: the cursor island's actions and legend, then what Return runs there, so the other islands' keys act unlisted (`?` lists them); filtering, the filter's keys alone.
+  // Its left: the cursor island's actions, legend and Return's action, so other islands' keys act unlisted (`?` lists them); filtering, the filter's keys alone.
   readonly property var actions: menu.focused.barActions.map(item => ({ item: isCurrent(actionId(item)) ? Object.assign({ current: true }, item) : menu.yields(item) ? Object.assign({ yielded: true }, item) : item, model: menu.focused }))
   readonly property var legend: legendOf(menu.focused)
   // That legend with the cursor's at its widest, which the actions' room keeps whether it shows or not, so moving the cursor never folds their labels.
@@ -26,7 +26,7 @@ QtObject {
 
   // Its name in the layout, where the cursor crosses onto it (MenuModel.cross).
   readonly property string island: "bar"
-  // Where its cursor stops, left to right: its actions but a pair, which a click never runs, then each item it draws that a click runs, a disabled one too; what only shows is passed.
+  // Its cursor's stops, left to right: its actions but a pair, which a click never runs, then each item a click runs, a disabled one too; one only shown is passed.
   readonly property var stops: !menu.layout.includes("bar") ? [] : menu.focused.barActions.filter(item => !item.paired).map(item => ({ id: actionId(item), item }))
     .concat(items.filter(item => menu.runs(item) && Statuses.shown(item)).map(item => ({ id: String(item.uid), item })))
   readonly property Cursor cursor: Cursor {

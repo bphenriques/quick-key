@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 import "trigger.js" as Trigger
 
-// The calls a compositor binding makes, over a socket of the shell's own (docs/src/getting-started.md): a line each, `<target> <call> [argument]`, answered as the call returns, without the start-up `qs ipc` costs.
+// A compositor binding's calls over a socket of the shell's own (docs/src/getting-started.md), a line each, without the start-up `qs ipc` costs.
 Scope {
   id: root
 

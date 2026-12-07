@@ -1,7 +1,7 @@
 import QtQuick
 import qs.ui
 
-// A level's list filtered in place (`/`): the items whose label holds every word typed, nine rows on digits that follow them, and a cursor that stays on its item as the list changes.
+// A level's list filtered in place (`/`) to labels holding every word typed, digits on the first nine, and a cursor that stays on its item as the list changes.
 QtObject {
   id: root
 

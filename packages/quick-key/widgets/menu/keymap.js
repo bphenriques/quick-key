@@ -1,9 +1,9 @@
 .pragma library
 
 // The menu's one key map, pure: a binding per key on screen, which a key reaches from anywhere, `?` lists and the check refuses twice.
-// A binding: { key, island, what: its handler, desc: on `?`, label: its holder, for the check, item: the row it runs, name: a bar or fine key's own, cursor: no key path's }.
+// A binding: { key, island, what: its handler, desc: on `?`, label: its holder, item: its row, name: a bar or fine key's own, cursor: no key path's }.
 // An island (the bar too, while the cursor may stand on it): { name, items, pins: [{ key, desc }], view: [{ key, desc, label }], more: `0`, filters: `/`,
-// focused: has the cursor, barShows: its actions are on the bar (else while focused), free: the arrows it takes, takes: those it takes before any row (the bar's ←→), content, cursorItem: the row Return runs }.
+// focused, barShows: its actions on the bar unfocused, free: the arrows it takes, takes: those before any row (the bar's ←→), content, cursorItem: Return's row }.
 
 // Keys of the island with the cursor alone: a view's too.
 const cursorKeys = ["Up", "Down", "Left", "Right", "Return", "Alt+Return"];
@@ -16,7 +16,8 @@ function hasMenu(item) {
   return item?.actions?.length > 0 || !!item?.app?.hasMenu;
 }
 
-// At rest: `?`, each view's keys, the holds `?` lists, every island's rows and pins, the bar's with Ctrl, the cursor, item menus, `0`, `/`, Tab, Escape. Where two may meet, the first wins: the arrows an island with the cursor takes, a view, rows, then the bar and the cursor.
+// At rest: `?`, view keys, the holds `?` lists, every island's rows and pins, the bar's with Ctrl, the cursor, item menus, `0`, `/`, Tab, Escape.
+// Where two meet, the first wins: the arrows the cursor's island takes, a view, rows, then the bar and the cursor.
 // `at`: { islands, bar: its items, holds: { Ctrl, Super } while each lists something, tab: an input to go to, words: Words }.
 function rest(at) {
   const out = [];
@@ -94,7 +95,8 @@ function filtering(at) {
   return out;
 }
 
-// Typing: every key is the input's but what leaves it and the bar's; Return and C-S-RET are the input's own, listed on `?`. `at`: { tab: an input to type in, recalls, keys: its plugin's (InputModel.keys), bar, clears: text for Escape to clear, words }.
+// Typing: every key is the input's but what leaves it and the bar's; Return and C-S-RET are its own, listed on `?`.
+// `at`: { tab: an input to type in, recalls, keys: its plugin's (InputModel.keys), bar, clears: text for Escape to clear, words }.
 function typing(at) {
   const words = at.words ?? {};
   const out = [];
@@ -141,8 +143,8 @@ function overlaps(bindings) {
   return Array.from(by).filter(([, held]) => held.length > 1).map(([key, held]) => ({ key, held }));
 }
 
-// The keys a level of the config puts on screen at once, for the check: its rows, their fine steps and its view's keys, each pinned entry's rows, list digits and view keys, the bar's with Ctrl.
-// `level`: { entries, pinned: the keys its layout pins, bar: its bar's entries, view, list }; `views`: each view by name, its `keys` (Views.builtin); `actions`: the built-in actions by name (Actions.builtin); `words`: Words.
+// The keys a level of the config puts on screen at once, for the check: rows, fine steps, view keys, pinned entries' rows, list digits and view keys, the bar's.
+// `level`: { entries, pinned: the keys its layout pins, bar: its entries, view, list }; `views`: Views.builtin; `actions`: Actions.builtin; `words`: Words.
 function ofLevel(level, views, actions, words) {
   const entries = Array.from(level.entries ?? []).filter(entry => entry && typeof entry === "object");
   const pinned = [...new Set(level.pinned ?? [])];

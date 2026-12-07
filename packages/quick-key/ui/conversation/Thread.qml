@@ -5,7 +5,7 @@ import QtQuick.Effects
 import qs
 import qs.ui
 
-// A conversation's turns, built only where they show, so a long one opens as fast as a short one; laid out from the newest up, so it rests at its end however tall the turns built meanwhile. Empty, it says `emptyText`.
+// Turns built only where they show, so a long conversation opens as fast as a short one; laid out from the newest up, so it rests at its end as turns build.
 ListView {
   id: root
 

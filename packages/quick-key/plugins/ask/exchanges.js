@@ -1,6 +1,6 @@
 .pragma library
 
-// The conversation's exchanges as a turn goes, pure, so a unit test reads them without an agent (tests/unit): each { prompt, reply, error, stopped, after, input, table, steps }.
+// A conversation's exchanges as a turn goes, pure for tests/unit: each { prompt, reply, error, stopped, after, input, table, steps }.
 
 // A turn sent: asking again what failed replaces that exchange, keeping its `after`.
 function sent(exchanges, prompt, after, input) {

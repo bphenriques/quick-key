@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import qs
 
-// A region over `over` at the place its holder gives (`at`, in the window), empty while it hides: given by `item`, a region follows the item alone, not what moves it.
+// A region over `over` at `at` (in the window), empty while hidden; one given by `item` follows the item alone, not what moves it.
 Region {
   property Item over: null
   property point at: Qt.point(0, 0)

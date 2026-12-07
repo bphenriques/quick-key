@@ -42,7 +42,7 @@ Singleton {
     return blocks(linesOf(markdown));
   }
 
-  // Its blocks gathered into pieces of at least `size` characters, as written, as `Markdown` renders one apiece: a stream redraws only its last, and an answer arriving whole is a few documents, not one per block.
+  // Blocks gathered into pieces of at least `size` characters, a `Markdown` each: a stream redraws only its last, and a whole answer is a few, not one a block.
   function split(markdown, size) {
     const lines = linesOf(markdown);
     const out = [];
@@ -199,7 +199,7 @@ Singleton {
     return "<" + tag + (items[0].number > 1 ? " start=\"" + items[0].number + "\"" : "") + ">" + body + "</" + tag + ">";
   }
 
-  // A table's start, `wide` across the answer. Qt ignores a table's margins and the next block's, so the gap above is a block of its own and the gap below a row (closing).
+  // A table's start, `wide` across the answer. Qt ignores a table's margins and the next block's, so the gap above is its own block, the one below a row (closing).
   function opening(top, wide) {
     return (top ? "<p style=\"margin:" + top + "px 0 0 0; font-size:1px\">&nbsp;</p>" : "") + "<table" + (wide ? " width=\"100%\"" : "") + " cellspacing=\"0\" cellpadding=\"0\">";
   }

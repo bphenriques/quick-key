@@ -5,7 +5,8 @@ import QtQuick.Layouts
 import qs
 
 // Icon, an optional title, text elided to fit and a detail on the right; with a title, the text is a value beside it, right-aligned.
-// Squeezed, the title keeps its width and the value and the detail shorten to `least` (a strong value, with `keepsStrong`, none), so nothing leaves the card: each label fills, as a layout fixes one that does not fill at its full width.
+// Squeezed, the title keeps its width and value and detail shorten to `least` (a strong value with `keepsStrong`, none), so nothing leaves the card.
+// Each label fills, as a layout fixes one that does not fill at its full width.
 RowLayout {
   id: root
 

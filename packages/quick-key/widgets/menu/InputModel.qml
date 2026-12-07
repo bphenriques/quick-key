@@ -29,7 +29,7 @@ QtObject {
     : menu.levels.slice(0, menu.levels.indexOf(menu.home) + 1).map(level => level.entry?.key ?? "").concat(menu.focused.island))
   readonly property string draft: draftOf(draftKey)
 
-  // By island, the plugin its input showed while the menu stays on the same levels, whose leaving, or the menu closing, ends them all (Plugin.endVisit); the keys moving between islands end none.
+  // By island, the plugin its input showed on these levels; leaving them or closing the menu ends them all (Plugin.endVisit), moving between islands none.
   property var visiting: ({})
   // The open levels' keys the visits belong to, "" out of the menu's stack.
   property string lastVisit: ""

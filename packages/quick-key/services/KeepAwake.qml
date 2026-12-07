@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Whether the screen is kept awake (widgets/KeepAwakeInhibitor holds Wayland's idle inhibitor while it is); on until switched off, a reload or restart included (Kept).
+// Whether the screen is kept awake (widgets/KeepAwakeInhibitor holds the idle inhibitor); on until switched off, over a reload or restart (Kept).
 Singleton {
   id: root
 

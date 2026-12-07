@@ -1,7 +1,7 @@
 import QtQuick
 import qs
 
-// Plain text typed in, in the theme font, with a dim `placeholder` while empty, growing to `maxLines`, then scrolling; keys reach `keyPressed` first, so the owner can take some.
+// Plain text growing to `maxLines`, then scrolling; keys reach `keyPressed` first, so the owner can take some.
 Flickable {
   id: root
 

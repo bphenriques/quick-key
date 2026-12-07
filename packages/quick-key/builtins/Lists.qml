@@ -73,7 +73,8 @@ Singleton {
   // A plugin's item's fields that take a default, each when it sets none (docs/src/plugins.md).
   readonly property var itemDefaults: ({ icon: "", detail: "", active: false, enabled: true, done: false, hidden: false, busy: false, swatch: "", tone: "", verb: "", closes: false })
 
-  // What a list holds, built-in or a plugin's, as the menu and the picker show it: each item's id is what pins match, `select` what its digit runs, `actions` its own menu; `hide`, the ids its entry leaves out (the tray's).
+  // A list's items, built-in or a plugin's, as menu and picker show them: `id` is what pins match, `select` what its digit runs, `actions` its own menu;
+  // `hide`, the ids its entry leaves out (the tray's).
   function items(list, hide) {
     if (!list) return [];
     if (builtin[list]) return builtin[list].items(Array.from(hide ?? []));

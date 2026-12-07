@@ -80,7 +80,7 @@ ColumnLayout {
     onTextChanged: filter ? root.menu.focused.filter.search(text) : root.model.keepDraft(text)
     sends: !filter
     onSent: background => send(background)
-    // The key map's while it has the keys: what leaves it, or the filter's; Escape is its own, clearing first, and the bar's reach the menu only as what the text leaves, so a bar on c never takes copy.
+    // While it has the keys, the key map's (what leaves, or the filter's); Escape clears first; the bar's reach the menu only as the text leaves them (c stays copy).
     onKeyPressed: event => {
       const name = MenuKeys.name(event);
       if (prompt.focused && name !== "Escape" && Keymap.route(root.menu.bindings, name)?.island !== "bar" && root.menu.dispatch(name)) event.accepted = true;

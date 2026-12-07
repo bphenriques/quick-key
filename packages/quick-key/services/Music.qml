@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Services.Mpris
 import qs
 
-// The player Config.music.player names over MPRIS, else the one playing, else the last that played, else any. Playback position is left out: MPRIS only updates it when polled.
+// The MPRIS player Config.music.player names, else the one playing, else the last that played, else any. No position: MPRIS updates it only when polled.
 Singleton {
   readonly property bool present: internal.player !== null
   readonly property bool playing: internal.player?.isPlaying ?? false

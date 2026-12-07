@@ -78,7 +78,7 @@ Scope {
       anchors.right: true
       margins.right: window.edgeMargin
       WlrLayershell.namespace: "quick-key-osd"
-      // Blurred behind, as the menu is, so a translucent theme reads the same on every surface; only once faded in, as a compositor blurs at full strength at once (from the wallpaper, for niri).
+      // Blurred like the menu, so a translucent theme reads alike; only once faded in, as a compositor blurs at full strength at once (niri, from the wallpaper).
       BackgroundEffect.blurRegion: fade.value === 1 ? blur : null
       readonly property Region blur: Region {
         item: window.shape

@@ -44,7 +44,8 @@ Item {
     anchors.centerIn: parent
     visible: root.busy || root.source === ""
     tone: root.tone
-    // A point is 4/3 of a pixel, so a glyph is as tall as the square (a Mono font's is a cell wide) and the dots clear a pill's border. Bindings can read the size before it is set; Qt rejects a zero point size.
+    // A point is 4/3 of a pixel, so a glyph is as tall as the square (a Mono font's is a cell wide) and the dots clear a pill's border.
+    // Bindings can read the size before it is set; Qt rejects a zero point size.
     font.pointSize: Math.max(1, root.size * (root.busy ? 0.7 : 1) * 0.75)
     text: root.busy ? "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"[turning.frame] : root.glyph
   }

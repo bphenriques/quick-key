@@ -22,7 +22,7 @@ Plugin {
   })
   // In the order chosen, those done as the menu opened last: a tick in the visit keeps its digit, so the same key unticks it. A tick shows before the file has it.
   readonly property var tasks: Array.from(state.tasks ?? []).map(task => Object.prototype.hasOwnProperty.call(pending, task.id) ? Object.assign({}, task, { done: pending[task.id] }) : task).sort((a, b) => Lib.compare(a, b, root.sort, root.settled))
-  // A task being added shows in the input, as a turn does, so no row moves under the keys until it is listed; one whose add failed, in error, gives its text back to the input.
+  // A task being added shows in the input as a turn does, so no row moves under the keys until it is listed; a failed add gives its text back to the input.
   turn: adding.length > 0 ? { question: adding.join(" · "), text: "", phase: "working", activity: words.adding }
     : refused ? { question: refused, text: failure, phase: "error" } : null
   // Kept once the level's actions step them, over a reload or a restart.
@@ -86,7 +86,8 @@ Plugin {
     return cycle[(cycle.indexOf(current) + 1) % cycle.length];
   }
 
-  // A tick shows at once; its command waits its turn, as each holds the calendar's lock and a sync may hold it too. A press takes back its task's queued tick, so a task has at most one running and one queued.
+  // A tick shows at once; its command queues, as each takes the calendar's lock, which a sync may hold too.
+  // A press takes back its task's queued tick, so a task has at most one running and one queued.
   function select(id) {
     const task = tasks.find(task => task.id === id);
     if (!task) return;

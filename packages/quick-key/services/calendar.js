@@ -9,7 +9,7 @@ function line(text) {
   return (text ?? "").trim().replace(/\s*\n\s*/g, ", ");
 }
 
-// The file's events in order, and each once per day it falls on: `days` by key, all-day first, then by start, and `rows` in order, { id, key, day, event }, `id` the same across reads of the file.
+// The file's events once per day they fall on: `days` by key, all-day first, then by start; `rows` in order, { id, key, day, event }, `id` stable across reads.
 function timeline(json, now) {
   const events = Array.from(json.events ?? []).map(event => {
     const start = Dates.parse(event.start);
@@ -21,7 +21,7 @@ function timeline(json, now) {
     return { id: event.uid ? event.start + " " + event.uid : [event.start, event.color, title].join(" "), title, start, end, allDay: !!event.allDay, color: event.color ?? "", location: line(event.location) };
   }).sort((a, b) => a.start - b.start);
   const synced = json.synced?.from && json.synced?.to ? { from: json.synced.from, to: json.synced.to } : null;
-  // Each event under every day it overlaps within the synced days, else a year either side of now, so one spanning centuries is no row a day; one without length (start equals end) under the day it starts on.
+  // Within the synced days, else a year either side of now, so one spanning centuries is not a row a day; one without length falls on the day it starts.
   const from = synced ? Dates.parse(synced.from) : new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
   const to = synced ? Dates.parse(synced.to) : new Date(now.getFullYear() + 1, now.getMonth(), now.getDate());
   const days = {};
@@ -55,7 +55,8 @@ function firstOn(rows, key, now) {
   return next >= 0 ? next : rows.findIndex(row => row.key >= key);
 }
 
-// The list's rows: the timeline's, with the day of `key` in it even when it has no events, and two or more of `ids` folded into one line where the first was, so what is over leaves today's heading and what is next in view; one alone keeps its row, as the line would cost as much.
+// The timeline's rows with `key`'s day even without events, and two or more `ids` folded into one line where the first was,
+// so today's heading and what is next stay in view; one alone keeps its row, as the line would cost as much.
 function rows(timeline, key, ids) {
   const at = timeline.findIndex(row => row.key >= key);
   const before = at < 0 ? timeline.length : at;

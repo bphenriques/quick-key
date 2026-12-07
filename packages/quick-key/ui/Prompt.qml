@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs
 
-// A line of text to send: its key while it waits, else a glyph or a spinner, then the text growing to `maxLines`; Escape the owner leaves clears it, then emits `back`.
+// A line to send: its key while waiting, else a glyph or spinner, then text growing to `maxLines`; Escape the owner leaves clears it, then emits `back`.
 RowLayout {
   id: root
 
@@ -18,7 +18,7 @@ RowLayout {
   property var keys: []
   // A value on its right, dim (a filter's 1-9 of 14).
   property string detail: ""
-  // The key and glyph column, as wide as the key's name (TAB) so the text holds still as it takes the keys, or an owner's column (a card's icon); the glyph on its left edge, where keys start.
+  // As wide as the key's name (TAB), so the text holds still as it takes the keys, or an owner's column (a card's icon); the glyph sits left, where keys start.
   property real slot: Math.max(Metrics.line, keyHint.implicitWidth)
   // Return sends its text (`sent`), in the background with Ctrl+Shift, Shift+Return breaking the line; off, Return reaches `keyPressed` (a filter's).
   property bool sends: true

@@ -3,7 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// The surfaces the keyboard opens, one stack of their owners (the menu, a plugin) of which the top shows; also the top level right slot, which the menu registers for a plugin panel bar.
+// The keyboard's surfaces, a stack of owners (the menu, a plugin) whose top shows; also the top level's right slot, the menu's, for a plugin panel's bar.
 Singleton {
   property var owners: []
   readonly property var top: owners[owners.length - 1] ?? null

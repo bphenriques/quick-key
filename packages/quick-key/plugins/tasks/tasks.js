@@ -1,6 +1,6 @@
 .pragma library
 
-// The tasks' order, lateness and reminders, pure: `now` and `today` the minute and the day as the file keys them (Clock.minuteKey, Clock.dayKey), so a unit test fixes them (tests/unit).
+// The tasks' order, lateness and reminders, pure: `now` and `today` are the file's minute and day keys (Clock.minuteKey, Clock.dayKey), fixed by tests/unit.
 
 // Dates by code point: a locale may sort the undated mark (~) before digits.
 function order(a, b) {
@@ -31,7 +31,8 @@ function compare(a, b, sort, settled) {
   return due || title;
 }
 
-// Each open timed task once it falls due, however late the check comes (a suspend, the shell off): those to remind, and every one `fired` by title and due, those no longer listed forgotten. With none fired yet (`reminded` unset), only this minute's reminds.
+// Open timed tasks once due, however late the check (a suspend, the shell off): those to remind, and all `fired` by title and due, unlisted ones forgotten.
+// With none fired yet (`reminded` unset), only this minute's remind.
 function due(tasks, reminded, now) {
   const key = task => task.title + " " + task.due;
   const timed = tasks.filter(task => task.due && task.due.includes("T"));

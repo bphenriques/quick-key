@@ -53,7 +53,7 @@ QtObject {
     return true;
   }
 
-  // Whether the key was a calendar key, acting on it: Return focuses events, then shows the focused one whole; arrows step them; Escape steps back (MenuModel.stepBack).
+  // Return focuses the events, then shows the focused one whole; arrows step them; Escape steps back (MenuModel.stepBack). True when it took the key.
   function handleKey(name) {
     const rows = Calendar.timeline;
     const at = focused ? rows.findIndex(row => row.id === focused) : -1;

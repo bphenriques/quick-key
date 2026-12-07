@@ -7,7 +7,9 @@ import qs.ui
 
 // Built-in actions by name, run in place of an entry's `cmd`; no prototype, as in Statuses.qml.
 Singleton {
-  // Each: run(second, list, menu, by), told whether a pair's second key was pressed, given its level's list and the menu; detail(list), a value beside it; available(list); icon(), showing its state where it has one; the state lighting it; pair; fine, a pair whose run takes `by`, the percent its Ctrl form steps (1), else its setting's step; closes, to hide the menu first.
+  // Each: run(second, list, menu, by), told whether a pair's second key was pressed, given its level's list and the menu; detail(list), a value beside it;
+  // available(list); icon(), showing its state where it has one; the state lighting it; pair; fine, a pair whose run takes `by`, the percent its Ctrl
+  // form steps (1), else its setting's step; closes, to hide the menu first.
   readonly property var builtin: Object.assign(Object.create(null), {
     // Turns the default output down, then up, by audio.step, or 1 with Ctrl on its keys.
     sinkVolume: { pair: true, fine: true, icon: () => Glyphs.volume, available: () => Audio.sink !== null, run: (up, list, menu, by) => Audio.adjust(Audio.sink, up, by) },
