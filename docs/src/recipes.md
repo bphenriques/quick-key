@@ -57,7 +57,7 @@ A key that opens a level of commands.
 The power profiles on the digits, the one in use beside the label, and the backlight on `←→`, all built in.
 
 ```nix
-{ key = "p"; desc = "Power"; status = "powerProfile"; list = "powerProfiles"; submenu = [
+{ key = "p"; desc = "Power"; icon = "<glyph>"; status = "powerProfile"; list = "powerProfiles"; submenu = [
   { key = [ "Left" "Right" ]; desc = "Brightness"; action = "brightness"; }
 ]; }
 ```
@@ -103,7 +103,7 @@ What you copied, a digit putting it back on the clipboard.
 ```nix
 plugins.clipboard = {
   type = "command";
-  read = ''cliphist list | head -n 50 | jq -Rsc '{items: (split("\n") | map(select(length > 0) | {id: ., label: (split("\t") | .[1:] | join(" "))}))}' '';
+  read = ''cliphist list | head -n 50 | jq -Rsc '{items: (split("\n") | map(select(length > 0) | {id: ., label: (split("\t") | .[1:] | join(" ")), icon: "<glyph>"}))}' '';
   # The item comes last, as $1: a function puts it where the pipe needs it.
   select = ''paste() { printf %s "$1" | cliphist decode | wl-copy; }; paste'';
 };
@@ -160,7 +160,7 @@ plugins.load = {
   read = ''printf '{"detail": "%s"}' "$(cut -d' ' -f1 /proc/loadavg)"'';
 };
 menu.entries = [
-  { key = "p"; desc = "Processes..."; status = "load"; cmd = "foot btop"; }
+  { key = "p"; desc = "Processes..."; icon = "<glyph>"; status = "load"; cmd = "foot btop"; }
 ];
 ```
 
@@ -208,7 +208,7 @@ plugins.displays = {
   ];
 };
 menu.entries = [
-  { key = "d"; desc = "Display"; status = "displays"; list = "displays"; }
+  { key = "d"; desc = "Display"; icon = "<glyph>"; status = "displays"; list = "displays"; }
 ];
 ```
 
@@ -223,7 +223,7 @@ A list a command prints, here podman's containers, a digit restarting one.
 ```nix
 plugins.containers = {
   type = "command";
-  read = ''podman ps --format json | jq -c '{items: map({id: .Names[0], label: .Names[0], detail: .Status})}' '';
+  read = ''podman ps --format json | jq -c '{items: map({id: .Names[0], label: .Names[0], icon: "<glyph>", detail: .Status})}' '';
   select = "podman restart";
 };
 menu.entries = [

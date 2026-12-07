@@ -9,4 +9,4 @@
     { id: "extend", label: "Extend", icon: "󰎃" }
   ]
 }
-| .menu.entries += [{ key: "d", desc: "Display", status: "displays", list: "displays" }]
+| .menu.entries += [{ key: "d", desc: "Display", icon: "󰍹", status: "displays", list: "displays" }]
