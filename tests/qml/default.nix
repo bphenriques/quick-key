@@ -5,16 +5,15 @@
 let
   # This suite runs on a session bus of its own: music played by mpv over MPRIS.
   bus = name: name == "music";
-  # The folder is the shell's config, state and data at once, so its config.json, plugins, scripts, events.json and desktop entries are found by name.
+  # The folder is the shell's config, state and data at once, so its files are found by name.
   run =
     name: folder: suite:
     pkgs.runCommand "quick-key-qml-${name}"
       {
         nativeBuildInputs = [
           pkgs.quickshell
-          # The socket's client, as a binding runs it.
           self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key-send
-          # The stand-in ACP agent (agent.py), in every suite's config.
+          # The stand-in ACP agent, in every suite's config.
           (pkgs.python3.withPackages (ps: [ ps.agent-client-protocol ]))
         ]
         ++ pkgs.lib.optionals (bus name) [

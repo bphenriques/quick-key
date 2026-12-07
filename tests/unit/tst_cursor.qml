@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import "cursor.js" as Steps
 
-// Where an arrow takes a cursor, pure: five rows in two columns, the last row short.
+// Five rows in two columns, the last row short.
 TestCase {
   name: "cursor"
 

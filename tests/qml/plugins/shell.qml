@@ -6,27 +6,25 @@ import qs.services
 import qs.ui
 import qs.widgets.menu
 
-// How plugins load, read their source and turn its state into what they show; qs.ui is imported for the shipped ones.
+// qs.ui is imported for the shipped plugins.
 ShellRoot {
   id: root
 
-  // Every text the watcher has shown, in order.
   property var watched: []
-  // How often the plugin whose watch repeats its line changed state.
+  // Of the plugin whose watch repeats its line.
   property int repeats: 0
   // The minute the timed task was last written as due.
   property string dueMinute: ""
-  // The tasks' rows as a case began.
   property string rows: ""
-  // Whether task a showed done, at each change after a burst of presses; null outside it.
+  // After a burst of presses; null outside it.
   property var burst: null
 
-  // Brightness's level and whether it is lit as its status turned ready, where the pop-up (Osd, which needs a session) settles.
+  // Where the pop-up (Osd, which needs a session) settles.
   property string brightnessAtReady: ""
   readonly property bool brightnessReady: Statuses.of("brightness").ready
   onBrightnessReadyChanged: if (brightnessReady) brightnessAtReady = JSON.stringify([Brightness.percentage, Brightness.lit])
 
-  // What a key on a level does to brightness (its `set` is `true`, so a write is the level asked for).
+  // Its `set` is `true`, so a write is the level asked for.
   MenuModel {
     id: menu
   }

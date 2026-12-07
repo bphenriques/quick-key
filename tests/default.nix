@@ -5,7 +5,7 @@
   home-manager,
 }:
 let
-  # home-manager's evaluation without the check that throws on a failed assertion, so tests can read config.assertions.
+  # Without the check that throws on a failed assertion, so tests can read config.assertions.
   hmLib = import "${home-manager}/modules/lib/stdlib-extended.nix" pkgs.lib;
   evalHome =
     module:

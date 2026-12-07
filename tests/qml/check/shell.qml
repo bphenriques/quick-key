@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import qs
 
-// What the check makes of a config.json: each of `wrong` is what is wrong, a config holding it, and a part of each problem it names, nothing else.
+// Each of `wrong`: what is wrong, a config holding it, and a part of each problem it names, nothing else.
 ShellRoot {
   id: root
 
@@ -10,7 +10,7 @@ ShellRoot {
     return { menu: { entries: entries } };
   }
 
-  // Whether the check names exactly `problems`, each by a part of it; else what it named, so a failing case says why.
+  // Else what it named, so a failing case says why.
   function names(config, problems) {
     const found = Validation.check(config);
     const right = found.length === problems.length && problems.every(part => found.some(each => each.includes(part)));
@@ -307,7 +307,7 @@ ShellRoot {
 
   property real saved: 0
 
-  // Over the copy from the store, which is read-only, as an editor saves: written aside, then moved over it.
+  // The store's copy is read-only, so as an editor saves: written aside, then moved over it.
   function save(text) {
     saved = Date.now();
     Quickshell.execDetached(["sh", "-c", "printf %s \"$2\" > \"$1.new\" && mv -f \"$1.new\" \"$1\"", "sh", Config.configDir + "/config.json", text]);

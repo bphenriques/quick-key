@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import "tasks.js" as Tasks
 
-// The tasks' order, lateness and reminders, at a fixed minute (25 November 2026, 14:00).
+// At a fixed minute (25 November 2026, 14:00).
 TestCase {
   name: "tasks"
 

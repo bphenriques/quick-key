@@ -6,18 +6,16 @@ import qs.services
 import qs.ui
 import qs.widgets.menu
 
-// The menu's input: its commands and plugins, drafts, Ask's visits and turns.
 Fixture {
   id: root
 
-  // The legend's keys while an input has the keys.
   property var typingLegend: []
   property int visitStep: 0
   property int newStep: 0
   property string newHold: ""
   // The agent's visit as it changes: "watched", "unwatched", "ended".
   property var visitLog: []
-  // A one-line prompt's height, once it matched the bar's.
+  // Once it matched the bar's.
   property real promptLine: 0
 
   tests: Suite {
@@ -346,7 +344,7 @@ Fixture {
         name: "a one-line prompt's island is as tall as the bar's, and three lines grow it by two",
         timeout: 5000,
         until: () => {
-          // As Menu pads islands: half the theme's padding for the input, a quarter for the bar; once the bar's item is laid out at the font the case before restored.
+          // As Menu pads islands: half the theme's padding for the input, a quarter for the bar; once laid out at the font the case before restored.
           if (!root.promptLine && iconItem.implicitHeight === Metrics.row && linePrompt.implicitHeight + Config.theme.padding === iconItem.implicitHeight + Config.theme.padding / 2) {
             root.promptLine = linePrompt.implicitHeight;
             linePrompt.text = "one\ntwo\nthree";

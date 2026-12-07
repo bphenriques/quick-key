@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import "niri.js" as Niri
 
-// niri's events and replies as it sends them, and what the shell keeps of each.
+// As niri sends them.
 TestCase {
   name: "niri"
 

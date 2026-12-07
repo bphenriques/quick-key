@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 
-// The music status over mpv on a session bus of its own, its title an XML document as some radio streams send, split by music.titleMatch.
+// Over mpv on a session bus of its own, its title an XML document as some radio streams send, split by music.titleMatch.
 ShellRoot {
   Process {
     running: true

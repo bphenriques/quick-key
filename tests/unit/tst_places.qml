@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import "places.js" as Places
 
-// Where a Stack puts its islands, pure: an input, a body and a bar on a screen 1000 tall, 35 from its edges, 4 apart.
+// An input, a body and a bar on a screen 1000 tall, 35 from its edges, 4 apart.
 TestCase {
   name: "places"
 

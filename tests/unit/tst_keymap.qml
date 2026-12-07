@@ -2,7 +2,6 @@ import QtQuick
 import QtTest
 import "keymap.js" as Keymap
 
-// The one key map of the menu on screen, pure: where each key goes under a layout, what `?` lists, and what two may not share.
 TestCase {
   name: "keymap"
 

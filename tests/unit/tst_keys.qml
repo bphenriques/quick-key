@@ -2,7 +2,6 @@ import QtQuick
 import QtTest
 import "keys.js" as Keys
 
-// The key helpers, pure: no shell, no waiting.
 TestCase {
   name: "keys"
 

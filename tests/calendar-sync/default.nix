@@ -27,7 +27,7 @@ pkgs.runCommand "quick-key-calendar-sync"
     completed() { [ "$(tr -d '\r' < "$1" | grep -cxE 'STATUS:COMPLETED|COMPLETED:[0-9]{8}T[0-9]{6}Z|PERCENT-COMPLETE:100')" = 3 ]; }
 
     sync tasks
-    # The porcelain fields the script reads, so a todoman that changes them fails here rather than writing a wrong tasks file.
+    # So a todoman that changes them fails here rather than writing a wrong tasks file.
     todo list --status ANY | jq -e 'length == 3 and all(.[]; ([.id, .summary, .list, .completed, .recurring] | map(type)) == ["number", "string", "string", "boolean", "boolean"]
       and has("due") and has("completed_at") and has("priority") and all(.due, .completed_at, .priority; type == "number" or type == "null"))' > /dev/null \
       || fail "todoman's porcelain list gives id, summary, list, completed, recurring, due, completed_at and priority as the script reads them"
@@ -119,7 +119,7 @@ pkgs.runCommand "quick-key-calendar-sync"
       && grep -lq '^SUMMARY:Fix the tap' state/vdirs/personal/*.ics || fail "an add whose tasks file fails to write says it added, so a retry does not add it twice"
     rmdir state/tasks.json.tmp
 
-    # The file says when the lists last synced, and how the last sync went, whatever wrote it since.
+    # Whatever wrote the file since, it says when the lists last synced and how.
     jq -c '.updated = "2026-01-01T00:00" | .error = "personal: could not sync"' state/tasks.json > state/old.json && mv state/old.json state/tasks.json
     tick done "$(task | jq -r .id)" "Pay the bills"
     jq -e '.updated == "2026-01-01T00:00" and .error == "personal: could not sync"' state/tasks.json > /dev/null || fail "a tick keeps when it last synced, and its error"

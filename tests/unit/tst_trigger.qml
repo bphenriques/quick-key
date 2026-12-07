@@ -2,7 +2,6 @@ import QtQuick
 import QtTest
 import "trigger.js" as Trigger
 
-// The socket's lines, pure: what each asks and what it answers.
 TestCase {
   name: "trigger"
 

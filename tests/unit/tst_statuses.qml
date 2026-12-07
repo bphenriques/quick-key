@@ -2,7 +2,6 @@ import QtQuick
 import QtTest
 import "statuses.js" as Statuses
 
-// What a status shows under a format, and whether a bar draws an item: what its view shows and its cursor stops on alike.
 TestCase {
   name: "statuses"
 

@@ -7,11 +7,10 @@ import qs.services
 import qs.ui
 import qs.widgets.menu
 
-// The menu suites' shared fixture: the config's menu, the views a case measures, and the helpers and levels the cases share.
+// The menu suites' shared config, views and helpers.
 ShellRoot {
   id: root
 
-  // The ids the suites' cases name.
   property alias menu: menu
   property alias probe: probe
   property alias barItem: barItem
@@ -33,16 +32,15 @@ ShellRoot {
   property alias tipHost: tipHost
   property alias tip: tip
 
-  // The suite, run once the lists its cases read at once have loaded.
+  // Run once the lists its cases read at once have loaded.
   property Component tests
 
-  // What a case found as it acted, once; null until it has.
+  // Once; null until it has.
   property var acted: null
   property bool pathRan: false
   property bool pathClosed: false
-  // The keyed plugin's action a key ran.
   property string ran: ""
-  // A dim bar value, long enough to give way.
+  // Long enough to give way.
   readonly property string neighbour: "tomorrow 11:00 Grocery run at the market"
 
   // A level where each key reaches something else: a row, the bar, a listed item and its own menu, the input.
@@ -56,7 +54,7 @@ ShellRoot {
   // A menu's grid of rows, two columns, a capital among them (labels).
   readonly property var gridLevel: ({ kind: "actions", title: "Grid", actions: [{ key: "f", desc: "Row", select: () => root.ran = "row" },
     { key: "R", desc: "Capital", select: () => root.ran = "capital" }, { key: "g", desc: "Third", select: () => root.ran = "third" }] })
-  // The entries config.json sets, while a case pins others.
+  // Those of config.json, while a case pins others.
   property var entries: null
 
   // A top level whose list on t, Tasks, is pinned between the input and the body, showing `limit` of its items.
@@ -98,7 +96,6 @@ ShellRoot {
     menu: menu
   }
 
-  // The bar's icon as the font draws it.
   TextMetrics {
     id: glyphInk
     font.family: Config.theme.monospaceFont
@@ -122,7 +119,6 @@ ShellRoot {
     return Array.from(inputView.children).find(child => child instanceof Prompt);
   }
 
-  // The text a prompt edits, for its caret and selection.
   function fieldOf(prompt) {
     const area = Array.from(prompt.children).find(child => child instanceof TextArea);
     return Array.from(area.contentItem.children).find(child => child instanceof TextEdit);
@@ -132,7 +128,7 @@ ShellRoot {
     return Array.from(item.children).find(child => child instanceof Tip)?.text;
   }
 
-  // A bar squeezed: an item cut to fit, and the clock beside a neighbour too long for both; a bar lays them out only in a window.
+  // A bar lays them out only in a window.
   FloatingWindow {
     implicitWidth: 300
     implicitHeight: 100
@@ -193,7 +189,6 @@ ShellRoot {
       level: menu.body
     }
 
-    // A pinned level's island, given its level by a case.
     MenuBody {
       id: pinView
       y: 200

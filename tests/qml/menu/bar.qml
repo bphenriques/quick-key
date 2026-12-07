@@ -6,7 +6,6 @@ import qs.services
 import qs.ui
 import qs.widgets.menu
 
-// The menu's bar: its items and stops, its cursor, statuses and formats, clicks and a crowded bar.
 Fixture {
   id: root
 
@@ -84,7 +83,7 @@ Fixture {
           menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", cmd: "true" }, { key: "s", desc: "Speakers and headphones", cmd: "true" }],
             bar: { left: [{ key: "v", desc: "Vee", cmd: "true", keepOpen: true }] } } });
         },
-        // A step a poll, as the bar lays itself out between them: laid out, room for every label and no more, then ↓ onto each row and the bar.
+        // A step a poll, as the bar lays itself out between them: room for every label and no more, then ↓ onto each row and the bar.
         until: () => {
           const at = root.acted;
           if (at.passed !== undefined) return at.passed;

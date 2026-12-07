@@ -7,11 +7,9 @@ import qs.services
 import qs.ui
 import qs.widgets.menu
 
-// What the menu lists and shows beside its keys: the filter, streams, statuses, tips and the socket.
 Fixture {
   id: root
 
-  // The key path a socket line pressed, and the line it answered.
   property string socketPressed: ""
   property string socketAnswer: ""
   property bool asked: false
@@ -258,7 +256,7 @@ Fixture {
     }
   }
 
-  // The bundled client, as a binding spawns it, given its arguments and what to change in its environment.
+  // As a binding spawns it.
   Process {
     id: send
     property string output: ""

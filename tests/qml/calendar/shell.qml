@@ -5,20 +5,19 @@ import qs
 import qs.services
 import qs.widgets.menu.calendar
 
-// The calendar's dates and the events it shows on them; the events are events.json's, around 12 November 2026.
+// The events are events.json's, around 12 November 2026.
 ShellRoot {
   id: root
 
-  // Where the events rested before a case scrolled them away.
+  // Before a case scrolled them away.
   property real rested: -1
 
-  // An event's times on a day, as the time column says them.
   function times(title, day) {
     const row = Calendar.timeline.find(row => row.event.title === title && row.key === Clock.dayKey(day));
     return events.times(row.event, row.day).join("|");
   }
 
-  // Replaces the events file, whole, as a sync does.
+  // Whole, as a sync does.
   function write(json) {
     Quickshell.execDetached(["sh", "-c", 'printf "%s" "$2" > "$1.tmp" && mv "$1.tmp" "$1"', "sh", Config.calendar.file, JSON.stringify(json)]);
   }
@@ -211,7 +210,6 @@ ShellRoot {
     ]
   }
 
-  // What calendar.remind ran, a line each.
   FileView {
     id: reminded
     path: Quickshell.env("XDG_RUNTIME_DIR") + "/reminded"
@@ -246,7 +244,7 @@ ShellRoot {
     id: calendar
   }
 
-  // Made once today's events are written, then given its height, as the menu opens on them; in a window, which lays its rows out later.
+  // Made once today's events are written, then given its height, as the menu opens on them; a window lays its rows out later.
   FloatingWindow {
     implicitWidth: 400
     implicitHeight: 240
@@ -262,7 +260,7 @@ ShellRoot {
     }
   }
 
-  // Hidden and shown again, as the menu's surface is; visibility needs a window.
+  // Visibility needs a window.
   FloatingWindow {
     implicitWidth: 400
     implicitHeight: 100

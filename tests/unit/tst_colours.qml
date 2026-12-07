@@ -2,7 +2,6 @@ import QtQuick
 import QtTest
 import "colours.js" as Colours
 
-// Colours written as CSS writes them, read in Qt's order.
 TestCase {
   name: "colours"
 

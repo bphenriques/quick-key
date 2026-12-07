@@ -7,9 +7,8 @@ Scope {
   id: root
 
   required property var cases
-  // How long a case without `start` waits: none, unless the suite's cases step what they wait on behind guards.
+  // None, unless the suite's cases step what they wait on behind guards.
   property int wait: 0
-  // Milliseconds the current case has waited.
   property int waited: 0
   property int index: -1
 
@@ -33,7 +32,7 @@ Scope {
     }
     poll.stop();
     console.info((passed ? "ok " : "not ok ") + (index + 1) + " - " + cases[index].name);
-    // Past what the shell left for later (Qt.callLater), so none of it lands in the next case.
+    // Past what the shell left for later, so none of it lands in the next case.
     Qt.callLater(next);
   }
 

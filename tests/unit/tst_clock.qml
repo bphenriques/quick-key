@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import "clock.js" as Clock
 
-// How a moment is said, from a fixed now (Wednesday 25 November 2026, 14:00) and en_GB's words.
+// From a fixed now (Wednesday 25 November 2026, 14:00) and en_GB's words.
 TestCase {
   name: "clock"
 

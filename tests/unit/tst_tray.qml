@@ -2,7 +2,6 @@ import QtQuick
 import QtTest
 import "tray.js" as Tray
 
-// An entry's `hide` leaves out the tray items it names by id, keeping the rest in order.
 TestCase {
   name: "tray"
 

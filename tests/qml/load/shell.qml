@@ -9,12 +9,11 @@ import qs.widgets
 import qs.widgets.menu
 import qs.widgets.menu.calendar
 
-// Every shipped view parses, those no other suite creates (Menu, Osd, plugins' views) too; singletons compile where suites use them, imports register modules.
+// Every shipped view parses, those no other suite creates too; singletons compile where suites use them, imports register modules.
 ShellRoot {
   id: root
 
   property var files: []
-  // Why each file that does not compile does not.
   property var broken: []
 
   Process {

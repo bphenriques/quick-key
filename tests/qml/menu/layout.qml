@@ -7,7 +7,6 @@ import qs.ui
 import qs.widgets.menu
 import "ui/places.js" as Places
 
-// The menu's layout: the islands, pinned levels, their limits and outlines, and heights.
 Fixture {
   id: root
 

@@ -5,20 +5,17 @@ import qs.services
 import qs.ui
 import qs.ui.conversation
 
-// The ask plugin over ACP with a stand-in agent (agent.py), each case a plugin and an agent of its own; qs.ui is imported for them.
+// Each case a plugin and an agent (agent.py) of its own; qs.ui is imported for them.
 ShellRoot {
   id: root
 
   property bool submitted: false
   property bool retried: false
   property bool refused: false
-  // Whether stepping back left the panel with the run still going.
   property string leftRunning: ""
-  // Whether, waiting on an approval, it said it was blocked on permission.
   property bool blocked: false
   property bool renewed: false
   property bool wasReset: false
-  // The list Picker was last asked for.
   property string picked: ""
 
   Connections {
@@ -39,7 +36,7 @@ ShellRoot {
   property real resumerAt: 0
   property bool resumed: false
 
-  // Sends a prompt once the plugin has loaded, then whether `done` holds for it.
+  // Once the plugin has loaded; then whether `done` holds for it.
   function asked(name, done) {
     const ask = Plugins.get(name);
     if (!ask) return false;
@@ -47,7 +44,7 @@ ShellRoot {
     return done(ask);
   }
 
-  // Stops a slow turn and sends the next at once, then whether `done` holds for it.
+  // Then whether `done` holds for the next.
   function stoppedThenSent(name, done) {
     const ask = Plugins.get(name);
     if (!ask) return false;
@@ -59,7 +56,6 @@ ShellRoot {
     return lateStep[name] === 2 && !ask.busy && ask.exchanges[0].stopped && ask.exchanges[1]?.reply === "next" && done(ask);
   }
 
-  // The first item within `item` that `test` holds for.
   function within(item, test) {
     for (let i = 0; i < item.children.length; i++) {
       const child = item.children[i];

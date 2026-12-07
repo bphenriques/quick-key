@@ -2,7 +2,6 @@ import QtQuick
 import QtTest
 import "exchanges.js" as Exchanges
 
-// A conversation's exchanges as its turns go, without an agent.
 TestCase {
   name: "exchanges"
 

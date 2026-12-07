@@ -6,19 +6,17 @@ import qs.services
 import qs.ui
 import qs.widgets.menu
 
-// The menu's keys: their names, the key map's precedence, the filter, the cursor, ? and key paths.
 Fixture {
   id: root
 
   property int orderStep: 0
-  // Whether a case pressed its key, once.
   property bool pressed: false
 
   readonly property var startFilter: () => menu.body.startFilter()
   readonly property var cursorDown: () => menu.dispatch("Down")
   readonly property var cursorCapital: () => menu.dispatch("Down") && menu.dispatch("Right")
 
-  // What a key does, by precedence: the level it opens on, what is done first, the key, and what it runs.
+  // By precedence: the level it opens on, what is done first, the key, and what it runs.
   readonly property var keyed: [
     ["? lists the keys", keyedLevel, null, "?", "help"],
     ["while the help shows, a row's letter only closes it", keyedLevel, () => menu.hold("Help"), "f", "help closed"],
@@ -55,7 +53,7 @@ Fixture {
     ["Return runs a capital's row too, the cursor being the deliberate step", gridLevel, cursorCapital, "Return", "capital"]
   ]
 
-  // What the key did, told by what changed; the keyed item closes the menu, which is how a run of it shows.
+  // Told by what changed; the keyed item closes the menu, which is how a run of it shows.
   function outcome(handled, was) {
     if (ran) return ran;
     if (!menu.open) return "item";
@@ -70,7 +68,7 @@ Fixture {
     return handled ? "taken" : "nothing";
   }
 
-  // As typing runs a key, through the key map.
+  // Through the key map, as typing does.
   function pressOn(level, before, name) {
     menu.hide();
     menu.show();

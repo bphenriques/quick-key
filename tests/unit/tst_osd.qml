@@ -2,7 +2,6 @@ import QtQuick
 import QtTest
 import "osd.js" as Osd
 
-// The output a pop-up shows on, as a showing starts.
 TestCase {
   name: "osd"
 

@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import "calendar.js" as Calendar
 
-// The calendar's decisions, from a fixed now (Wednesday 25 November 2026, 14:00).
+// From a fixed now (Wednesday 25 November 2026, 14:00).
 TestCase {
   name: "calendar"
 

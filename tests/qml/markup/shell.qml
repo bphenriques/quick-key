@@ -4,16 +4,15 @@ import qs
 import qs.ui
 import qs.ui.conversation
 
-// What Markup makes of an agent's Markdown, pure: each of `cases` is what it shows, what Markup gives, and what that must be.
+// Pure: each of `cases` is what it shows, what Markup gives, and what that must be.
 ShellRoot {
   id: root
 
-  // Rich text without the theme's styles and colours, so a case reads as its structure.
+  // Without the theme's styles and colours, so a case reads as its structure.
   function bare(markdown) {
     return Markup.html(markdown).replace(/ style="[^"]*"| bgcolor="[^"]*"/g, "");
   }
 
-  // A quote as bare() gives it, around its blocks.
   function quote(inner) {
     return "<table cellspacing=\"0\" cellpadding=\"0\"><tr><td width=\"2\"></td><td width=\"8\"></td><td>" + inner + "</td></tr></table>";
   }
