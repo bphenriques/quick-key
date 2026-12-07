@@ -523,6 +523,30 @@ Fixture {
           if (rests) root.unpinning();
           return rests;
         }
+      },
+      {
+        name: "a calendar's filter shows the month again on the day it was on, the calendars list pinned above; its digit hides a calendar's events at once, and Escape closes it",
+        until: () => {
+          if (Lists.items("calendars").length === 0) return false;
+          menu.hide();
+          if (!root.entries) root.entries = Config.menu.entries;
+          Config.menu.entries = [{ key: "c", desc: "Calendar", view: "calendar", submenu: [{ key: "l", desc: "Calendars...", view: "calendar",
+            layout: [{ level: "l" }, "body", "bar"], submenu: [{ key: "l", desc: "Calendars", list: "calendars", width: 320 }] }] }];
+          const day = new Date(2099, 0, 1);
+          menu.press("c");
+          const month = menu.body.viewModel;
+          month.select(day);
+          menu.dispatch("l");
+          const pinned = menu.layout.join() === "l,body,bar" && menu.body.viewModel === month && Clock.dayKey(month.selected) === "2099-01-01"
+            && menu.modelOf("l")?.width === 320 && menu.modelOf("l").rows.map(row => row.key + " " + row.desc).join() === "1 far";
+          menu.dispatch("1");
+          const hidden = Calendar.eventsOn(day).length === 0 && menu.layout.join() === "l,body,bar";
+          menu.dispatch("1");
+          menu.dispatch("Escape");
+          const closed = menu.layout.join() === "input,body,bar" && menu.level?.entry?.desc === "Calendar" && Calendar.eventsOn(day).length === 1;
+          root.unpinning();
+          return pinned && hidden && closed;
+        }
       }
     ]
   }

@@ -32,6 +32,9 @@ Each day heads its events, with its year when not this one. A timed event takes 
 ## Calendars
 
 The `calendars` list holds the calendars the events file names, in its order, each with a box ticked while it shows and its colour as a dot; a digit hides or shows one. A hidden calendar shows nowhere: not on the month, among the events, in the `calendar` status or in reminders. What you hide is kept over a restart; a calendar never toggled follows the file's `hidden`.
+
+It fits above the month, opened from the calendar's bar until `ESC`: an entry showing the calendar again, with a layout that pins the list, keeps the month on its day, so each toggle shows at once ([Show and hide calendars](recipes.md#show-and-hide-calendars)).
+
 ## The events file
 
 The shell only reads `calendar.file`, watching it for changes; until it exists, the month shows alone. `calendarSync` writes it from a list of calendars (vdirsyncer, khal), but anything that writes this works:

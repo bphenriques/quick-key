@@ -165,6 +165,21 @@ menu.entries = [
 
 The digits follow niri's layout as the menu opens, so a key path into the level is not stable; `/` filters by title.
 
+### Show and hide calendars
+
+Your calendars above the month on the calendar's `l`, a digit hiding or showing one's events everywhere, until `ESC`.
+
+![The calendars pinned above the month, one hidden](images/calendars.png)
+
+```nix
+menu.bar.left = [ { key = "c"; desc = "Calendar"; status = "clock"; view = "calendar"; submenu = [
+  { key = "l"; desc = "Calendars..."; icon = "<glyph>"; view = "calendar"; layout = [ { level = "l"; } "body" "bar" ];
+    submenu = [ { key = "l"; desc = "Calendars"; list = "calendars"; width = 320; } ]; }
+]; } ];
+```
+
+The month stays on its day, so a toggle shows at once; the events file names the calendars ([Calendars](calendar.md#calendars)).
+
 ## Status and toggles
 
 ### A value beside a label

@@ -401,7 +401,8 @@ Scope {
       Plugins.get(item.status)?.activate();
     } else if (item.entry.submenu || item.entry.list || item.entry.view) {
       const next = body.viewModelOf(item.entry.view);
-      if (next) next.reset();
+      // Opened over the same view (a calendar's filter), it keeps its day.
+      if (next && next !== body.viewModel) next.reset();
       push({ kind: "entry", entry: item.entry, width: item.entry.width });
     } else {
       run(item.entry, name, from);
