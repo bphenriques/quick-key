@@ -124,7 +124,7 @@ Plugin {
   }
 
   Connections {
-    target: Niri
+    target: Compositor.backend === "niri" ? Niri : null
 
     function onReceived(event) {
       root.handle(event);

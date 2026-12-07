@@ -47,10 +47,10 @@ Singleton {
     request({ Action: { SwitchLayout: { layout: "Next" } } });
   }
 
-  function outputs(onRead) {
+  function outputs(then) {
     request("Outputs", reply => {
       const read = Lib.outputs(reply);
-      onRead(read.connected, read.enabled);
+      then(read.connected, read.enabled);
     });
   }
 
