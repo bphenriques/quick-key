@@ -1,0 +1,337 @@
+import QtQuick
+import Quickshell
+import qs
+import qs.builtins
+import qs.services
+import qs.ui
+import qs.widgets.menu
+
+// The menu's bar: its items and stops, its cursor, statuses and formats, clicks and a crowded bar.
+Fixture {
+  id: root
+
+  tests: Suite {
+    id: suite
+    cases: [
+      {
+        name: "a bar list's +N counts only what the bar leaves out and its picker shows, never a hidden item",
+        until: () => Lists.items("hides").length === 2 && menu.bar.barOf([{ desc: "H", list: "hides", limit: 1 }]).length === 1
+      },
+      {
+        name: "a bare list level's bar shows ? keys before its cursor, naming Return once it shows, and the top level's bar holds still",
+        until: () => {
+          const plugin = Plugins.get("keyed");
+          if (!plugin) return false;
+          const was = plugin.items;
+          plugin.items = [{ id: "a" }, { id: "b" }];
+          menu.hide();
+          menu.show();
+          menu.push(root.bareLevel);
+          const bare = menu.body.legend.map(key => key.key).join() === "?" && menu.dispatch("Down") && !!menu.body.cursorItem && menu.body.legend.map(key => key.key).join() === "?,Return";
+          menu.push(root.keyedLevel);
+          const named = menu.dispatch("Down") && !menu.bar.empty && menu.body.legend.some(key => key.key === "Return");
+          menu.hide();
+          menu.show();
+          const before = menu.body.legend.length;
+          const still = menu.dispatch("Down") && !!menu.body.cursorItem && menu.body.legend.length === before;
+          menu.hide();
+          plugin.items = was;
+          return bare && named && still;
+        }
+      },
+      {
+        name: "↓ past the last row enters the bar at its first item a click runs, passing what only shows and stopping on one that dims; RET on the clock opens it and ESC lands back on it, digits and Ctrl keeping their targets, ↑ leaving for the rows",
+        until: () => {
+          const plugin = Plugins.get("keyed");
+          if (!plugin) return false;
+          const was = plugin.items;
+          plugin.items = [{ id: "a", actions: [{ key: "d" }] }, { id: "b", actions: [{ key: "d" }] }];
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { list: "keyed", bar: { left: ["clock", { desc: "Blank", status: "nonesuch", cmd: "true" }, { key: "z", desc: "Dim", action: "nope" },
+            { key: "c", desc: "Calendar", status: "clock", view: "calendar" }] } } });
+          const menus = () => menu.body.legend.some(key => key.key === "Return" || key.key === "Alt+Return");
+          const entered = menu.dispatch("Down") && menu.dispatch("Down") && menus() && menu.dispatch("Down") && menu.cursorOnBar
+            && menu.bar.stops.map(stop => stop.item.desc).join() === "Dim,Calendar" && menu.bar.cursorItem?.desc === "Dim" && menu.bar.cursorItem.enabled === false
+            && !menus() && !menu.body.rows.some(row => row.current) && menu.help.some(key => key.desc === Words.helpMove && [].concat(key.key).includes("Right"));
+          const one = menu.bindings.find(binding => binding.key === "1");
+          const digit = one?.island === "body" && one.item.id === "a";
+          const ctrl = menu.dispatch("Ctrl+c") && menu.level?.entry?.view === "calendar";
+          menu.stepBack();
+          const ctrlBack = menu.cursorOnBar && menu.bar.cursorItem?.desc === "Dim";
+          const opened = menu.dispatch("Right") && menu.dispatch("Return") && menu.level?.entry?.view === "calendar";
+          menu.stepBack();
+          const back = menu.cursorOnBar && menu.bar.cursorItem?.desc === "Calendar" && menu.level?.entry?.list === "keyed";
+          const up = menu.dispatch("Up") && !menu.cursorOnBar && menu.body.cursorItem?.id === "b" && menu.body.rows[1].current;
+          // A click on an item gives it the cursor too, so Escape back from what it opened lands on it.
+          Array.from(bar.parts[1].children).find(child => child.item?.desc === "Calendar")?.activated();
+          menu.stepBack();
+          const clicked = menu.cursorOnBar && menu.bar.cursorItem?.desc === "Calendar";
+          if (!entered || !digit || !ctrl || !ctrlBack || !opened || !back || !up || !clicked) console.info("# " + [entered, digit, ctrl, ctrlBack, opened, back, up, clicked].join(" | "));
+          menu.hide();
+          plugin.items = was;
+          return entered && digit && ctrl && ctrlBack && opened && back && up && clicked;
+        }
+      },
+      {
+        name: "a bar whose actions just fit their labels at rest keeps them as the cursor moves onto a row, its legend naming RET, or onto the bar",
+        start: () => {
+          const plugin = Plugins.get("keyed");
+          root.acted = { step: 0, seen: [], was: plugin.items };
+          plugin.items = [{ id: "a", actions: [{ key: "d" }] }, { id: "b", verb: "connect" }];
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", cmd: "true" }, { key: "s", desc: "Speakers and headphones", cmd: "true" }],
+            bar: { left: [{ key: "v", desc: "Vee", cmd: "true", keepOpen: true }] } } });
+        },
+        // A step a poll, as the bar lays itself out between them: laid out, room for every label and no more, then ↓ onto each row and the bar.
+        until: () => {
+          const at = root.acted;
+          if (at.passed !== undefined) return at.passed;
+          if (at.step === 1) bar.room += bar.labelledWidth + 1 - bar.actionsRoom;
+          if (at.step > 1) at.seen.push(bar.compact);
+          // On a row, the legend it shows is all the room kept for it.
+          if (at.step === 3) at.seen.push(bar.room - bar.slotsWidth - bar.actionsRoom < Array.from(bar.parts[0].children).find(child => child.keys).implicitWidth);
+          if (at.step > 1 && at.step < 5) menu.dispatch("Down");
+          if (++at.step <= 5) return false;
+          at.passed = !at.seen.some(compact => compact) && menu.cursorOnBar;
+          if (!at.passed) console.info("# " + [at.seen, menu.cursorOnBar].join(" | "));
+          bar.room = 300;
+          menu.hide();
+          Plugins.get("keyed").items = at.was;
+          if (at.passed) root.acted = null;
+          return at.passed;
+        }
+      },
+      {
+        name: "a click on a bar item leaves the input and the filter, one cursor standing; a bar left with no stops gives the cursor back for good",
+        until: () => {
+          const plugin = Plugins.get("keyed");
+          if (!plugin) return false;
+          const was = plugin.items;
+          plugin.items = [{ id: "a", actions: [{ key: "d" }] }];
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { list: "keyed", bar: { left: [{ key: "c", desc: "Calendar", status: "clock", view: "calendar" }] } } });
+          const click = () => Array.from(bar.parts[1].children).find(child => child.item?.desc === "Calendar")?.activated();
+          menu.body.startFilter();
+          click();
+          menu.stepBack();
+          const filter = menu.cursorOnBar && !menu.body.filtering && !menu.inputFocused;
+          menu.focusOn("input");
+          click();
+          menu.stepBack();
+          const input = menu.cursorOnBar && !menu.inputFocused;
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { list: "keyed", bar: { left: [{ desc: "Items", list: "keyed" }] } } });
+          const on = menu.dispatch("Down") && menu.dispatch("Down") && menu.cursorOnBar;
+          plugin.items = [];
+          plugin.items = [{ id: "a", actions: [{ key: "d" }] }];
+          const gone = !menu.cursorOnBar;
+          if (!filter || !input || !on || !gone) console.info("# " + [filter, input, on, gone].join(" | "));
+          menu.hide();
+          plugin.items = was;
+          return filter && input && on && gone;
+        }
+      },
+      {
+        name: "on a level whose rows take ←→ the bar's cursor passes their pair, which RET cannot run; on the bar ←→ move it, the pair dimmed, and on the rows they step",
+        until: () => {
+          const plugin = Plugins.get("keyed");
+          if (!plugin) return false;
+          const was = [plugin.items, plugin.actions];
+          let steps = 0;
+          let mutes = 0;
+          plugin.items = [{ id: "a" }];
+          plugin.actions = { step: { pair: true, icon: () => "", available: () => true, run: () => steps++ }, mute: { icon: () => "", available: () => true, run: () => mutes++ } };
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: ["Left", "Right"], desc: "Step", action: "step" }, { key: "m", desc: "Mute", action: "mute" }],
+            bar: { left: [{ key: "v", desc: "Vee", cmd: "true", keepOpen: true }] } } });
+          const on = menu.dispatch("Down") && menu.dispatch("Down") && menu.cursorOnBar && menu.bar.cursorItem?.desc === "Mute";
+          const moves = () => menu.help.filter(key => key.desc === Words.helpMove).map(key => [].concat(key.key).join()).join();
+          const dimmed = () => menu.bar.actions.find(action => action.item.desc === "Step")?.item.yielded === true;
+          const onBar = moves() === "Left,Right,Up,Down" && dimmed();
+          const moved = menu.dispatch("Right") && steps === 0 && menu.bar.cursorItem?.desc === "Vee" && menu.dispatch("Left") && menu.bar.cursorItem?.desc === "Mute";
+          const runs = menu.dispatch("Return") && mutes === 1 && menu.cursorOnBar;
+          const rows = menu.dispatch("Up") && !menu.cursorOnBar && !dimmed() && moves() === "Up,Down" && menu.dispatch("Right") && steps === 1;
+          if (!(on && onBar && moved && runs && rows)) console.info("# " + [on, onBar, moved, runs, rows, moves(), steps].join(" | "));
+          menu.hide();
+          plugin.items = was[0];
+          plugin.actions = was[1];
+          return on && onBar && moved && runs && rows;
+        }
+      },
+      {
+        name: "leaving the filter, the cursor stays on the row its arrows moved to, and shows none where they did not move",
+        until: () => {
+          const plugin = Plugins.get("keyed");
+          if (!plugin) return false;
+          const was = plugin.items;
+          plugin.items = Array.from({ length: 12 }, (_, i) => ({ id: "i" + i }));
+          menu.hide();
+          menu.show();
+          menu.push(root.bareLevel);
+          menu.body.startFilter();
+          menu.dispatch("Down");
+          menu.dispatch("Down");
+          menu.stepBack();
+          const carried = !menu.body.filtering && menu.body.cursorItem?.id === "i2" && menu.body.rows[2].current;
+          menu.body.startFilter();
+          menu.body.filter.search("i1");
+          menu.stepBack();
+          const none = !menu.body.filtering && !menu.body.cursorItem;
+          menu.hide();
+          plugin.items = was;
+          return carried && none;
+        }
+      },
+      {
+        name: "Ctrl held lists the bar's keys, each named, a pair as one",
+        start: () => menu.hold("Ctrl"),
+        until: () => JSON.stringify(menu.hints.map(hint => [MenuKeys.label(hint.key, hint.paired), hint.desc])) === '[["C-x","X"],["C-↓↑","Volume"],["C-k","Clicked"],["C-1","a-1"],["C-0","+1"]]'
+      },
+      {
+        name: "Ctrl held lists a level's fine step too, worded as ? words it",
+        until: () => {
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { submenu: [{ key: ["Left", "Right"], desc: "Brightness", action: "brightness" }] } });
+          menu.hold("Ctrl");
+          const listed = menu.hints.some(hint => MenuKeys.label(hint.key, hint.paired) === "C-←→" && hint.desc === Words.fine("Brightness"));
+          menu.hold("");
+          menu.hide();
+          return listed;
+        }
+      },
+      {
+        name: "a built-in status is shaped by its own format, an entry's over it, and music by its value",
+        until: () => {
+          const value = (name, fields, format) => JSON.stringify(Statuses.value(Statuses.builtin[name], fields, format));
+          return value("sink", { device: "Speakers", volume: "40%" }) === JSON.stringify({ text: "Speakers", detail: "40%" })
+            && value("bluetooth", { state: "off" }) === JSON.stringify({ text: "", detail: "off" })
+            && value("keepAwake", {}) === JSON.stringify({ text: "", detail: "" })
+            && value("sink", { device: "Speakers", volume: "40%" }, "{volume}") === JSON.stringify({ text: "40%", detail: "" })
+            && Statuses.value(Statuses.builtin.music, { song: "Song" }).text === "Song";
+        }
+      },
+      {
+        name: "in a bar, Bluetooth off is its glyph alone and connected its device and battery; an icon or a format of its own, or a row, says off",
+        until: () => {
+          const bluetooth = Statuses.builtin.bluetooth;
+          const was = [bluetooth.fields, barItem.item, filledRow.item];
+          const statusOf = item => Array.from(item.content).find(child => child instanceof MenuStatus);
+          const shows = (fields, own = {}) => {
+            bluetooth.fields = () => fields;
+            barItem.item = Object.assign({ status: "bluetooth" }, own);
+            filledRow.item = { key: "b", desc: "Bluetooth", status: "bluetooth" };
+            return [statusOf(barItem).value, statusOf(filledRow)].map(status => status.text + "|" + status.detail).join(" ");
+          };
+          const off = { state: Words.off };
+          const seen = [shows(off), shows({ device: "Headset", battery: "80%" }), shows(off, { icon: "x" }), shows(off, { format: "{state}" })].join(" / ");
+          bluetooth.fields = was[0];
+          barItem.item = was[1];
+          filledRow.item = was[2];
+          const want = "| |off / Headset|80% Headset|80% / |off |off / off| |off";
+          if (seen !== want) console.info("# " + seen);
+          return seen === want;
+        }
+      },
+      {
+        name: "a status says its state in lowercase but for a name",
+        until: () => Statuses.value(Statuses.builtin.music, Statuses.builtin.music.fields()).text === "no song playing"
+          && [Words.disconnected, Words.noInternet, Words.noDevice].every(word => word === word.toLowerCase())
+      },
+      {
+        name: "a format fills its fields, and a field without a value leaves nothing",
+        until: () => Statuses.formatted("{title} · {when}", { title: "Lunch", when: "13:00" }) === "Lunch · 13:00" && Statuses.formatted("{none} x", {}) === "x"
+      },
+      {
+        name: "a middle click on a bar item or a row runs its status's toggle, and on a status without one nothing",
+        until: () => {
+          const awake = KeepAwake.enabled;
+          barItem.item = { status: "keepAwake" };
+          // A status by name only shows, yet takes the middle click.
+          if (barItem.enabled) barItem.middleActivated();
+          const bar = KeepAwake.enabled !== awake;
+          pinRow.item = { key: "k", desc: "Awake", status: "keepAwake" };
+          pinRow.middleActivated();
+          const row = KeepAwake.enabled === awake;
+          pinRow.item = { key: "c", desc: "Clock", status: "clock" };
+          pinRow.middleActivated();
+          return bar && row && KeepAwake.enabled === awake && menu.levels.length === 0;
+        }
+      },
+      {
+        name: "an unavailable bar entry is disabled though its status names a toggle",
+        until: () => {
+          const was = barItem.item;
+          barItem.item = { key: "u", status: "sink", action: "sinkMute", enabled: false };
+          const unavailable = !barItem.enabled;
+          barItem.item = { key: "u", status: "sink", action: "sinkMute" };
+          const available = barItem.enabled;
+          barItem.item = was;
+          return unavailable && available;
+        }
+      },
+      {
+        name: "a bar's glyph is as wide as its ink, which meets the item's padding as a letter does, never its icon square",
+        timeout: 5000,
+        until: () => glyphInk.tightBoundingRect.width > 0 && glyphInk.tightBoundingRect.width !== Config.theme.iconSize
+          && Math.abs(iconItem.implicitWidth - glyphInk.tightBoundingRect.width - 2 * Metrics.itemPaddingX) < 0.5
+      },
+      {
+        name: "a bar entry showing only a plugin's status takes a click, which activates the plugin",
+        start: () => {
+          menu.hide();
+          barItem.item = menu.bar.slots.left.find(item => item.key === "k");
+          if (barItem.enabled) barItem.activated();
+        },
+        until: () => barItem.enabled && Plugins.get("picked")?.text === "clicked"
+      },
+      {
+        name: "a bar status cut to fit tips its value whole",
+        until: () => root.tipOf(cutItem) === root.neighbour
+      },
+      {
+        name: "a bar status shown whole has no tip",
+        start: () => cutItem.width = cutItem.implicitWidth,
+        until: () => root.tipOf(cutItem) === ""
+      },
+      {
+        name: "a crowded bar keeps the clock whole and cuts its neighbour",
+        start: () => crowded.width = crowdedSlot.wanted - 30,
+        until: () => {
+          const statuses = Array.from(crowdedSlot.content.children).filter(child => child instanceof BarItem).map(item => Array.from(item.content).find(child => child instanceof MenuStatus));
+          return crowdedSlot.width < crowdedSlot.wanted && statuses.length === 2 && statuses[0].strong && !statuses[0].cut && statuses[1].cut;
+        }
+      },
+      {
+        name: "a crowded bar shows an action by its glyph alone, its name and value in its tip",
+        until: () => {
+          const status = Array.from(compactRow.content).find(child => child instanceof MenuStatus);
+          return status.detail === "" && status.text === "" && root.tipOf(compactRow) === "Sort, by due date";
+        }
+      },
+      {
+        name: "a crowded bar keeps an action's value beside its glyph while it warns",
+        start: () => compactRow.item = Object.assign({}, compactRow.item, { tone: "warning" }),
+        until: () => Array.from(compactRow.content).find(child => child instanceof MenuStatus).detail === "by due date"
+      },
+      {
+        name: "a bar of keys alone is a row tall, as one with the slots' items is",
+        start: () => {
+          menu.show();
+          menu.push({ kind: "entry", entry: { submenu: [] } });
+        },
+        until: () => {
+          const keysAlone = menu.bar.legend.length > 0 && menu.bar.actions.length === 0 && ["left", "center", "right"].every(slot => menu.bar.slots[slot].length === 0);
+          const tall = bar.implicitHeight >= Metrics.row;
+          if (keysAlone && tall) menu.hide();
+          return keysAlone && tall;
+        }
+      }
+    ]
+  }
+}

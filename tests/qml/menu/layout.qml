@@ -1,0 +1,530 @@
+import QtQuick
+import Quickshell
+import qs
+import qs.builtins
+import qs.services
+import qs.ui
+import qs.widgets.menu
+import "ui/places.js" as Places
+
+// The menu's layout: the islands, pinned levels, their limits and outlines, and heights.
+Fixture {
+  id: root
+
+  tests: Suite {
+    id: suite
+    cases: [
+      {
+        name: "menu.layout lists the islands top to bottom, each once: [ body input bar ] puts the input between the body and the bar",
+        until: () => {
+          const before = menu.layout.join();
+          Config.menu.layout = ["body", "input", "input", "bar"];
+          const after = menu.layout.join();
+          Config.menu.layout = ["input", "body", "bar"];
+          return before === "input,body,bar" && after === "body,input,bar";
+        }
+      },
+      {
+        name: "a layout without an input shows no level's input and filters nothing",
+        until: () => {
+          menu.hide();
+          menu.levels = [root.keyedLevel];
+          const before = menu.input.input !== null && menu.body.slashFilters;
+          Config.menu.layout = ["body", "bar"];
+          const without = menu.input.input === null && !menu.body.slashFilters && !menu.dispatch("Tab") && !menu.inputFocused;
+          Config.menu.layout = ["input", "body", "bar"];
+          menu.levels = [];
+          return before && without;
+        }
+      },
+      {
+        name: "a picker on a layout without an input still takes its arrows, as the filter's",
+        until: () => {
+          if (Plugins.get("many")?.items.length !== 10000) return false;
+          menu.hide();
+          Config.menu.layout = ["body", "bar"];
+          menu.pickList("many");
+          const was = menu.body.filter.current;
+          const taken = menu.handleKey({ key: Qt.Key_Down, modifiers: Qt.NoModifier, text: "" });
+          const moved = menu.body.filtering && menu.body.filter.current !== was;
+          menu.hide();
+          Config.menu.layout = ["input", "body", "bar"];
+          return taken && moved;
+        }
+      },
+      {
+        name: "↑ past the body's first row lands on the pinned level's last row, ↓ past its last back on the body's first; nothing lies above it, and ←→ never cross",
+        until: () => {
+          const pin = root.pinning(2);
+          const key = code => menu.handleKey({ key: code, modifiers: Qt.NoModifier, text: "" });
+          const onBody = key(Qt.Key_Down) && menu.body.cursor.current === "a" && key(Qt.Key_Left) && menu.focused === menu.body;
+          const up = key(Qt.Key_Up) && menu.focused === pin && pin.cursor.current === "b-2" && pin.rows[1].current;
+          const top = key(Qt.Key_Up) && key(Qt.Key_Up) && menu.focused === pin && pin.cursor.current === "a-1";
+          const down = key(Qt.Key_Down) && key(Qt.Key_Down) && menu.focused === menu.body && menu.body.cursor.current === "a" && !pin.rows.some(row => row.current);
+          return onBody && up && top && down && root.unpinning();
+        }
+      },
+      {
+        name: "TAB visits the input of the island with the cursor, then each other on screen top to bottom, then the rows it left; S-TAB the reverse",
+        until: () => {
+          Config.menu.input = { desc: "Ask", plugin: "agent" };
+          const pin = root.pinning(2);
+          const tab = { key: Qt.Key_Tab, modifiers: Qt.NoModifier, text: "\t" };
+          const backtab = { key: Qt.Key_Backtab, modifiers: Qt.ShiftModifier, text: "" };
+          const at = () => menu.inputFocused ? menu.input.input?.desc : menu.focused === menu.body ? "body" : menu.focused.island;
+          const steps = [tab, tab, tab, backtab, backtab, backtab].map(key => menu.handleKey(key) && at());
+          menu.dispatch("t");
+          const fromPin = [tab, tab, tab].map(key => menu.handleKey(key) && at());
+          Config.menu.input = null;
+          if (steps.join() !== "Ask,Add a task...,body,Add a task...,Ask,body" || fromPin.join() !== "Add a task...,Ask,t") console.info("# " + steps.join() + " / " + fromPin.join());
+          return steps.join() === "Ask,Add a task...,body,Add a task...,Ask,body" && fromPin.join() === "Add a task...,Ask,t" && pin.focused && root.unpinning();
+        }
+      },
+      {
+        name: "the whole list a pinned list's 0 or a bar's +N opens names its pins by their labels",
+        until: () => {
+          if (Lists.items("devices").length !== 2) return false;
+          const pins = [{ match: "b-*", label: "Bee" }];
+          root.pinning(1);
+          menu.hide();
+          Config.menu.entries = [Object.assign({}, Config.menu.entries[0], { pins })].concat(Config.menu.entries.slice(1));
+          menu.show();
+          const labels = () => menu.body.filter.items.map(item => item.desc).join();
+          const pinned = menu.dispatch("0") && menu.level?.picking && labels() === "Bee,a-1";
+          root.unpinning();
+          menu.show();
+          menu.bar.barOf([{ desc: "D", list: "devices", limit: 1, pins }]).find(item => item.key === "0")?.select();
+          const barred = menu.level?.picking && labels() === "Bee,a-1";
+          if (!pinned || !barred) console.info("# " + [pinned, barred, labels()].join(" | "));
+          menu.hide();
+          return pinned && barred;
+        }
+      },
+      {
+        name: "a key path through a pinned entry runs what it runs unpinned, closing the menu it opened",
+        start: () => {
+          root.pinning(2);
+          menu.hide();
+          root.pathRan = menu.press("t 2");
+          root.pathClosed = !menu.open;
+        },
+        until: () => root.pathRan && root.pathClosed && Plugins.get("picked")?.text === "b-2" && root.unpinning()
+      },
+      {
+        name: "a pinned entry leaves the top level's rows for its island: its key gives it the cursor, where a digit runs its item",
+        start: () => {
+          const pin = root.pinning(2);
+          const left = !menu.body.items.some(item => item.key === "t") && pin.rows.length === 2 && pin.rows[1].key === "2";
+          const focused = menu.dispatch("t") && menu.focused === pin && menu.levels.length === 0 && pin.focused && !menu.body.focused;
+          root.acted = left && focused && menu.dispatch("1");
+        },
+        until: () => root.acted && Plugins.get("picked")?.text === "a-1" && root.unpinning()
+      },
+      {
+        name: "with a level pinned, its digit at open runs its item, the cursor staying in the body",
+        start: () => {
+          root.acted = null;
+          Quickshell.execDetached(["sh", "-c", "echo none > \"$XDG_RUNTIME_DIR/picked\""]);
+        },
+        until: () => {
+          if (root.acted === null) {
+            if (Plugins.get("picked")?.text !== "none") return false;
+            root.pinning(2);
+            root.acted = menu.handleKey({ key: Qt.Key_2, modifiers: Qt.NoModifier, text: "2" }) && menu.focused === menu.body && menu.levels.length === 0;
+            return false;
+          }
+          return root.acted && Plugins.get("picked")?.text === "b-2" && root.unpinning();
+        }
+      },
+      {
+        name: "a key goes to the island holding it wherever the cursor is: the pin's action from the body, the body's letter from the pin",
+        until: () => {
+          const plugin = Plugins.get("devices");
+          if (!plugin) return false;
+          let flipped = 0;
+          plugin.actions = { flip: { icon: () => "", available: () => true, run: () => flipped++ } };
+          root.pinning(2);
+          const key = (code, text) => ({ key: code, modifiers: Qt.NoModifier, text });
+          const ran = menu.handleKey(key(Qt.Key_F, "f")) && flipped === 1 && menu.focused === menu.body && menu.levels.length === 0;
+          menu.handleKey(key(Qt.Key_T, "t"));
+          const pinned = menu.focused === menu.modelOf("t");
+          const opened = menu.handleKey(key(Qt.Key_A, "a")) && menu.level?.entry?.desc === "Audio";
+          plugin.actions = {};
+          return ran && pinned && opened && root.unpinning();
+        }
+      },
+      {
+        name: "a key path's digit runs the pinned level's item, as the path through it does",
+        start: () => {
+          root.acted = null;
+          Quickshell.execDetached(["sh", "-c", "echo none > \"$XDG_RUNTIME_DIR/picked\""]);
+        },
+        until: () => {
+          if (root.acted === null) {
+            if (Plugins.get("picked")?.text !== "none") return false;
+            root.pinning(2);
+            menu.hide();
+            root.acted = menu.press("1") && !menu.open;
+            return false;
+          }
+          return root.acted && Plugins.get("picked")?.text === "a-1" && root.unpinning();
+        }
+      },
+      {
+        name: "on a calendar pinning a list, the bar names the view's RET only while the body has the cursor, the list's once it does",
+        until: () => {
+          menu.hide();
+          if (!root.entries) root.entries = Config.menu.entries;
+          Config.menu.entries = [{ key: "c", desc: "Calendar", view: "calendar", layout: ["input", { level: "e" }, "body", "bar"], submenu: [{ key: "e", desc: "Events", list: "devices", limit: 2 }] }];
+          menu.show();
+          menu.dispatch("c");
+          const returns = () => menu.bar.legend.filter(key => key.key === "Return").map(key => key.what).join();
+          const body = returns() === Words.events;
+          menu.dispatch("e");
+          menu.dispatch("Down");
+          const pinned = menu.focused === menu.modelOf("e") && returns() === Words.pick;
+          if (!body || !pinned) console.info("# " + returns());
+          return body && pinned && root.unpinning();
+        }
+      },
+      {
+        name: "/ from the body filters the pinned list, which takes the cursor, as its filter is typed in the input",
+        until: () => {
+          const pin = root.pinning(2);
+          const filtering = menu.handleKey({ key: Qt.Key_Slash, modifiers: Qt.NoModifier, text: "/" }) && menu.focused === pin && pin.filtering && !menu.inputEmpty;
+          menu.stepBack();
+          return filtering && !pin.filtering && root.unpinning();
+        }
+      },
+      {
+        name: "? lists the keys no row shows on every island: the pinned list's / beside the body's arrows, and the key of each pinned level",
+        until: () => {
+          root.pinning(2);
+          const listed = menu.help.map(key => [].concat(key.key).join()).join(" ");
+          return listed.includes("/") && menu.help.some(key => key.key === "t" && key.desc === "Tasks") && listed.includes("Up,Down,Left,Right") && root.unpinning();
+        }
+      },
+      {
+        name: "Escape leaves a pin's input for its island, its filter, then the pin for the body, then closes; the keys moving stop a filter",
+        until: () => {
+          const pin = root.pinning(2);
+          menu.dispatch("t");
+          const typing = menu.dispatch("Tab") && menu.inputFocused && menu.input.input.desc === "Add a task...";
+          menu.stepBack();
+          const island = !menu.inputFocused && menu.focused === pin;
+          pin.startFilter();
+          const filtering = pin.filtering;
+          menu.stepBack();
+          const filtered = filtering && !pin.filtering && menu.focused === pin;
+          menu.stepBack();
+          const body = menu.focused === menu.body && menu.open;
+          menu.stepBack();
+          const closed = !menu.open;
+          root.pinning(2);
+          menu.dispatch("t");
+          pin.startFilter();
+          menu.focusIsland("body");
+          return typing && island && filtered && body && closed && !pin.filtering && root.unpinning();
+        }
+      },
+      {
+        name: "the bar is the cursor island's: its actions and legend, then its level's slots, so a pin's is its keys alone; Ctrl still reaches the body's bar, and a pin's actions act from the body as ? lists them",
+        until: () => {
+          const plugin = Plugins.get("devices");
+          if (!plugin) return false;
+          let flipped = 0;
+          plugin.actions = { flip: { icon: () => "", available: () => true, run: () => flipped++ } };
+          root.pinning(1);
+          const shown = () => Array.from(bar.parts[0].children).filter(child => child.item?.desc).map(child => child.item.desc).join();
+          const legend = () => Array.from(bar.parts[0].children).find(child => child.keys)?.keys.map(key => [].concat(key.key).join("+")).join() ?? "";
+          const slots = () => JSON.stringify(menu.bar.slots) + Array.from(bar.parts[1].children).filter(child => child.item).length;
+          const listed = () => menu.help.some(key => key.key === "f" && key.desc === "Flip");
+          const [bodyActions, bodySlots, bodyLegend, ctrl] = [shown(), slots(), legend(), menu.holds.Ctrl.length];
+          const body = bodyActions === "" && bodyLegend === "?" && listed() && menu.dispatch("f") && flipped === 1 && menu.focused === menu.body && slots().endsWith("3");
+          menu.dispatch("t");
+          const pinned = shown() === "Flip" && legend().split(",").includes("0") && legend().split(",").filter(key => key === "?").length === 1 && !listed()
+            && menu.bar.items.length === 0 && slots().endsWith("0") && menu.holds.Ctrl.length === ctrl && menu.dispatch("Ctrl+Down") && menu.open && menu.focused.island === "t" && !menu.bar.empty;
+          const pinnedLegend = legend();
+          menu.stepBack();
+          const back = shown() === "" && legend() === bodyLegend && slots() === bodySlots;
+          if (!body || !pinned || !back) console.info("# " + [bodyActions, bodyLegend, listed(), flipped, pinnedLegend, shown()].join(" | "));
+          plugin.actions = {};
+          return body && pinned && back && root.unpinning();
+        }
+      },
+      {
+        name: "the bar is empty only while no island the cursor may be on has anything for it, so the cursor moving never adds or removes it",
+        until: () => {
+          const was = [Config.menu.bar.left, Config.menu.bar.center, Config.menu.bar.right];
+          Config.menu.bar.left = Config.menu.bar.center = Config.menu.bar.right = [];
+          Config.menu.keysHint = false;
+          root.pinning(2);
+          const onBody = !menu.bar.empty;
+          menu.dispatch("t");
+          const onPin = !menu.bar.empty;
+          Config.menu.bar.left = was[0];
+          Config.menu.bar.center = was[1];
+          Config.menu.bar.right = was[2];
+          Config.menu.keysHint = true;
+          return onBody && onPin && root.unpinning();
+        }
+      },
+      {
+        name: "under [ body {t} bar ] ↓ past the pin's last row enters its bar, its keys alone, and Escape gives the cursor back to the pin, then to the body",
+        until: () => {
+          root.pinning(2);
+          menu.hide();
+          Config.menu.layout = ["body", { level: "t" }, "bar"];
+          menu.show();
+          const pin = menu.modelOf("t");
+          menu.dispatch("t");
+          const entered = menu.dispatch("Down") && menu.dispatch("Down") && menu.dispatch("Down") && menu.cursorOnBar && menu.focused === pin
+            && menu.bar.items.length === 0 && menu.bar.cursorItem?.desc === "Flip" && menu.bar.cursorItem.enabled === false && !pin.rows.some(row => row.current);
+          menu.stepBack();
+          const toPin = !menu.cursorOnBar && menu.focused === pin;
+          menu.stepBack();
+          const toBody = menu.focused === menu.body;
+          if (!entered || !toPin || !toBody) console.info("# " + [entered, toPin, toBody, (menu.bar.stops ?? []).map(stop => stop.id)].join(" | "));
+          return entered && toPin && toBody && root.unpinning();
+        }
+      },
+      {
+        name: "an island with nothing shows empty while one farther from the edge shows: a pinned level stays put over an empty input as the keys move, and a filter fills the input",
+        until: () => {
+          root.pinning(2);
+          const shown = () => Places.shown(menu.layout.map(island => island === "input" ? menu.inputEmpty : island === "bar" ? menu.bar.empty : false));
+          // Each island as tall whichever has the keys, so only which show moves the pin.
+          const pinY = () => Places.of([30, 60, 200, 40], shown(), menu.layout.indexOf("body"), 1000, 35, 4)[menu.layout.indexOf("t")].y;
+          menu.hide();
+          Config.menu.layout = [{ level: "t" }, "input", "body", "bar"];
+          menu.show();
+          const under = pinY();
+          const empty = menu.inputEmpty;
+          menu.dispatch("t");
+          const held = empty && !menu.inputEmpty && pinY() === under;
+          menu.push(root.bareLevel);
+          const bare = menu.inputEmpty;
+          menu.body.startFilter();
+          const filtering = menu.body.filtering && !menu.inputEmpty;
+          return held && bare && filtering && root.unpinning();
+        }
+      },
+      {
+        name: "a right click on a pin's row gives the pin the keys, so stepping back from the item's menu returns to it",
+        until: () => {
+          const pin = root.pinning(2);
+          pinRow.level = pin;
+          pinRow.item = { key: "1", desc: "A", actions: [{ key: "d", desc: "Delete", select: () => {} }] };
+          pinRow.secondaryActivated();
+          const opened = menu.level?.kind === "actions" && menu.focused === menu.body;
+          menu.stepBack();
+          const back = menu.levels.length === 0 && menu.focused === pin;
+          pinRow.level = menu.body;
+          return opened && back && root.unpinning();
+        }
+      },
+      {
+        name: "a pinned list setting no limit shows nine items, 0 listing the rest",
+        start: () => root.pinning(2, [{ key: "m", desc: "Many", list: "many" }]),
+        until: () => {
+          const pin = menu.modelOf("m");
+          return pin?.rows.length === 9 && pin.legend.some(key => key.key === "0") && root.unpinning();
+        }
+      },
+      {
+        name: "a pinned list past its limit shows its thumb beside rows as wide as its island, no hint among them; within it, nothing moves",
+        start: () => {
+          root.acted = null;
+          root.pinning(2, [{ key: "k", desc: "Keyed", list: "keyed", limit: 3 }]);
+        },
+        until: () => {
+          const plugin = Plugins.get("keyed"), pin = menu.modelOf("k");
+          if (!plugin || !pin) return false;
+          const items = length => Array.from({ length }, (_, i) => ({ id: "i" + i, label: "Item " + i, icon: Glyphs.search, detail: (i + 1) * 7 + " Dec" }));
+          if (!root.acted) {
+            root.acted = { was: plugin.items };
+            plugin.items = items(5);
+            pinView.level = pin;
+            return false;
+          }
+          const rows = root.findAll(pinView, child => child instanceof MenuRow && child.visible);
+          const plain = rows.length === 3 && rows.every(row => row.width === pinView.width) && pinView.implicitHeight === 3 * Metrics.row
+            && !root.findIn(pinView, child => child instanceof KeyLegend && child.visible);
+          if (!root.acted.five) {
+            if (!plain || pin.shownFraction !== 3 / 5) return false;
+            root.acted.five = true;
+            plugin.items = items(3);
+            return false;
+          }
+          if (!plain || pin.shownFraction !== 1) return false;
+          plugin.items = root.acted.was;
+          pinView.level = menu.body;
+          root.acted = null;
+          return root.unpinning();
+        }
+      },
+      {
+        name: "past a pin's limit 0 lists the rest in the body, the pin stepping aside, and Escape gives the keys back to the pin",
+        until: () => {
+          const pin = root.pinning(1);
+          menu.dispatch("t");
+          const limited = pin.rows.length === 1 && pin.legend.some(key => key.key === "0");
+          const picked = menu.dispatch("0") && menu.levels.length === 1 && menu.level.picking && menu.focused === menu.body && menu.body.filtering
+            && !menu.layout.includes("t") && menu.pinnedLevels.length === 0;
+          menu.stepBack();
+          return limited && picked && menu.levels.length === 0 && menu.focused === pin && root.unpinning();
+        }
+      },
+      {
+        name: "while a pin shows, the level island with the cursor is outlined only if a pin: none at rest, the pin after its key, none on the input or a level opened from it",
+        until: () => {
+          const pin = root.pinning(2);
+          const rest = menu.focused === menu.body && menu.outlined === null;
+          menu.dispatch("t");
+          const pinned = menu.outlined === pin;
+          menu.dispatch("Tab");
+          const typing = menu.inputFocused && menu.outlined === null;
+          menu.dispatch("Escape");
+          const opened = menu.dispatch("a") && menu.level?.entry?.desc === "Audio" && menu.outlined === null;
+          menu.stepBack();
+          const back = menu.outlined === pin;
+          root.unpinning();
+          menu.show();
+          const unpinned = menu.outlined === null;
+          menu.hide();
+          return rest && pinned && typing && opened && back && unpinned;
+        }
+      },
+      {
+        name: "toggleEntry on a pinned entry gives its island the keys, and hides the menu once it has them",
+        until: () => {
+          const pin = root.pinning(2);
+          menu.hide();
+          menu.toggleEntry("t");
+          const focused = menu.open && menu.focused === pin && menu.levels.length === 0;
+          menu.toggleEntry("t");
+          return focused && !menu.open && root.unpinning();
+        }
+      },
+      {
+        name: "a pinned Wi-Fi list scans while the menu shows, and a pin leaving the layout gives the keys back to the body",
+        until: () => {
+          root.pinning(2, [{ key: "w", desc: "Wi-Fi", list: "wifi" }]);
+          const scanning = Lists.scanning;
+          menu.dispatch("t");
+          Config.menu.layout = ["input", "body", "bar"];
+          return scanning && menu.focused === menu.body && root.unpinning() && !Lists.scanning;
+        }
+      },
+      {
+        name: "an entry without a layout opens in the body, the pins stepping aside until Escape brings them back as they were; one with a layout replaces the islands until Escape, which restores them and the island with the keys",
+        until: () => {
+          const tasks = root.routing();
+          const aside = menu.dispatch("a") && menu.level?.entry?.desc === "Audio" && menu.layout.join() === "input,body,bar" && menu.pinnedLevels.length === 0 && !menu.modelOf("t");
+          menu.stepBack();
+          const kept = menu.layout.join() === "input,t,body,bar" && menu.modelOf("t") === tasks && menu.focused === menu.body;
+          menu.dispatch("t");
+          const replaced = menu.dispatch("o") && JSON.stringify(menu.layout) === "[\"input\",\"e\",\"body\",\"bar\"]" && !menu.modelOf("t") && menu.focused === menu.body;
+          menu.stepBack();
+          const restored = menu.levels.length === 0 && menu.layout.includes("t") && menu.focused === menu.modelOf("t");
+          menu.stepBack();
+          menu.dispatch("c");
+          menu.stepBack();
+          const body = menu.layout.includes("t") && menu.focused === menu.body;
+          return aside && kept && replaced && restored && body && root.unpinning();
+        }
+      },
+      {
+        name: "height = 5 holds a level of two rows at least five rows tall, menu.height a level setting none, a view fitting",
+        until: () => {
+          menu.hide();
+          const rows = [{ key: "f", desc: "F", cmd: "true" }, { key: "g", desc: "G", cmd: "true" }];
+          const held = height => {
+            menu.levels = [{ kind: "entry", entry: { submenu: rows, height } }];
+            return menu.body.minRows;
+          };
+          const least = held(5) === 5;
+          const fits = held(undefined) === 0;
+          Config.menu.height = 4;
+          const inherited = held(undefined) === 4;
+          menu.levels = [root.calendarLevel];
+          const view = menu.body.minRows === 0;
+          Config.menu.height = null;
+          menu.levels = [];
+          return least && fits && inherited && view;
+        }
+      },
+      {
+        name: "a menu's numbered rows and letters at height 4 are as tall as its body draws them, and two rows more add two rows",
+        start: () => {
+          menu.hide();
+          const rows = ["1", "2", "a", "b"].map(key => ({ key, desc: key, icon: Glyphs.search, cmd: "true" }));
+          menu.levels = [{ kind: "entry", entry: { submenu: rows, columns: 1, height: 4 } }];
+        },
+        until: () => {
+          if (bodyView.implicitHeight !== menu.body.minHeight) return false;
+          menu.levels = [{ kind: "entry", entry: { submenu: menu.level.entry.submenu, columns: 1, height: 6 } }];
+          const more = menu.body.minHeight === bodyView.implicitHeight + 2 * Metrics.row;
+          menu.levels = [];
+          return more;
+        }
+      },
+      {
+        name: "a level's height counts rows as tall as a filled row draws, at the font as it changes",
+        start: () => {
+          root.acted = Metrics.row === filledRow.implicitHeight;
+          Config.theme.fontSize = 14;
+        },
+        until: () => {
+          const followed = Metrics.row === filledRow.implicitHeight && Metrics.row > 34;
+          if (followed) Config.theme.fontSize = 11;
+          return root.acted && followed;
+        }
+      },
+      {
+        name: "a level whose layout is no list opens in the body of the layout showing",
+        until: () => {
+          menu.hide();
+          menu.levels = [{ kind: "entry", entry: { submenu: [], layout: {} } }];
+          const body = menu.home === null && menu.layout.join() === "input,body,bar";
+          menu.levels = [];
+          return body;
+        }
+      },
+      {
+        name: "a pin in an entry's layout shows on that level only, leaving its rows, taking the keys on its key there and showing its input; a level under it shows none, and Escape brings it back",
+        until: () => {
+          root.routing();
+          menu.dispatch("c");
+          const events = menu.modelOf("e");
+          const left = menu.layout.join() === "input,e,body,bar" && !menu.body.items.some(item => item.key === "e") && events?.rows.length === 2;
+          const focused = menu.dispatch("e") && menu.focused === events && menu.input.input?.desc === "Add an event..." && menu.input.draftKey === "[\"c\",\"e\"]";
+          menu.stepBack();
+          menu.dispatch("d");
+          const under = !menu.dispatch("e") && menu.focused === menu.body && menu.layout.join() === "input,body,bar" && !menu.modelOf("e");
+          menu.stepBack();
+          const back = menu.level?.entry?.desc === "Calendar" && menu.modelOf("e") === events && menu.focused === menu.body;
+          menu.toggleEntry("t");
+          const toggled = menu.open && menu.levels.length === 0 && menu.focused === menu.modelOf("t");
+          return left && focused && under && back && toggled && root.unpinning();
+        }
+      },
+      {
+        name: "reopened from the input of a pinned level, the menu rests on the body, its height before a held key its own",
+        start: () => {
+          const tasks = root.pinning(2);
+          menu.focusIsland(tasks.island);
+          menu.focusOn("input");
+          bodyView.restHeight = 999;
+          menu.hide();
+          menu.show();
+        },
+        until: () => {
+          const rests = menu.focused === menu.body && !menu.inputFocused && !menu.cursorOnBar && bodyView.restHeight === bodyView.implicitHeight;
+          if (rests) root.unpinning();
+          return rests;
+        }
+      }
+    ]
+  }
+}

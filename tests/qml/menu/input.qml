@@ -1,0 +1,412 @@
+import QtQuick
+import Quickshell
+import qs
+import qs.builtins
+import qs.services
+import qs.ui
+import qs.widgets.menu
+
+// The menu's input: its commands and plugins, drafts, Ask's visits and turns.
+Fixture {
+  id: root
+
+  // The legend's keys while an input has the keys.
+  property var typingLegend: []
+  property int visitStep: 0
+  property int newStep: 0
+  property string newHold: ""
+  // The agent's visit as it changes: "watched", "unwatched", "ended".
+  property var visitLog: []
+  // A one-line prompt's height, once it matched the bar's.
+  property real promptLine: 0
+
+  tests: Suite {
+    id: suite
+    cases: [
+      {
+        name: "an input's key gives it the keys, its text reaches its command, and its after runs, given nothing, once the command succeeds",
+        start: () => {
+          menu.push({ kind: "entry", entry: { submenu: [], input: { desc: "Add", cmd: "printf '%s\\n' > \"$XDG_RUNTIME_DIR/picked\"", after: "echo \"done $#\" > \"$XDG_RUNTIME_DIR/followed\"" } } });
+          menu.handleKey({ key: Qt.Key_Tab, modifiers: Qt.NoModifier, text: "\t" });
+          menu.input.submit("  typed  ", false);
+        },
+        until: () => menu.inputFocused && Plugins.get("picked")?.text === "typed" && Plugins.get("followed")?.text === "done 0"
+      },
+      {
+        name: "an input naming a plugin gives it its text, its context beside it and the text shown as typed, the level's legend staying as it was; in the background the menu closes",
+        start: () => {
+          menu.levels = [];
+          menu.push({ kind: "entry", entry: { view: "calendar", input: { desc: "Add an event", plugin: "agent", context: "Calendar" } } });
+          menu.handleKey({ key: Qt.Key_Tab, modifiers: Qt.NoModifier, text: "\t" });
+          root.typingLegend = menu.body.legend.map(key => MenuKeys.label(key.key));
+          menu.input.submit("typed", true);
+        },
+        until: () => root.typingLegend.length > 0 && !root.typingLegend.includes("ESC") && menu.levels.length === 0 && Plugins.get("agent")?.exchanges[0]?.prompt === "typed" && Plugins.get("agent")?.exchanges[0]?.reply.endsWith("[Calendar]")
+      },
+      {
+        name: "an input whose plugin did not load takes nothing, so the menu stays and the input keeps its text",
+        until: () => {
+          menu.levels = [];
+          menu.push({ kind: "entry", entry: { submenu: [], input: { desc: "Add", plugin: "gone" } } });
+          return menu.input.submit("kept", true) === false && menu.levels.length === 1;
+        }
+      },
+      {
+        name: "an input on a list whose plugin takes no text keeps its text, and the menu stays",
+        until: () => {
+          menu.levels = [];
+          menu.push({ kind: "entry", entry: { list: "devices", input: { desc: "Add" } } });
+          return Plugins.get("devices") !== null && menu.input.submit("kept", true) === false && menu.levels.length === 1;
+        }
+      },
+      {
+        name: "a task whose add fails gives its text back to the input, selected, as a failed turn does",
+        start: () => {
+          menu.levels = [];
+          menu.push({ kind: "entry", entry: { list: "refusing", input: { desc: "Add" } } });
+          menu.handleKey({ key: Qt.Key_Tab, modifiers: Qt.NoModifier, text: "\t" });
+          root.inputPrompt().text = "Buy milk";
+          root.inputPrompt().sent(false);
+        },
+        until: () => Plugins.get("refusing")?.turn?.phase === "error" && root.inputPrompt().text === "Buy milk" && root.fieldOf(root.inputPrompt()).selectedText === "Buy milk" && Plugins.get("refusing").error === ""
+      },
+      {
+        name: "in the body Tab and Shift+Tab both move to a level's one input, and back",
+        until: () => {
+          menu.levels = [{ kind: "entry", entry: { submenu: [], input: { desc: "Add", cmd: "true" } } }];
+          menu.focusOn("body");
+          const tab = { key: Qt.Key_Tab, modifiers: Qt.NoModifier, text: "\t" };
+          const backtab = { key: Qt.Key_Backtab, modifiers: Qt.ShiftModifier, text: "" };
+          const back = menu.handleKey(backtab) && menu.inputFocused && menu.handleKey(backtab) && !menu.inputFocused;
+          return back && menu.handleKey(tab) && menu.inputFocused && menu.handleKey(tab) && !menu.inputFocused;
+        }
+      },
+      {
+        name: "every message of a visit carries the input's context, each shown as typed; expanding holds the visit, and stepping back returns to the level with the input focused",
+        timeout: 5000,
+        until: () => {
+          const agent = Plugins.get("agent");
+          if (!agent || agent.busy) return false;
+          switch (root.visitStep) {
+          case 0:
+            menu.hide();
+            menu.show();
+            menu.push({ kind: "entry", entry: { submenu: [], input: { desc: "Add", plugin: "agent", context: "Tasks" } } });
+            root.visitStep = menu.input.submit("one", false) ? 1 : -1;
+            return false;
+          case 1:
+            root.visitStep = agent.turn?.question === "one" && agent.turn?.text.endsWith("[Tasks]") && menu.input.submit("two", false) ? 2 : -1;
+            return false;
+          case 2:
+            if (agent.turn?.question !== "two" || !agent.turn?.text.endsWith("[Tasks]")) return false;
+            const token = menu.input.lastVisit;
+            menu.input.expand();
+            // Under the panel, the menu keeps its level and the visit.
+            const held = agent.shown && !menu.open && menu.inStack && menu.input.lastVisit === token;
+            Panels.back();
+            root.visitStep = held && menu.open && menu.levels.length === 1 && menu.inputFocused && menu.input.lastVisit === token && agent.turn?.question === "two" ? 3 : -1;
+            return false;
+          }
+          menu.hide();
+          return root.visitStep === 3;
+        }
+      },
+      {
+        name: "C-l in an input to an agent starts a new conversation, its legend offering it only while the input shows one, and its island stops holding the answer's height",
+        timeout: 5000,
+        until: () => {
+          const agent = Plugins.get("agent");
+          if (!agent || agent.busy) return false;
+          const offered = () => root.inputPrompt().keys.some(key => key.key === "Ctrl+l");
+          switch (root.newStep) {
+          case 0:
+            menu.hide();
+            menu.show();
+            menu.push({ kind: "entry", entry: { submenu: [], input: { desc: "Ask", plugin: "agent" } } });
+            menu.focusOn("input");
+            root.newHold = menu.input.holdKey ?? "";
+            root.newStep = !offered() && root.newHold !== "" && menu.input.submit("one", false) ? 1 : -1;
+            return false;
+          case 1:
+            if (agent.turn?.question !== "one") return false;
+            const shown = offered() && root.inputPrompt().placeholder !== "Ask" && menu.input.holdKey === root.newHold;
+            const taken = menu.handleKey({ key: Qt.Key_L, modifiers: Qt.ControlModifier, text: "\x0c" });
+            root.newStep = shown && taken && agent.exchanges.length === 0 && agent.turn === null && root.inputPrompt().placeholder === "Ask" && !offered() && menu.input.holdKey !== root.newHold && menu.input.holdKey !== "" ? 2 : -1;
+            return false;
+          }
+          menu.hide();
+          return root.newStep === 2;
+        }
+      },
+      {
+        name: "each input keeps its own unsent text",
+        until: () => {
+          const first = { kind: "entry", entry: { submenu: [], input: { desc: "First", cmd: "true" } } };
+          menu.levels = [first];
+          menu.input.keepDraft("one");
+          menu.push({ kind: "entry", entry: { submenu: [], input: { desc: "Second", cmd: "true" } } });
+          const second = menu.input.draft;
+          menu.levels = [first];
+          return second === "" && menu.input.draft === "one";
+        }
+      },
+      {
+        name: "an input keeps its unsent text as its label changes",
+        until: () => {
+          menu.levels = [{ kind: "entry", entry: { key: "d", submenu: [], input: { desc: "Before", cmd: "true" } } }];
+          menu.input.keepDraft("kept");
+          menu.levels = [{ kind: "entry", entry: { key: "d", submenu: [], input: { desc: "After", cmd: "true" } } }];
+          return menu.input.draft === "kept";
+        }
+      },
+      {
+        name: "C-r in an input to a plugin that recalls lists its conversations on a level over it, filtering, and ? names it",
+        timeout: 5000,
+        until: () => {
+          menu.hide();
+          menu.levels = [{ kind: "entry", entry: { submenu: [], input: { desc: "Ask", plugin: "agent" } } }];
+          const named = menu.help.some(key => key.key === "Ctrl+r");
+          return named && menu.input.recall() && menu.levels.length === 2 && menu.level.picking && menu.level.entry.list === "agent" && menu.body.filtering;
+        }
+      },
+      {
+        name: "the input is the focused island's, and the visit outlasts the keys moving between islands, never the menu closing",
+        until: () => {
+          const agent = Plugins.get("agent");
+          if (!agent) return false;
+          Config.menu.input = { desc: "Ask", plugin: "agent" };
+          root.pinning(2);
+          const visit = menu.visit;
+          const asking = menu.input.input.desc === "Ask" && agent.watched;
+          menu.dispatch("t");
+          const tasks = menu.input.input.desc === "Add a task..." && menu.input.draftKey === "[\"t\"]" && agent.watched && menu.visit === visit;
+          menu.stepBack();
+          const back = menu.input.input.desc === "Ask" && agent.watched;
+          menu.hide();
+          const ended = !agent.watched;
+          Config.menu.input = null;
+          return visit !== "" && asking && tasks && back && ended && root.unpinning();
+        }
+      },
+      {
+        name: "opening a level ends the input's visit, where the keys moving to a pin and back do not",
+        until: () => {
+          const agent = Plugins.get("agent");
+          if (!agent) return false;
+          Config.menu.input = { desc: "Ask", plugin: "agent" };
+          root.pinning(2);
+          const visit = menu.input.lastVisit;
+          menu.dispatch("t");
+          menu.stepBack();
+          const kept = visit !== "" && menu.input.lastVisit === visit && agent.watched;
+          menu.dispatch("a");
+          const ended = menu.input.lastVisit !== visit && !agent.watched;
+          menu.stepBack();
+          const again = menu.input.lastVisit === visit && agent.watched && agent.displayed;
+          Config.menu.input = null;
+          return kept && ended && again && root.unpinning();
+        }
+      },
+      {
+        name: "opening an entry with a layout of its own ends the input's visit, as its levels and layout change at once",
+        until: () => {
+          const agent = Plugins.get("agent");
+          if (!agent) return false;
+          Config.menu.input = { desc: "Ask", plugin: "agent" };
+          root.routing();
+          const asking = agent.watched;
+          menu.dispatch("c");
+          const ended = menu.input.plugin === null && !agent.watched;
+          Config.menu.input = null;
+          return asking && ended && root.unpinning();
+        }
+      },
+      {
+        name: "an answer finishing while a pin has the keys is notified and marked unread, and shows above the input, read, once Escape gives the body the keys",
+        start: () => {
+          Config.menu.input = { desc: "Ask", plugin: "agent" };
+          root.pinning(2);
+          root.acted = null;
+        },
+        until: () => {
+          const agent = Plugins.get("agent");
+          if (!agent || agent.busy && root.acted === null) return false;
+          if (root.acted === null) {
+            root.acted = menu.input.submit("pinned", false) && menu.dispatch("t") && agent.watched && !agent.displayed;
+            return false;
+          }
+          if (agent.busy) return false;
+          if (!agent.unread || !Plugins.get("notified")?.text.startsWith("agent|pinned")) return false;
+          menu.stepBack();
+          const shown = agent.displayed && agent.turn?.question === "pinned" && agent.turn.phase === "done" && !agent.unread;
+          Config.menu.input = null;
+          return root.acted && shown && root.unpinning();
+        }
+      },
+      {
+        name: "opening an entry with a layout of its own from a top level asking ends the visit once, never watching again on the way",
+        until: () => {
+          const agent = Plugins.get("agent");
+          if (!agent) return false;
+          Config.menu.input = { desc: "Ask", plugin: "agent" };
+          root.routing();
+          root.visitLog = [];
+          menu.dispatch("c");
+          const log = root.visitLog.join();
+          if (log !== "unwatched,ended") console.info("# " + log);
+          Config.menu.input = null;
+          return log === "unwatched,ended" && root.unpinning();
+        }
+      },
+      {
+        name: "a level opened from a pin whose input asks ends its visit",
+        until: () => {
+          const agent = Plugins.get("agent");
+          if (!agent) return false;
+          root.pinning(1);
+          menu.hide();
+          Config.menu.entries = [Object.assign({}, Config.menu.entries[0], { input: { desc: "Ask", plugin: "agent" } }), Config.menu.entries[1]];
+          menu.show();
+          menu.dispatch("t");
+          const asking = menu.input.plugin === agent && agent.watched;
+          menu.dispatch("0");
+          const ended = menu.level?.picking && !agent.watched;
+          return asking && ended && root.unpinning();
+        }
+      },
+      {
+        name: "the keys moving to a pin and back, and Ask's panel opening over the menu and closing, end no visit",
+        until: () => {
+          const agent = Plugins.get("agent");
+          if (!agent) return false;
+          Config.menu.input = { desc: "Ask", plugin: "agent" };
+          root.pinning(2);
+          root.visitLog = [];
+          menu.dispatch("t");
+          menu.stepBack();
+          menu.input.expand();
+          Panels.back();
+          const kept = root.visitLog.length === 0 && menu.open && agent.watched && agent.displayed;
+          Config.menu.input = null;
+          return kept && root.unpinning();
+        }
+      },
+      {
+        name: "an answer finishing while another agent's panel covers the menu is notified and marked unread, and read once the menu shows it again",
+        start: () => {
+          Config.menu.input = { desc: "Ask", plugin: "agent" };
+          menu.hide();
+          menu.show();
+          root.acted = null;
+        },
+        until: () => {
+          const agent = Plugins.get("agent");
+          const other = Plugins.get("other");
+          if (!agent || !other || agent.busy && root.acted === null) return false;
+          if (root.acted === null) {
+            const sent = menu.input.submit("covered", false) && agent.displayed;
+            other.show();
+            root.acted = sent && !menu.open && menu.inStack && agent.watched && !agent.displayed;
+            return false;
+          }
+          if (agent.busy || !Plugins.get("notified")?.text.startsWith("agent|covered")) return false;
+          const unread = agent.unread;
+          Panels.back();
+          const read = menu.open && agent.displayed && !agent.unread;
+          Config.menu.input = null;
+          menu.hide();
+          return root.acted && unread && read;
+        }
+      },
+      {
+        name: "an answer finishing while the menu is closed stays unread as it opens again, the new visit not showing it",
+        start: () => {
+          Config.menu.input = { desc: "Ask", plugin: "agent" };
+          menu.hide();
+          menu.show();
+          root.acted = null;
+        },
+        until: () => {
+          const agent = Plugins.get("agent");
+          if (!agent || agent.busy && root.acted === null) return false;
+          if (root.acted === null) {
+            root.acted = menu.input.submit("closed", false);
+            menu.hide();
+            return false;
+          }
+          if (agent.busy || !agent.unread) return false;
+          menu.show();
+          const unread = agent.displayed && agent.unread;
+          Config.menu.input = null;
+          menu.hide();
+          return root.acted && unread;
+        }
+      },
+      {
+        name: "a one-line prompt's island is as tall as the bar's, and three lines grow it by two",
+        timeout: 5000,
+        until: () => {
+          // Padded as Menu pads their islands: half the theme's padding for the input, a quarter for the bar; once the bar's item is laid out at the font the case before restored.
+          if (!root.promptLine && iconItem.implicitHeight === Metrics.row && linePrompt.implicitHeight + Config.theme.padding === iconItem.implicitHeight + Config.theme.padding / 2) {
+            root.promptLine = linePrompt.implicitHeight;
+            linePrompt.text = "one\ntwo\nthree";
+          }
+          return root.promptLine > 0 && Math.abs(linePrompt.implicitHeight - root.promptLine - 2 * Math.ceil(Metrics.line)) < 1;
+        }
+      },
+      {
+        name: "a prompt's glyph starts where its key does, as wide as its ink, its text still as it gives up the keys",
+        start: () => {
+          root.acted = Array.from(linePrompt.children).find(child => child instanceof TextArea).x;
+          linePrompt.key = "TAB";
+          linePrompt.focused = false;
+        },
+        until: () => {
+          const slot = linePrompt.children[0];
+          const glyph = Array.from(slot.children).find(child => child instanceof Icon);
+          const key = Array.from(slot.children).find(child => child instanceof KeyHint);
+          const ink = Metrics.glyphWidth(Glyphs.prompt, Metrics.line);
+          const still = key.visible && Array.from(linePrompt.children).find(child => child instanceof TextArea).x === root.acted;
+          if (still) linePrompt.focused = true;
+          return still && glyph.x === key.x && ink > 0 && ink < Metrics.line && Math.abs(glyph.width - ink) < 0.5;
+        }
+      },
+      {
+        name: "reopened, the input shows its draft, nothing selected, the caret at its end and hidden while the body has the keys",
+        start: () => {
+          menu.hide();
+          Config.menu.input = { desc: "Note", cmd: "true" };
+          menu.show();
+          root.inputPrompt().set("a draft", true);
+          // Typed in, then the keys back to the body as the close gives them.
+          root.fieldOf(root.inputPrompt()).forceActiveFocus();
+          bodyView.forceActiveFocus();
+          menu.hide();
+          menu.show();
+        },
+        until: () => {
+          const field = root.fieldOf(root.inputPrompt());
+          const settled = field.text === "a draft" && field.selectedText === "" && field.cursorPosition === field.length && !field.cursorVisible;
+          if (settled) {
+            root.inputPrompt().clear();
+            menu.hide();
+            Config.menu.input = null;
+          }
+          return settled;
+        }
+      }
+    ]
+  }
+
+  Connections {
+    target: Plugins.get("agent")
+
+    function onWatchedChanged() {
+      root.visitLog = root.visitLog.concat([target.watched ? "watched" : "unwatched"]);
+    }
+
+    function onVisitEnded() {
+      root.visitLog = root.visitLog.concat(["ended"]);
+    }
+  }
+}
