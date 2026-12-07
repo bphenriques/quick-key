@@ -113,16 +113,18 @@ This takes the place of `entries = starter.entries` in [Extend the starter](#ext
 
 ### Clipboard history
 
-What you copied, a digit putting it back on the clipboard.
+What you copied, a digit putting it back on the clipboard and `M-` with the digit deleting it.
 
 ![A clipboard history as a level](images/clipboard.png)
 
 ```nix
 plugins.clipboard = {
   type = "command";
-  read = ''cliphist list | head -n 50 | jq -Rsc '{items: (split("\n") | map(select(length > 0) | {id: ., label: (split("\t") | .[1:] | join(" ")), icon: "<glyph>"}))}' '';
+  read = ''cliphist list | head -n 50 | jq -Rsc '{items: (split("\n") | map(select(length > 0) | {id: ., label: (split("\t") | .[1:] | join(" ")), icon: "<glyph>", actions: [{key: "d", desc: "Delete", icon: "<glyph>"}]}))}' '';
   # The item comes last, as $1: a function puts it where the pipe needs it.
   select = ''paste() { printf %s "$1" | cliphist decode | wl-copy; }; paste'';
+  # Given the item and the action's key, then the list is read again.
+  run = ''forget() { printf %s "$1" | cliphist delete; }; forget'';
 };
 menu.entries = [
   { key = "v"; desc = "Clipboard"; icon = "<glyph>"; list = "clipboard"; }
