@@ -921,6 +921,19 @@ ShellRoot {
         until: () => JSON.stringify(menu.hints.map(hint => [MenuKeys.label(hint.key, hint.paired), hint.desc])) === '[["C-x","X"],["C-↓↑","Volume"],["C-k","Clicked"],["C-1","a-1"],["C-0","+1"]]'
       },
       {
+        name: "Ctrl held lists a level's fine step too, worded as ? words it",
+        until: () => {
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { submenu: [{ key: ["Left", "Right"], desc: "Brightness", action: "brightness" }] } });
+          menu.hold("Ctrl");
+          const listed = menu.hints.some(hint => MenuKeys.label(hint.key, hint.paired) === "C-←→" && hint.desc === Words.fine("Brightness"));
+          menu.hold("");
+          menu.hide();
+          return listed;
+        }
+      },
+      {
         name: "a built-in status is shaped by its own format, an entry's over it, and music by its value",
         until: () => {
           const value = (name, fields, format) => JSON.stringify(Statuses.value(Statuses.builtin[name], fields, format));

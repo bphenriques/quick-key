@@ -66,9 +66,11 @@ Scope {
   // The level islands on screen, top to bottom, and those with an input it shows.
   readonly property var shown: layout.map(name => modelOf(name)).filter(model => model)
   readonly property var inputs: layout.includes("input") ? shown.filter(model => model.input).map(model => model.island) : []
-  // What holding Ctrl or Super lists: the bar's keys, and its compositor shortcuts.
+  // What holding Ctrl or Super lists: the bar's keys and each fine step (keymap.js), and the bar's compositor shortcuts.
   readonly property var holds: ({
-      Ctrl: bar.keyed.filter(item => item.key).map(item => bar.hint(item, MenuKeys.names(item.key).map(name => "Ctrl+" + name))),
+      Ctrl: bar.keyed.filter(item => item.key).map(item => bar.hint(item, MenuKeys.names(item.key).map(name => "Ctrl+" + name)))
+        .concat([].concat(...shown.map(model => model.items)).filter(item => Keymap.fine(item).length)
+          .map(item => Object.assign(bar.hint(item, Keymap.fine(item).map(name => "Ctrl+" + name)), { desc: Words.fine(item.desc) }))),
       Super: bar.keyed.filter(item => bar.shortcutOf(item)).map(item => bar.hint(item, bar.shortcutOf(item)))
     })
   // The keys on screen, one map (keymap.js): every island's at rest, the input's while typing, the filter's while filtering, any key closing `?`'s list.
