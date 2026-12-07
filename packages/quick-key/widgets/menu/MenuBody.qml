@@ -142,14 +142,27 @@ ColumnLayout {
     }
   }
 
-  Label {
+  // A glyph as Ask's error has, so the fault does not rest on colour alone.
+  RowLayout {
     Layout.fillWidth: true
     Layout.leftMargin: Metrics.itemPaddingX
     Layout.rightMargin: Metrics.itemPaddingX
     visible: !body.hinting && body.level.error !== ""
-    // Alert, not warning: the warning hue sits too close to calendar colours to read as a fault.
-    tone: "alert"
-    wrapMode: Text.Wrap
-    text: body.level.error
+    spacing: Config.theme.spacing
+
+    Icon {
+      Layout.alignment: Qt.AlignTop
+      tone: "alert"
+      glyph: Glyphs.failed
+      size: Metrics.line
+    }
+
+    Label {
+      Layout.fillWidth: true
+      // Alert, not warning: the warning hue sits too close to calendar colours to read as a fault.
+      tone: "alert"
+      wrapMode: Text.Wrap
+      text: body.level.error
+    }
   }
 }
