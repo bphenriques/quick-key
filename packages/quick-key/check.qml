@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
 
-// Checks config.json and exits, with 1 when anything is wrong with it; shows nothing (docs/src/configuration.md).
+// Exits 1 when anything is wrong with config.json; shows nothing (docs/src/configuration.md).
 ShellRoot {
   id: root
 

@@ -4,7 +4,7 @@ import Quickshell.Io
 import qs.services
 import qs.ui
 
-// The root of every plugin (see docs/src/plugins.md).
+// See docs/src/plugins.md.
 Scope {
   id: root
 
@@ -17,7 +17,7 @@ Scope {
 
   // The source's last line with `show` (else the matching static item) applied; {} without one.
   readonly property var state: compose(source.state)
-  // Its source has reported, so its first value is state, not a change; at once without a source.
+  // So its first value is state, not a change; at once without a source.
   readonly property bool ready: !settings.watch && !settings.read && !settings.file || Object.keys(source.state).length > 0
 
   property string icon: state.icon ?? settings.icon
@@ -35,7 +35,7 @@ Scope {
   property string shortcut: settings.shortcut
   // From startVisit (InputModel) to endVisit.
   readonly property bool watched: internal.watched
-  // While watched, its input is the one the menu shows on screen (InputModel.settle): not another island's, nor one under a panel.
+  // Its input is the one the menu shows on screen (InputModel.settle): not another island's, nor one under a panel.
   readonly property bool displayed: internal.displayed
   signal visitEnded
 
@@ -52,7 +52,7 @@ Scope {
     internal.displayed = false;
     visitEnded();
   }
-  // As the menu draws it (Exchange), its fields in docs/src/plugins.md; null before the first.
+  // Its fields in docs/src/plugins.md; null before the first.
   property var turn: null
   readonly property bool busy: phase === "working" || phase === "blocked"
 
@@ -60,7 +60,7 @@ Scope {
   property var actions: ({})
   property var words: ({})
 
-  // A source read on demand is read again once the click's command ends, so the change shows at once.
+  // A source read on demand is read again once the command ends, so the change shows at once.
   function activate() {
     if (settings.read) call(settings.activate, [], () => refresh());
     else exec(settings.activate);
@@ -79,7 +79,7 @@ Scope {
     return false;
   }
 
-  // Keys of its surfaces, each { key, what, shows, run }; with `input`, also offered by an input giving it text, while it shows a turn and the bar leaves it free.
+  // Each { key, what, shows, run }; with `input`, also offered by an input giving it text, while it shows a turn and the bar leaves it free.
   property var keys: []
 
   property bool recalls: false
@@ -107,7 +107,7 @@ Scope {
     return Object.assign({}, look, line, items ? { items } : {});
   }
 
-  // Arguments as $1, $2... so the shell parses none.
+  // So the shell parses none.
   function commandLine(shell, ...args) {
     return Commands.line(shell, ...args);
   }

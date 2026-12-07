@@ -7,7 +7,7 @@ import Quickshell
 import Quickshell.Io
 import "ui/colours.js" as Colours
 
-// The schema of $XDG_CONFIG_HOME/quick-key/config.json: each key, its kind and its default; Validation.qml holds what else can be wrong.
+// The schema of $XDG_CONFIG_HOME/quick-key/config.json, its kinds and defaults; Validation.qml holds what else can be wrong.
 Singleton {
   id: root
 
@@ -46,17 +46,17 @@ Singleton {
   readonly property alias plugins: adapter.plugins
   readonly property alias glyphs: adapter.glyphs
 
-  // config.json as written: {} without one, null until read, and why it could not be parsed.
+  // {} without one, null until read, and why it could not be parsed.
   property var written: null
   property string invalid: ""
 
-  // A value's kind as the checks name it: a list, a map, else its type; a list read back from the adapter is list-like, not an Array.
+  // A list, a map, else its type; a list read back from the adapter is list-like, not an Array.
   function kind(value) {
     if (value === null || typeof value !== "object") return typeof value;
     return Array.isArray(value) || typeof value.length === "number" ? "list" : "map";
   }
 
-  // Whether a key is a settings object's setting, not a helper (readonly, a function) nor QtObject's own; tested by writing it back, as QML offers no other way.
+  // A setting, not a helper (readonly, a function) nor QtObject's own; tested by writing it back, as QML offers no other way.
   function settable(object, key) {
     if (!(key in object) || key === "objectName" || typeof object[key] === "function") return false;
     try {
@@ -67,16 +67,16 @@ Singleton {
     }
   }
 
-  // Keys renamed or removed, by their old path to what to write instead: a config still setting an old one fails its check saying so. A rename adds its line here.
+  // Old path to what to write instead: a config still setting one fails its check saying so. A rename adds its line here.
   // A plugin's name is the user's, so a removed plugin gets no line.
   readonly property var renamed: ({})
-  // A plugin's settings renamed, by their old name, as `renamed`: any plugin's, under whatever name it is listed.
+  // By old name, as `renamed`: any plugin's, under whatever name it is listed.
   readonly property var renamedPluginSettings: Object.assign(Object.create(null), {
       glyph: "now icon",
       promptGlyph: "now promptIcon"
     })
 
-  // A plugin's setting as given, a map over its default map, as the core's groups take part of theirs.
+  // A map over its default map, as the core's groups take part of theirs.
   function over(declared, value) {
     return kind(declared) === "map" && kind(value) === "map" ? Object.assign({}, declared, value) : value;
   }
@@ -95,7 +95,7 @@ Singleton {
     return { values, unknown, mistyped };
   }
 
-  // What json sets that the settings do not declare, or declare as another kind of value (`kinds`, as kindsOf reads them); lists and maps are not looked into.
+  // Kinds as kindsOf reads them; lists and maps are not looked into.
   function undeclared(json, kinds = declaredKinds, path = "") {
     let found = [];
     for (const key of Object.keys(json)) {
@@ -108,7 +108,7 @@ Singleton {
     return found;
   }
 
-  // Each setting's kind, by name, a group's as its own table; read from the defaults, as a loaded value would only be compared with itself.
+  // A group's as its own table; read from the defaults, as a loaded value would only be compared with itself.
   function kindsOf(group) {
     const kinds = Object.create(null);
     for (const key of Object.keys(group)) {
@@ -119,14 +119,14 @@ Singleton {
     return kinds;
   }
 
-  // The kinds of the settings unset (null) by default, which their default cannot say; the docs' reference reads them.
+  // Their default cannot say; the docs' reference reads them.
   readonly property var unsetKinds: ({ "menu.entries": "list", "menu.bar.left": "list", "menu.bar.center": "list", "menu.bar.right": "list", "menu.input": "map", "menu.height": "integer" })
 
-  // The settings' kinds, read before config.json loads over their defaults.
+  // Read before config.json loads over the defaults.
   property var declaredKinds: Object.create(null)
   Component.onCompleted: declaredKinds = kindsOf(adapter)
 
-  // A plugin's file as candidate URLs: a type with a slash is its path, else its name in the user's plugins, then the shipped ones.
+  // A type with a slash is its path, else its name in the user's plugins, then the shipped ones.
   function pluginUrls(name, spec) {
     const type = spec.type ?? name;
     const file = type + "/" + type.charAt(0).toUpperCase() + type.slice(1) + ".qml";
@@ -169,7 +169,7 @@ Singleton {
   }
 
   readonly property bool themeMissing: userTheme.missing && shippedTheme.missing
-  // What a theme name neither yours nor shipped logs, naming the presets once they are listed.
+  // Names the presets once they are listed.
   readonly property string themeWarning: !themeMissing || presets.status !== FolderListModel.Ready ? ""
     : "theme " + adapter.theme.name + " not found in " + configDir + "/themes, nor a preset: " + Array.from({ length: presets.count }, (_, i) => presets.get(i, "fileBaseName")).join(", ")
 
@@ -179,7 +179,7 @@ Singleton {
     nameFilters: ["*.json"]
   }
 
-  // A theme file missing as the shell started has no change to watch: read again as the menu opens.
+  // A theme file missing at start has no change to watch.
   function refresh() {
     if (userTheme.missing) userTheme.reload();
   }
@@ -188,7 +188,7 @@ Singleton {
   // Why the last save is not running, which the top level shows; a reload starts it empty.
   property string broken: ""
 
-  // On a save: unchanged, nothing reloads; not JSON (a typo, a half-done write), the running config stays and says why; else a reload, so removed settings reset.
+  // Unchanged, nothing reloads; not JSON (a typo, a half-done write), the running config stays and says why; else a reload, so removed settings reset.
   // Off where a service restarts on a change (QUICK_KEY_WATCH_CONFIG=0, as the module sets).
   FileView {
     path: root.configDir + "/config.json"
@@ -211,7 +211,7 @@ Singleton {
   FileView {
     id: running
     path: root.configDir + "/config.json"
-    // Read before anything binds, so nothing runs once against the defaults first.
+    // So nothing runs once against the defaults first.
     blockLoading: true
     printErrors: false
 

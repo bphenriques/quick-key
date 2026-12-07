@@ -2,11 +2,11 @@ import QtQuick
 import Quickshell.Io
 import "ui/colours.js" as Colours
 
-// A theme's colours, read again as the file changes, so one you edit or a tool rewrites (matugen, pywal) shows at once, and a colour it drops falls back.
+// Read again as the file changes, so one you edit or a tool rewrites (matugen, pywal) shows at once; a colour it drops falls back.
 FileView {
   id: root
 
-  // Each colour by name, as #rgb, #rrggbb or #rrggbbaa (colours.js); set only here, as it loads.
+  // As #rgb, #rrggbb or #rrggbbaa (colours.js); set only here, as it loads.
   property var palette: ({})
   property bool missing: false
 

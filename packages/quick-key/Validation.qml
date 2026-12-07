@@ -2,7 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-// By name, not as the folder: so tools see Config as the singleton it is.
+// By name, not as the folder, so tools see Config as the singleton it is.
 import qs
 import qs.builtins
 import qs.ui
@@ -10,11 +10,11 @@ import "widgets/menu/keymap.js" as Keymap
 import "services/clock.js" as ClockLib
 import "ui/colours.js" as Colours
 
-// What is wrong with config.json: the shell logs it as it starts, and check.qml fails on it (docs/src/configuration.md).
+// The shell logs it as it starts, and check.qml fails on it (docs/src/configuration.md).
 Singleton {
   id: root
 
-  // Null until config.json is read; checked once each time it is, not in a binding, as the check makes the plugins' settings to read them.
+  // Checked once each time config.json is read, not in a binding, as the check makes the plugins' settings to read them.
   readonly property var problems: internal.problems
 
   function validate() {
@@ -44,10 +44,9 @@ Singleton {
     property var problems: null
   }
 
-  // Esc steps back, ? lists the keys no row shows, Tab moves to the input and Shift+Tab back.
   readonly property var reservedKeys: ["Escape", "?", "Tab", "Backtab"]
 
-  // Renamed keys say what to write instead, beside every other problem; the checks after the kinds read a value of another kind as unset.
+  // Renamed keys say what to write instead, beside every other problem; checks after the kinds read a value of another kind as unset.
   function check(json) {
     const moved = renames(json, Config.renamed);
     if (moved.length) json = without(json, Object.keys(Config.renamed));
@@ -55,43 +54,42 @@ Singleton {
     json = without(json, mistyped(json));
     const values = moved.concat(kinds, settingProblems(json), colourProblems(json.theme ?? {}), operatorProblems(json));
     const plugins = Object.keys(json.plugins ?? {});
-    // The top level's bar as it will be, the starter's slots included.
+    // The starter's slots included.
     const bar = Object.assign({}, json.menu?.bar);
     for (const slot of barSlots) bar[slot] = bar[slot] ?? Config.starterBar[slot];
-    // An input shows only on a layout's input island: what hides it, else "".
+    // An input shows only on a layout's input island.
     const noInput = json.menu?.layout == null || Array.from(json.menu.layout).includes("input") ? "" : "menu.layout";
-    // The top level's input is checked as an entry's would be.
     const input = json.menu?.input == null ? [] : inputProblems({ submenu: [], input: json.menu.input }, plugins).map(problem => "menu.input " + problem)
       .concat(noInput ? ["menu.input is set, but menu.layout shows no input"] : []);
     return values.concat(pluginProblems(json.plugins ?? {}), glyphProblems(json.glyphs ?? {}), patternProblems(json.music?.titleMatch ?? ""), clockProblems(json.clock?.format ?? ""),
-      // A pop-up draws a status or a plugin; anything else would sit armed on nothing.
+      // Anything else would sit armed on nothing.
       (json.popups?.show ?? []).filter(name => !(name in Statuses.builtin) && !plugins.includes(name)).map(name => "popups.show: '" + name + "' " + noStatus()),
       levelProblems("the top level", json.menu?.entries ?? [], bar, plugins, null, noInput, pinsOf(json.menu?.layout).map(pin => pin.level)), input,
       json.menu?.layout == null ? [] : layoutProblems("menu.layout", "menu.layout's", json.menu.layout, json.menu.entries ?? Config.starterEntries, bar, "top-level entry"),
       json.menu?.height == null ? [] : Config.kind(json.menu.height) === "number" ? valueProblems("menu.height is ", json.menu.height, fields.height) : ["menu.height takes a number"]);
   }
 
-  // A name a status or a plugin takes, which is neither, told the statuses there are.
+  // Told the statuses there are.
   function noStatus() {
     return "is neither a status (" + Object.keys(Statuses.builtin).join(", ") + ") nor a plugin under plugins";
   }
 
   readonly property var barSlots: ["left", "center", "right"]
 
-  // What a bar's slots hold, in order; a slot of another kind is its own problem.
+  // A slot of another kind is its own problem.
   function barParts(bar) {
     return barSlots.reduce((parts, slot) => parts.concat(Config.kind(bar?.[slot]) === "list" ? Array.from(bar[slot]) : []), []);
   }
 
-  // The islands a layout names, each at most once.
+  // Each at most once in a layout.
   readonly property var islands: ["input", "body", "bar"]
 
-  // What a layout pins: each { level = "t"; }.
+  // Each { level = "t"; }.
   function pinsOf(layout) {
     return Config.kind(layout) === "list" ? Array.from(layout).filter(island => Config.kind(island) === "map") : [];
   }
 
-  // A layout draws its levels in one body and pins each entry with a level of its level at most once; `said` names it, `whose` its own, `where` what it pins.
+  // Its levels in one body, each entry with a level pinned at most once; `said` names it, `whose` its own, `where` what it pins.
   function layoutProblems(said, whose, layout, given, bar, where) {
     layout = Array.from(layout);
     const count = name => layout.filter(island => island === name).length;
@@ -117,7 +115,7 @@ Singleton {
     return found;
   }
 
-  // A number is 0 or more, an opacity at most 1, these within [least, most]: past them no screen lays the shell out, so a typo fails here, not on screen.
+  // Past these no screen lays the shell out, so a typo fails here, not on screen; a number is 0 or more, an opacity at most 1.
   readonly property var ranges: ({
       "theme.fontSize": [6, 32],
       "theme.lineHeight": [0.1, 4],
@@ -142,25 +140,25 @@ Singleton {
       "battery.critical": [0, 100]
     })
 
-  // Numbers that are counts or point sizes, which a fraction would be cut from.
+  // Counts and point sizes, which a fraction would be cut from.
   readonly property var wholes: ["theme.fontSize", "menu.columns"]
 
-  // What a text setting with a few meanings takes, by its path.
+  // By path.
   readonly property var choices: ({
       "theme.appIcons": ["colour", "grey", "tint"]
     })
 
-  // What the setting at path takes beyond its kind, as valueProblems reads a rule.
+  // As valueProblems reads a rule.
   function rule(path, kind) {
     return kind === "number" ? { range: ranges[path] ?? [0, path.endsWith("Opacity") ? 1 : Infinity], whole: wholes.includes(path) } : { choices: choices[path] };
   }
 
-  // A [least, most] in words, most undefined or Infinity for none, as the check and the reference say it.
+  // Most undefined or Infinity for none, as the check and the reference say it.
   function bounds([least, most]) {
     return most === undefined || most === Infinity ? least + " or more" : least + " to " + most;
   }
 
-  // What is wrong with a value by its rule ({ range, whole, choices }: a setting's, a plugin's or a field's), each after `subject`.
+  // By its rule ({ range, whole, choices }: a setting's, a plugin's or a field's), each after `subject`.
   function valueProblems(subject, value, rule) {
     const said = subject + (typeof value === "string" ? "'" + value + "'" : value) + ", not ";
     return [rule.whole && !Number.isInteger(value) ? "a whole number" : "", rule.range && (value < rule.range[0] || value > (rule.range[1] ?? Infinity)) ? bounds(rule.range) : "",
@@ -179,19 +177,19 @@ Singleton {
 
   readonly property string colourForms: "#rgb, #rrggbb or #rrggbbaa"
 
-  // A colour as CSS writes it, its alpha last (colours.js); any other text would draw black. Its names are Config.colors'.
+  // Any other text would draw black (colours.js); its names are Config.colors'.
   function colourProblems(theme) {
     return Object.keys(Config.colors).filter(name => typeof theme[name] === "string" && theme[name] !== "" && !Colours.valid(theme[name]))
       .map(name => "theme." + name + ": '" + theme[name] + "' is no colour (" + colourForms + ")");
   }
 
-  // A command takes its arguments after its text ("$1" "$2"), so one ending in a control operator would run the first as a program; an escaped \; is none.
+  // Arguments follow the text ("$1" "$2"), so one ending in a control operator would run the first as a program; an escaped \; is none.
   function endsInOperator(path, text) {
     const end = typeof text === "string" ? text.match(/[^\\\s]\s*([;&|]+)\s*$/) : null;
     return end ? [path + " ends in '" + end[1] + "', so an argument given it would run as a command"] : [];
   }
 
-  // Every text setting, as any may be a command; a plugin's are checked with its settings.
+  // Any text setting may be a command; a plugin's are checked with its settings.
   function operatorProblems(json) {
     const found = [];
     for (const [group, kinds] of Object.entries(Config.declaredKinds))
@@ -199,12 +197,11 @@ Singleton {
     return found;
   }
 
-  // Each old key, by its path, that json still sets.
   function renames(json, renamed) {
     return Object.keys(renamed).filter(path => at(json, path) !== undefined).map(path => path + " is " + renamed[path]);
   }
 
-  // The paths Config.undeclared finds of another kind, a group given a value included.
+  // A group given a value included.
   function mistyped(json, kinds = Config.declaredKinds, path = "") {
     return Object.keys(json).filter(key => key in kinds).reduce((paths, key) => {
       const [value, declared] = [json[key], kinds[key]];
@@ -213,7 +210,6 @@ Singleton {
     }, []);
   }
 
-  // A copy of json without the keys at `paths`.
   function without(json, paths) {
     const copy = JSON.parse(JSON.stringify(json));
     for (const path of paths) {
@@ -245,7 +241,7 @@ Singleton {
       + ClockLib.taken.split("").map(code => "%" + code).join(" ") + ", and %-d for a day unpadded"] : [];
   }
 
-  // A glyph by its name in Glyphs, of the same kind: a glyph, a list of them, or a map (audioDevices); objectName is what Glyphs inherits as a QObject.
+  // Of the same kind as its default: a glyph, a list, or a map (audioDevices); objectName is what Glyphs inherits as a QObject.
   function glyphProblems(glyphs) {
     const kind = name => typeof Glyphs[name] === "string" ? "glyph" : Array.isArray(Glyphs[name]) ? "list of glyphs" : "map of glyphs";
     return Object.keys(glyphs).map(name => !(name in Glyphs) || name === "objectName" || typeof Glyphs[name] === "function" ? "glyphs." + name + " is not a glyph"
@@ -253,7 +249,7 @@ Singleton {
   }
 
   function pluginProblems(plugins) {
-    // With the names the shell takes itself: Menu's IPC target, the inputs' kept drafts.
+    // The names the shell takes itself: Menu's IPC target, the inputs' kept drafts.
     const builtin = [Statuses, Lists, States].reduce((names, table) => names.concat(Object.keys(table.builtin)), ["menu", "drafts"]);
     const found = [];
     for (const [name, plugin] of Object.entries(plugins)) {
@@ -268,7 +264,7 @@ Singleton {
       }
       if (builtin.includes(name)) found.push(at + " takes a built-in name");
       if (["watch", "read", "file"].filter(source => plugin[source] != null).length > 1) found.push(at + " sets more than one of watch, read and file");
-      // Every plugin's look and static items, as Plugin.compose reads them: a look by value, an item matched by its id as the source's value, a string.
+      // As Plugin.compose reads them: a look by value, an item matched by its id as the source's value, a string.
       if (Config.kind(plugin.show) === "map")
         found.push(...Object.keys(plugin.show).map(value => Config.kind(plugin.show[value]) !== "map" ? at + ".show." + value + " takes a map: icon, text, detail, active, tone"
           : plugin.show[value].glyph !== undefined ? at + ".show." + value + ".glyph is now icon" : "").filter(problem => problem));
@@ -277,7 +273,7 @@ Singleton {
         if (Config.kind(item) !== "map" || typeof item.id !== "string") found.push(at + ".items[" + i + "] takes a map with a string id");
         else if (item.label !== undefined) found.push(at + ".items[" + i + "].label is now desc");
       });
-      // Any other tone draws as normal; `show` is open to a plugin's own fields, so only its tone is checked.
+      // `show` is open to a plugin's own fields, so only its tone is checked: any other draws as normal.
       const looks = Config.kind(plugin.show) === "map" ? Object.keys(plugin.show).map(value => [".show." + value, plugin.show[value]]) : [];
       for (const [where, look] of looks.concat(items.map((item, i) => [".items[" + i + "]", item])))
         if (Config.kind(look) === "map" && look.tone != null && look.tone !== "") found.push(...valueProblems(at + where + ".tone is ", look.tone, { choices: Tone.names }));
@@ -295,9 +291,9 @@ Singleton {
           + (plugin.type == null ? "; for a command plugin, set type = \"command\"" : ""));
         continue;
       }
-      // Kinds read from defaults, then problems() from an object made with the values given: one written after being read would loop this binding.
+      // Kinds from defaults, then problems() from an object made with the values given: one written after being read would loop this binding.
       const defaults = settings.createObject(null);
-      // Ready is not enough: settings that fail to instantiate name themselves, they do not hang the check.
+      // Settings that fail to instantiate name themselves; they do not hang the check.
       if (!defaults) {
         found.push(at + " Settings.qml does not instantiate");
         continue;
@@ -308,7 +304,7 @@ Singleton {
       for (const key of Object.keys(given.values)) found.push(...endsInOperator(at + "." + key, plugin[key]));
       if ("legend" in defaults && Config.kind(plugin.legend) === "list" && legendProblem(plugin.legend)) found.push(at + "." + legendProblem(plugin.legend));
       defaults.destroy();
-      // Its own checks on what it declares, so every problem shows at once, not one build at a time.
+      // So every problem shows at once, not one build at a time.
       const object = settings.createObject(null, given.values);
       for (const [key, range] of Object.entries(object.ranges ?? {})) found.push(...valueProblems(at + "." + key + " is ", object[key], { range }));
       for (const [key, choices] of Object.entries(object.choices ?? {})) found.push(...valueProblems(at + "." + key + " is ", object[key], { choices }));
@@ -343,7 +339,7 @@ Singleton {
     const wrong = (which, why) => {
       if (which.length) found.push("menu: " + why + " in " + path + ": " + [...new Set(which)].join(", "));
     };
-    // Two things on one key on one screen (keymap.js), by who holds it; one pinned level's own are its level's to name.
+    // Two things on one key on one screen (keymap.js); one pinned level's own are its level's to name.
     const clashes = new Map();
     const owner = binding => (binding.what === "view" ? binding.label : "'" + (binding.label ?? binding.key) + "'")
       + (binding.island === "bar" ? " on the bar" : binding.island === "body" ? "" : " on pinned " + binding.island);
@@ -352,7 +348,7 @@ Singleton {
       if (!held.every(binding => binding.island === held[0].island && !["body", "bar"].includes(binding.island))) clashes.set(owners, (clashes.get(owners) ?? []).concat(key));
     }
     for (const [owners, keys] of clashes) found.push("menu: " + path + " puts two things on " + keys.join(", ") + ": " + owners);
-    // As MenuKeys names a key event: a named key, a letter or a digit, after Ctrl+ or Alt+; one symbol, after Alt+ at most, as Ctrl gives a symbol no name.
+    // As MenuKeys names a key event: a named key, letter or digit after Ctrl+ or Alt+; a symbol after Alt+ at most, as Ctrl gives a symbol no name.
     const named = Object.keys(MenuKeys.named).filter(name => MenuKeys.named[name].bindable !== false);
     const sendable = key => new RegExp("^((Ctrl|Alt)\\+)*(" + named.join("|") + "|[A-Za-z0-9])$").test(key) || /^(Alt\+)?[^\sA-Za-z0-9]$/.test(key);
     wrong(keys.filter(key => !sendable(key)), "keys the menu does not take (an arrow, space, Return, BackSpace, a letter or a digit, after Ctrl+ or Alt+, or one symbol: C for Shift+c, Return for Enter, space for Space; Super is the compositor's)");
@@ -361,7 +357,7 @@ Singleton {
     wrong(barKeys.filter(key => key !== "+" && key.includes("+")), "bar keys with a modifier, which Ctrl already takes");
     wrong(barKeys.filter(key => /^[^\sA-Za-z0-9]$/.test(key)), "bar keys on a symbol, which Ctrl gives no name");
     wrong(barKeys.filter(key => /^[0-9]$/.test(key)), "bar keys on a digit, reserved for its lists");
-    // Each list without a key numbers its items from 1 (BarModel), so a second's digits would reach the first's.
+    // Each keyless list numbers its items from 1 (BarModel), so a second's digits would reach the first's.
     const lists = barEntries.filter(entry => entry.list != null && !entry.key).map(called);
     if (lists.length > 1) found.push("menu: " + path + "'s bar shows " + lists.join(" and ") + " as lists without a key, whose items would share its digits: give all but one a key");
     for (const name of parts.filter(part => typeof part === "string"))
@@ -377,7 +373,7 @@ Singleton {
     return found;
   }
 
-  // An entry by its desc and key, two of one desc told apart, else its key, else what it shows or runs, as a bar entry may have neither.
+  // By desc and key, two of one desc told apart, else its key, else what it shows or runs, as a bar entry may have neither.
   function called(entry) {
     const key = [].concat(entry.key ?? []).filter(key => typeof key === "string").join(", ");
     if (typeof entry.desc === "string") return "'" + entry.desc + "'" + (key ? " (" + key + ")" : "");
@@ -390,7 +386,7 @@ Singleton {
     return n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th");
   }
 
-  // An input takes a letter its level leaves free, and gives its text to its cmd, its plugin or else to a plugin the level lists.
+  // A letter its level leaves free; its text goes to its cmd, its plugin or else a plugin the level lists.
   function inputProblems(entry, plugins) {
     const input = entry.input;
     const found = [];
@@ -405,7 +401,7 @@ Singleton {
     return found;
   }
 
-  // A `legend` naming no key as `?` names one (Ctrl+Up, Page_Down, Ctrl+ for a hold), else ""; what a level lists there follows its state, unknown here.
+  // "" unless it names no key as `?` names one (Ctrl+Up, Page_Down, Ctrl+ for a hold); what a level lists follows its state, unknown here.
   function legendProblem(names) {
     const key = new RegExp("^(?=.)((Ctrl|Alt|Shift|Super)\\+)*(" + Object.keys(MenuKeys.named).join("|") + "|\\S)?$");
     const wrong = Array.from(names).filter(name => typeof name !== "string" || !key.test(name));
@@ -466,10 +462,10 @@ Singleton {
       legend: { kind: "list", level: true, invalid: names => legendProblem(names) }
     })
 
-  // Fields renamed, as Config.renamed names settings: an entry still setting one is told what to write instead.
+  // As Config.renamed names settings: an entry still setting one is told what to write instead.
   readonly property var renamedFields: Object.create(null)
 
-  // What each set field asks of the rest, as `fields` says.
+  // As `fields` says.
   function fieldProblems(entry, plugins, inBar, pinned) {
     const found = [];
     const level = entry.submenu != null || entry.list != null || entry.view != null;
@@ -494,7 +490,7 @@ Singleton {
     return found;
   }
 
-  // In a bar an entry needs no key, and may only show its status; past what `fields` says, what spans fields.
+  // In a bar an entry needs no key and may only show its status; past what `fields` says, what spans fields.
   function entryProblems(entry, plugins, inBar, list, noInput, pinned) {
     const found = [];
     const unknown = Object.keys(entry).filter(key => !(key in fields) && !(key in renamedFields));
@@ -517,7 +513,7 @@ Singleton {
     // Its island draws its level alone: no row for a status, no bar.
     if (pinned) found.push(...["bar", "layout", "status", "format"].filter(field => entry[field] != null).map(field => "is pinned, so its " + field + " shows nowhere"));
     else if (level && Config.kind(entry.layout) === "list") found.push(...layoutProblems("sets a layout that", "sets a layout whose", entry.layout, rows, Config.kind(entry.bar) === "map" ? entry.bar : {}, "entry of its level"));
-    // A pinned level fits its rows, a list's its limit; a bar shows a keyless list, opening no level (its +N picker is its own entry), and with a key opens its level.
+    // A pinned level fits its rows, a list its limit; a keyless bar list opens no level (its +N picker is its own entry), one with a key does.
     if (entry.height != null && pinned) found.push("sets height, but is pinned, so fits its rows");
     const unseen = inBar && entry.list != null && !keys.length ? ["submenu", "input", "width", "height", "columns", "legend", "layout", "bar"].filter(field => entry[field] != null) : [];
     if (unseen.length) found.push("sets " + unseen.join(", ") + ", but its list shows in the bar, opening no level");
@@ -528,7 +524,7 @@ Singleton {
     if (action?.pair && keys.length !== 2) found.push("runs '" + entry.action + "' per key of a pair, so needs two keys");
     if (entry.input != null) found.push(...inputProblems(entry, plugins));
     if (entry.input != null && noInput) found.push("sets input, but " + noInput + " shows no input");
-    // Only when nothing else is wrong with it, which is often why it does nothing (command for cmd).
+    // Only when nothing else is wrong, which is often why it does nothing (command for cmd).
     if (!found.length && (does > 1 || does === 0 && !(inBar && entry.status != null)))
       found.push("needs one of cmd, action, submenu, list or view" + (inBar ? ", or only a status" : ""));
     return found;
