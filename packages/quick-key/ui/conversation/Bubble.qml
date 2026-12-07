@@ -3,16 +3,16 @@ import QtQuick.Layouts
 import qs
 import qs.ui
 
-// A message in a conversation: yours (`mine`) a bubble on the right, the other plain on the left; as wide as its content, up to `maximumWidth`.
+// Yours (`mine`) a bubble on the right, the other plain on the left; as wide as its content, up to `maximumWidth`.
 Rectangle {
   id: root
 
   default property alias content: column.data
   property bool mine: false
-  // One that did not go through, faded whole as a row that cannot run is.
+  // A message that did not go through.
   property bool faded: false
   property real maximumWidth: Infinity
-  // As wide as it may be, whatever it holds: text cut at a line count reports the width it was cut to, and sized by it the bubble would never settle.
+  // Takes `maximumWidth` whatever it holds: cut text reports the width it was cut to, and sized by it the bubble would never settle.
   property bool full: false
 
   readonly property real paddingX: mine ? Metrics.itemPaddingX : 0

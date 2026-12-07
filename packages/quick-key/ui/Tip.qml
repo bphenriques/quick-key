@@ -1,7 +1,7 @@
 import QtQuick
 import qs
 
-// What the pointer rests on, named above it after a moment: an icon alone (a tray app) says nothing to a mouse.
+// Names what the pointer rests on after a moment: an icon alone (a tray app) says nothing to a mouse.
 Surface {
   id: root
 
@@ -19,7 +19,7 @@ Surface {
   Fade {
     id: fade
     shown: root.hovered && rest.done
-    // While what it names shows: its own visibility follows the fade.
+    // Its own visibility follows the fade.
     eases: root.parent?.visible ?? true
   }
 
@@ -31,7 +31,7 @@ Surface {
   height: label.implicitHeight + 2 * Metrics.itemPaddingY
   radius: Config.theme.itemRadius
   anchors.horizontalCenter: parent.horizontalCenter
-  // Above, away from the menu's edge, so it never leaves the screen.
+  // Away from the menu's edge, so it never leaves the screen.
   anchors.bottom: parent.top
   anchors.bottomMargin: Config.theme.spacing
 

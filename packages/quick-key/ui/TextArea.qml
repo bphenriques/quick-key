@@ -1,7 +1,7 @@
 import QtQuick
 import qs
 
-// Plain text growing to `maxLines`, then scrolling; keys reach `keyPressed` first, so the owner can take some.
+// Grows to `maxLines`, then scrolls; keys reach `keyPressed` first, so the owner can take some.
 Flickable {
   id: root
 
@@ -20,7 +20,7 @@ Flickable {
   function set(text, selected) {
     field.text = text;
     if (selected) field.selectAll();
-    // Moved only when it is elsewhere: moving the caret of a field without the keys can draw it.
+    // Only when elsewhere: moving the caret of a field without the keys can draw it.
     else if (field.selectionStart !== field.length || field.selectionEnd !== field.length) field.cursorPosition = field.length;
   }
 

@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 
-// Keys and what each does, a row each.
 ColumnLayout {
   id: root
 

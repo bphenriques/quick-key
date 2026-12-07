@@ -12,43 +12,41 @@ RowLayout {
 
   property string glyph
   property string image
-  // A row's own label, which never changes; what it reports follows on the right.
+  // Never changes; what it reports follows on the right.
   property string title
   property string text
   property string detail
-  // Glyphs on the right before the detail (a mode, a submenu, a late task's alarm), drawn as icons the height of its text, in the detail's tone.
+  // Before the detail (a mode, a submenu, a late task's alarm), icons the height of its text, in the detail's tone.
   property var detailGlyphs: []
   // The icon's, the title's and, without a title, the text's.
   property string tone: "normal"
   // What reports: the detail's, and with a title the text's too.
   property string valueTone: "dim"
-  // Its value right after its title rather than on the right, for a row alone in reporting (an action in its level).
+  // Right after its title rather than on the right, for a row alone in reporting (an action in its level).
   property bool packed: false
 
-  // The least a value keeps when squeezed: all of a short one (80%, EN), else `chars` characters.
+  // All of a short value (80%, EN), else `chars` characters.
   function least(label, chars) {
     const whole = Math.ceil(label.implicitWidth);
     return whole <= 6 * Metrics.cell ? whole : chars * Metrics.cell;
   }
-  // A picture of the value beside it (0 to 1), the volume or brightness; below 0, none.
+  // The volume or brightness (0 to 1); below 0, none.
   property real meter: -1
   property string meterTone: "primary"
-  // A colour that is data (a task's list), as a dot after the detail; unset, none.
+  // A colour that is data (a task's list), as a dot after the detail.
   property string swatch: ""
   property bool struck: false
-  // Its text bold, the one to find first (the clock).
+  // The one to find first (the clock).
   property bool strong: false
-  // Squeezed, its strong text stays whole, so the shortage falls on its neighbours (a bar's anchor).
+  // Squeezed, it stays whole, so the shortage falls on its neighbours (a bar's anchor).
   property bool keepsStrong: false
-  // Still being made: a spinner in place of its icon.
   property bool busy: false
-  // Its icon in the square, off where it stands in no column (see Icon).
+  // Off where it stands in no column (see Icon).
   property bool squareIcon: true
-  // Its icon's square kept without one (see Icon).
   property bool iconHeld: false
   property bool labelShown: true
   readonly property bool titled: title !== ""
-  // Its value shortened to fit, so a bar item tips it whole.
+  // So a bar item tips it whole.
   readonly property bool cut: textLabel.truncated || detailLabel.truncated
 
   spacing: Config.theme.spacing
@@ -65,7 +63,7 @@ RowLayout {
   Label {
     id: titleLabel
     visible: root.titled && root.labelShown
-    // With no value beside it, as wide as the row, pushing the detail to the right.
+    // With no value beside it, pushing the detail to the right.
     Layout.fillWidth: true
     // Rounded up: a layout rounds sizes down, and a fraction short would elide the label.
     Layout.maximumWidth: root.packed || root.text !== "" ? Math.ceil(implicitWidth) : Number.POSITIVE_INFINITY
@@ -81,7 +79,7 @@ RowLayout {
     // Packed, as wide as itself at most, still shortening when squeezed.
     Layout.fillWidth: true
     Layout.maximumWidth: root.packed ? Math.ceil(implicitWidth) : Number.POSITIVE_INFINITY
-    // Squeezed, text ends in an ellipsis, but a short value (80%, EN) stays whole: only a longer one gives way.
+    // A short value (80%, EN) stays whole: only a longer one gives way.
     Layout.minimumWidth: root.strong && root.keepsStrong ? Math.ceil(implicitWidth) : root.least(textLabel, 2)
     horizontalAlignment: root.titled && !root.packed ? Text.AlignRight : Text.AlignLeft
     elide: Text.ElideRight
@@ -121,7 +119,7 @@ RowLayout {
     tone: root.tone
   }
 
-  // A neighbour, not part of the value: the full gap, half of it from the row.
+  // A neighbour, not the value: the full gap, half of it from the row.
   Meter {
     visible: root.meter >= 0
     Layout.leftMargin: Config.theme.spacing / 2

@@ -2,7 +2,7 @@
 
 // Key names and labels, pure, so a unit test reads them without a shell (tests/unit); MenuKeys hands them on.
 
-// Keys named past their character, shared by MenuKeys, label and Validation: the pages move a list or an answer, Space is only a compositor's (Mod+Space).
+// Keys named past their character: the pages move a list or an answer, Space is only a compositor's (Mod+Space).
 var named = Object.assign(Object.create(null), {
   Up: { code: Qt.Key_Up, label: "↑" }, Down: { code: Qt.Key_Down, label: "↓" }, Left: { code: Qt.Key_Left, label: "←" }, Right: { code: Qt.Key_Right, label: "→" },
   Page_Up: { code: Qt.Key_PageUp, label: "PgUp", bindable: false }, Page_Down: { code: Qt.Key_PageDown, label: "PgDn", bindable: false },
@@ -19,7 +19,7 @@ function matches(key, name) {
   return names(key).includes(name);
 }
 
-// The entries whose key (or pair) `chosen` names, in its order, each once: a level's `legend` from its `?` list.
+// Each entry `chosen` names, in its order, once: a level's `legend` from its `?` list.
 function pick(entries, chosen) {
   return Array.from(chosen ?? []).map(name => entries.find(entry => matches(entry.key, name))).filter((entry, i, all) => entry && all.indexOf(entry) === i);
 }
@@ -36,7 +36,7 @@ function shortName(name) {
   const modifiers = chord.split("+");
   const shift = modifiers.includes("Shift");
   const letter = /^[A-Za-z]$/.test(base);
-  // A letter's case is the key's, as the shell names keys (Ctrl+X is Ctrl with Shift held); a compositor's binding (Mod+N) is lower-case unless it names Shift.
+  // As the shell names keys, Ctrl+X is Ctrl with Shift held; a compositor's binding (Mod+N) is lower-case unless it names Shift.
   const compositor = modifiers.includes("Mod") || modifiers.includes("Super");
   const key = letter && shift ? base.toUpperCase() : letter && compositor ? base.toLowerCase() : named[base]?.label ?? base;
   const prefix = (modifiers.includes("Ctrl") ? "C-" : "") + (modifiers.includes("Alt") ? "M-" : "")
@@ -44,18 +44,17 @@ function shortName(name) {
   return { prefix: prefix, key: key };
 }
 
-// A key gutter for keys up to `chars` long: a character more past a letter, as a row's spacing alone reads as no gap between words.
+// A character more past a letter, as a row's spacing alone reads as no gap between words.
 function gutter(chars) {
   return chars > 1 ? chars + 1 : chars;
 }
 
-// Whether text matches a pattern where * stands for anything.
 function glob(pattern, text) {
   const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");
   return new RegExp("^" + escaped + "$").test(text);
 }
 
-// One key per label (an app's own menu, a card's actions): its first letter not taken yet (`taken` already is), else one of `fallback`; "" when none is free.
+// One key per label (an app's own menu, a card's actions): its first letter not taken, else one of `fallback`; "" when none is free.
 function assign(labels, taken = [], fallback = "0123456789") {
   const used = new Set(taken);
   return labels.map(label => {

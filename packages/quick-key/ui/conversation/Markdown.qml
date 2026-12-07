@@ -6,7 +6,7 @@ import Quickshell
 import qs
 import qs.ui
 
-// An agent's answer, rendered by Markup.html a piece at a time so a stream redraws only its last; a selection is copied, as a terminal does.
+// An agent's answer, rendered a piece at a time so a stream redraws only its last; a selection is copied, as a terminal does.
 ColumnLayout {
   id: root
 
@@ -16,7 +16,7 @@ ColumnLayout {
   property var kept: null
   // The piece selected in last; a selection in another clears it, so one shows at a time.
   property int selectedPiece: -1
-  // Characters a piece gathers before the next starts: what a streaming piece costs to redraw, against how many an answer arriving whole is drawn as.
+  // Characters per piece: what a streaming piece costs to redraw, against how many pieces a whole answer makes.
   readonly property int pieceSize: 1000
 
   // A selection made or cleared, { piece, start, end } or null, for whoever keeps it while its piece is gone.
@@ -27,7 +27,7 @@ ColumnLayout {
   onMarkdownChanged: update()
   Component.onCompleted: update()
 
-  // Its pieces kept in step with the text, so a piece the stream left as it was is neither told nor rendered again.
+  // Kept in step with the text, so a piece the stream left alone is neither told nor rendered again.
   function update() {
     const parts = Markup.split(markdown, pieceSize);
     for (let i = 0; i < parts.length; i++) {
@@ -48,7 +48,7 @@ ColumnLayout {
       required property int index
       required property string source
       readonly property bool others: root.selectedPiece !== index
-      // Showing a kept selection again, which is not copied again, so it never overwrites what was copied since.
+      // A kept selection shown again is not copied again, so it never overwrites what was copied since.
       property bool restoring: false
 
       Layout.fillWidth: true

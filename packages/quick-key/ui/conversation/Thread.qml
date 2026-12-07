@@ -5,7 +5,7 @@ import QtQuick.Effects
 import qs
 import qs.ui
 
-// Turns built only where they show, so a long conversation opens as fast as a short one; laid out from the newest up, so it rests at its end as turns build.
+// Turns built only where they show, so a long conversation opens as fast as a short one; laid out upward, so it rests at its end.
 ListView {
   id: root
 
@@ -13,7 +13,7 @@ ListView {
   property string emptyTone: "dim"
 
   function page(down) {
-    // A conversation shorter than the view has nothing above to page to; laid out upward, the bound below would leave a gap.
+    // Laid out upward, the bound below would leave a gap above a short conversation.
     if (contentHeight <= height) return;
     contentY = Math.max(originY, Math.min(originY + contentHeight - height, contentY + (down ? 1 : -1) * height * 0.8));
   }
@@ -30,10 +30,10 @@ ListView {
   }
   spacing: Config.theme.padding
   boundsBehavior: Flickable.StopAtBounds
-  // No turn is current: a ListView keeps its current item built wherever it is, and makes the first current again as its count changes.
+  // A ListView keeps its current item built wherever it is, and makes the first current again as its count changes.
   onCountChanged: currentIndex = -1
 
-  // On the view itself, not its content, which a list laid out upward places out of sight while empty; at the bottom, where turns appear.
+  // On the view, not its content, which a list laid out upward places out of sight while empty.
   Label {
     parent: root
     anchors.bottom: parent.bottom

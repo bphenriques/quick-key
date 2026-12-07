@@ -2,13 +2,13 @@ import QtQuick
 import QtQuick.Layouts
 import qs
 
-// Row with pointer input and a highlight under the pointer or while current; children are laid out in a RowLayout spanning its width.
+// Lit under the pointer or while current; children laid out in a RowLayout across its width.
 Rectangle {
   id: root
 
   default property alias content: row.data
   property bool dimsWhenDisabled: true
-  // The item the keys are on (a selected day, an event in focus), highlighted as the pointer does.
+  // The item the keys are on (a selected day, an event in focus).
   property bool current: false
   property real verticalPadding: Metrics.itemPaddingY
 
@@ -20,13 +20,12 @@ Rectangle {
   signal scrolled(bool up)
 
   implicitWidth: row.implicitWidth + 2 * Metrics.itemPaddingX
-  // Squeezed in a layout, no narrower than its content can go (its text shortened, never its icons).
+  // Squeezed, its text shortens, never its icons.
   Layout.minimumWidth: row.Layout.minimumWidth + 2 * Metrics.itemPaddingX
   implicitHeight: row.implicitHeight + 2 * verticalPadding
   radius: Config.theme.itemRadius
-  // Disabled rows dim whole, images included.
   opacity: enabled || !dimsWhenDisabled ? 1 : Config.theme.disabledOpacity
-  // Lit on hover only while it takes a click (a disabled item still hovers, for its tip), more when pressed so a click is felt; no easing, which trails a pointer.
+  // Lit on hover only while it takes a click (a disabled item hovers for its tip); no easing, which trails a pointer.
   color: mouse.pressed ? Tone.wash("primary", 2) : current || hovered && enabled ? Tone.wash("primary") : "transparent"
 
   RowLayout {

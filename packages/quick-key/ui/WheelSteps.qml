@@ -1,6 +1,6 @@
 import QtQuick
 
-// A MouseArea that turns the wheel into steps, one per notch, up or down: touchpads send many small deltas.
+// One step per notch: touchpads send many small deltas.
 MouseArea {
   id: root
 
@@ -8,7 +8,7 @@ MouseArea {
 
   signal stepped(bool up)
 
-  // What part of a notch is left as its surface closes counts toward none.
+  // A part notch left as its surface closes counts toward none.
   onVisibleChanged: delta = 0
 
   onWheel: wheel => {

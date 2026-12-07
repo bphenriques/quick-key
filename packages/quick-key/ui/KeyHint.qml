@@ -1,6 +1,6 @@
 import QtQuick
 
-// The key that triggers an item, in a gutter of `chars` characters, so a level's labels start together, and never narrower than the key.
+// In a gutter of `chars` characters, so a level's labels start together, and never narrower than the key.
 Item {
   id: root
 

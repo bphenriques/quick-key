@@ -8,7 +8,7 @@ import "keys.js" as Keys
 Singleton {
   id: root
 
-  // The name of a key event, Ctrl and Alt first when held (Ctrl+Left); Shift only picks the capital letter. "" for a modifier alone.
+  // Ctrl and Alt first when held (Ctrl+Left); Shift only picks the capital. "" for a modifier alone.
   function name(event) {
     const key = keyName(event);
     if (!key) return "";
@@ -39,7 +39,6 @@ Singleton {
     return event.modifiers & Qt.ControlModifier ? "" : event.text;
   }
 
-  // Pure, so tests/unit reads them without a shell.
   readonly property var named: Keys.named
   readonly property var names: Keys.names
   readonly property var matches: Keys.matches
@@ -49,7 +48,7 @@ Singleton {
   readonly property var glob: Keys.glob
   readonly property var assign: Keys.assign
 
-  // Whether an entry runs one command per key (a pair); config lists are list-like, so Array.isArray cannot tell.
+  // A pair runs one command per key; config lists are list-like, so Array.isArray cannot tell.
   function isPair(entry) {
     return entry?.cmd != null && typeof entry.cmd !== "string";
   }

@@ -1,6 +1,6 @@
 import QtQuick
 
-// A thumb down its parent's side from the top, as long as the share of a list shown (`fraction`); none while all of it shows.
+// As long as the share of a list shown (`fraction`); none while all of it shows.
 Rectangle {
   property real fraction: 1
 

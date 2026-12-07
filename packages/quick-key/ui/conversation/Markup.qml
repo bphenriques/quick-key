@@ -4,7 +4,7 @@ import Quickshell
 import qs
 import qs.ui
 
-// What the kit reads in an agent's Markdown (ACP's text format), in one place: its plain lines, its rich text, whether it holds a table.
+// What the kit reads in ACP's Markdown, in one place: plain lines, rich text, whether it holds a table.
 Singleton {
   readonly property var tableSeparator: /^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$/
   readonly property var listItem: /^(\s*)([-*+]|(\d+)[.)])\s+(.*)$/
@@ -37,12 +37,12 @@ Singleton {
     return text.replace(linkMark, "$1").replace(/\*\*|~~|`/g, "").replace(/(^|\W)__(.+?)__(?!\w)/g, "$1$2").replace(/\*([^*\n]+)\*/g, "$1");
   }
 
-  // Rich text of the kit's own making (plain text): text escaped, an image or a link by its text, so nothing is fetched and no HTML runs.
+  // Rich text of the kit's own making: text escaped, an image or a link by its text, so nothing is fetched and no HTML runs.
   function html(markdown) {
     return blocks(linesOf(markdown));
   }
 
-  // Blocks gathered into pieces of at least `size` characters, a `Markdown` each: a stream redraws only its last, and a whole answer is a few, not one a block.
+  // Blocks gathered into pieces of at least `size` characters, so a stream redraws only its last.
   function split(markdown, size) {
     const lines = linesOf(markdown);
     const out = [];
@@ -107,7 +107,7 @@ Singleton {
     } else if (quoteLine.test(line)) {
       while (end < lines.length && quoteLine.test(lines[end])) end++;
     } else if (listItem.test(line)) {
-      // A line right under one of it goes on with its item, indented or not; a blank line goes on with the list when an item or an indented line follows it.
+      // A line under an item goes on with it, indented or not; a blank line goes on with the list when an item or an indented line follows.
       while (end < lines.length && (listItem.test(lines[end]) || /^\s{2,}\S/.test(lines[end])
         || lines[end].trim() && lines[end - 1].trim() && !interrupts(lines, end) && !ruleLine.test(lines[end])
         || !lines[end].trim() && /^\s*([-*+]|\d+[.)])\s|^\s{2,}\S/.test(lines[end + 1] ?? ""))) end++;
@@ -127,7 +127,7 @@ Singleton {
     if (startsTable(lines, 0)) return table(cells(line), cells(lines[1]), lines.slice(2).map(cells), top);
     if (headingLine.test(line)) return paragraph("<b>" + inline(line.replace(/^\s*#+\s+/, "").replace(/\s+#+\s*$/, "")) + "</b>", top);
     if (ruleLine.test(line)) return rule(top);
-    // The third level takes every mark left, as each level is a table and Qt lays them out in time multiplying with depth.
+    // The third level takes every mark left: each level is a table, and Qt's layout time multiplies with depth.
     if (quoteLine.test(line)) return quote(blocks(lines.map(quoted => quoted.replace(depth < 2 ? /^\s{0,3}>\s?/ : /^(\s{0,3}>\s?)+/, "")), depth + 1), top);
     if (listItem.test(line)) {
       const items = [];
@@ -159,7 +159,7 @@ Singleton {
     return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  // Code between backticks on a faint wash, held out of emphasis by a stand-in, so emphasis can span it; an image or a link by its text.
+  // Code on a faint wash, held out of emphasis by a stand-in so emphasis can span it; an image or a link by its text.
   function inline(text) {
     const parts = text.split("`");
     const codes = parts.filter((part, i) => i % 2 === 1 && i < parts.length - 1);
@@ -199,7 +199,7 @@ Singleton {
     return "<" + tag + (items[0].number > 1 ? " start=\"" + items[0].number + "\"" : "") + ">" + body + "</" + tag + ">";
   }
 
-  // A table's start, `wide` across the answer. Qt ignores a table's margins and the next block's, so the gap above is its own block, the one below a row (closing).
+  // Qt ignores a table's margins and the next block's, so the gap above is its own block, the one below a row (closing).
   function opening(top, wide) {
     return (top ? "<p style=\"margin:" + top + "px 0 0 0; font-size:1px\">&nbsp;</p>" : "") + "<table" + (wide ? " width=\"100%\"" : "") + " cellspacing=\"0\" cellpadding=\"0\">";
   }
@@ -208,7 +208,7 @@ Singleton {
     return "<tr><td colspan=\"" + columns + "\" style=\"padding-top:" + Config.theme.spacing + "px; font-size:1px\"></td></tr></table>";
   }
 
-  // The wash on a table of its own, as Qt's rich text draws a cell's padding outside the cell's background.
+  // A table of its own: Qt's rich text draws a cell's padding outside the cell's background.
   function code(lines, top) {
     return opening(top, true) + "<tr><td><table width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" bgcolor=\"" + css(Tone.wash("normal", 0.5)) + "\"><tr><td style=\"padding:" + Metrics.itemPaddingY + "px " + Metrics.itemPaddingX
       + "px; white-space:pre-wrap\">" + lines.map(escaped).join("<br>") + "</td></tr></table></td></tr>" + closing(1);
@@ -218,7 +218,7 @@ Singleton {
     return "<td width=\"" + width + "\"></td>";
   }
 
-  // Columns apart, the header bold over one divider: as the menu lists, never a grid.
+  // Columns apart, the header bold over one divider, as the menu lists: never a grid.
   function table(header, separator, rows, top) {
     const aligns = separator.map(cell => /^:-+:$/.test(cell) ? "center" : /-:$/.test(cell) ? "right" : "left");
     const pad = Metrics.itemPaddingY;
@@ -227,7 +227,7 @@ Singleton {
     return opening(top, false) + row(header, true) + divider(2 * header.length - 1) + rows.map(cells => row(cells, false)).join("") + closing(2 * header.length - 1);
   }
 
-  // A row one pixel high, as Qt's rich text draws no border on one side of a cell.
+  // One pixel high: Qt's rich text draws no border on one side of a cell.
   function divider(columns) {
     return "<tr><td colspan=\"" + columns + "\" bgcolor=\"" + css(Config.colors.border) + "\" style=\"font-size:1px\"></td></tr>";
   }

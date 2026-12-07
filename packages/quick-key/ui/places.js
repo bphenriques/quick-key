@@ -1,6 +1,6 @@
 .pragma library
 
-// Which islands show, listed top to bottom: one holds its place between two that show, so an empty one stays out only at either end, where nothing lies beyond it.
+// Listed top to bottom: an empty island holds its place between two that show, so it stays out only at either end.
 function shown(empty) {
   const first = empty.indexOf(false);
   const last = empty.lastIndexOf(false);
@@ -22,7 +22,7 @@ function of(heights, shown, cut, screen, margin, gap) {
   return places;
 }
 
-// How far an island `height` tall moves its content (`own`, padded) from centre: down to the screen's edge, or up to its top `fromTop`; none when it fits.
+// How far an island `height` tall moves its content (`own`, padded) from centre: down to the screen's edge, or up `fromTop`; none when it fits.
 function offset(height, own, fromTop) {
   return (fromTop ? -1 : 1) * Math.max(0, height - own) / 2;
 }

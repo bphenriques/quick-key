@@ -5,7 +5,7 @@ import QtQuick.Effects
 import Quickshell.Widgets
 import qs
 
-// A font glyph or an image (e.g. a tray app's icon) in the same square, so rows line up either way.
+// A glyph or an image (a tray app's icon) in the same square, so rows line up either way.
 Item {
   id: root
 
@@ -17,16 +17,16 @@ Item {
   property string recolour: "colour"
   // Tinting flattens an image to its shape, so only a symbolic icon (one colour by design) is tinted; a full-colour one goes grey instead.
   readonly property string drawn: recolour === "tint" && !source.includes("symbolic") ? "grey" : recolour
-  // Still being made: in its place the braille dots terminals turn, at their own tempo; still when animations are off.
+  // In its place the braille dots terminals turn, at their own tempo; still when animations are off.
   property bool busy: false
-  // Off where it stands in no column (a bar): a glyph as wide as its ink, so it meets the padding as a letter does, whatever cell its font gives it.
+  // Off where it stands in no column (a bar): as wide as its ink, so it meets the padding as a letter does.
   property bool square: true
 
-  // Its square kept empty without a glyph, where the rows beside it have icons (an app's menu).
+  // Kept empty without a glyph, where the rows beside it have icons (an app's menu).
   property bool holdsPlace: false
 
   visible: holdsPlace || busy || glyph !== "" || source !== ""
-  // The glyph's, held while the dots turn in its place.
+  // Held while the dots turn in its place.
   implicitWidth: square || source !== "" ? size : Metrics.glyphWidth(glyph, size)
   implicitHeight: size
 

@@ -88,7 +88,6 @@ Singleton {
   // md-wifi_strength_alert_outline, md-wifi_strength_1_alert to _4_alert
   readonly property var wifiLimitedLevels: Array.isArray(Config.glyphs.wifiLimitedLevels) ? Config.glyphs.wifiLimitedLevels : ["\u{F092B}", "\u{F0920}", "\u{F0923}", "\u{F0926}", "\u{F0929}"]
 
-  // A device type: headphones, headset, internal, external or microphone.
   function audioDevice(type) {
     return audioDevices[type] ?? audioDevices.external;
   }
@@ -105,7 +104,7 @@ Singleton {
     return level(limited ? wifiLimitedLevels : wifiLevels, percentage);
   }
 
-  // A list of glyphs over 0 to 100, an even share each, so a theme may give as many as its font has.
+  // An even share of 0 to 100 each, so a theme may give as many as its font has.
   function level(levels, percentage) {
     return levels[Math.min(levels.length - 1, Math.floor(percentage * levels.length / 101))] ?? "";
   }

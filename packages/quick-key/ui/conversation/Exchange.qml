@@ -6,7 +6,7 @@ import Quickshell
 import qs
 import qs.ui
 
-// One turn: the question a bubble on the right, the answer on the left in Markdown; with `lines` compact, `overflows` saying what it cannot hold.
+// One turn: the question on the right, the answer on the left; with `lines` compact, `overflows` saying what it cannot hold.
 ColumnLayout {
   id: root
 
@@ -27,7 +27,6 @@ ColumnLayout {
 
   readonly property bool compact: lines > 0
   readonly property bool overflows: compact && (kind === "permission" || table || brief.width > 0 && brief.truncated)
-  // The selection to show again (Markdown.kept).
   property alias kept: answer.kept
   readonly property string tone: phase === "error" ? "alert" : kind === "permission" ? "warning" : phase === "idle" ? "dim" : ""
 
@@ -105,7 +104,7 @@ ColumnLayout {
           size: Metrics.line
         }
 
-        // Cut at `lines`, which is how `overflows` knows; a permission as given, as its title is the agent's command, not Markdown.
+        // Cut at `lines`, which `overflows` reads; a permission as given, its title being the agent's command, not Markdown.
         Label {
           id: brief
           Layout.fillWidth: true
@@ -142,7 +141,7 @@ ColumnLayout {
       }
     }
 
-    // Still streaming in, where the copy button shows once it is done; the prompt's glyph stays, as typing ahead is free.
+    // Still streaming: the copy button shows once done; the prompt's glyph stays, as typing ahead is free.
     Icon {
       Layout.alignment: Qt.AlignBottom
       Layout.leftMargin: Metrics.itemPaddingX
@@ -153,7 +152,7 @@ ColumnLayout {
       size: Metrics.line
     }
 
-    // Fills the row, so the exchange is as wide as what holds it and the question sits on its right (a layout grows no wider than its children).
+    // Fills the row, so the question sits on the right: a layout grows no wider than its children.
     Item {
       Layout.fillWidth: true
     }

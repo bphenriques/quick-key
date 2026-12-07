@@ -6,7 +6,7 @@ import qs
 RowLayout {
   id: root
 
-  // Whether it has the keys; a click asks for them through `tapped`.
+  // A click asks for the keys through `tapped`.
   property bool focused: true
   property bool busy: false
   property var key: ""
@@ -18,11 +18,11 @@ RowLayout {
   property var keys: []
   // A value on its right, dim (a filter's 1-9 of 14).
   property string detail: ""
-  // As wide as the key's name (TAB), so the text holds still as it takes the keys, or an owner's column (a card's icon); the glyph sits left, where keys start.
+  // As wide as the key's name (TAB), so the text holds still as it takes the keys, or an owner's column (a card's icon).
   property real slot: Math.max(Metrics.line, keyHint.implicitWidth)
-  // Return sends its text (`sent`), in the background with Ctrl+Shift, Shift+Return breaking the line; off, Return reaches `keyPressed` (a filter's).
+  // Return sends (`sent`), in the background with Ctrl+Shift, Shift+Return breaking the line; off, Return reaches `keyPressed` (a filter's).
   property bool sends: true
-  // Above and below its text, so one line is `Metrics.prompt` tall and more grow by lines.
+  // So one line is `Metrics.prompt` tall and more grow by lines.
   readonly property real margin: (Metrics.prompt - Math.ceil(Metrics.line)) / 2
 
   signal sent(bool background)
@@ -47,7 +47,6 @@ RowLayout {
 
   spacing: Config.theme.spacing
 
-  // Its key and its glyph share one column (`slot`).
   Item {
     Layout.alignment: Qt.AlignTop
     Layout.topMargin: root.margin
@@ -95,7 +94,7 @@ RowLayout {
       }
     }
 
-    // Over the text, which takes the press itself: focused, it gives the text the pointer again.
+    // Over the text, which takes the press itself: focused, it hands the text the pointer again.
     MouseArea {
       anchors.fill: parent
       enabled: !root.focused
@@ -103,7 +102,7 @@ RowLayout {
     }
   }
 
-  // On the text's line, unpadded, so showing it never grows the prompt.
+  // Unpadded, so showing it never grows the prompt.
   KeyLegend {
     Layout.alignment: Qt.AlignTop
     Layout.topMargin: root.margin

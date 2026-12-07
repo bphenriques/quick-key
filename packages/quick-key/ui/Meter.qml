@@ -1,7 +1,7 @@
 import QtQuick
 import qs
 
-// A thin bar filled to `value` (0 to 1, clamped) in its tone's colour, from the left or, vertical, from the bottom.
+// Filled to `value` (0 to 1, clamped) in its tone's colour, from the left or, vertical, from the bottom.
 Rectangle {
   id: root
 

@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs
 
-// A pill in the top-right corner of every screen while `shown`, fading in and out, stacked under the pills already showing.
+// In the top-right corner of every screen while `shown`, stacked under the pills already showing.
 Scope {
   id: root
 
@@ -14,7 +14,7 @@ Scope {
   property string namespace
   default property Component content
   readonly property bool hovered: internal.hovered
-  // As tall as it draws with the gap after it, for CornerPills to stack the rest under it.
+  // With the gap after it, for CornerPills to stack the rest under it.
   property real height: 0
 
   signal clicked
@@ -44,7 +44,6 @@ Scope {
         required property var modelData
         screen: modelData
 
-        // Top right, as the cards are by default.
         anchors.top: true
         anchors.right: true
         margins.top: window.edgeMargin + CornerPills.offset(root)
@@ -52,7 +51,7 @@ Scope {
         onImplicitHeightChanged: root.height = implicitHeight + Config.theme.spacing
         Component.onCompleted: root.height = implicitHeight + Config.theme.spacing
         WlrLayershell.namespace: "quick-key-" + root.namespace
-        // Blurred behind, as the menu is, so a translucent theme reads the same on every surface; only once faded in, as a compositor blurs at full strength at once.
+        // Blurred as the menu is, so a translucent theme reads the same everywhere; only once faded in, as a compositor blurs at full strength at once.
         BackgroundEffect.blurRegion: fade.value === 1 ? blur : null
         readonly property Region blur: Region {
           item: pill

@@ -4,9 +4,9 @@ import QtQuick
 import Quickshell
 import qs
 
-// Each tone's colour; dim is the normal one at reduced alpha, so widgets never set opacity to dim.
+// Dim is the normal colour at reduced alpha, so widgets never set opacity to dim.
 Singleton {
-  // The tones color tells apart, as the check names them.
+  // As the check names them.
   readonly property var names: ["normal", "primary", "warning", "alert", "dim"]
 
   function color(tone) {
@@ -19,12 +19,12 @@ Singleton {
     }
   }
 
-  // The background of a panel, at the theme's opacity unless given.
+  // At the theme's opacity unless given.
   function surface(opacity = Config.theme.surfaceOpacity) {
     return Qt.alpha(Config.colors.background, opacity);
   }
 
-  // A tone's colour behind something: a highlight, or a meter's track. `strength` multiplies theme.highlightOpacity.
+  // Behind something (a highlight, a meter's track); `strength` multiplies theme.highlightOpacity.
   function wash(tone, strength = 1) {
     return Qt.alpha(color(tone), strength * Config.theme.highlightOpacity);
   }

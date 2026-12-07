@@ -7,7 +7,7 @@ import qs
 import qs.services
 import "places.js" as Places
 
-// A surface the keyboard opens (the menu, a plugin panel): its islands, top to bottom, stacked up from the screen's edge; a click elsewhere dismisses it.
+// A surface the keyboard opens (the menu, a plugin panel): islands stacked up from the screen's edge; a click elsewhere dismisses it.
 Scope {
   id: root
 
@@ -17,11 +17,9 @@ Scope {
   // The island the keys go to, by name.
   property string focus
   property list<Island> islands
-  // The width every island takes: `width`, no wider than the screen leaves within its margins.
   readonly property real room: home ? Math.min(width, home.area.width - 2 * home.edgeMargin) : width
-  // The height the islands stack within.
   readonly property real screenHeight: home?.area.height ?? 0
-  // The screen holding the islands: the compositor's focused output as it opens, so they never move while open.
+  // The compositor's focused output as it opens, so the islands never move while open.
   readonly property var screen: Quickshell.screens.find(each => each.name === internal.output) ?? Quickshell.screens[0] ?? null
   readonly property var home: Array.from(windows.instances).find(window => window.modelData === screen) ?? null
 
@@ -52,7 +50,7 @@ Scope {
       required property var modelData
       readonly property bool open: root.shown
       readonly property bool holds: modelData === root.screen
-      // Its size when last open, which the islands keep while closed, so a reopen lays nothing out again.
+      // Kept while closed, so a reopen lays nothing out again.
       property size area: Qt.size(modelData.width, modelData.height)
       onWidthChanged: if (open && width > 1) area = Qt.size(width, height)
       onHeightChanged: if (open && height > 1) area = Qt.size(width, height)
@@ -62,7 +60,7 @@ Scope {
       anchors.bottom: true
       anchors.left: true
       anchors.right: true
-      // Closed, a pixel in the corner: the anchors never change, as a change with the size races the render thread's commit.
+      // A pixel in the corner, the anchors fixed: a change with the size races the render thread's commit.
       margins.top: open ? 0 : area.height - 1
       margins.left: open ? 0 : area.width - 1
       WlrLayershell.namespace: "quick-key-" + root.namespace
@@ -83,7 +81,7 @@ Scope {
     }
   }
 
-  // The islands, in their screen's window, moved when another screen holds them, and in none while closed, so a change draws no frame; keys left reach the owner.
+  // In their screen's window, and in none while closed, so a change draws no frame; keys left reach the owner.
   FocusScope {
     id: frame
     parent: root.shown ? root.home?.contentItem ?? null : null
@@ -94,7 +92,7 @@ Scope {
     Keys.onPressed: event => root.keyPressed(event)
     Keys.onReleased: event => root.keyReleased(event)
 
-    // Bumped once every island is made: a binding that read one before then does not know it came. By name in the islands' order, wherever the Repeater moved them.
+    // Bumped once every island is made: a binding that read one before does not know it came. By name, wherever the Repeater moved them.
     property int made: 0
     readonly property var surfaces: {
       void made;
@@ -107,7 +105,7 @@ Scope {
 
     Repeater {
       id: islands
-      // By name, so an island kept across layouts keeps its content and what it holds.
+      // By name, so an island kept across layouts keeps its content.
       model: ScriptModel {
         values: Array.from(root.islands)
         objectProp: "name"
@@ -121,7 +119,7 @@ Scope {
         readonly property real own: content.implicitHeight + 2 * modelData.padding
         readonly property real fit: Math.max(modelData.minimumHeight, own)
         readonly property real natural: Math.max(fit, held)
-        // The tallest it has been while its holdKey stays, once laid out, so a height it has only for a moment is not kept.
+        // Once laid out, so a height it has only for a moment is not kept.
         property real held: 0
         readonly property var holdKey: modelData.holdKey
         onHoldKeyChanged: {
@@ -143,7 +141,7 @@ Scope {
           regions: parts.regions
         }
         visible: frame.shown[frame.surfaces.indexOf(island)] ?? false
-        // Centred, on whole pixels, so a layer inside (a faded conversation) is not resampled.
+        // On whole pixels, so a layer inside (a faded conversation) is not resampled.
         x: Math.round((frame.width - width) / 2)
         y: Math.round(place.y)
         width: modelData.width < 0 ? root.room : Math.min(modelData.width, frame.width - 2 * (root.home?.edgeMargin ?? 0))
@@ -156,7 +154,7 @@ Scope {
           tone: island.modelData.tone
         }
 
-        // Split, a surface behind each part, by the island it sits on, so it follows the island too.
+        // By the island it sits on, so it follows the island.
         Repeater {
           id: parts
           property int made: 0
@@ -175,7 +173,7 @@ Scope {
               at: Qt.point(island.x + part.x, island.y + part.y)
             }
             visible: modelData.visible && modelData.width > 0
-            // Its item's place in the content, each holder's offset up to it, read again as any moves; widened by the island's padding, so the outer parts meet its edges.
+            // Read again as any holder moves; widened by the island's padding, so the outer parts meet its edges.
             x: {
               let x = content.x;
               for (let item = modelData; item && item !== content; item = item.parent)
