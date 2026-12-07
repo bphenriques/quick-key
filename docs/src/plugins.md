@@ -48,12 +48,13 @@ A line is a plain value (`true`, `45`, `/walls/sunset.jpg`) or a JSON object, an
 - `icon`, `text`, `detail`, `active`, `tone`: the look, over what `show` gives the value. A tone is `primary`, `warning`, `alert` or `dim`; unset, normal.
 - `phase`: its work, as Rex's [Program Status Protocol](https://www.superlogical.com/rex/docs/build/program-status) names it. `idle`; `working`, its icon spinning where a bar entry shows one; `blocked` on you, in warning; `done`, lit, a result not seen yet; `error`, in alert. A word it does not know is `idle`. A `watch` that ends takes `working` and `blocked` with it and leaves `done` and `error` to be seen.
 - `enabled`: the ids of `items` that can be picked; unset, all.
-- `items`: items that change, when the settings list none, each `{ id, desc, icon, glyphs, detail, swatch, active, enabled, done, hidden, busy, tone, verb, closes, actions }`:
+- `items`: items that change, when the settings list none, each `{ id, desc, icon, glyphs, detail, swatch, dot, active, enabled, done, hidden, busy, tone, verb, closes, actions }`:
   - `done` dims it, struck through; it can still be picked.
   - `hidden` leaves the rows; filtering (`/`) finds it.
   - `tone` (`warning`) marks one that needs attention, with `glyphs` before its detail so colour is not all that says so.
   - `busy` shows a spinner for its icon while it is being made.
   - `swatch`, a colour that is data (`#ff8c00`, a task's list, written as a theme colour is), is a dot at the end of its row.
+  - `dot`, a colour that names the item (a calendar's), is a dot before its label, in a column an icon wide.
   - `verb` names what choosing it does in the picker's legend (`tick`), and `closes` hides the menu first.
   - `actions`, `[{ key, desc, icon, closes }]`, are its own menu (`M-` and its digit, `M-RET` while filtering), each running `run` with the item's id and the action's key.
 - `empty`: why `items` is empty, shown in its place (`No devices paired`).

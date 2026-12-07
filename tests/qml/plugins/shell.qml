@@ -175,6 +175,10 @@ ShellRoot {
           && Plugins.get("layouts").text === "B" && Plugins.get("layouts").icon === "I"
       },
       {
+        name: "a plugin item's dot reaches its row, as a calendar's does; one without shows none",
+        until: () => Lists.items("layouts").map(item => item.dot).join() === "#33b679,,"
+      },
+      {
         name: "tasks list by due, undated last, done ones in place until the menu opens, a late one in warning with an alarm, a priority as its glyph and a list's colour as a swatch; the status counts the late ones when there are any, else the open ones due by today, and names the most urgent as a field; idle, it is not busy",
         start: () => root.tasks("write"),
         until: () => {
