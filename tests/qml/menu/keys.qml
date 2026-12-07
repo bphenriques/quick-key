@@ -264,7 +264,7 @@ Fixture {
       {
         name: "nothing matching says so, in the rows' place",
         start: () => menu.body.filter.search("plumb"),
-        until: () => menu.body.rows.length === 0 && menu.body.emptyText === "Nothing matches plumb"
+        until: () => menu.body.rows.length === 0 && menu.body.emptyText === "Nothing matches \"plumb\""
       },
       {
         name: "while filtering, the digits label the rows shown and move with the cursor, its row lit",

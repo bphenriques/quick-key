@@ -26,7 +26,7 @@ Singleton {
   }
 
   function noMatch(text) {
-    return "Nothing matches " + text;
+    return "Nothing matches \"" + text + "\"";
   }
 
   function updated(when) {

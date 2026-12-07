@@ -59,6 +59,14 @@ Fixture {
         }
       },
       {
+        name: "nothing matching quotes the words typed, so a stray / reads as typed",
+        until: () => {
+          probe.items = [{ id: "t", desc: "Tea" }];
+          probe.search("/the ");
+          return probe.emptyText === "Nothing matches \"/the\"";
+        }
+      },
+      {
         name: "the filter finds an item whose label the source gave as a number",
         until: () => {
           probe.items = Lists.items("numbered");
