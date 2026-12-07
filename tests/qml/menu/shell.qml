@@ -1815,7 +1815,7 @@ ShellRoot {
         }
       },
       {
-        name: "a pinned list past its limit counts the rest on its last row's line, right of its values, which hold one column; within it, nothing moves",
+        name: "a pinned list past its limit shows its thumb beside rows as wide as its island, no hint among them; within it, nothing moves",
         start: () => {
           root.acted = null;
           root.pinning(2, [{ key: "k", desc: "Keyed", list: "keyed", limit: 3 }]);
@@ -1830,22 +1830,16 @@ ShellRoot {
             pinView.level = pin;
             return false;
           }
-          // Each row's value's right edge, and the hint's left and middle while it shows.
-          const rows = root.findAll(pinView, child => child instanceof MenuRow && child.visible && !!child.item.detail);
-          const ends = rows.map(row => root.findIn(row, child => child instanceof Label && child.text === row.item.detail)).map(value => value ? Math.round(value.mapToItem(pinView, value.width, 0).x) : -1);
-          const hint = root.findIn(pinView, child => child instanceof KeyLegend);
-          const shape = { height: pinView.implicitHeight, ends: ends.join(), hint: hint.visible ? [hint.mapToItem(pinView, 0, 0).x, hint.mapToItem(pinView, 0, hint.height / 2).y] : null };
-          const column = ends.length === 3 && ends.every(end => end > 0 && end === ends[0]);
+          const rows = root.findAll(pinView, child => child instanceof MenuRow && child.visible);
+          const plain = rows.length === 3 && rows.every(row => row.width === pinView.width) && pinView.implicitHeight === 3 * Metrics.row
+            && !root.findIn(pinView, child => child instanceof KeyLegend && child.visible);
           if (!root.acted.five) {
-            const five = column && shape.height === 3 * Metrics.row && shape.hint && shape.hint[0] >= Math.max(ends[0], pinView.width - pin.moreWidth) && Math.abs(shape.hint[1] - 2.5 * Metrics.row) < 1
-              && pin.beyond === 2 && pin.shownFraction === 3 / 5;
-            if (!five) return false;
-            root.acted.five = shape;
+            if (!plain || pin.shownFraction !== 3 / 5) return false;
+            root.acted.five = true;
             plugin.items = items(3);
             return false;
           }
-          const same = column && shape.hint === null && shape.height === root.acted.five.height && shape.ends === root.acted.five.ends && pin.beyond === 0 && pin.shownFraction === 1;
-          if (!same) return false;
+          if (!plain || pin.shownFraction !== 1) return false;
           plugin.items = root.acted.was;
           pinView.level = menu.body;
           root.acted = null;
