@@ -1,6 +1,4 @@
-# The preview links your themes folder into its own: the link goes, never the folder, so the theme lands in the preview's alone.
 themes=$work/config/quick-key/themes
-if [ -L "$themes" ]; then rm "$themes"; fi
 mkdir -p "$themes"
 # A palette as matugen derives it from a sunset wallpaper.
 printf '%s\n' '{"background": "#1d1411", "foreground": "#f1dfd9", "primary": "#ffb59c", "alert": "#ffb4ab", "warning": "#dac58c", "border": "#53433e"}' > "$themes/matugen.json"

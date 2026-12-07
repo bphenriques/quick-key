@@ -12,7 +12,8 @@ mkdir "$work/config" "$work/config.shell"
 ln -s "$config_home"/* "$work/config/"
 rm -f "$work/config/quick-key"
 for entry in "$config_home"/quick-key/*; do
-  if [ -e "$entry" ] && [ "$(basename "$entry")" != config.json ]; then ln -s "$entry" "$work/config.shell/"; fi
+  # Copied, never linked: what the preview writes (a theme a fixture makes) stays in the preview.
+  if [ -e "$entry" ] && [ "$(basename "$entry")" != config.json ]; then cp -rL --no-preserve=mode "$entry" "$work/config.shell/"; fi
 done
 mv "$work/config.shell" "$work/config/quick-key"
 cp "$config" "$work/config/quick-key/config.json"
