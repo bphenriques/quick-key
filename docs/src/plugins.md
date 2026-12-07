@@ -53,7 +53,7 @@ A line is a plain value (`true`, `45`, `/walls/sunset.jpg`) or a JSON object, an
   - `hidden` leaves the rows; filtering (`/`) finds it.
   - `tone` (`warning`) marks one that needs attention, with `glyphs` before its detail so colour is not all that says so.
   - `busy` shows a spinner for its icon while it is being made.
-  - `swatch`, a colour that is data (`#ff8c00`, a task's list), is a dot at the end of its row.
+  - `swatch`, a colour that is data (`#ff8c00`, a task's list, written as a theme colour is), is a dot at the end of its row.
   - `verb` names what choosing it does in the picker's legend (`tick`), and `closes` hides the menu first.
   - `actions`, `[{ key, desc, icon, closes }]`, are its own menu (`M-` and its digit, `M-RET` while filtering), each running `run` with the item's id and the action's key.
 - `empty`: why `items` is empty, shown in its place (`No devices paired`).

@@ -5,6 +5,7 @@ import QtQuick
 import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
+import "ui/colours.js" as Colours
 
 // The schema of $XDG_CONFIG_HOME/quick-key/config.json: each key, its kind and its default; Validation.qml holds what else can be wrong.
 Singleton {
@@ -13,9 +14,9 @@ Singleton {
   readonly property string configDir: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/quick-key"
   readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quick-key"
 
-  // A colour set in theme wins over theme.name's file (the user's, then the shipped preset), which wins over `fallback`.
+  // A colour set in theme wins over theme.name's file (the user's, then the shipped preset), which wins over `fallback`; written as CSS writes it, read in Qt's order.
   function colorOf(name, fallback) {
-    return adapter.theme[name] || userTheme.palette[name] || shippedTheme.palette[name] || fallback;
+    return Colours.qt(adapter.theme[name] || userTheme.palette[name] || shippedTheme.palette[name] || fallback);
   }
 
   readonly property QtObject colors: QtObject {

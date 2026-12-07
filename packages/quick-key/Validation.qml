@@ -8,6 +8,7 @@ import qs.builtins
 import qs.ui
 import "widgets/menu/keymap.js" as Keymap
 import "services/clock.js" as ClockLib
+import "ui/colours.js" as Colours
 
 // What is wrong with config.json: the shell logs it as it starts, and check.qml fails on it (docs/src/configuration.md).
 Singleton {
@@ -177,12 +178,11 @@ Singleton {
     return found;
   }
 
-  readonly property string colourForms: "#rgb, #rrggbb or #aarrggbb"
+  readonly property string colourForms: "#rgb, #rrggbb or #rrggbbaa"
 
-  // A colour as Qt reads it, its alpha first; any other text would draw black. Its names are Config.colors'.
+  // A colour as CSS writes it, its alpha last (colours.js); any other text would draw black. Its names are Config.colors'.
   function colourProblems(theme) {
-    const colour = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
-    return Object.keys(Config.colors).filter(name => typeof theme[name] === "string" && theme[name] !== "" && !colour.test(theme[name]))
+    return Object.keys(Config.colors).filter(name => typeof theme[name] === "string" && theme[name] !== "" && !Colours.valid(theme[name]))
       .map(name => "theme." + name + ": '" + theme[name] + "' is no colour (" + colourForms + ")");
   }
 

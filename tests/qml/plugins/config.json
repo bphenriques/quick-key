@@ -1,6 +1,7 @@
 {
   "theme": {
-    "name": "bubbly"
+    "name": "bubbly",
+    "bubbleText": "#abcdef40"
   },
   "plugins": {
     "lastLine": {

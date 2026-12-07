@@ -370,8 +370,8 @@ ShellRoot {
         until: () => Plugins.get("tasks").error.endsWith("personal: could not sync")
       },
       {
-        name: "a theme file sets the bubble colour",
-        until: () => Qt.colorEqual(Config.colors.bubble, "#123456")
+        name: "a theme file sets the bubble colour and the config its text's, each written as CSS writes it, its alpha last",
+        until: () => Qt.colorEqual(Config.colors.bubble, "#80123456") && Qt.colorEqual(Config.colors.bubbleText, "#40abcdef")
       },
       {
         name: "any plugin takes a title, else its name",
