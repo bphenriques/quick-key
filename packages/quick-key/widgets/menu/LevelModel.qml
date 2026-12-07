@@ -5,29 +5,27 @@ import qs.services
 import qs.ui
 import qs.builtins
 
-// What a level shows and does by itself: its items, rows, cursor, filter and legend; the menu keeps its history, bar and keys.
+// What a level shows and does by itself; the menu keeps its history, bar and keys.
 Scope {
   id: root
 
   required property MenuModel menu
-  // A level of the menu's history, null at the top.
+  // Null at the top.
   required property var level
-  // The island it draws on: the body, or a pinned level by its key.
+  // The body, or a pinned level by its key.
   property string island: "body"
-  // The most items its list shows on digits: a pinned level's `limit`.
+  // On digits: a pinned level's `limit`.
   property int limit: 9
-  // Whether the cursor is on its rows, not on its bar.
   readonly property bool focused: menu.cursorAt === root
-  // What the input shows while it has the keys: its entry's `input`, `menu.input` at the top level.
   readonly property var input: level === null ? Config.menu.input ?? null : level.entry?.input ?? null
 
-  // Made as a level first shows it, from the file Views names.
+  // Made as a level first shows it.
   readonly property var viewModel: viewModelOf(level?.entry?.view)
   readonly property var view: viewModel ? Views.builtin[level.entry.view] : null
-  // A level opened to pick (Picker, a bar +N) always filters.
+  // A level opened to pick (Picker, a bar +N).
   property bool filterOn: false
   readonly property bool filtering: (filterOn || !!level?.picking) && !!level?.entry?.list
-  // Rows held while filtering, so the body keeps its height.
+  // While filtering, so the body keeps its height.
   property int filterSlots: 9
   readonly property ListFilter filter: ListFilter {
     size: root.filterSlots
@@ -37,12 +35,12 @@ Scope {
   readonly property var levelList: Lists.items(level?.entry?.list, level?.entry?.hide)
   readonly property var items: itemsOf(level)
   readonly property var actions: items.filter(item => !item.listed)
-  // A level with a list or a view is its content, its actions on its bar (DESIGN.md, layout); any other is a menu, its actions its rows.
+  // A list or a view makes it content, its actions on its bar (DESIGN.md, layout); any other is a menu, its actions its rows.
   readonly property bool content: level !== null && kinds[level.kind].content(level)
   readonly property var bodyActions: content ? [] : actions.map(marked)
   readonly property var barActions: content && !filtering ? actions : []
   readonly property var rows: filtering ? filter.rows : items.filter(item => item.listed).map(marked)
-  // At rest the arrows move a cursor over a list level's rows, or a menu's grid, by the pairs its own rows leave free (DESIGN.md, keys); `press` never reaches it.
+  // At rest the arrows move over a list level's rows, or a menu's grid, by the pairs its rows leave free (DESIGN.md, keys); `press` never reaches it.
   readonly property var cursorRows: filtering || viewModel ? [] : content ? items.filter(item => item.listed && item.id !== undefined) : actions
   readonly property Cursor cursor: Cursor {
     ids: root.cursorRows.map(root.idOf)
@@ -50,33 +48,31 @@ Scope {
     free: [["Up", "Down"]].concat(root.content ? [] : [["Left", "Right"]]).filter(pair => root.cursorRows.length && !pair.some(key => root.menu.find(root.items, key))).reduce((all, pair) => all.concat(pair), [])
     from: root.content ? root.cursorRows.find(row => row.active)?.id : undefined
   }
-  // What Return runs, filtering or at rest.
   readonly property var cursorItem: filtering ? filter.rows.find(row => row.current) ?? null : cursorRows.find(row => idOf(row) === cursor.current) ?? null
   readonly property int width: level?.width ?? Config.menu.width
-  // The rows its body holds at least, its entry's `height` else menu.height, a view fitting.
+  // A view fitting.
   readonly property int minRows: level?.entry?.view ? 0 : level?.entry?.height ?? Config.menu.height ?? 0
-  // Those rows as MenuBody lays them out, a menu's numbered rows apart from its letters by its spacing, so a level of that many is as tall.
+  // As MenuBody lays them out, numbered rows apart from letters by its spacing, so a level of that many is as tall.
   readonly property real minHeight: minRows * Metrics.row + (minRows && rows.length && bodyActions.length ? Config.theme.padding : 0)
-  // No more columns than its width holds at about twelve characters each.
+  // About twelve characters each.
   readonly property int columns: Math.max(1, Math.min(level?.entry?.columns ?? Config.menu.columns, Math.floor(width / (12 * Metrics.cell))))
   readonly property string emptyText: level?.entry?.list && rows.length === 0 ? (filtering && filter.emptyText) || Lists.empty(level.entry.list) : ""
-  // The filter is typed on the input island.
   readonly property bool slashFilters: !!level?.entry?.list && !menu.find(items, "/") && menu.layout.includes("input")
   readonly property int unhidden: levelList.filter(item => !item.hidden).length
-  // Past a pinned list's limit, 0 lists the rest on a level of their own, as a bar's +N does.
+  // 0 lists the rest on a level of their own, as a bar's +N does.
   readonly property bool more: island !== "body" && unhidden > limit
-  // The share of its list its rows show at rest, which a thumb beside them draws when short of all.
+  // A thumb draws it when short of all.
   readonly property real shownFraction: more && !filtering ? limit / unhidden : 1
-  // Only keys the state changes; fixed ones are listed on `?`, and show here too as its entry's `legend` names them.
+  // Only keys the state changes; fixed ones are listed on `?`, and here as the entry's `legend` names them.
   readonly property var levelLegend: (viewModel ? viewModel.legend : Lists.builtin[level?.entry?.list]?.legend ?? [])
     .concat(more ? [{ key: "0", what: Words.rangeOf(0, limit, unhidden), clickable: true }]
       : slashFilters && unhidden > 9 ? [{ key: "/", what: Words.rangeOf(0, 9, unhidden), clickable: true }] : [])
-    // The key listing the rest, which every surface with such a list shows so.
+    // Every surface with such a list shows it so.
     .concat(Config.menu.keysHint ? [{ key: "?", what: Words.help, clickable: true }] : [])
     .concat(MenuKeys.pick(menu.help, level?.entry?.legend))
   readonly property var cursorLegend: !focused ? [] : (cursorItem && (content || filtering) ? [{ key: "Return", what: cursorItem.verb || Words.pick, clickable: true }] : [])
     .concat(cursorItem?.actions?.length > 0 || cursorItem?.app?.hasMenu ? [{ key: "Alt+Return", what: Words.menu, clickable: true }] : [])
-  // The cursor's legend at its widest over the rows it may stand on, which the bar keeps room for wherever the cursor is (MenuBar.compact).
+  // The bar keeps room for it wherever the cursor is (MenuBar.compact).
   readonly property var widestCursorLegend: !content || cursorRows.length === 0 ? [] : [{ key: "Return", what: cursorRows.map(row => row.verb || Words.pick).reduce((wide, verb) => verb.length > wide.length ? verb : wide) }]
     .concat(cursorRows.some(row => row.actions?.length > 0 || row.app?.hasMenu) ? [{ key: "Alt+Return", what: Words.menu }] : [])
   readonly property var legend: filtering ? filter.legend.concat(cursorLegend, filter.query ? [{ key: "Escape", what: Words.clear, clickable: true }] : []) : levelLegend.concat(cursorLegend)
@@ -99,7 +95,7 @@ Scope {
     };
   }
 
-  // Each kind of level: its items, whether it is content (actions on its bar), and its bar; a new kind is one more here.
+  // A new kind of level is one more here.
   readonly property var kinds: ({
       entry: {
         content: level => !!(level.entry.list || level.entry.view),
@@ -191,7 +187,7 @@ Scope {
     return focused && item === cursorItem ? Object.assign({ current: true }, item) : menu.yields(item) ? Object.assign({ yielded: true }, item) : item;
   }
 
-  // Actions flow across, so a column is every nth one.
+  // Actions flow across, so a column is every nth.
   function columnChars(index, columns) {
     return menu.keyChars(bodyActions.filter((_, i) => i % columns === index % columns));
   }
@@ -205,7 +201,7 @@ Scope {
     return Actions.builtin[entry.action] ?? Plugins.get(level?.entry?.list ?? "")?.actions?.[entry.action];
   }
 
-  // One row running one command or action per key (Down and Up).
+  // Down and Up.
   function isPair(entry) {
     return MenuKeys.isPair(entry) || !!actionOf(entry)?.pair;
   }
@@ -236,7 +232,7 @@ Scope {
 
   QtObject {
     id: internal
-    // By view name, each made on first use.
+    // Each made on first use.
     property var viewModels: ({})
   }
 }

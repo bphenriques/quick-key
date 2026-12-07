@@ -12,21 +12,20 @@ Item {
   property var items: []
   property int alignment: Qt.AlignLeft
   readonly property bool centre: alignment === Qt.AlignHCenter
-  // The least its items need, summed from them: asking the row while the bar tears down its old items reads freed memory (a crash moving between levels).
+  // Summed from its items: asking the row while the bar tears down its old items reads freed memory (a crash moving between levels).
   readonly property real contentMinimum: Array.from(row.children).reduce((sum, item) => sum + (item.visible && item.implicitWidth > 0 ? item.Layout.minimumWidth : 0), 0)
   readonly property real wanted: row.implicitWidth
-  // What it draws, for an island behind it.
+  // For an island behind it.
   readonly property Item content: row
-  // Set on the sides: at least what their items need, or what either side needs when there is a centre to keep centred.
+  // On the sides: what their items need, or what either needs when there is a centre to keep centred.
   property real sideMinimum: 0
   property bool centred: false
-  // The menu's bar, whose items the cursor may stand on (BarItem).
+  // Its items take the cursor (BarItem).
   property bool menuBar: false
 
   visible: !centre || slot.items.length > 0
   Layout.fillWidth: true
   Layout.minimumWidth: centre ? contentMinimum : sideMinimum
-  // Sides start from what their items want, or both from the same width when keeping a centre centred.
   Layout.preferredWidth: centre || !centred ? row.implicitWidth : sideMinimum
   Layout.maximumWidth: centre ? row.implicitWidth : Number.POSITIVE_INFINITY
   implicitHeight: row.implicitHeight
@@ -34,14 +33,14 @@ Item {
   RowLayout {
     id: row
     anchors.verticalCenter: parent.verticalCenter
-    // Never wider than its share: its items' text gives way instead (see StatusLine).
+    // Its items' text gives way instead (see StatusLine).
     width: Math.min(implicitWidth, slot.width)
     x: slot.alignment === Qt.AlignRight ? slot.width - width : slot.alignment === Qt.AlignHCenter ? (slot.width - width) / 2 : 0
-    // No spacing: each item's own padding already spaces them.
+    // Each item's own padding spaces them.
     spacing: 0
 
     Repeater {
-      // By what each item is, so a tray icon's hover and tip follow it as others come and go.
+      // By item, so a tray icon's hover and tip follow it as others come and go.
       model: ScriptModel {
         values: slot.items
         objectProp: "uid"

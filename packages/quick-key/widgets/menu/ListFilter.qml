@@ -1,33 +1,33 @@
 import QtQuick
 import qs.ui
 
-// A level's list filtered in place (`/`) to labels holding every word typed, digits on the first nine, and a cursor that stays on its item as the list changes.
+// `/`: labels holding every word typed, digits on the first nine, a cursor staying on its item as the list changes.
 QtObject {
   id: root
 
-  // In the level's order, hidden ones too: a word typed finds them.
+  // Hidden ones too: a word typed finds them.
   property var items: []
-  // What is typed, the item the cursor is on by id, and the first row shown: its own, changed only by its functions.
+  // Changed only by its functions.
   readonly property string query: internal.query
   readonly property string current: internal.current
   readonly property int offset: internal.offset
 
-  // The rows it shows at a time: the level's own at rest, so its body keeps its height.
+  // The level's own at rest, so its body keeps its height.
   property int size: 9
   // Folded once per change of the list, not per key.
   readonly property var labels: items.map(item => fold(String(item.desc ?? "")))
   readonly property var words: fold(query).split(/\s+/).filter(word => word !== "")
   readonly property var found: words.length === 0 ? items.filter(item => !item.hidden) : items.filter((item, i) => root.words.every(word => root.labels[i].includes(word)))
-  // The cursor's item, else the first row shown, so the cursor never leaves the rows.
+  // Else the first row shown, so the cursor never leaves the rows.
   readonly property int index: {
     const at = found.findIndex(item => item.id === current);
     return at >= 0 ? at : first;
   }
   readonly property var item: found[index] ?? null
-  // Clamped, so a list that shrinks keeps its rows filled.
+  // So a list that shrinks keeps its rows filled.
   readonly property int first: Math.max(0, Math.min(offset, found.length - size))
   readonly property var rows: found.slice(first, first + size).map((item, i) => Object.assign({}, item, { key: String(i + 1), listed: true, current: first + i === index }))
-  // The rows shown of all that match, as a pager says it (1-9 of 11).
+  // As a pager says it (1-9 of 11).
   readonly property string count: found.length === 0 ? "" : Words.rangeOf(first, rows.length, found.length)
   readonly property string emptyText: items.length > 0 && found.length === 0 ? Words.noMatch(query.trim()) : ""
   // Only what the state changes; the menu adds what its item takes and Escape while it clears.
@@ -52,7 +52,6 @@ QtObject {
     internal.current = id;
   }
 
-  // The cursor by `by` rows, the rows shown following it.
   function move(by) {
     if (found.length === 0) return;
     const next = Math.max(0, Math.min(found.length - 1, index + by));

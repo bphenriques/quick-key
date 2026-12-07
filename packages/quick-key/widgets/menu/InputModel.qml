@@ -8,32 +8,32 @@ QtObject {
 
   required property MenuModel menu
 
-  // { desc, cmd, plugin, context, after }: the focused island's (LevelModel.input); none where the layout shows no input.
+  // { desc, cmd, plugin, context, after }: the focused island's; none where the layout shows no input.
   readonly property var input: menu.layout.includes("input") ? menu.focused.input : null
   // Without a `cmd`: its own plugin, else the one its level lists.
   readonly property var plugin: input && !input.cmd ? Plugins.get(input.plugin ?? menu.focused.level?.entry?.list ?? "") : null
   readonly property bool busy: plugin?.busy ?? false
   readonly property var turn: plugin?.turn ?? null
-  // Its plugin's keys marked `input` that act now, while a turn shows here, but those the bar holds (Plugin.keys).
+  // Its plugin's `input` keys that act now, while a turn shows here, but those the bar holds (Plugin.keys).
   readonly property var keys: !turn ? [] : Array.from(plugin.keys ?? []).filter(entry => entry.input && entry.shows() && !Keymap.barred(menu.bar.keyed).some(binding => binding.key === entry.key))
-  // The text last sent, which a failed turn gives back to the input.
+  // A failed turn gives it back to the input.
   property string lastSent: ""
 
-  // By draftKey, kept as the menu closes and over a reload (Kept).
+  // By draftKey, kept as the menu closes and over a reload.
   readonly property var drafts: keptDrafts.value ?? ({})
   readonly property KeptValue keptDrafts: KeptValue {
     key: "drafts"
   }
-  // The keys of the levels down to its own, a pinned level's as its level's, which a change to the input's label leaves be; "" without an input.
+  // The keys of the levels down to its own, a pinned level's as its level's, so a change to the input's label leaves it be.
   readonly property string draftKey: !input ? "" : JSON.stringify(menu.focused === menu.body ? menu.levels.map(level => level.entry?.key ?? "")
     : menu.levels.slice(0, menu.levels.indexOf(menu.home) + 1).map(level => level.entry?.key ?? "").concat(menu.focused.island))
   readonly property string draft: draftOf(draftKey)
 
-  // By island, the plugin its input showed on these levels; leaving them or closing the menu ends them all (Plugin.endVisit), moving between islands none.
+  // By island; leaving these levels or closing the menu ends them all (Plugin.endVisit), moving between islands none.
   property var visiting: ({})
-  // The open levels' keys the visits belong to, "" out of the menu's stack.
+  // "" out of the menu's stack.
   property string lastVisit: ""
-  // What its island's height holds for (Island.holdKey): the visit, until a key of its plugin's ends the turn it shows.
+  // Island.holdKey: the visit, until a key of its plugin's ends the turn it shows.
   property int conversation: 0
   readonly property string holdKey: lastVisit && lastVisit + conversation
 
@@ -55,18 +55,17 @@ QtObject {
     for (const each of now) each.display(each === shown && menu.open);
   }
 
-  // A turn the island cannot hold opens the plugin's panel by itself, as a popup does: once, so coming back does not open it again.
+  // A turn the island cannot hold opens the plugin's panel once, as a popup does, so coming back does not open it again.
   property var expandedTurn: null
 
-  // ESC clicked in the bar's legend while filtering, for the prompt to step back as the key does.
+  // For the prompt to step back as the key does.
   signal escaped
 
-  // True when taken; the input keeps the text if not.
+  // The input keeps the text if not taken.
   function submit(text, background) {
     text = text.trim();
     if (!text || !input || busy) return false;
     if (input.cmd) Commands.runThen(input.cmd, input.after ?? "", text);
-    // A plugin that failed to load takes nothing.
     else if (!plugin || plugin.submit(text, input.after ?? "", input.context ?? "") === false) return false;
     lastSent = text;
     if (background) menu.hide();
@@ -84,7 +83,7 @@ QtObject {
     return true;
   }
 
-  // The plugin's own panel on the conversation, over the menu: stepping back from it shows this level again with its input focused, the visit going on.
+  // Over the menu: stepping back from it shows this level again with its input focused, the visit going on.
   function expand() {
     menu.focusOn("input");
     plugin?.expand();

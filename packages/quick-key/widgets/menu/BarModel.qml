@@ -4,7 +4,7 @@ import qs.services
 import qs.ui
 import qs.builtins
 
-// The bar (docs/src/menu.md#bars): its slots, the keys it takes with Ctrl, what its left shows and its cursor's stops; the menu keeps whether the cursor is on it.
+// The bar (docs/src/menu.md#bars): its slots, Ctrl keys, left side and cursor stops; the menu keeps whether the cursor is on it.
 QtObject {
   id: root
 
@@ -13,20 +13,20 @@ QtObject {
   readonly property var top: ({ left: Config.barSlot("left"), center: Config.barSlot("center"), right: Config.barSlot("right") })
   // The body's level's, which Ctrl reaches wherever the cursor is: what the bar draws follows the cursor, its keys never.
   readonly property var keyed: itemsOf(slotsAt(menu.body))
-  // The cursor island's bar, as the input is its input: its actions and legend, then its level's slots, a pinned level having none.
+  // The cursor island's bar: its actions and legend, then its level's slots, a pinned level having none.
   readonly property var slots: slotsAt(menu.focused)
   readonly property var items: itemsOf(slots)
-  // Its left: the cursor island's actions, legend and Return's action, so other islands' keys act unlisted (`?` lists them); filtering, the filter's keys alone.
+  // Other islands' keys act unlisted (`?` lists them); filtering, the filter's keys alone.
   readonly property var actions: menu.focused.barActions.map(item => ({ item: isCurrent(actionId(item)) ? Object.assign({ current: true }, item) : menu.yields(item) ? Object.assign({ yielded: true }, item) : item, model: menu.focused }))
   readonly property var legend: legendOf(menu.focused)
-  // That legend with the cursor's at its widest, which the actions' room keeps whether it shows or not, so moving the cursor never folds their labels.
+  // The actions' room keeps it whether it shows or not, so moving the cursor never folds their labels.
   readonly property var widestLegend: legendOf(menu.focused, true)
-  // Nothing to show for any island the cursor may be on, so its moving never adds or removes it: it then shows empty, unless at either end (Places.shown).
+  // For every island the cursor may be on, so its moving never adds or removes the bar; it shows empty unless at either end (Places.shown).
   readonly property bool empty: keyed.length === 0 && items.length === 0 && menu.shown.every(model => model.barActions.length === 0 && legendOf(model).length === 0)
 
-  // Its name in the layout, where the cursor crosses onto it (MenuModel.cross).
+  // Where the cursor crosses onto it (MenuModel.cross).
   readonly property string island: "bar"
-  // Its cursor's stops, left to right: its actions but a pair, which a click never runs, then each item a click runs, a disabled one too; one only shown is passed.
+  // Left to right: actions but a pair, which a click never runs, then each item a click runs, a disabled one too; one only shown is passed.
   readonly property var stops: !menu.layout.includes("bar") ? [] : menu.focused.barActions.filter(item => !item.paired).map(item => ({ id: actionId(item), item }))
     .concat(items.filter(item => menu.runs(item) && Statuses.shown(item)).map(item => ({ id: String(item.uid), item })))
   readonly property Cursor cursor: Cursor {
@@ -36,16 +36,14 @@ QtObject {
     free: [["Up", "Down"]].filter(pair => root.stops.length && !pair.some(key => root.menu.shown.some(model => root.menu.find(model.items, key))))
       .reduce((all, pair) => all.concat(pair), root.takes)
   }
-  // The arrows its cursor takes before any row, while it stands here.
   readonly property var takes: stops.length ? ["Left", "Right"] : []
-  // What Return runs while the cursor is on it.
   readonly property var cursorItem: stops.find(stop => stop.id === cursor.current)?.item ?? null
 
   function actionId(item) {
     return "action:" + menu.focused.idOf(item);
   }
 
-  // Whether the cursor stands on a stop by its id (a slot item's `uid`).
+  // By a slot item's `uid`.
   function isCurrent(id) {
     return menu.cursorOnBar && cursor.current === String(id);
   }
@@ -54,7 +52,7 @@ QtObject {
     return model.filtering ? model.legend : model.levelLegend.filter(key => menu.owns(model, key.key)).concat(widest ? model.widestCursorLegend : model.cursorLegend);
   }
 
-  // The slots of an island's level's bar: the top's, an entry's `bar`, an app menu's own.
+  // The top's, an entry's `bar`, an app menu's own.
   function slotsAt(model) {
     return model.level === null ? slotsOf(top) : model.kinds[model.level.kind].bar(model.level);
   }
@@ -67,7 +65,7 @@ QtObject {
     return slots.left.concat(slots.center, slots.right);
   }
 
-  // A name is a status or plugin to show, an entry with a list and no key each of its items; `uid` is what the view follows an item by.
+  // A name is a status or plugin, an entry with a list and no key each of its items; `uid` is what the view follows an item by.
   function barOf(slot) {
     return Array.from(slot ?? []).reduce((items, part) => items.concat(typeof part === "string" ? [{ key: "", desc: part, status: part, uid: part }]
       : part.list && !part.key ? barList(part).map(item => Object.assign({}, item, { uid: part.list + ":" + (item.id ?? "more") }))
@@ -83,7 +81,7 @@ QtObject {
     return Object.assign({}, item, { key, status: "", format: "", paired: typeof key !== "string", icon: item.icon || (item.image ? "" : glyph) });
   }
 
-  // The app and the submenus opened since: blueman › Plugins.
+  // blueman › Plugins.
   function appOf(menus) {
     return { key: "", desc: menus.map(menu => menu.title).join(" › "), image: menus[0]?.image ?? "", named: true };
   }

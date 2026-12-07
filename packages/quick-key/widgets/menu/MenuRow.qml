@@ -2,18 +2,17 @@ import QtQuick
 import QtQuick.Layouts
 import qs.ui
 
-// A row of the menu: its key, its label, and what its status reports on the right.
 ListItem {
   id: row
 
   required property MenuModel menu
-  // The island's level it sits on, which a click gives the keys and acts on.
+  // A click gives it the keys and acts on it.
   required property LevelModel level
   property var item: ({})
   property int chars: 1
-  // As wide as its content, against the right edge (the last column of a level): nothing to pack.
+  // Against the right edge (the last column of a level): nothing to pack.
   property bool hugs: false
-  // On a crowded bar: its key and glyph alone, its label and value as its tip; without a glyph, its label stays, and its value while it warns.
+  // Its key and glyph alone, label and value as its tip; without a glyph, its label stays, and its value while it warns.
   property bool compact: false
 
   enabled: row.item.enabled !== false

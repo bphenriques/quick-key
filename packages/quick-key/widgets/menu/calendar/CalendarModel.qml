@@ -3,16 +3,16 @@ import qs.services
 import qs.ui
 import qs.builtins
 
-// A calendar level's state: the selected day, the event in focus, and the keys that move them (docs/src/calendar.md).
+// A calendar level's selected day, event in focus, and the keys that move them (docs/src/calendar.md).
 QtObject {
   id: root
 
   readonly property var selected: internal.selected
-  // The event in focus, by its row id in Calendar.timeline, so a new read of the file keeps it; "" while the keys move the day.
+  // By row id in Calendar.timeline, so a new read of the file keeps it; "" while the keys move the day.
   readonly property string focused: internal.focused
-  // Whether the focused event shows whole, its title and place unshortened.
+  // Its title and place unshortened.
   readonly property bool details: internal.details
-  // Whether today's events that are over show a row each, as the keys have reached one; else they fold into one line.
+  // Once the keys reach one of today's past events; else they fold into one line.
   readonly property bool unfolded: internal.unfolded
 
   readonly property string title: Clock.monthHeading(selected)
@@ -22,7 +22,7 @@ QtObject {
     : keys.filter(entry => entry.what && (entry.key !== "Return" || Calendar.firstOn(Calendar.timeline, Clock.dayKey(selected)) >= 0))
   readonly property string error: Calendar.syncing ? "" : Calendar.error
 
-  // Today, with no event in focus: how a calendar level opens.
+  // How a calendar level opens.
   function reset() {
     select(new Date());
   }
@@ -45,7 +45,7 @@ QtObject {
     internal.unfolded = false;
   }
 
-  // Escape's step within the level: the details, then the focus; false with neither to leave.
+  // The details, then the focus; false with neither to leave.
   function stepBack() {
     if (details) internal.details = false;
     else if (focused) clearFocus();
@@ -53,7 +53,7 @@ QtObject {
     return true;
   }
 
-  // Return focuses the events, then shows the focused one whole; arrows step them; Escape steps back (MenuModel.stepBack). True when it took the key.
+  // True when it took the key; Escape steps back through MenuModel.stepBack.
   function handleKey(name) {
     const rows = Calendar.timeline;
     const at = focused ? rows.findIndex(row => row.id === focused) : -1;

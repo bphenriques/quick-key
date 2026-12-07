@@ -5,14 +5,14 @@ import QtQuick.Layouts
 import qs
 import qs.ui
 
-// An island's level (LevelModel): its rows, its view, its actions and its error; the body's also lists a held modifier's keys.
+// An island's level: rows, view, actions and error; the body's also lists a held modifier's keys.
 ColumnLayout {
   id: body
 
   required property MenuModel menu
   required property LevelModel level
   readonly property bool hinting: level === menu.body && menu.hints.length > 0
-  // Its height before a held modifier listed its keys, which it keeps while they show, so the panel holds still.
+  // Kept while a held modifier's keys show, so the panel holds still.
   property real restHeight: 0
   onImplicitHeightChanged: if (!hinting) restHeight = implicitHeight
   spacing: Config.theme.padding
@@ -25,13 +25,13 @@ ColumnLayout {
     }
   }
 
-  // Fewer keys than rows leave the body's far side empty rather than shrink it, the keys next to the bar, below it.
+  // Fewer keys than rows leave the far side empty rather than shrink, the keys next to the bar.
   Item {
     visible: body.hinting && body.restHeight > hints.implicitHeight + body.spacing
     Layout.preferredHeight: body.restHeight - hints.implicitHeight - body.spacing
   }
 
-  // The keys a held modifier reaches, in the body's own columns; each still runs on a click.
+  // In the body's own columns; each still runs on a click.
   GridLayout {
     id: hints
     Layout.fillWidth: true
@@ -55,14 +55,14 @@ ColumnLayout {
     }
   }
 
-  // Its rows; filtering, as tall as they were, so nothing moves as the filter narrows.
+  // Filtering, as tall as they were, so nothing moves as the filter narrows.
   Item {
     Layout.fillWidth: true
     implicitWidth: rowsColumn.implicitWidth
     implicitHeight: body.level.filtering ? body.level.filterSlots * Metrics.row : rowsColumn.implicitHeight
     visible: !body.hinting && (body.level.rows.length > 0 || body.level.filtering || body.level.emptyText !== "")
 
-    // While they hold part of its list, centred in the island's right padding (the theme's, on a pinned island).
+    // Centred in the island's right padding (the theme's, on a pinned island).
     ScrollHint {
       fraction: body.level.shownFraction
       x: parent.width + Config.theme.padding / 2 - width / 2
@@ -75,7 +75,7 @@ ColumnLayout {
 
       Label {
         visible: body.level.emptyText !== ""
-        // Where a row's label would be, so an empty level is as tall as one of a row.
+        // So an empty level is as tall as one of a row.
         Layout.leftMargin: Metrics.itemPaddingX
         Layout.preferredHeight: Metrics.row
         verticalAlignment: Text.AlignVCenter
@@ -104,7 +104,7 @@ ColumnLayout {
     }
   }
 
-  // A level's view (Views) with its model, built only while shown, as it is most of what an opening builds.
+  // Built only while shown, as it is most of what an opening builds.
   Loader {
     readonly property var view: body.level.view
     Layout.fillWidth: true
@@ -113,7 +113,7 @@ ColumnLayout {
     Component.onCompleted: if (view) setSource(view.source, { model: body.level.viewModel })
   }
 
-  // Hidden when empty, since an empty GridLayout keeps its last height.
+  // An empty GridLayout keeps its last height.
   GridLayout {
     id: actionsGrid
     Layout.fillWidth: true
@@ -132,7 +132,7 @@ ColumnLayout {
         hugs: body.level.level !== null && index % actionsGrid.columns === actionsGrid.columns - 1
         menu: body.menu
         level: body.level
-        // Hugging, it fills no further than itself; not filling at all would fix it at its full width, past the card.
+        // Not filling at all would fix it at its full width, past the card.
         Layout.fillWidth: true
         Layout.preferredWidth: hugs ? -1 : 1
         Layout.maximumWidth: hugs ? Math.ceil(implicitWidth) : Number.POSITIVE_INFINITY

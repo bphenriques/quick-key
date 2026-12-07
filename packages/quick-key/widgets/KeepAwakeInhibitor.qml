@@ -4,7 +4,7 @@ import Quickshell.Wayland
 import qs.services
 import qs.ui
 
-// Wayland's idle inhibitor while KeepAwake is on; the protocol inhibits through a surface, here one transparent pixel taking no input.
+// The protocol inhibits through a surface: here one transparent pixel taking no input.
 Scope {
   IdleInhibitor {
     enabled: KeepAwake.enabled

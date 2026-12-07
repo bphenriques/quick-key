@@ -12,7 +12,6 @@ Scope {
   id: root
 
   readonly property MenuModel menu: MenuModel {}
-  // menu.layout's islands, top to bottom.
   readonly property var islands: menu.layout.map(name => ({ input: inputIsland, body: bodyIsland, bar: barIsland })[name] ?? Array.from(pinnedIslands.instances).find(island => island.name === name)).filter(island => island)
 
   function modifier(event) {
@@ -38,7 +37,7 @@ Scope {
     value: statuses
   }
 
-  // What a binding calls, by name, through IPC or the socket.
+  // By name, for IPC and the socket.
   readonly property var calls: ({
       toggle: () => root.menu.toggle(),
       toggleEntry: key => root.menu.toggleEntry(key),
@@ -105,14 +104,14 @@ Scope {
     islands: root.islands
   }
 
-  // The focused island's input; filtering, the filter takes it, the input waiting under it. It never shrinks within its visit's conversation.
+  // Filtering, the filter takes it, the input waiting under it. It never shrinks within its visit's conversation.
   Island {
     id: inputIsland
     name: "input"
     empty: root.menu.inputEmpty
     holdKey: root.menu.input.holdKey
     padding: Config.theme.padding / 2
-    // As a row's content is, so its key column lines up with the body's keys.
+    // So its key column lines up with the body's keys.
     inset: Metrics.itemPaddingX
     content: MenuInput {
       menu: root.menu
@@ -133,7 +132,7 @@ Scope {
     }
   }
 
-  // Each pinned level showing, drawn as the body draws its own, as wide as its entry; never shrinking while its layout shows, made anew as it comes back.
+  // As wide as its entry; never shrinking while its layout shows, made anew as it comes back.
   Variants {
     id: pinnedIslands
     model: root.menu.pinnedLevels
@@ -161,7 +160,7 @@ Scope {
     empty: root.menu.bar.empty
     split: Config.menu.splitBar
     padding: Config.theme.padding / 4
-    // At least a padded line, so a level's bar without the clock is as tall as the top level's and the body holds still.
+    // So a level's bar without the clock is as tall as the top level's and the body holds still.
     minimumHeight: Metrics.line + 2 * Metrics.itemPaddingY + Config.theme.padding / 2
     content: MenuBar {
       menu: root.menu

@@ -6,13 +6,13 @@ import qs
 import qs.services
 import qs.ui
 
-// The selected day's month in the clock's locale: today lit, the selected day highlighted, a dot per event colour.
+// In the clock's locale: today lit, the selected day highlighted, a dot per event colour.
 Item {
   id: root
 
   required property var selected
   property string title
-  // Every weekday's name as long as the narrowest column holds: three letters, fewer on a narrow level.
+  // As long as the narrowest column holds: three letters, fewer on a narrow level.
   readonly property int weekdayLetters: width / 7 >= 3.5 * Metrics.cell ? 3 : width / 7 >= 2.5 * Metrics.cell ? 2 : 1
 
   signal stepped(int months)
@@ -23,7 +23,7 @@ Item {
   readonly property real dotGap: Config.theme.spacing / 4
   // More would spill into the next day.
   readonly property int maxDots: 4
-  // Seven cells as wide as their dots: narrower, the grid would spill past the month onto the events.
+  // Narrower, the grid would spill past the month onto the events.
   readonly property real minimumWidth: 7 * (maxDots * dotSize + (maxDots - 1) * dotGap + 2 * Metrics.itemPaddingX)
   // Tighter than a menu row: six weeks of them stack up.
   readonly property real cellPadding: Metrics.itemPaddingY / 2
@@ -37,13 +37,13 @@ Item {
     return Array.from({ length: 42 }, (_, i) => new Date(first.getFullYear(), first.getMonth(), 1 - lead + i));
   }
 
-  // The last week ends on a menu row's padding, the half its cells give up added back.
+  // The half its cells give up added back, so the last week ends on a menu row's padding.
   implicitHeight: titleLabel.implicitHeight + Metrics.itemPaddingY + grid.implicitHeight + cellPadding
 
   Label {
     id: titleLabel
     x: Metrics.itemPaddingX
-    // As a day's heading beside it, so the two start on one line.
+    // So it starts on one line with a day's heading beside it.
     topPadding: Config.theme.spacing / 2
     strong: true
     text: root.title
@@ -56,7 +56,7 @@ Item {
     anchors.left: parent.left
     anchors.right: parent.right
     columns: 7
-    // Every column as wide as the rest, whatever its day holds (today, its dots).
+    // Whatever its day holds (today, its dots).
     uniformCellWidths: true
     columnSpacing: 0
     rowSpacing: 0
@@ -71,7 +71,7 @@ Item {
         Layout.bottomMargin: Metrics.itemPaddingY
         horizontalAlignment: Text.AlignHCenter
         tone: "dim"
-        // Some locales' short names are whole words (pt: segunda): three letters, fewer where the column is narrower.
+        // Some locales' short names are whole words (pt: segunda).
         Layout.minimumWidth: 0
         text: Clock.weekdays[(root.firstDay + index) % 7].slice(0, root.weekdayLetters)
       }
@@ -99,7 +99,7 @@ Item {
           Layout.fillWidth: true
           spacing: root.dotGap
 
-          // Filling the cell lets the column fill it too (a layout grows no wider than its children), so number, dots and highlight share one centre.
+          // Filling the cell lets the column fill it (a layout grows no wider than its children), so number, dots and highlight share one centre.
           Label {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
@@ -108,7 +108,7 @@ Item {
             text: cell.modelData.getDate()
           }
 
-          // Room for the dots whether a day has events or not, so the grid holds still.
+          // Whether a day has events or not, so the grid holds still.
           Row {
             visible: Calendar.enabled
             Layout.alignment: Qt.AlignHCenter

@@ -5,7 +5,7 @@
 // An island (the bar too, while the cursor may stand on it): { name, items, pins: [{ key, desc }], view: [{ key, desc, label }], more: `0`, filters: `/`,
 // focused, barShows: its actions on the bar unfocused, free: the arrows it takes, takes: those before any row (the bar's ←→), content, cursorItem: Return's row }.
 
-// Keys of the island with the cursor alone: a view's too.
+// Keys of the island with the cursor alone, a view's too.
 const cursorKeys = ["Up", "Down", "Left", "Right", "Return", "Alt+Return"];
 
 function names(key) {
@@ -33,7 +33,7 @@ function rest(at) {
   if (at.holds?.Ctrl) add("Ctrl+", "", "hold", { desc: words.helpBarKeys });
   if (at.holds?.Super) add("Super+", "", "hold", { desc: words.helpCompositor });
   for (const island of islands) {
-    // A content island's actions sit on the bar only while it is the cursor's: `?` lists them otherwise.
+    // A content island's actions sit on the bar only while it has the cursor: `?` lists them otherwise.
     const unshown = item => !(island.barShows ?? island.focused) && island.content && !item.listed;
     for (const item of island.items ?? []) for (const key of names(item.key)) add(key, island.name, "row", { item, label: item.desc, desc: unshown(item) ? item.desc : undefined });
     for (const item of island.items ?? []) {
@@ -63,12 +63,12 @@ function rest(at) {
   return out;
 }
 
-// The keys of a pair whose action takes a step (`fine`), which with Ctrl step by 1: a letter or a named key, which Ctrl leaves a name.
+// A `fine` pair's keys, which step by 1 with Ctrl: a letter or a named key, which Ctrl leaves a name.
 function fine(item) {
   return item?.fine && item.paired ? names(item.key).filter(name => /^[A-Za-z][A-Za-z_]*$/.test(name)) : [];
 }
 
-// The bar's keys, with Ctrl wherever the keys are: its entries, and a listed item's own menu with Alt too, the first named on `?` given `words`.
+// With Ctrl wherever the keys are: its entries, and a listed item's own menu with Alt too, the first named on `?` given `words`.
 function barred(bar, words) {
   const out = [];
   let menus = 0;
@@ -79,7 +79,7 @@ function barred(bar, words) {
   return out;
 }
 
-// Filtering: the digits pick the rows shown and never type, the arrows move the filter's cursor, Return picks its row. `at`: { island, rows, item, size, bar }.
+// Digits pick the rows shown and never type, arrows move the filter's cursor, Return picks its row. `at`: { island, rows, item, size, bar }.
 function filtering(at) {
   const out = [];
   const add = (key, what, more) => out.push(Object.assign({ key, island: at.island, what }, more));
@@ -113,18 +113,18 @@ function typing(at) {
   return out;
 }
 
-// While `?` lists the keys: any key closes it.
+// Any key closes it.
 function helping() {
   return [{ key: "*", island: "", what: "closeHelp" }];
 }
 
-// The binding a key name reaches, null for none: the first, as the check leaves one per key.
+// The first, as the check leaves one per key; null for none.
 function route(bindings, name) {
   if (!name) return null;
   return bindings.find(binding => binding.key === name || binding.key === "*") ?? null;
 }
 
-// What `?` lists: each described binding once, in order, the keys sharing a description as one (the arrows, a pair).
+// Each described binding once, in order, keys sharing a description as one (the arrows, a pair).
 function help(bindings) {
   const out = [];
   for (const binding of bindings) {
@@ -136,7 +136,7 @@ function help(bindings) {
   return out;
 }
 
-// Each key two bindings hold, with both: what the check refuses.
+// What the check refuses.
 function overlaps(bindings) {
   const by = new Map();
   for (const binding of bindings) by.set(binding.key, (by.get(binding.key) ?? []).concat([binding]));

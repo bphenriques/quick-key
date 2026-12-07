@@ -5,7 +5,7 @@ import qs.services
 import qs.ui
 import qs.widgets.menu.calendar
 
-// A calendar level (Views): the month beside its events; beside Menu, so the shell finds calendar/ by its import.
+// Beside Menu, so the shell finds calendar/ by its import.
 RowLayout {
   id: root
 
@@ -14,7 +14,7 @@ RowLayout {
   spacing: Config.theme.padding
 
   CalendarMonth {
-    // Two fifths of the level, but room for seven columns of three characters, the events beside it giving way first.
+    // Two fifths, but room for seven columns of three characters; the events give way first.
     Layout.preferredWidth: Math.max(7 * 3.5 * Metrics.cell, root.width * 2 / 5)
     Layout.minimumWidth: minimumWidth
     Layout.alignment: Qt.AlignTop

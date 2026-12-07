@@ -5,20 +5,19 @@ import qs.services
 import qs.ui
 import qs.builtins
 
-// A bar item: an entry as its status or icon (given both, the icon, the status lending tone, spinner, tip and its value while it warns), a listed item's image,
-// or a status or plugin by name.
+// Given both icon and status, the icon shows, the status lending tone, spinner, tip and its value while it warns.
 ListItem {
   id: root
 
   required property MenuModel menu
   property var item: ({})
-  // On the menu's bar, where the cursor may stand on it; a panel's strip of statuses is not.
+  // Where the cursor may stand on it; a panel's strip of statuses is not.
   property bool menuBar: false
   readonly property var plugin: item.entry ? null : Plugins.get(item.status)
   readonly property bool runs: menu.runs(item)
   readonly property bool clicks: runs && item.enabled !== false
 
-  // Shrinks, never grows: its text gives way before its neighbours.
+  // Its text gives way before its neighbours.
   Layout.fillWidth: true
   Layout.maximumWidth: implicitWidth
   visible: Statuses.shown(item)
@@ -36,7 +35,7 @@ ListItem {
     visible: !!root.item.status
     item: root.item
     quiet: true
-    // Its value beside it while its tone warns, so colour is not all that says so.
+    // While it warns, so colour is not all that says so.
     glyphOnly: !!root.item.icon && !shape.brief && barTone !== "warning" && barTone !== "alert"
     busy: glyphOnly && statusBusy
   }
@@ -48,18 +47,18 @@ ListItem {
     tone: root.item.active ? "primary" : root.item.image ? "normal" : "dim"
     recolour: root.item.image ? Config.theme.appIcons : "colour"
     square: false
-    // An image (a tray app's) as tall as the text: it fills its square, where a glyph does not.
+    // An image fills its square, where a glyph does not.
     size: root.item.image ? Metrics.line : Config.theme.iconSize
   }
 
-  // An app's name beside its icon (its menu's bar), an app without an icon, or how many more there are.
+  // An app's name (its menu's bar), an app without an icon, or how many more there are.
   Label {
     visible: !root.item.status && (root.item.named || !root.item.image && !root.item.icon)
     tone: "dim"
     text: root.item.desc ?? ""
   }
 
-  // Hover names an icon alone or a status showing only its glyph (a plugin by its title), and shows a cut value whole; on the item, as the row would lay it out.
+  // Names an icon alone or a glyph-only status, and shows a cut value whole; on the item, as the row would lay it out.
   Tip {
     parent: root
     hovered: root.hovered

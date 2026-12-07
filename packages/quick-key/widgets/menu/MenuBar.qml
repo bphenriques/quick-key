@@ -5,27 +5,27 @@ import QtQuick.Layouts
 import qs
 import qs.ui
 
-// The cursor island's bar: its actions and legend, then its level's slots like waybar's modules-left, -center and -right; as in waybar, nothing grows the menu.
+// Actions and legend, then slots like waybar's modules-left, -center and -right; as in waybar, nothing grows the menu.
 RowLayout {
   id: bar
 
   required property MenuModel menu
-  // The width it is given (the Stack's room past its padding): deciding from its laid-out width, which follows what it decides, loops.
+  // The Stack's room past its padding: deciding from its laid-out width, which follows what it decides, loops.
   required property real room
-  // Sides as wide when a centre needs centring and both fit at that width; crowded, each side keeps what it needs, so the text that can give most gives.
+  // Sides as wide when a centre needs centring and both fit; crowded, each side keeps what it needs, so the text that can give most gives.
   readonly property bool centred: centreSlot.visible && 2 * Math.max(leftSlot.wanted, rightSlot.wanted) + centreSlot.wanted + 2 * spacing <= room
   readonly property real sideMinimum: Math.max(leftSlot.contentMinimum, rightSlot.contentMinimum)
-  // What the slots and the legend at its widest leave the actions: with less than every label needs, all show their glyphs alone, wherever the cursor is.
+  // With less than every label needs, the actions show their glyphs alone, wherever the cursor is.
   readonly property real slotsWidth: [leftSlot, centreSlot, rightSlot].reduce((sum, slot) => sum + (slot.visible ? slot.wanted + spacing : 0), 0)
   readonly property real actionsRoom: room - slotsWidth - (menu.bar.widestLegend.length > 0 ? widestLegend.implicitWidth + actions.spacing : 0)
   readonly property real labelledWidth: Array.from(labelled.children).reduce((sum, row) => sum + row.implicitWidth, Math.max(0, menu.bar.actions.length - 1) * actions.spacing)
   readonly property bool compact: labelledWidth > actionsRoom
-  // Its least width, every text shortened: past it the bar overflows, which only a wider menu or fewer items mends, so the log says so.
+  // Every text shortened: past it the bar overflows, which only a wider menu or fewer items mends, so the log says so.
   readonly property real needed: [leftSlot, centreSlot, rightSlot].reduce((sum, slot) => sum + (slot.visible ? slot.Layout.minimumWidth + spacing : 0), actions.visible ? 0 : -spacing)
   readonly property bool overflows: width > 0 && needed > width + 1
   onOverflowsChanged: if (overflows) settle.restart()
 
-  // Told once laid out: until the compositor sizes a new window, its islands take the window's placeholder width.
+  // Until the compositor sizes a new window, its islands take the window's placeholder width.
   Timer {
     id: settle
     interval: 100
@@ -33,22 +33,22 @@ RowLayout {
       + ": widen menu.width or the level's width, or list fewer items")
   }
 
-  // What each surface holds with `menu.splitBar`: the actions, then each slot's items, which its island draws apart.
+  // With `menu.splitBar`, each island draws its part apart.
   readonly property var parts: [actions, leftSlot.content, centreSlot.content, rightSlot.content]
 
   signal picked(var key)
 
-  // As islands, wider apart by the padding each island adds on either side.
+  // Wider apart by the padding each island adds on either side.
   spacing: Config.theme.spacing + (Config.menu.splitBar ? 2 * Config.theme.padding : 0)
 
-  // As their rows draw them, so an action keeps its icon, state and value on the bar; filtering, the filter's keys alone.
+  // As their rows draw them, keeping icon, state and value; filtering, the filter's keys alone.
   RowLayout {
     id: actions
     visible: bar.menu.bar.actions.length > 0 || bar.menu.bar.legend.length > 0
-    // Shrinks, never grows: past their glyphs alone, its rows' text gives way, as the slots' does.
+    // Past glyphs alone, its rows' text gives way, as the slots' does.
     Layout.fillWidth: true
     Layout.maximumWidth: implicitWidth
-    // A row tall, as the slots' items are, so a bar of keys alone is as tall as the top level's.
+    // So a bar of keys alone is as tall as the top level's.
     Layout.minimumHeight: Metrics.row
     spacing: Config.theme.padding
 
@@ -76,7 +76,7 @@ RowLayout {
     }
   }
 
-  // The actions with every label, never drawn, so whether they fit never depends on how they are drawn.
+  // Never drawn, so whether they fit never depends on how they are drawn.
   Item {
     id: labelled
     visible: false
@@ -95,7 +95,7 @@ RowLayout {
     }
   }
 
-  // The legend at its widest, never drawn: an Item hides it, as a hidden layout never sizes itself.
+  // Never drawn: an Item hides it, as a hidden layout never sizes itself.
   Item {
     visible: false
 
