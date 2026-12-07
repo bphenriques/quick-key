@@ -426,6 +426,13 @@ Fixture {
         }
       },
       {
+        name: "? names the holds by what they list, short enough for a narrow level",
+        until: () => {
+          menu.levels = [];
+          return menu.help.find(key => key.key === "Ctrl+")?.desc === "Hold: Ctrl keys" && Words.helpCompositor === "Hold: shortcuts";
+        }
+      },
+      {
         name: "menu.keysHint off leaves ? off the bar, and ? still lists the keys",
         until: () => {
           menu.hide();
