@@ -30,7 +30,7 @@ One worktree agent per area whose files do not overlap; areas that overlap run o
 - one purpose per commit, subject under 72 characters, the why in the body;
 - a test for each behaviour change that FAILS without the fix: run it both ways and say so;
 - `preview-check` for anything visible, with a pixel comparison against the base where the look must hold;
-- never edit AGENTS.md: report each line a change makes wrong, with replacement wording;
+- never edit AGENTS.md or DESIGN.md: report each line a change makes wrong, with replacement wording;
 - `nix flake check` passes and `git status --short` is empty at the end; nothing pushed.
 
 ## Merging
@@ -41,5 +41,5 @@ For each implementer, in order:
 3. Prove at least the riskiest fix's test fails without it: revert the fix's lines, run that suite, restore.
 4. `nix flake check -L`, colour codes stripped before grepping (`sed 's/\x1b\[[0-9;]*m//g'`); a failure from two agents' changes meeting is fixed in its own commit.
 5. Build the owner's downstream configuration against the branch, if they keep one, before saying it is done.
-6. Tell the owner what changed, what was verified and how, and what is left; AGENTS.md lines go to them to apply.
+6. Tell the owner what changed, what was verified and how, and what is left; AGENTS.md and DESIGN.md lines go to them to apply.
 7. Remove its worktree and branch (`git worktree remove`, `git branch -D`) once its commits are in; a branch the owner declines is kept first as `git update-ref refs/archive/<name> <branch>` (not a tag: the owner's git config prunes local tags on every fetch).

@@ -3,7 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// The words the surfaces share, one per meaning, so a state or a key is never named two ways (AGENTS.md rules 6 and 7).
+// The words the surfaces share, one per meaning, so a state or a key is never named two ways (DESIGN.md: labels, keys).
 Singleton {
   // The one ellipsis: what opens a picker or an app, what is under way, what waits on you.
   readonly property string ellipsis: "..."

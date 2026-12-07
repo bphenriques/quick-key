@@ -37,7 +37,7 @@ Singleton {
     return text.replace(linkMark, "$1").replace(/\*\*|~~|`/g, "").replace(/(^|\W)__(.+?)__(?!\w)/g, "$1$2").replace(/\*([^*\n]+)\*/g, "$1");
   }
 
-  // Rich text of the kit's own making (rule 9): text escaped, an image or a link by its text, so nothing is fetched and no HTML runs.
+  // Rich text of the kit's own making (plain text): text escaped, an image or a link by its text, so nothing is fetched and no HTML runs.
   function html(markdown) {
     return blocks(linesOf(markdown));
   }

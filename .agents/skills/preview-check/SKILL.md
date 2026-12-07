@@ -5,7 +5,7 @@ description: See a quick-key change working in the nested-niri preview with a fi
 
 # Preview check
 
-Rule 10: a change is done when it is seen working. The preview runs a tree in a nested niri on its own session bus, so nothing of the user's session shows or changes.
+A change is done when it is seen working. The preview runs a tree in a nested niri on its own session bus, so nothing of the user's session shows or changes.
 
 1. Write a fixture config (`packages/quick-key/menu.json` edited with `jq`, made-up data only) and a steps file. Steps are shell, sourced by `packages/preview/script.sh` once the shell is up: `ipc <target> <function>` (to the preview's own shell), `key <wtype args>`, `shot <name> [delay]`, `sleep`, plus `$work` (the preview's state folder) and `$shell_pid`. The script runs with `set -u`: read optional variables as `${NAME:-}`.
 2. See it once:

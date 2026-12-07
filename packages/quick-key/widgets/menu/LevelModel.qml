@@ -37,12 +37,12 @@ Scope {
   readonly property var levelList: Lists.items(level?.entry?.list, level?.entry?.hide)
   readonly property var items: itemsOf(level)
   readonly property var actions: items.filter(item => !item.listed)
-  // A level with a list or a view is its content, its actions on its bar (rule 4); any other is a menu, its actions its rows.
+  // A level with a list or a view is its content, its actions on its bar (DESIGN.md, layout); any other is a menu, its actions its rows.
   readonly property bool content: level !== null && kinds[level.kind].content(level)
   readonly property var bodyActions: content ? [] : actions.map(marked)
   readonly property var barActions: content && !filtering ? actions : []
   readonly property var rows: filtering ? filter.rows : items.filter(item => item.listed).map(marked)
-  // At rest the arrows move a cursor over a list level's rows, or a menu's grid, by the pairs its own rows leave free (rule 7); `press` never reaches it.
+  // At rest the arrows move a cursor over a list level's rows, or a menu's grid, by the pairs its own rows leave free (DESIGN.md, keys); `press` never reaches it.
   readonly property var cursorRows: filtering || viewModel ? [] : content ? items.filter(item => item.listed && item.id !== undefined) : actions
   readonly property Cursor cursor: Cursor {
     ids: root.cursorRows.map(root.idOf)
