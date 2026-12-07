@@ -117,7 +117,6 @@ Scope {
   Island {
     id: bodyIsland
     name: "body"
-    tone: root.menu.outlined === root.menu.body ? "primary" : ""
     cut: true
     minimumHeight: root.menu.body.minHeight + 2 * padding
     onClicked: root.menu.focusIsland("body")

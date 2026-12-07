@@ -1827,10 +1827,10 @@ ShellRoot {
         }
       },
       {
-        name: "while a pin shows, the level island with the cursor is outlined: the body at rest, the pin after its key, none on the input or a level opened from it",
+        name: "while a pin shows, the level island with the cursor is outlined only if a pin: none at rest, the pin after its key, none on the input or a level opened from it",
         until: () => {
           const pin = root.pinning(2);
-          const rest = menu.outlined === menu.body;
+          const rest = menu.focused === menu.body && menu.outlined === null;
           menu.dispatch("t");
           const pinned = menu.outlined === pin;
           menu.dispatch("Tab");
