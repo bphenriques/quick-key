@@ -353,6 +353,21 @@ Fixture {
         }
       },
       {
+        name: "a crowded bar's action spins its glyph while its status works, its label shown staying still",
+        start: () => {
+          Plugins.get("devices").phase = "working";
+          const sync = { key: "s", desc: "Sync", icon: Glyphs.search, status: "devices" };
+          compactRow.item = sync;
+          heldRow.item = sync;
+        },
+        until: () => {
+          const busy = row => Array.from(row.content).find(child => child instanceof MenuStatus).busy;
+          const passed = busy(compactRow) && !busy(heldRow);
+          if (passed) Plugins.get("devices").phase = "idle";
+          return passed;
+        }
+      },
+      {
         name: "a bar of keys alone is a row tall, as one with the slots' items is",
         start: () => {
           menu.show();

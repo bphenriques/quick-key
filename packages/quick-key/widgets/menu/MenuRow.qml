@@ -52,6 +52,8 @@ ListItem {
     labelShown: !row.compact || glyph === "" && image === ""
     glyphOnly: !labelShown && ownValueTone !== "warning" && ownValueTone !== "alert"
     packed: inLevel && !row.hugs
+    // As a bar item's glyph does; a label shown says it in its value.
+    busy: (row.item.busy ?? false) || glyphOnly && statusBusy
   }
 
   Tip {
