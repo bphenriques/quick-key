@@ -18,7 +18,7 @@ RowLayout {
   // With less than every label needs, the actions show their glyphs alone, wherever the cursor is.
   readonly property real slotsWidth: [leftSlot, centreSlot, rightSlot].reduce((sum, slot) => sum + (slot.visible ? slot.wanted + spacing : 0), 0)
   readonly property real actionsRoom: room - slotsWidth - (menu.bar.widestLegend.length > 0 ? widestLegend.implicitWidth + actions.spacing : 0)
-  readonly property real labelledWidth: Array.from(labelled.children).reduce((sum, row) => sum + row.implicitWidth, Math.max(0, menu.bar.actions.length - 1) * actions.spacing)
+  readonly property real labelledWidth: Array.from(labelled.children).reduce((sum, row) => sum + row.heldWidth, Math.max(0, menu.bar.actions.length - 1) * actions.spacing)
   readonly property bool compact: labelledWidth > actionsRoom
   // Every text shortened: past it the bar overflows, which only a wider menu or fewer items mends, so the log says so.
   readonly property real needed: [leftSlot, centreSlot, rightSlot].reduce((sum, slot) => sum + (slot.visible ? slot.Layout.minimumWidth + spacing : 0), actions.visible ? 0 : -spacing)
@@ -62,8 +62,10 @@ RowLayout {
         level: bar.menu.bar.actions[index]?.model ?? bar.menu.body
         hugs: true
         compact: bar.compact
+        holds: true
         Layout.fillWidth: true
-        Layout.maximumWidth: implicitWidth
+        Layout.preferredWidth: heldWidth
+        Layout.maximumWidth: heldWidth
         chars: MenuKeys.label(item.key ?? "", item.paired ?? false).length
       }
     }
@@ -90,6 +92,7 @@ RowLayout {
         menu: bar.menu
         level: bar.menu.bar.actions[index]?.model ?? bar.menu.body
         hugs: true
+        holds: true
         chars: MenuKeys.label(item.key ?? "", item.paired ?? false).length
       }
     }

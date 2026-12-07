@@ -14,6 +14,22 @@ ListItem {
   property bool hugs: false
   // Its key and glyph alone, label and value as its tip; without a glyph, its label stays, and its value while it warns.
   property bool compact: false
+  // A bar's action: its widest yet for its key on its level, so a value that changes width (running...) never moves what follows.
+  property bool holds: false
+  property real widest: 0
+  readonly property real heldWidth: holds ? Math.max(implicitWidth, widest) : implicitWidth
+  readonly property string heldKey: row.item.key ?? ""
+  readonly property var heldLevel: row.level?.level ?? null
+
+  function release() {
+    widest = 0;
+  }
+
+  onImplicitWidthChanged: widest = Math.max(widest, implicitWidth)
+  onHeldKeyChanged: release()
+  onLevelChanged: release()
+  onHeldLevelChanged: release()
+  onCompactChanged: release()
 
   enabled: row.item.enabled !== false
   current: !!row.item.current

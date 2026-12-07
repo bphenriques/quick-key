@@ -21,6 +21,7 @@ ShellRoot {
   property alias pinRow: pinRow
   property alias filledRow: filledRow
   property alias compactRow: compactRow
+  property alias heldRow: heldRow
   property alias bar: bar
   property alias bodyView: bodyView
   property alias pinView: pinView
@@ -173,6 +174,15 @@ ShellRoot {
       hugs: true
       compact: true
       item: ({ key: "s", desc: "Sort", icon: Glyphs.search, detail: "by due date" })
+    }
+
+    // A bar's action, as the tasks' Sync, whose value changes width.
+    MenuRow {
+      id: heldRow
+      menu: menu
+      level: menu.body
+      hugs: true
+      holds: true
     }
 
     MenuBar {

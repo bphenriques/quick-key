@@ -323,6 +323,36 @@ Fixture {
         until: () => Array.from(compactRow.content).find(child => child instanceof MenuStatus).detail === "by due date"
       },
       {
+        name: "a bar's action keeps its widest width as its value narrows, so what follows it holds still",
+        start: () => {
+          menu.hide();
+          menu.show();
+          root.acted = { step: 0 };
+          heldRow.item = { key: "s", desc: "Sync", status: "clock", format: "updated 15:15" };
+        },
+        // A step a poll, as the row lays itself out between them.
+        until: () => {
+          const at = root.acted;
+          if (at.step++ === 1) {
+            at.wide = heldRow.implicitWidth;
+            heldRow.item = { key: "s", desc: "Sync", status: "clock", format: "x" };
+          }
+          if (at.step < 3) return false;
+          const passed = heldRow.implicitWidth < at.wide && heldRow.heldWidth === at.wide;
+          if (passed) root.acted = null;
+          return passed;
+        }
+      },
+      {
+        name: "a bar's action lets go of its widest width on another level",
+        start: () => menu.push(root.gridLevel),
+        until: () => {
+          const passed = heldRow.heldWidth === heldRow.implicitWidth;
+          if (passed) menu.hide();
+          return passed;
+        }
+      },
+      {
         name: "a bar of keys alone is a row tall, as one with the slots' items is",
         start: () => {
           menu.show();
