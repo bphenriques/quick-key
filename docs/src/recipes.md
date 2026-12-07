@@ -133,7 +133,7 @@ menu.entries = [
 
 `detail` sits on the right of the label. A plain line (`0.42`) would take the label's place instead.
 
-### A toggle that lights
+### A night light
 
 ```nix
 plugins.nightLight = {
