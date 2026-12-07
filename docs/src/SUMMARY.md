@@ -20,6 +20,10 @@
 - [Plugins](plugins.md)
 - [Kit](kit.md)
 
+# Help
+
+- [Troubleshooting](troubleshooting.md)
+
 ---
 
 [Reference](options.md)
