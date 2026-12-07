@@ -66,7 +66,7 @@ Singleton {
       // A pop-up draws a status or a plugin; anything else would sit armed on nothing.
       (json.popups?.show ?? []).filter(name => !(name in Statuses.builtin) && !plugins.includes(name)).map(name => "popups.show: '" + name + "' " + noStatus()),
       levelProblems("the top level", json.menu?.entries ?? [], bar, plugins, null, noInput, pinsOf(json.menu?.layout).map(pin => pin.level)), input,
-      json.menu?.layout == null ? [] : layoutProblems("menu.layout", json.menu.layout, json.menu.entries ?? Config.starterEntries, bar, "top-level entry"),
+      json.menu?.layout == null ? [] : layoutProblems("menu.layout", "menu.layout's", json.menu.layout, json.menu.entries ?? Config.starterEntries, bar, "top-level entry"),
       json.menu?.height == null ? [] : Config.kind(json.menu.height) === "number" ? valueProblems("menu.height is ", json.menu.height, fields.height) : ["menu.height takes a number"]);
   }
 
@@ -90,8 +90,8 @@ Singleton {
     return Config.kind(layout) === "list" ? Array.from(layout).filter(island => Config.kind(island) === "map") : [];
   }
 
-  // A layout draws its levels in its one body and pins each entry with a level of the level declaring it at most once; `said` names it, `where` what it pins.
-  function layoutProblems(said, layout, given, bar, where) {
+  // A layout draws its levels in its one body and pins each entry with a level of the level declaring it at most once; `said` names it, `whose` its own, `where` what it pins.
+  function layoutProblems(said, whose, layout, given, bar, where) {
     layout = Array.from(layout);
     const count = name => layout.filter(island => island === name).length;
     const found = layout.filter(island => !islands.includes(island) && Config.kind(island) !== "map")
@@ -105,8 +105,9 @@ Singleton {
       const entry = entries.find(entry => entry.key === pin.level);
       const pins = said + " pins '" + pin.level + "'";
       const unknown = Object.keys(pin).filter(field => field !== "level");
-      if (unknown.length) found.push(said + " holds a pinned level setting " + unknown.join(", ") + ", which it does not take" + (typeof pin.level === "string" ? ": set it on the entry on '" + pin.level + "'" : ""));
-      if (typeof pin.level !== "string") found.push(said + " holds a pinned level without a key: { level = \"t\"; } pins the " + where + " on t");
+      const named = typeof pin.level === "string";
+      if (unknown.length) found.push(whose + " pin " + (named ? "on '" + pin.level + "'" : i + 1) + " sets " + unknown.join(", ") + ", which a pin does not take" + (named ? ": set it on its entry" : ""));
+      if (!named) found.push(whose + " pin " + (i + 1) + " takes a key: { level = \"t\"; } pins the " + where + " on t");
       else if (/\s/.test(pin.level)) found.push(pins + ", a key path: a pinned level takes the key of one " + where);
       else if (!entry) found.push(pins + (barred.some(part => part?.key === pin.level) ? ", a bar entry: a pinned level takes one " + where : ", which no " + where + " binds"));
       else if (entry.submenu == null && entry.list == null && entry.view == null) found.push(pins + ", which opens no level");
@@ -321,7 +322,13 @@ Singleton {
       if (!barSlots.includes(slot)) found.push("menu: " + path + "'s bar sets " + slot + ", none of " + barSlots.join(", "));
       else if (bar[slot] != null && Config.kind(bar[slot]) !== "list") found.push((path === "the top level" ? "menu.bar." : "menu: " + path + "'s bar.") + slot + " takes a list");
     }
-    if (entries.length < given.length || parts.some(part => Config.kind(part) !== "map" && typeof part !== "string")) found.push("menu: " + path + " holds something that is not an entry");
+    Array.from(given).forEach((entry, i) => {
+      if (Config.kind(entry) !== "map") found.push("menu: " + path + "'s " + ordinal(i + 1) + " entry is not one");
+    });
+    for (const slot of barSlots.filter(slot => Config.kind(bar?.[slot]) === "list"))
+      Array.from(bar[slot]).forEach((part, i) => {
+        if (Config.kind(part) !== "map" && typeof part !== "string") found.push("menu: " + path + "'s bar." + slot + "'s " + ordinal(i + 1) + " entry is not one");
+      });
     const wrong = (which, why) => {
       if (which.length) found.push("menu: " + why + " in " + path + ": " + [...new Set(which)].join(", "));
     };
@@ -344,21 +351,32 @@ Singleton {
     wrong(barKeys.filter(key => /^[^\sA-Za-z0-9]$/.test(key)), "bar keys on a symbol, which Ctrl gives no name");
     wrong(barKeys.filter(key => /^[0-9]$/.test(key)), "bar keys on a digit, reserved for its lists");
     // Each list without a key numbers its items from 1 (BarModel), so a second's digits would reach the first's.
-    const lists = barEntries.filter(entry => entry.list != null && !entry.key).map(entry => "'" + (entry.desc ?? entry.list) + "'");
+    const lists = barEntries.filter(entry => entry.list != null && !entry.key).map(called);
     if (lists.length > 1) found.push("menu: " + path + "'s bar shows " + lists.join(" and ") + " as lists without a key, whose items would share its digits: give all but one a key");
     for (const name of parts.filter(part => typeof part === "string"))
       if (!(name in Statuses.builtin) && !plugins.includes(name)) found.push("menu: '" + name + "' in " + path + "'s bar " + noStatus()
         + (name in Lists.builtin ? ": it is a list, so write { desc = \"" + name[0].toUpperCase() + name.slice(1) + "\"; list = \"" + name + "\"; }" : ""));
-    // An entry by its desc, else its key or what it shows or runs, as a bar entry may have neither.
-    const called = entry => entry.desc ?? entry.key ?? entry.status ?? entry.list ?? entry.action;
     for (const [entry, inBar] of entries.map(entry => [entry, false]).concat(barEntries.map(entry => [entry, true]))) {
       // Its level shows in its own layout, else in the one it opens from.
       const hides = Config.kind(entry.layout) !== "list" ? noInput : Array.from(entry.layout).includes("input") ? "" : "its level's layout";
-      found.push(...entryProblems(entry, plugins, inBar, list, hides, !inBar && pinned.includes(entry.key)).map(problem => "menu: '" + called(entry) + "' in " + path + (inBar ? "'s bar " : " ") + problem));
+      found.push(...entryProblems(entry, plugins, inBar, list, hides, !inBar && pinned.includes(entry.key)).map(problem => "menu: " + called(entry) + " in " + path + (inBar ? "'s bar " : " ") + problem));
       // A submenu of another kind is its entry's own problem (fields).
-      if (entry.submenu || entry.bar) found.push(...levelProblems(path + " > " + called(entry), Config.kind(entry.submenu) === "list" ? entry.submenu : [], entry.bar, plugins, entry.list, hides, pinsOf(entry.layout).map(pin => pin.level), entry.view));
+      if (entry.submenu || entry.bar) found.push(...levelProblems(path + " > " + (typeof entry.desc === "string" ? entry.desc : called(entry)), Config.kind(entry.submenu) === "list" ? entry.submenu : [], entry.bar, plugins, entry.list, hides, pinsOf(entry.layout).map(pin => pin.level), entry.view));
     }
     return found;
+  }
+
+  // An entry by its desc and key, two of one desc told apart, else its key, else what it shows or runs, as a bar entry may have neither.
+  function called(entry) {
+    const key = [].concat(entry.key ?? []).filter(key => typeof key === "string").join(", ");
+    if (typeof entry.desc === "string") return "'" + entry.desc + "'" + (key ? " (" + key + ")" : "");
+    if (key) return "the entry on '" + key + "'";
+    const shows = [entry.status, entry.list, entry.action].find(name => typeof name === "string");
+    return shows ? "the " + shows + " entry" : "an entry";
+  }
+
+  function ordinal(n) {
+    return n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th");
   }
 
   // An input takes a letter its level leaves free, and gives its text to its cmd, its plugin or else to a plugin the level lists.
@@ -487,7 +505,7 @@ Singleton {
     found.push(...fieldProblems(entry, plugins, inBar, pinned));
     // Its island draws its level alone: no row for a status, no bar.
     if (pinned) found.push(...["bar", "layout", "status", "format"].filter(field => entry[field] != null).map(field => "is pinned, so its " + field + " shows nowhere"));
-    else if (level && Config.kind(entry.layout) === "list") found.push(...layoutProblems("sets a layout that", entry.layout, rows, Config.kind(entry.bar) === "map" ? entry.bar : {}, "entry of its level"));
+    else if (level && Config.kind(entry.layout) === "list") found.push(...layoutProblems("sets a layout that", "sets a layout whose", entry.layout, rows, Config.kind(entry.bar) === "map" ? entry.bar : {}, "entry of its level"));
     // A pinned level fits its rows, a list's being its limit; a bar shows a list without a key, opening no level (its +N picker is an entry of its own), and with one opens its level, which lists every item.
     if (entry.height != null && pinned) found.push("sets height, but is pinned, so fits its rows");
     const unseen = inBar && entry.list != null && !keys.length ? ["submenu", "input", "width", "height", "columns", "legend", "layout", "bar"].filter(field => entry[field] != null) : [];
