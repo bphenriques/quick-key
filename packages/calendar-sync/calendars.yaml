@@ -3,6 +3,7 @@
 # For a Google Calendar, its "Secret address in iCal format" (Settings, Integrate calendar).
 # One behind a login takes basicAuth: a username, and a password or a passwordFile (read at each sync, e.g. a sops secret).
 # One whose tasks the tasks plugin lists takes `tasks: true`: it syncs both ways over CalDAV, so a tick reaches its server.
+# One that starts hidden in the menu's calendars list takes `hidden: true`.
 #
 # - name: portugal
 #   url: https://calendar.google.com/calendar/ical/en.portuguese%23holiday%40group.v.calendar.google.com/public/basic.ics

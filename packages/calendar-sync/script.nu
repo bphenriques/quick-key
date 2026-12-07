@@ -36,6 +36,7 @@ def read-calendars [file: path]: nothing -> list {
       (if not ((is-string $c.color?) and $c.color =~ '^#[0-9a-fA-F]{6}$') { "color must be quoted \"#rrggbb\"" })
       (if not ($auth == null or (valid-auth $auth)) { "basicAuth needs a username, and a password or a passwordFile" })
       (if not ($c.tasks? in [null true false]) { "tasks must be true or false" })
+      (if not ($c.hidden? in [null true false]) { "hidden must be true or false" })
     ] | compact | each {|problem| $"entry ($it.index + 1): ($problem)" }
   } | flatten
   let repeated = $calendars | each {|c| if (is-record $c) { $c.name? } } | compact | uniq --repeated
@@ -94,7 +95,7 @@ def synced-range []: nothing -> record {
 def events [config: path, synced: record]: nothing -> list {
   # A day past the last, whether khal's end is a day it lists or not.
   let end = ($synced.to | into datetime) + 1day | format date "%F"
-  let fields = [uid title start-date start-time end-date end-time all-day location calendar-color cancelled]
+  let fields = [uid title start-date start-time end-date end-time all-day location calendar calendar-color cancelled]
   ^khal -c $config list ...($fields | each {|f| [--json $f] } | flatten) $synced.from $end
   | lines
   | each { from json }
@@ -111,6 +112,7 @@ def events [config: path, synced: record]: nothing -> list {
       end: (if $all_day { $e.end-date } else { $"($e.end-date)T($e.end-time)" })
       allDay: $all_day
       color: $e.calendar-color
+      calendar: $e.calendar
     }
     if ($e.location | is-empty) { $event } else { $event | insert location $e.location }
   }
@@ -199,7 +201,9 @@ def main [calendars_file: path, events_file: path] {
   mkdir $state
   ^chmod 700 $state
   let previous = if ($events_file | path exists) { try { open $events_file } catch { {} } } else { {} }
-  let kept = { updated: ($previous.updated? | default (date now | format date "%Y-%m-%dT%H:%M")), synced: $previous.synced?, events: ($previous.events? | default []) }
+  let kept = {
+    updated: ($previous.updated? | default (date now | format date "%Y-%m-%dT%H:%M")), synced: $previous.synced?, calendars: ($previous.calendars? | default []), events: ($previous.events? | default [])
+  }
 
   let calendars = try { read-calendars $calendars_file } catch {|e|
     write-events $events_file ($kept | insert error $e.msg)
@@ -211,7 +215,9 @@ def main [calendars_file: path, events_file: path] {
     rm -f $events_file
     return
   }
-  write-events $events_file ($kept | insert syncing true)
+  # In this file's order, so a calendar keeps its digit in the menu's list; `hidden` is how it starts there.
+  let listed = $calendars | each {|c| { name: $c.name, color: $c.color, hidden: ($c.hidden? == true) } }
+  write-events $events_file ($kept | upsert calendars $listed | insert syncing true)
 
   for c in $calendars { mkdir ($state | path join vdirs $c.name) }
   let vdirsyncer = $state | path join vdirsyncer.conf
@@ -241,12 +247,12 @@ def main [calendars_file: path, events_file: path] {
   }
 
   if ($failures | is-empty) {
-    write-events $events_file { updated: $now, synced: $read.synced, events: $read.events }
+    write-events $events_file { updated: $now, synced: $read.synced, calendars: $listed, events: $read.events }
   } else {
     let error = failure $failures
     # Only a sync that fetched something makes the events newer.
     let updated = if ($failures | length) == ($calendars | length) { $kept.updated } else { $now }
-    write-events $events_file { updated: $updated, synced: $read.synced, events: $read.events, error: $error }
+    write-events $events_file { updated: $updated, synced: $read.synced, calendars: $listed, events: $read.events, error: $error }
     exit 1
   }
 }

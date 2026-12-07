@@ -63,6 +63,6 @@ The shell only reads `calendar.file`, watching it for changes; until it exists, 
 
 ## calendarSync
 
-`calendarSync.enable` syncs 62 days back and a year ahead, from the calendars listed in `calendarSync.calendars`, and writes that range as `synced`. Cancelled events are left out. A sync that fails retries a minute later, then ever less often, up to every half hour.
+`calendarSync.enable` syncs 62 days back and a year ahead, from the calendars listed in `calendarSync.calendars`, and writes that range as `synced`, the calendars in their order and each event's calendar. One listed with `hidden: true` starts hidden. Cancelled events are left out. A sync that fails retries a minute later, then ever less often, up to every half hour.
 
 Next: [Tasks](tasks.md), which calendarSync syncs with the events.
