@@ -224,7 +224,7 @@ ShellRoot {
         }
       },
       {
-        name: "an action with choices opens them on digits in one column, the one in use marked; a digit picks one and steps back, so a key path picks the same every time",
+        name: "an action with choices opens them on digits in one column, the one in use active and marked; a digit picks one and steps back, so a key path picks the same every time",
         until: () => {
           const tasks = Plugins.get("tasks");
           const entries = Config.menu.entries;
@@ -232,7 +232,7 @@ ShellRoot {
           Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }] }];
           menu.press("k s");
           const rows = menu.body.bodyActions;
-          const opened = menu.level?.kind === "actions" && menu.level.title === "Sort..." && menu.body.columns === 1
+          const opened = menu.level?.kind === "actions" && menu.level.title === "Sort..." && menu.body.columns === 1 && tasks.actions.sort.choices()[0].active === true
             && rows.map(row => row.key + " " + row.desc).join() === "1 By due date,2 By priority,3 By title,4 By list"
             && rows[0].active && rows[0].glyphs.join() === Glyphs.check && !rows[1].active && rows[1].glyphs.length === 0;
           menu.dispatch("2");

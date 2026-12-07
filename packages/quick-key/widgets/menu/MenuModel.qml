@@ -412,7 +412,7 @@ Scope {
   // On digits in one column, the current marked; a pick steps back first, so a key path ends where it began.
   function openChoices(entry, action) {
     const choices = Array.from(action.choices()).slice(0, 9).map((choice, i) => ({
-      key: String(i + 1), desc: choice.desc ?? choice.id, icon: choice.icon ?? "", active: !!choice.current, glyphs: choice.current ? [Glyphs.check] : [],
+      key: String(i + 1), desc: choice.desc ?? choice.id, icon: choice.icon ?? "", active: !!choice.active, glyphs: choice.active ? [Glyphs.check] : [],
       select: () => action.choose(choice.id)
     }));
     push({ kind: "actions", title: entry.desc ?? "", icon: entry.icon ?? (action.icon ? action.icon() : ""), actions: choices, columns: 1, width: body.width });

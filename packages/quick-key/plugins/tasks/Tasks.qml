@@ -94,9 +94,9 @@ Plugin {
     };
   })
 
-  // A setting's values as an action's choices, the one in use current.
+  // A setting's values as an action's choices, the one in use active.
   function choicesOf(setting, glyphs) {
-    return settings.choices[setting].map(id => ({ id, desc: words[setting][id], icon: glyphs[id] ?? "", current: id === root[setting] }));
+    return settings.choices[setting].map(id => ({ id, desc: words[setting][id], icon: glyphs[id] ?? "", active: id === root[setting] }));
   }
 
   // A tick shows at once; its command queues, as each takes the calendar's lock, which a sync may hold too.

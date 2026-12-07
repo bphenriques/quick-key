@@ -132,7 +132,7 @@ What it gives:
 - `empty`: why its list is empty, shown in its place; by default its state's own `empty`.
 - `shortcut`, its compositor key.
 
-One with three or more states takes `choices`, `[{ id, desc, icon, current }]`, and `choose(id)` in place of `run`. Its key opens them as a level, on digits in one column, the current one marked; a digit runs `choose` and steps back, so `t s 2` picks the second every time. Its entry's label takes an ellipsis.
+One with three or more states takes `choices`, `[{ id, desc, icon, active }]` as items are, and `choose(id)` in place of `run`. Its key opens them as a level, on digits in one column, the one in use marked; a digit runs `choose` and steps back, so `k s 2` picks the second every time. Its entry's label takes an ellipsis.
 
 ```qml
 actions: ({
@@ -140,12 +140,12 @@ actions: ({
     icon: () => Glyphs.sorts[root.sort],
     detail: () => root.sort,
     available: () => true,
-    choices: () => [{ id: "due", desc: "By due date" }, { id: "title", desc: "By title" }].map(choice => Object.assign({ current: choice.id === root.sort }, choice)),
+    choices: () => [{ id: "due", desc: "By due date" }, { id: "title", desc: "By title" }].map(choice => Object.assign({ active: choice.id === root.sort }, choice)),
     choose: id => Kept.set(root.name + ".sort", id)
   }
 })
 ```
 
-Every plugin answers `<name> activate`, `<name> refresh` and `<name> action <action>` over IPC, the last running one of its `actions` as an entry naming it would, but for one with choices, which a key path picks (`menu press "t s 2"`).
+Every plugin answers `<name> activate`, `<name> refresh` and `<name> action <action>` over IPC, the last running one of its `actions` as an entry naming it would, but for one with choices, which a key path picks (`menu press "k s 2"`).
 
 Next: [Kit](kit.md), the pieces a plugin's views are built from.
