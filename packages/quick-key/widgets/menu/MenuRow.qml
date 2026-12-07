@@ -20,6 +20,7 @@ ListItem {
   current: !!row.item.current
   onActivated: menu.click(row.item, row.level)
   onSecondaryActivated: menu.secondaryClick(row.item, row.level)
+  onMiddleActivated: menu.middleClick(row.item, row.level)
   onScrolled: up => menu.act(row.item, up, row.level)
 
   KeyHint {

@@ -16,6 +16,7 @@ Rectangle {
 
   signal activated
   signal secondaryActivated
+  signal middleActivated
   signal scrolled(bool up)
 
   implicitWidth: row.implicitWidth + 2 * Metrics.itemPaddingX
@@ -42,8 +43,8 @@ Rectangle {
     id: mouse
     anchors.fill: parent
     hoverEnabled: true
-    acceptedButtons: Qt.LeftButton | Qt.RightButton
-    onClicked: event => event.button === Qt.RightButton ? root.secondaryActivated() : root.activated()
+    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+    onClicked: event => event.button === Qt.RightButton ? root.secondaryActivated() : event.button === Qt.MiddleButton ? root.middleActivated() : root.activated()
     onStepped: up => root.scrolled(up)
   }
 }

@@ -277,6 +277,17 @@ Scope {
     openMenu(item);
   }
 
+  // A middle click runs the action its status names as its toggle (mute, power), as the wheel steps, the cursor staying put.
+  function middleClick(item, from) {
+    const action = toggleOf(item);
+    if (action?.available(from.levelList)) action.run(false, from.levelList, root);
+  }
+
+  // The action an item's built-in status names as its toggle, else null.
+  function toggleOf(item) {
+    return Actions.builtin[Statuses.builtin[item.status ?? ""]?.toggle ?? ""] ?? null;
+  }
+
   function hold(modifier) {
     internal.held = modifier;
   }

@@ -11,7 +11,7 @@ import "statuses.js" as Lib
 Singleton {
   id: root
 
-  // Each: glyph(), fields(pinned), names (the fields a format may name), value(fields) as { text, detail, glyphs }; optional fieldTones(), tone(), phase(), strong, meter() (below 0, none), muted(), adjust (the pair action the OSD wheel runs), output() (the output it concerns, which its pop-up shows on), popup and popupWidth (the OSD pill text and its widest), change() (what is worth a pop-up), ready() (its first value is state, not a change), brief (its value beside its icon in a bar).
+  // Each: glyph(), fields(pinned), names (the fields a format may name), value(fields) as { text, detail, glyphs }; optional fieldTones(), tone(), phase(), strong, meter() (below 0, none), muted(), adjust (the pair action the OSD wheel runs), toggle (the action a middle click on its row or bar item runs), output() (the output it concerns, which its pop-up shows on), popup and popupWidth (the OSD pill text and its widest), change() (what is worth a pop-up), ready() (its first value is state, not a change), brief (its value beside its icon in a bar).
   readonly property var builtin: Object.assign(Object.create(null), {
     // The default audio output.
     sink: {
@@ -22,6 +22,7 @@ Singleton {
       meter: () => Audio.meter(Audio.sink),
       muted: () => Audio.sinkMuted,
       adjust: "sinkVolume",
+      toggle: "sinkMute",
       ready: () => Audio.sink?.ready ?? false
     },
     // The default audio input, the microphone.
@@ -33,6 +34,7 @@ Singleton {
       meter: () => Audio.meter(Audio.source),
       muted: () => Audio.sourceMuted,
       adjust: "sourceVolume",
+      toggle: "sourceMute",
       ready: () => Audio.source?.ready ?? false
     },
     // Its glyph says whether it plays; with nothing playing it says so, which reads as state rather than something missing.
@@ -60,7 +62,8 @@ Singleton {
       format: "{name}|{internet} {wifi}",
       tone: () => Network.limited ? "warning" : "",
       // A pop-up as the connection changes, not as its signal does.
-      change: () => [Network.kind, Network.ssid, Network.limited, Network.wifiEnabled]
+      change: () => [Network.kind, Network.ssid, Network.limited, Network.wifiEnabled],
+      toggle: "wifi"
     },
     // The connected device and its battery, else that Bluetooth is off or nothing is connected.
     bluetooth: {
@@ -77,6 +80,7 @@ Singleton {
       format: "{device}|{state}{battery}",
       // A pop-up as it powers on or off or a device comes or goes, not at every percent of a headset's battery.
       change: () => [Bluez.enabled, Bluez.connected.map(device => device.address)],
+      toggle: "bluetooth",
       ready: () => Bluez.present
     },
     // The backlight's level, its pop-up on the output it lights; nothing while that output is off.
@@ -147,13 +151,14 @@ Singleton {
       tone: () => KeepAwake.enabled ? "primary" : "",
       muted: () => !KeepAwake.enabled,
       popup: () => Words.keepAwakeState(KeepAwake.enabled),
-      popupWidth: () => Words.keepAwakeState(false).length
+      popupWidth: () => Words.keepAwakeState(false).length,
+      toggle: "keepAwake"
     }
   })
 
   // What a name neither built in nor a plugin's shows: nothing; change, when set, is all a pop-up watches.
   readonly property var none: ({ glyph: "", text: "", detail: "", glyphs: [], fields: {}, fieldTones: {}, tone: "", phase: "idle", active: false,
-    strong: false, brief: false, meter: -1, muted: false, popup: "", popupWidth: 0, change: null, ready: false, adjust: "", output: "" })
+    strong: false, brief: false, meter: -1, muted: false, popup: "", popupWidth: 0, change: null, ready: false, adjust: "", toggle: "", output: "" })
 
   function formatted(format, fields) {
     return Lib.formatted(format, fields);
@@ -176,7 +181,7 @@ Singleton {
     return Object.assign({}, none, own, {
       glyph: status.glyph(), fields, fieldTones: call("fieldTones"), tone: call("tone"), phase: call("phase"), meter: call("meter"), muted: call("muted"),
       strong: !!status.strong, brief: !!status.brief, popup: status.popup ? status.popup() : own.text, popupWidth: call("popupWidth"),
-      change: call("change"), ready: !status.ready || status.ready(), adjust: status.adjust ?? "", output: call("output")
+      change: call("change"), ready: !status.ready || status.ready(), adjust: status.adjust ?? "", toggle: status.toggle ?? "", output: call("output")
     });
   }
 

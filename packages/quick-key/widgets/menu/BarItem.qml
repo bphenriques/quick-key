@@ -15,16 +15,19 @@ ListItem {
   property bool menuBar: false
   readonly property var plugin: item.entry ? null : Plugins.get(item.status)
   readonly property bool runs: menu.runs(item)
+  readonly property bool clicks: runs && item.enabled !== false
 
   // Shrinks, never grows: its text gives way before its neighbours.
   Layout.fillWidth: true
   Layout.maximumWidth: implicitWidth
   visible: Statuses.shown(item)
-  enabled: runs && item.enabled !== false
+  // A status that only shows still takes a middle click where it names a toggle.
+  enabled: clicks || !!menu.toggleOf(item)
   dimsWhenDisabled: runs
   current: menuBar && menu.bar.isCurrent(item.uid)
-  onActivated: menuBar ? menu.clickBar(root.item) : menu.activate(root.item, root.item.key, menu.body)
+  onActivated: if (clicks) menuBar ? menu.clickBar(root.item) : menu.activate(root.item, root.item.key, menu.body)
   onSecondaryActivated: menu.openMenu(root.item)
+  onMiddleActivated: menu.middleClick(root.item, menu.body)
   onScrolled: up => menu.act(root.item, up, menu.body)
 
   MenuStatus {

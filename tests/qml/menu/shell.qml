@@ -1653,6 +1653,22 @@ ShellRoot {
         }
       },
       {
+        name: "a middle click on a bar item or a row runs its status's toggle, and on a status without one nothing",
+        until: () => {
+          const awake = KeepAwake.enabled;
+          barItem.item = { status: "keepAwake" };
+          // A status by name only shows, yet takes the middle click.
+          if (barItem.enabled) barItem.middleActivated();
+          const bar = KeepAwake.enabled !== awake;
+          pinRow.item = { key: "k", desc: "Awake", status: "keepAwake" };
+          pinRow.middleActivated();
+          const row = KeepAwake.enabled === awake;
+          pinRow.item = { key: "c", desc: "Clock", status: "clock" };
+          pinRow.middleActivated();
+          return bar && row && KeepAwake.enabled === awake && menu.levels.length === 0;
+        }
+      },
+      {
         name: "opening a level ends the input's visit, where the keys moving to a pin and back do not",
         until: () => {
           const agent = Plugins.get("agent");
