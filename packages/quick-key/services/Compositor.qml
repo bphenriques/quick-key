@@ -18,7 +18,7 @@ Singleton {
   readonly property bool read: internal.read
   readonly property var layouts: impl.layouts
   readonly property int layoutIndex: impl.layoutIndex
-  // The output keys and pop-ups go to, by connector name; "" without a backend, Wayland placing them.
+  // The output keys and pop-ups go to, by connector name; "" when unknown, the first screen taking them.
   readonly property string focusedOutput: impl.focusedOutput
 
   function refresh() {

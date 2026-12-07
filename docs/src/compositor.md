@@ -4,9 +4,9 @@ The core asks the compositor for three things, through `Compositor`, and nothing
 
 - The outputs connected and the outputs on, each by connector name and by make, model and serial (what `brightness.panel` names).
 - The keyboard layouts, the current one, and switching to the next.
-- The focused output, by connector name, which the menu opens on, and the pop-up unless its status concerns another (brightness, the panel's); without a backend, the first screen.
+- The focused output, by connector name, which the menu opens on, and the pop-up unless its status concerns another (brightness, the panel's); when unknown, the first screen.
 
-A backend per compositor answers them, under `services/compositor/`, picked at startup from the environment (`NIRI_SOCKET` today; another compositor would add its own, such as `HYPRLAND_INSTANCE_SIGNATURE`). Without one, the `Wayland` backend answers: the outputs Wayland knows, only those on and by connector name only, and no keyboard layouts. A backend ships once it is seen working ([seen working](https://github.com/bphenriques/quick-key/blob/main/ARCHITECTURE.md#rules-the-code-follows)): niri today.
+A backend per compositor answers them, under `services/compositor/`, picked at startup from the environment (`NIRI_SOCKET` today; another compositor would add its own, such as `HYPRLAND_INSTANCE_SIGNATURE`). Without one, the `Wayland` backend answers: the outputs Wayland knows, only those on and by connector name only, no keyboard layouts, and as the focused output the active window's, through the foreign-toplevel protocol (none active: the first screen). A backend ships once it is seen working ([seen working](https://github.com/bphenriques/quick-key/blob/main/ARCHITECTURE.md#rules-the-code-follows)): niri today.
 
 What only one compositor has stays with its backend (`Niri`: workspaces, windows, every event), for plugins built on it; such a plugin names its compositor (the workspace map is niri's) and reaches its backend only while `Compositor.backend` names it (`"niri"`). What the compositor is told (keys, layer rules, outputs) lives in the Nix modules, never in the shell.
 
