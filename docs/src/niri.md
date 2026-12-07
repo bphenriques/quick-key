@@ -60,3 +60,5 @@ Never add `blur true` for the menu or a panel. While open they cover the whole s
 ## Why the closed menu sits on the overlay layer
 
 `niri msg layers` shows the menu and the panels on the overlay layer even while closed. Each stays as a pixel there, so opening only resizes it. Under a window that covers it (a maximized or fullscreen one), niri throttles its frame callbacks to about one a second, and Qt waits for one before drawing, so an open could take 300 ms. Nothing covers the overlay layer, so the menu opens in about 20 ms.
+
+Next: [Plugins](plugins.md), status and actions from any command.

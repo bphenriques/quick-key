@@ -5,3 +5,5 @@ quick-key is a keyboard menu for [Quickshell](https://quickshell.org) whose rows
 It is a menu first. It sits beside the bar or shell you have and replaces neither. Plugins add the rest, most of them a command and a few lines of config (see [Recipes](recipes.md)).
 
 It runs without a config; `config.json` changes only what you set (see [Configuration](configuration.md)).
+
+Next: [Getting started](getting-started.md) to install it, then [Recipes](recipes.md) for configs to adapt.

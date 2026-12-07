@@ -114,3 +114,5 @@ What it gives:
 - `shortcut`, its compositor key.
 
 Every plugin answers `<name> activate`, `<name> refresh` and `<name> action <action>` over IPC, the last running one of its `actions` as an entry naming it would.
+
+Next: [Kit](kit.md), the pieces a plugin's views are built from.

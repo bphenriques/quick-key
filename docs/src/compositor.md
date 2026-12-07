@@ -23,3 +23,5 @@ A backend is a singleton in `services/compositor/` with the members `Compositor`
 - `focusedOutput`: the connector name of the output with keyboard focus, `""` when unknown.
 - `outputs(then)`: reads the outputs and calls `then(connected, enabled)`, `enabled` holding those on. Each is a flat list naming every output twice, by connector name (`eDP-1`) and by make, model and serial joined by spaces, `Unknown` for no serial (`BOE 0x095F Unknown`), as `brightness.panel` may name either. It runs at start, as the menu opens, and on `outputsMoved`.
 - `outputsMoved`: a signal, sent when an output turns on or off.
+
+Next: [niri](niri.md), what to add to niri's config.

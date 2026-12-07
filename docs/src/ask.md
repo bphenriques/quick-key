@@ -36,3 +36,5 @@ A question from an input starts a new conversation, as a quick-entry window does
 
 Its status shows its glyph only while it has something to report: a run, an unread answer, an approval waiting on you. To ask from a key, bind `menu press Tab`: the menu opens with its input focused. Two agents are two plugins with `type = "ask"`, and a level's `input` may hand one its text (see [Input](menu.md#input)).
 
+
+Next: [Compositor](compositor.md) and [niri](niri.md), what the shell asks of the compositor and what to add to it.

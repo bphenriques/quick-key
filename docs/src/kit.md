@@ -72,3 +72,5 @@ A view hears its surface appear on its model's signal: `MenuModel.opened` for th
 - What moves runs only while the view is `visible`, which a closed surface makes false: `running: visible` on a timer or an animation, `Behavior { enabled: visible }` on an ease, as the kit's eases and spinner do.
 - State lives in a model or a service, fed by events whether anything shows or not. The view only reads it, so it is current the moment it appears.
 
+
+Next: [Troubleshooting](troubleshooting.md), then the [Reference](options.md) for every setting and built-in name.

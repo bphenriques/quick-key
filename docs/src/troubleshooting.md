@@ -39,3 +39,5 @@ A failed turn ends in alert and says why. The agent's stderr goes to the journal
 ## The calendar says "Not synced"
 
 The day lies outside the range the events file covers (calendarSync writes 62 days back and a year ahead), or no sync has written it yet. Run calendarSync's sync (`exec.sync`) and read its service's log, `journalctl --user -u quick-key-calendar-sync`; a failed sync also says why under the events (see [calendarSync](calendar.md#calendarsync)).
+
+Next: the [Reference](options.md), every setting, entry field and built-in name.
