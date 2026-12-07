@@ -205,7 +205,7 @@ Singleton {
   // The age shows even after a failed sync, the line under the legend saying why.
   function calendar() {
     if (!Calendar.enabled) return {};
-    const updated = Calendar.syncing ? Words.syncing : Calendar.updated ? Words.updated(Clock.when(Calendar.updated, true)) : "";
+    const updated = Calendar.syncing ? Words.running : Calendar.updated ? Words.updated(Clock.when(Calendar.updated, true)) : "";
     const next = Calendar.next;
     if (!next) return { updated };
     // An all-day event under way is today's, a timed one says when it ends.

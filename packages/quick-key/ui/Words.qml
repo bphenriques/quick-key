@@ -11,7 +11,7 @@ Singleton {
   // A conversation's phases, as its answer and the prompt under it say them.
   readonly property string replyPrompt: "Reply" + ellipsis
   readonly property string thinking: "Thinking"
-  readonly property string syncing: "syncing" + ellipsis
+  readonly property string running: "running" + ellipsis
   // A picker's filter, empty and when it leaves nothing.
   readonly property string filterPrompt: "Filter" + ellipsis
 

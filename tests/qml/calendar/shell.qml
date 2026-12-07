@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs
+import qs.builtins
 import qs.services
 import qs.widgets.menu.calendar
 
@@ -206,6 +207,11 @@ ShellRoot {
           const list = today.item;
           return list.count === 7 && Math.abs(list.contentY - list.originY) < 1 && !!list.itemAtIndex(0)?.visible;
         }
+      },
+      {
+        name: "a sync under way says it runs, read after a Sync label",
+        start: () => write({ events: [], syncing: true }),
+        until: () => Calendar.syncing && Statuses.builtin.calendar.fields().updated === "running..."
       }
     ]
   }
