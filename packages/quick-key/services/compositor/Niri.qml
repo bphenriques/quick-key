@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "niri.js" as Lib
 
 // niri behind Compositor: layouts from its event stream, which replays on connect, outputs on request; `received` for plugins.
 Singleton {
@@ -11,7 +12,7 @@ Singleton {
   readonly property var layouts: internal.layouts
   readonly property int layoutIndex: internal.layoutIndex
   // The output of the focused workspace, by connector name.
-  readonly property string focusedOutput: internal.outputs[internal.focused] ?? ""
+  readonly property string focusedOutput: Lib.focusedOutput(internal.outputs, internal.focused)
 
   // Every event as niri sends it, for plugins that follow more of niri than the shell does.
   signal received(var event)
@@ -29,26 +30,10 @@ Singleton {
     property var focused: null
 
     function handle(event) {
-      if (event.KeyboardLayoutsChanged) {
-        layouts = event.KeyboardLayoutsChanged.keyboard_layouts.names;
-        layoutIndex = event.KeyboardLayoutsChanged.keyboard_layouts.current_idx;
-      } else if (event.KeyboardLayoutSwitched) {
-        layoutIndex = event.KeyboardLayoutSwitched.idx;
-      } else if (event.WorkspacesChanged) {
-        const workspaces = event.WorkspacesChanged.workspaces;
-        const outputs = {};
-        for (const workspace of workspaces) outputs[workspace.id] = workspace.output;
-        internal.outputs = outputs;
-        // A screen turned on or off moves the workspaces: what reads the outputs (Compositor) reads them again.
-        const on = [...new Set(workspaces.map(workspace => workspace.output))].sort().join();
-        if (on !== internal.on) {
-          internal.on = on;
-          root.outputsMoved();
-        }
-        focused = workspaces.find(workspace => workspace.is_focused)?.id ?? focused;
-      } else if (event.WorkspaceActivated?.focused) {
-        focused = event.WorkspaceActivated.id;
-      }
+      const change = Lib.handle({ on: on, focused: focused }, event);
+      for (const field in change) internal[field] = change[field];
+      // A screen turned on or off moves the workspaces: what reads the outputs (Compositor) reads them again.
+      if ("on" in change) root.outputsMoved();
       root.received(event);
     }
   }
@@ -62,12 +47,10 @@ Singleton {
     request({ Action: { SwitchLayout: { layout: "Next" } } });
   }
 
-  // Calls back with the outputs connected and those on, each by connector name and by make, model and serial; one that is off has no logical size.
   function outputs(onRead) {
     request("Outputs", reply => {
-      const all = Object.entries(reply.Outputs);
-      const names = ([name, output]) => [name, `${output.make} ${output.model} ${output.serial ?? "Unknown"}`];
-      onRead([].concat(...all.map(names)), [].concat(...all.filter(([, output]) => output.logical).map(names)));
+      const read = Lib.outputs(reply);
+      onRead(read.connected, read.enabled);
     });
   }
 
