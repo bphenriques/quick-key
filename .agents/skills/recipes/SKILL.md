@@ -29,7 +29,7 @@ The config keeps to DESIGN.md as the shell does:
 
 ## Its image
 
-The image proves it runs. Each recipe is a fixture pair in `recipes/`: `<name>.jq`, its settings over `scripts/base.jq` (the starter without audio devices, network, Bluetooth or battery, English dates, the preview's events), and `<name>.sh`, the steps that drive the preview (`ipc`, `key`, `shot <image>`, see `packages/preview/script.sh`). The preview runs on its own session bus, so no tray app or player of the user's shows.
+The image proves it runs. Each recipe is a fixture pair in `.agents/skills/recipes/recipes/`: `<name>.jq`, its settings over `scripts/base.jq` (the starter without audio devices, network, Bluetooth or battery, English dates, the preview's events), and `<name>.sh`, the steps that drive the preview (`ipc`, `key`, `shot <image>`, see `packages/preview/script.sh`). The preview runs on its own session bus, so no tray app or player of the user's shows.
 
 1. Write the fixture: the recipe's settings as JSON, each `<glyph>` a real Nerd Font glyph. Fixture data only: a command of the real system stands in as `true`, or `echo`/`printf` of made-up output, and a place is pinned rather than guessed from the address.
 2. Take it from the repo's root; the nested niri opens as a window and only draws while it is visible, so keep its workspace on screen:
