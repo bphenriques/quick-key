@@ -15,7 +15,7 @@ The design language is [DESIGN.md](DESIGN.md); the code map and the rules the co
 ## Comments
 
 - Default to none. Comment only what the code can't say: the why, a non-obvious constraint, a cross-file pointer.
-- One line by default. A contract the code cannot show (a table's fields, a protocol's steps) may take a short block of up to four lines; `tests/comments.nix` fails a longer one. Never restate code or repeat what the docs say.
+- One short line by default, at most 160 characters. A contract the code cannot show (a table's fields, a protocol's steps) may take a short block of up to four lines; `tests/comments.nix` fails a longer block or a longer line. A comment the docs reference reads stays one line. Never restate code or repeat what the docs say.
 
 ## Commits
 
