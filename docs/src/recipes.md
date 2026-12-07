@@ -94,6 +94,23 @@ menu.entries = map (entry: if entry.key == "a" then entry // {
 
 The pins go on the starter's Audio output, so this takes the place of `entries = starter.entries` in [Extend the starter](#extend-the-starter).
 
+### Seek in a song
+
+Ten seconds back or forward on the Music level's `C-←→`, for any MPRIS player.
+
+```nix
+menu.entries = map (entry: if entry.key == "m" then entry // {
+  submenu = entry.submenu ++ [
+    { key = [ "Ctrl+Left" "Ctrl+Right" ]; desc = "Seek"; icon = "<glyph>"; keepOpen = true;
+      cmd = [ "playerctl position 10-" "playerctl position 10+" ]; }
+  ];
+} else entry) starter.entries;
+```
+
+**Needs:** `playerctl`.
+
+This takes the place of `entries = starter.entries` in [Extend the starter](#extend-the-starter), and MPD takes `mpc seek -10` and `mpc seek +10` instead.
+
 ### Clipboard history
 
 What you copied, a digit putting it back on the clipboard.
