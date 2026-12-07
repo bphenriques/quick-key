@@ -1249,7 +1249,12 @@ ShellRoot {
         },
         until: () => {
           const map = menu.keyMap();
-          return root.pathRan && map.includes("- `Ctrl+x` X") && map.includes("- `Ctrl+Down` `Ctrl+Up` Volume") && map.includes("  - `a Ctrl+v` Vee") && map.includes("- `Ctrl+1` `Ctrl+0` Devices") && Plugins.get("picked")?.text === "bar";
+          // A bar entry's own level is listed too, as a row's is.
+          const was = Config.menu.bar.left;
+          Config.menu.bar.left = [{ key: "q", desc: "Session", submenu: [{ key: "R", desc: "Reboot", cmd: "true" }] }];
+          const nested = menu.keyMap().includes("  - `Ctrl+q R` Reboot");
+          Config.menu.bar.left = was;
+          return root.pathRan && nested && map.includes("- `Ctrl+x` X") && map.includes("- `Ctrl+Down` `Ctrl+Up` Volume") && map.includes("  - `a Ctrl+v` Vee") && map.includes("- `Ctrl+1` `Ctrl+0` Devices") && Plugins.get("picked")?.text === "bar";
         }
       },
       {

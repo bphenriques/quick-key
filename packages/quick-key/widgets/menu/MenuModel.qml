@@ -472,6 +472,7 @@ Scope {
         const names = part.key ? MenuKeys.names(part.key) : [shown > 1 ? "1-" + shown : "1", "0"];
         const keys = names.map(name => "`" + (prefix + " Ctrl+" + name).trim() + "`").join(" ");
         lines.push("  ".repeat(depth) + "- " + keys + " " + (part.desc ?? part.status ?? ""));
+        if (part.key) walk(part.submenu, (prefix + " Ctrl+" + MenuKeys.names(part.key)[0]).trim(), depth + 1);
       }
     };
     const walk = (entries, prefix, depth) => {
