@@ -47,14 +47,13 @@ Singleton {
   // Esc steps back, ? lists the keys no row shows, Tab moves to the input and Shift+Tab back.
   readonly property var reservedKeys: ["Escape", "?", "Tab", "Backtab"]
 
-  // Renamed keys, saying what to write instead, beside what else is wrong without them; a wrong kind before the rest, as the checks after it read the config in the shapes the settings declare, which a key they never read leaves alone.
+  // Renamed keys, saying what to write instead, beside what else is wrong without them; the checks after the kinds read each setting as its kind, so they read a value of another kind as unset.
   function check(json) {
     const moved = renames(json, Config.renamed);
     if (moved.length) json = without(json, Object.keys(Config.renamed));
     const kinds = Config.undeclared(json);
-    const unknown = kinds.filter(problem => problem.endsWith(" is not a setting"));
-    if (kinds.length > unknown.length) return moved.concat(kinds);
-    const values = moved.concat(unknown, settingProblems(json), colourProblems(json.theme ?? {}), operatorProblems(json));
+    json = without(json, mistyped(json));
+    const values = moved.concat(kinds, settingProblems(json), colourProblems(json.theme ?? {}), operatorProblems(json));
     const plugins = Object.keys(json.plugins ?? {});
     // The top level's bar as it will be, the starter's slots included.
     const bar = Object.assign({}, json.menu?.bar);
@@ -205,11 +204,20 @@ Singleton {
     return Object.keys(renamed).filter(path => at(json, path) !== undefined).map(path => path + " is " + renamed[path]);
   }
 
+  // The paths Config.undeclared finds of another kind, a group given a value included.
+  function mistyped(json, kinds = Config.declaredKinds, path = "") {
+    return Object.keys(json).filter(key => key in kinds).reduce((paths, key) => {
+      const [value, declared] = [json[key], kinds[key]];
+      if (typeof declared === "object") return paths.concat(Config.kind(value) === "map" ? mistyped(value, declared, path + key + ".") : [path + key]);
+      return paths.concat(declared !== "object" && Config.kind(value) !== declared ? [path + key] : []);
+    }, []);
+  }
+
   // A copy of json without the keys at `paths`.
   function without(json, paths) {
     const copy = JSON.parse(JSON.stringify(json));
     for (const path of paths) {
-      const parent = at(copy, path.slice(0, path.lastIndexOf(".")));
+      const parent = path.includes(".") ? at(copy, path.slice(0, path.lastIndexOf("."))) : copy;
       if (Config.kind(parent) === "map") delete parent[path.slice(path.lastIndexOf(".") + 1)];
     }
     return copy;
