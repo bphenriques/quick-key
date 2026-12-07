@@ -386,6 +386,8 @@ It is still the menu, shown on a key and hidden on `ESC`, so keep waybar for a b
 
 A theme from your wallpaper's palette, applied as matugen rewrites it.
 
+![The calendar in colours matugen took from a sunset wallpaper](images/matugen.png)
+
 ```json
 { "background": "{{colors.surface.default.hex}}", "foreground": "{{colors.on_surface.default.hex}}", "primary": "{{colors.primary.default.hex}}",
   "alert": "{{colors.error.default.hex}}", "warning": "{{colors.tertiary.default.hex}}", "border": "{{colors.outline_variant.default.hex}}" }
