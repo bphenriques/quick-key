@@ -51,8 +51,9 @@ Singleton {
     const moved = renames(json, Config.renamed);
     if (moved.length) json = without(json, Object.keys(Config.renamed));
     const kinds = Config.undeclared(json);
-    json = without(json, mistyped(json));
-    const values = moved.concat(kinds, settingProblems(json), colourProblems(json.theme ?? {}), operatorProblems(json));
+    const removed = mistyped(json);
+    json = without(json, removed);
+    const values = moved.concat(kinds, settingProblems(json, removed), colourProblems(json.theme ?? {}), operatorProblems(json));
     const plugins = Object.keys(json.plugins ?? {});
     // The starter's slots included.
     const bar = Object.assign({}, json.menu?.bar);
@@ -165,13 +166,15 @@ Singleton {
       rule.choices && !rule.choices.includes(value) ? "one of " + rule.choices.join(", ") : ""].filter(why => why).map(why => said + why);
   }
 
-  function settingProblems(json) {
+  function settingProblems(json, removed) {
     const found = [];
     for (const [group, kinds] of Object.entries(Config.declaredKinds))
       if (typeof kinds === "object") for (const [name, kind] of Object.entries(kinds))
         if (Config.kind(json[group]?.[name]) === kind) found.push(...valueProblems(group + "." + name + " is ", json[group][name], rule(group + "." + name, kind)));
     const [low, critical] = [json.battery?.low ?? Config.battery.low, json.battery?.critical ?? Config.battery.critical];
-    if (critical >= low) found.push("battery.critical is " + critical + ", not below battery.low (" + low + ")");
+    // A threshold of another kind reads as unset, and its default is no order the config chose.
+    const set = !removed.some(path => /^battery(\.low|\.critical)?$/.test(path));
+    if (set && critical >= low) found.push("battery.critical is " + critical + ", not below battery.low (" + low + ")");
     return found;
   }
 

@@ -112,6 +112,7 @@ ShellRoot {
     ["a battery threshold past full", { battery: { low: 150 } }, "battery.low is 150, not 0 to 100"],
     ["a hide on an entry without a list", menu([{ key: "x", desc: "X", icon: "x", cmd: "true", hide: ["blueman"] }]), "'X' (x) in the top level can only set hide with list"],
     ["battery thresholds the wrong way round",{ battery: { low: 5, critical: 50 } }, "battery.critical is 50, not below battery.low"],
+    ["a battery threshold of another kind, its order unjudged", { battery: { low: "x", critical: 30 } }, "battery.low takes a number"],
     ["a bar slot that is no list", { menu: { bar: { left: "battery" } } }, "menu.bar.left takes a list"],
     ["a level's bar slot that is no list", menu([{ key: "a", desc: "A", icon: "x", submenu: [], bar: { right: "battery" } }]), "menu: the top level > A's bar.right takes a list"],
     ["a level's bar slot misspelt", { menu: { entries: [{ key: "a", desc: "A", icon: "x", submenu: [], bar: { rigth: [] } }] } }, "bar sets rigth, none of left, center, right"],
