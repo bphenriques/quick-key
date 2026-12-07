@@ -71,7 +71,7 @@
       "type": "ask",
       "ask": "true",
       "notify": "",
-      "glyph": "A"
+      "icon": "A"
     },
     "streamer": {
       "type": "ask",

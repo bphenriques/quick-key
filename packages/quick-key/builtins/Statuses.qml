@@ -170,7 +170,7 @@ Singleton {
     const status = builtin[name];
     const plugin = status ? null : Plugins.get(name);
     if (plugin) return Object.assign({}, none, {
-      glyph: plugin.glyph, text: plugin.text, detail: plugin.detail, glyphs: Array.from(plugin.glyphs), fieldTones: plugin.fieldTones,
+      glyph: plugin.icon, text: plugin.text, detail: plugin.detail, glyphs: Array.from(plugin.glyphs), fieldTones: plugin.fieldTones,
       fields: Object.assign({ text: plugin.text, detail: plugin.detail }, plugin.fields), tone: plugin.tone, phase: plugin.phase, active: plugin.active,
       popup: [plugin.text, plugin.detail].filter(part => part).join(" "),
       ready: plugin.ready
@@ -192,7 +192,7 @@ Singleton {
 
   // An item's pins naming what its status shows (Wi-Fi's network, an output), else the name the status gives.
   function pinned(item) {
-    return (id, name) => Array.from(item.entry?.pins ?? []).find(pin => MenuKeys.glob(pin.match, id))?.label ?? name;
+    return (id, name) => Array.from(item.entry?.pins ?? []).find(pin => MenuKeys.glob(pin.match, id))?.desc ?? name;
   }
 
   // Whether a bar draws an item (statuses.js).

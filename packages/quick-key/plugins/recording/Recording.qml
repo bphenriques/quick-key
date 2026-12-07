@@ -18,7 +18,7 @@ Plugin {
   // The recording mix includes the default mic whenever it is unmuted.
   readonly property bool micLive: !Audio.sourceMuted
 
-  glyph: Glyphs.record
+  icon: Glyphs.record
   text: recording ? Math.floor(elapsed / 60) + ":" + String(elapsed % 60).padStart(2, "0") : ""
   active: recording
   views: ["RecordingPill.qml"]

@@ -6,16 +6,16 @@ QtObject {
   property string watch
   property string read
   property string file
-  // The look of each value the source gives, by value: any state line field (glyph, text, detail, active, tone, phase, a plugin's own such as stage), the line's own winning; a value without one shows as text.
+  // The look of each value the source gives, by value: any state line field (icon, text, detail, active, tone, phase, a plugin's own such as stage), the line's own winning; a value without one shows as text.
   property var show: ({})
-  // Its items when they never change, each { id, label, icon, detail }; the source's `value` names the one in use.
+  // Its items when they never change, each { id, desc, icon, detail }; the source's `value` names the one in use.
   property var items: []
   // Its compositor key (Mod+N), only a label: shown while Super is held; the binding is the compositor's.
   property string shortcut
   // Its name in tips, prompts and notifications; unset, its name under `plugins`.
   property string title
-  // Its glyph when its state names none.
-  property string glyph
+  // Its icon when its state names none.
+  property string icon
   // What a click on it in a bar, or `<name> activate` over IPC, runs.
   property string activate
 

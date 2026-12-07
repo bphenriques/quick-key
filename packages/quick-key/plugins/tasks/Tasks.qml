@@ -68,7 +68,7 @@ Plugin {
     const priority = Lib.priorityOf(task);
     return {
       id: task.id,
-      label: task.title,
+      desc: task.title,
       icon: task.done ? Glyphs.checkboxChecked : Glyphs.checkbox,
       glyphs: (priority ? [Glyphs.priorities[priority]] : []).concat(late ? [Glyphs.late] : []),
       // Showing only the done ones, when each was done.

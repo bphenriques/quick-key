@@ -3,8 +3,8 @@ import qs.ui
 
 // Ask's agent and commands, each command given its arguments as $1, $2... (docs/src/ask.md).
 PluginSettings {
-  // Its glyph in a bar, so a turn waiting on you shows there too.
-  glyph: Glyphs.conversation
+  // Its icon in a bar, so a turn waiting on you shows there too.
+  icon: Glyphs.conversation
   // Required: the agent, a command speaking ACP on its stdio, kept running between turns.
   property string ask
   // Where its sessions work, on the agent's machine; unset, $HOME.
@@ -26,8 +26,8 @@ PluginSettings {
   property string notify: "notify-send --app-name=\"$1\" --action=default=Open --hint=string:x-dunst-stack-tag:ask --"
   // Given the session, opens it in a terminal.
   property string open
-  // The prompt's glyph, its own (the agent's face) over the one every input shares (glyphs.prompt).
-  property string promptGlyph
+  // The prompt's icon, its own (the agent's face) over the one every input shares (glyphs.prompt).
+  property string promptIcon
   // What the empty prompt says, {title} for the title.
   property string placeholder: "Ask {title}..."
   // The conversation's height, in lines, declared so the panel holds still.

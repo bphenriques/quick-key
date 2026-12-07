@@ -84,7 +84,7 @@ Fixture {
         name: "the whole list a pinned list's 0 or a bar's +N opens names its pins by their labels",
         until: () => {
           if (Lists.items("devices").length !== 2) return false;
-          const pins = [{ match: "b-*", label: "Bee" }];
+          const pins = [{ match: "b-*", desc: "Bee" }];
           root.pinning(1);
           menu.hide();
           Config.menu.entries = [Object.assign({}, Config.menu.entries[0], { pins })].concat(Config.menu.entries.slice(1));
@@ -340,7 +340,7 @@ Fixture {
         until: () => {
           const plugin = Plugins.get("keyed"), pin = menu.modelOf("k");
           if (!plugin || !pin) return false;
-          const items = length => Array.from({ length }, (_, i) => ({ id: "i" + i, label: "Item " + i, icon: Glyphs.search, detail: (i + 1) * 7 + " Dec" }));
+          const items = length => Array.from({ length }, (_, i) => ({ id: "i" + i, desc: "Item " + i, icon: Glyphs.search, detail: (i + 1) * 7 + " Dec" }));
           if (!root.acted) {
             root.acted = { was: plugin.items };
             plugin.items = items(5);

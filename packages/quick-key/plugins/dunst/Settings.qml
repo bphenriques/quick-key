@@ -9,7 +9,7 @@ PluginSettings {
   activate: "dunstctl set-paused toggle"
   // A struck bell, lit, while paused; a bell otherwise.
   show: ({
-    "true": { glyph: Glyphs.notificationsPaused, active: true },
-    "false": { glyph: Glyphs.notifications }
+    "true": { icon: Glyphs.notificationsPaused, active: true },
+    "false": { icon: Glyphs.notifications }
   })
 }

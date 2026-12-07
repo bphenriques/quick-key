@@ -9,7 +9,7 @@ PluginSettings {
   activate: "makoctl mode -t do-not-disturb"
   // A struck bell, lit, while the mode is on; a bell otherwise.
   show: ({
-    "true": { glyph: Glyphs.notificationsPaused, active: true },
-    "false": { glyph: Glyphs.notifications }
+    "true": { icon: Glyphs.notificationsPaused, active: true },
+    "false": { icon: Glyphs.notifications }
   })
 }

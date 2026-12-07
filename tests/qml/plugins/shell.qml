@@ -165,7 +165,7 @@ ShellRoot {
       },
       {
         name: "show gives a value its look",
-        until: () => Plugins.get("paused")?.glyph === "B" && Plugins.get("paused").tone === "alert" && Plugins.get("paused").active
+        until: () => Plugins.get("paused")?.icon === "B" && Plugins.get("paused").tone === "alert" && Plugins.get("paused").active
       },
       {
         name: "a line's own fields win over the look show gives its value",
@@ -174,7 +174,7 @@ ShellRoot {
       {
         name: "static items light by value, dim unless enabled, and give the status its label and icon",
         until: () => JSON.stringify((Plugins.get("layouts")?.items ?? []).map(item => [item.id, item.active, item.enabled])) === '[["a",false,true],["b",true,true],["c",false,false]]'
-          && Plugins.get("layouts").text === "B" && Plugins.get("layouts").glyph === "I"
+          && Plugins.get("layouts").text === "B" && Plugins.get("layouts").icon === "I"
       },
       {
         name: "tasks list by due, undated last, done ones in place until the menu opens, a late one in warning with an alarm, a priority as its glyph and a list's colour as a swatch; the status counts the late ones when there are any, else the open ones due by today, and names the most urgent as a field; idle, it is not busy",
@@ -279,19 +279,19 @@ ShellRoot {
       {
         name: "an added task shows at once in the input, as a working turn, no row moving, before its command has written the file, its after waiting for it",
         start: () => Plugins.get("tasks").submit("New", "echo added > \"$XDG_RUNTIME_DIR/added\""),
-        until: () => Plugins.get("tasks").turn?.question === "New" && Plugins.get("tasks").turn?.phase === "working" && !Plugins.get("tasks").items.some(item => item.label === "New")
+        until: () => Plugins.get("tasks").turn?.question === "New" && Plugins.get("tasks").turn?.phase === "working" && !Plugins.get("tasks").items.some(item => item.desc === "New")
           && !Array.from(Plugins.get("tasks").state.tasks).some(task => task.title === "New")
           && Plugins.get("added")?.text !== "added"
       },
       {
         name: "once the file has it, it runs like the rest, and its after has run",
         timeout: 5000,
-        until: () => Plugins.get("tasks").turn === null && Plugins.get("tasks").items.some(item => item.label === "New") && Plugins.get("tasks").adding.length === 0 && Plugins.get("added")?.text === "added"
+        until: () => Plugins.get("tasks").turn === null && Plugins.get("tasks").items.some(item => item.desc === "New") && Plugins.get("tasks").adding.length === 0 && Plugins.get("added")?.text === "added"
       },
       {
         name: "an add whose command fails drops it, says so in its turn alone, and skips its after",
         start: () => Plugins.get("tasks").submit("Fail", "echo wrong > \"$XDG_RUNTIME_DIR/added\""),
-        until: () => !Plugins.get("tasks").items.some(item => item.label === "Fail") && Plugins.get("tasks").queue.length === 0
+        until: () => !Plugins.get("tasks").items.some(item => item.desc === "Fail") && Plugins.get("tasks").queue.length === 0
           && Plugins.get("tasks").turn?.text === "Could not add Fail" && Plugins.get("tasks").error === "" && Plugins.get("added")?.text === "added"
       },
       {
@@ -352,7 +352,7 @@ ShellRoot {
         until: () => Plugins.get("tasks").detail === "9+"
       },
       {
-        name: "tasks bring a glyph of their own, so their row has an icon without one set",
+        name: "tasks bring an icon of their own, so their row has an icon without one set",
         until: () => Statuses.of("bare").glyph === Glyphs.tasks && Glyphs.tasks !== ""
       },
       {
@@ -378,8 +378,13 @@ ShellRoot {
         until: () => Plugins.get("lastLine").title === "Last" && Plugins.get("watcher").title === "watcher"
       },
       {
-        name: "any plugin takes a glyph",
-        until: () => Plugins.get("watcher").glyph === "W"
+        name: "any plugin takes an icon",
+        until: () => Plugins.get("watcher").icon === "W"
+      },
+      {
+        name: "a state line naming glyph or an item's label is told their new names, one written as now is not",
+        until: () => Plugins.get("watcher").renamed({ glyph: "g", items: [{ id: "a", label: "A" }] }).join(" and ") === "glyph, now icon and an item's label, now desc"
+          && Plugins.get("watcher").renamed({ icon: "g", items: [{ id: "a", desc: "A" }] }).length === 0
       },
       {
         name: "any plugin runs its activate",

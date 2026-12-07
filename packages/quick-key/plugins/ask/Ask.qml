@@ -86,14 +86,14 @@ Plugin {
   readonly property bool canMove: !busy && exchanges.length > 0 && settings.open !== ""
 
   phase: stage !== "idle" ? (approval ? "blocked" : "working") : unread ? (exchanges[exchanges.length - 1]?.error ? "error" : "done") : "idle"
-  glyph: phase !== "idle" ? settings.glyph : ""
+  icon: phase !== "idle" ? settings.icon : ""
   error: failure
   views: ["AskPanel.qml"]
   // Assumed until the agent has said, at its start, that it keeps no list.
   recalls: settings.ask !== "" && !busy && (!agent.started || agent.canList)
   items: conversations.map(conversation => ({
     id: conversation.sessionId,
-    label: conversation.title || conversation.sessionId,
+    desc: conversation.title || conversation.sessionId,
     icon: Glyphs.conversation,
     detail: conversation.updatedAt ? Clock.recent(new Date(conversation.updatedAt)) : "",
     active: conversation.sessionId === session,

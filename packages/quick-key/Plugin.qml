@@ -20,7 +20,7 @@ Scope {
   // Its source has reported, so its first value is state, not a change; at once without a source.
   readonly property bool ready: !settings.watch && !settings.read && !settings.file || Object.keys(source.state).length > 0
 
-  property string glyph: state.glyph ?? settings.glyph
+  property string icon: state.icon ?? settings.icon
   property string text: state.text ?? ""
   property string detail: state.detail ?? ""
   property bool active: state.active ?? false
@@ -101,7 +101,7 @@ Scope {
     const value = line.value == null ? undefined : String(line.value);
     const fixed = Array.from(settings.items);
     const item = fixed.find(item => item.id === value);
-    const look = value === undefined ? {} : settings.show[value] ?? (item ? { glyph: item.icon ?? "", text: item.label ?? item.id } : { text: value });
+    const look = value === undefined ? {} : settings.show[value] ?? (item ? { icon: item.icon ?? "", text: item.desc ?? item.id } : { text: value });
     const enabled = line.enabled ? Array.from(line.enabled) : null;
     const items = fixed.length ? fixed.map(item => Object.assign({}, item, { active: item.id === value, enabled: !enabled || enabled.includes(item.id) })) : line.items;
     return Object.assign({}, look, line, items ? { items } : {});
@@ -153,6 +153,17 @@ Scope {
     watch: root.settings.watch
     read: root.settings.read
     file: root.settings.file
+    // The check cannot see a state line, so one naming a field by its old name is told once what to write instead.
+    onStateChanged: {
+      const old = root.renamed(state);
+      if (internal.warned || !old.length) return;
+      internal.warned = true;
+      console.warn("plugin", root.name + ": its state line sets", old.join(" and "));
+    }
+  }
+
+  function renamed(line) {
+    return (line.glyph !== undefined ? ["glyph, now icon"] : []).concat(Array.from(line.items ?? []).some(item => item?.label !== undefined) ? ["an item's label, now desc"] : []);
   }
 
   // Each listed plugin, by its name under `plugins`.
@@ -185,5 +196,6 @@ Scope {
     id: internal
     property bool watched: false
     property bool displayed: false
+    property bool warned: false
   }
 }

@@ -154,8 +154,9 @@ ShellRoot {
     ["a legend on a plugin without a panel listing keys", { plugins: { x: { type: "command", legend: ["PgDn"] } } }, "plugins.x.legend is not a setting"],
     ["a reserved key", menu([{ key: "Escape", desc: "X", icon: "x", cmd: "true" }]), "keys reserved for the menu in the top level: Escape"],
     ["a key bound twice", menu([{ key: "x", desc: "X", icon: "x", cmd: "true" }, { key: "x", desc: "Y", icon: "x", cmd: "true" }]), "menu: the top level puts two things on x: 'X' and 'Y'"],
-    ["a pin that is an id", menu([{ key: "a", desc: "A", icon: "x", list: "sinks", pins: ["bluez_output.*"] }]), "takes each pin as { match, label }"],
-    ["a pin without its label", menu([{ key: "a", desc: "A", icon: "x", list: "sinks", pins: [{ match: "bluez_output.*" }] }]), "takes each pin as { match, label }"],
+    ["a pin that is an id", menu([{ key: "a", desc: "A", icon: "x", list: "sinks", pins: ["bluez_output.*"] }]), "takes each pin as { match, desc }"],
+    ["a pin without its desc", menu([{ key: "a", desc: "A", icon: "x", list: "sinks", pins: [{ match: "bluez_output.*" }] }]), "takes each pin as { match, desc }"],
+    ["a pin named by label, as before desc", menu([{ key: "a", desc: "A", icon: "x", list: "sinks", pins: [{ match: "bluez_output.*", label: "Headphones" }] }]), "sets a pin's label, now desc"],
     ["a digit beside a list", menu([{ key: "x", desc: "X", icon: "x", list: "tray", submenu: [{ key: "1", desc: "One", icon: "i", cmd: "true" }] }]), "binds a digit"],
     ["a wrong entry in a level below", menu([{ key: "x", desc: "X", icon: "x", submenu: [{ desc: "Y", icon: "x", cmd: "true" }] }]), "'Y' in the top level > X needs a key"],
     ["an input on an entry without a level", menu([{ key: "x", desc: "X", icon: "x", cmd: "true", input: { desc: "Add", cmd: "true" } }]), "can only set input on a level with submenu, list or view"],
@@ -185,6 +186,9 @@ ShellRoot {
     ["a music title pattern that is not one", { music: { titleMatch: "([(" } }, "music.titleMatch: '([(' is no regular expression"],
     ["a look that is not one", { plugins: { x: { type: "command", show: { "true": "x" } } } }, "plugins.x.show.true takes a map"],
     ["an item without a string id", { plugins: { x: { type: "command", items: [{ id: 1 }] } } }, "plugins.x.items[0] takes a map with a string id"],
+    ["a plugin's glyph, a look's and an item's label, as before icon and desc", { plugins: { x: { type: "command", glyph: "g", show: { up: { glyph: "g" } }, items: [{ id: "a", label: "A" }] } } },
+      ["plugins.x.glyph is now icon", "plugins.x.show.up.glyph is now icon", "plugins.x.items[0].label is now desc"]],
+    ["ask's promptGlyph, as before promptIcon", { plugins: { a: { type: "ask", ask: "true", promptGlyph: "g" } } }, "plugins.a.promptGlyph is now promptIcon"],
     ["a tasks sort it does not have", { plugins: { t: { type: "tasks", sort: "date" } } }, "plugins.t.sort is 'date', not one of due, priority, title, list"],
     ["a command ending in ;, which would run its first argument", { calendar: { remind: "notify-send x ;\n" } }, "calendar.remind ends in ';'"],
     ["a plugin's command ending in &&", { plugins: { t: { type: "tasks", done: "todo done &&" } } }, "plugins.t.done ends in '&&'"],
@@ -253,9 +257,9 @@ ShellRoot {
         until: () => root.names({ plugins: { t: { type: "tasks", add: "true", sync: "true" }, a: { type: "ask", ask: "true", legend: ["Page_Up", "Page_Down"] } } }, [])
       },
       {
-        name: "a plugin's tones on its looks and items have nothing wrong",
+        name: "a plugin's icon and tones on its looks and items have nothing wrong",
         timeout: 0,
-        until: () => root.names({ plugins: { x: { type: "command", show: { up: { tone: "alert" }, down: { tone: "dim", own: "x" } }, items: [{ id: "a", tone: "warning" }, { id: "b" }] } } }, [])
+        until: () => root.names({ plugins: { x: { type: "command", icon: "g", show: { up: { icon: "u", tone: "alert" }, down: { tone: "dim", own: "x" } }, items: [{ id: "a", desc: "A", tone: "warning" }, { id: "b" }] } } }, [])
       },
       {
         name: "a clock format of the codes the clock takes has nothing wrong",

@@ -7,7 +7,7 @@
     },
     "many": {
       "type": "command",
-      "read": "python3 -c 'import json; print(json.dumps({\"items\": [{\"id\": str(i), \"label\": \"Item %d\" % i} for i in range(10000)]}))'"
+      "read": "python3 -c 'import json; print(json.dumps({\"items\": [{\"id\": str(i), \"desc\": \"Item %d\" % i} for i in range(10000)]}))'"
     },
     "ordered": {
       "type": "command",
@@ -15,7 +15,7 @@
     },
     "acting": {
       "type": "command",
-      "read": "echo '{\"items\": [{\"id\": \"a\", \"label\": \"A\", \"verb\": \"open\", \"actions\": [{\"key\": \"d\", \"desc\": \"Delete\"}]}]}'",
+      "read": "echo '{\"items\": [{\"id\": \"a\", \"desc\": \"A\", \"verb\": \"open\", \"actions\": [{\"key\": \"d\", \"desc\": \"Delete\"}]}]}'",
       "run": "sh -c 'echo \"$1 $2\" > \"$XDG_RUNTIME_DIR/picked\"' sh"
     },
     "picked": {
@@ -57,7 +57,7 @@
     },
     "numbered": {
       "type": "command",
-      "read": "echo '{\"items\": [{\"id\": 7, \"label\": 7}, {\"id\": \"t\", \"label\": \"Tea\"}]}'"
+      "read": "echo '{\"items\": [{\"id\": 7, \"desc\": 7}, {\"id\": \"t\", \"desc\": \"Tea\"}]}'"
     },
     "refusing": {
       "type": "tasks",

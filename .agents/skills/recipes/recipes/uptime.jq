@@ -2,6 +2,6 @@
 .plugins.uptime = {
   type: "command",
   read: "awk '{ printf \"up %dd %dh\\n\", $1 / 86400, $1 % 86400 / 3600 }' /proc/uptime",
-  glyph: "󰘚"
+  icon: "󰘚"
 }
 | .menu.bar.center = ["uptime"]

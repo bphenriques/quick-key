@@ -102,7 +102,7 @@ Fixture {
       },
       {
         name: "pinned items keep their digits, dimmed while absent; the rest follow",
-        until: () => JSON.stringify(menu.body.numbered("devices", [{ match: "b-*", label: "Bee" }, { match: "z-*", label: "Zed" }])
+        until: () => JSON.stringify(menu.body.numbered("devices", [{ match: "b-*", desc: "Bee" }, { match: "z-*", desc: "Zed" }])
           .map(item => [item.key, item.desc, item.enabled !== false])) === '[["1","Bee",true],["2","Zed",false],["3","a-1",true]]'
       },
       {

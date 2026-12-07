@@ -4,9 +4,9 @@
   read: "echo extend",
   select: "true",
   items: [
-    { id: "laptop", label: "Laptop only", icon: "󰌢" },
-    { id: "external", label: "External only", icon: "󰍹" },
-    { id: "extend", label: "Extend", icon: "󰎃" }
+    { id: "laptop", desc: "Laptop only", icon: "󰌢" },
+    { id: "external", desc: "External only", icon: "󰍹" },
+    { id: "extend", desc: "Extend", icon: "󰎃" }
   ]
 }
 | .menu.entries += [{ key: "d", desc: "Display", icon: "󰍹", status: "displays", list: "displays" }]

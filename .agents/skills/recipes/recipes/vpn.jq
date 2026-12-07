@@ -2,7 +2,7 @@
 .plugins.vpn = {
   type: "command",
   read: "echo up",
-  show: { up: { glyph: "󰖂", text: "connected", active: true }, down: { glyph: "󰦞", text: "off" } },
+  show: { up: { icon: "󰖂", text: "connected", active: true }, down: { icon: "󰦞", text: "off" } },
   activate: "true"
 }
 | .menu.bar.right = ["vpn"] + .menu.bar.right

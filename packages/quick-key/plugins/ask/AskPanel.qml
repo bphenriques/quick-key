@@ -145,7 +145,7 @@ Scope {
           id: prompt
           // A prompt taller than a line takes its height from the conversation, so the panel holds still.
           onImplicitHeightChanged: panel.inputExtra = implicitHeight - Metrics.prompt
-          glyph: panel.plugin.settings.promptGlyph || Glyphs.prompt
+          glyph: panel.plugin.settings.promptIcon || Glyphs.prompt
           // Until a turn says what Return does next, as the menu's input does.
           readonly property string own: panel.plugin.settings.placeholder.replace(/\{title\}/g, panel.plugin.title)
           placeholder: panel.last ? Words.next(panel.last.phase, own) : own

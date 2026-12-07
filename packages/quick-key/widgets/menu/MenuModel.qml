@@ -481,7 +481,7 @@ Scope {
       for (const entry of Array.from(entries ?? [])) {
         const at = (prefix + " " + MenuKeys.names(entry.key ?? "")[0]).trim();
         lines.push("  ".repeat(depth) + "- " + path(prefix, entry.key ?? "") + " " + (entry.desc ?? entry.status ?? ""));
-        for (const [i, pin] of Array.from(entry.pins ?? []).entries()) lines.push("  ".repeat(depth + 1) + "- `" + at + " " + (i + 1) + "` " + pin.label);
+        for (const [i, pin] of Array.from(entry.pins ?? []).entries()) lines.push("  ".repeat(depth + 1) + "- `" + at + " " + (i + 1) + "` " + pin.desc);
         if (entry.list) lines.push("  ".repeat(depth + 1) + "- `" + at + " 1-9` " + entry.list);
         walk(entry.submenu, at, depth + 1);
         bar(entry.bar, at, depth + 1);

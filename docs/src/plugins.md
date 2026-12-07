@@ -12,8 +12,8 @@ plugins.doNotDisturb = {
   watch = "dnd-status --follow";             # prints true or false on every change
   activate = "dnd-toggle";                   # a click on it in a bar
   show = {
-    "true"  = { glyph = "󰂛"; tone = "alert"; active = true; };
-    "false" = { glyph = "󰂚"; };
+    "true"  = { icon = "󰂛"; tone = "alert"; active = true; };
+    "false" = { icon = "󰂚"; };
   };
 };
 ```
@@ -26,8 +26,8 @@ plugins.displayLayout = {
   read = "displayctl status";                # {"value": "extend", "enabled": ["laptop", "extend"]}
   select = "displayctl layout";
   items = [
-    { id = "laptop"; label = "Laptop only"; icon = "󰌢"; }
-    { id = "extend"; label = "Extend"; icon = "󰍺"; }
+    { id = "laptop"; desc = "Laptop only"; icon = "󰌢"; }
+    { id = "extend"; desc = "Extend"; icon = "󰍺"; }
   ];
 };
 ```
@@ -45,10 +45,10 @@ A plugin's state comes from one source:
 A line is a plain value (`true`, `45`, `/walls/sunset.jpg`) or a JSON object, an empty one clearing the state. An object's fields, each optional:
 
 - `value`: what `show` and `items` look up; a plain line is its value.
-- `glyph`, `text`, `detail`, `active`, `tone`: the look, over what `show` gives the value. A tone is `primary`, `warning`, `alert` or `dim`; unset, normal.
+- `icon`, `text`, `detail`, `active`, `tone`: the look, over what `show` gives the value. A tone is `primary`, `warning`, `alert` or `dim`; unset, normal.
 - `phase`: its work, as Rex's [Program Status Protocol](https://www.superlogical.com/rex/docs/build/program-status) names it. `idle`; `working`, its icon spinning where a bar entry shows one; `blocked` on you, in warning; `done`, lit, a result not seen yet; `error`, in alert. A word it does not know is `idle`. A `watch` that ends takes `working` and `blocked` with it and leaves `done` and `error` to be seen.
 - `enabled`: the ids of `items` that can be picked; unset, all.
-- `items`: items that change, when the settings list none, each `{ id, label, icon, glyphs, detail, swatch, active, enabled, done, hidden, busy, tone, verb, closes, actions }`:
+- `items`: items that change, when the settings list none, each `{ id, desc, icon, glyphs, detail, swatch, active, enabled, done, hidden, busy, tone, verb, closes, actions }`:
   - `done` dims it, struck through; it can still be picked.
   - `hidden` leaves the rows; filtering (`/`) finds it.
   - `tone` (`warning`) marks one that needs attention, with `glyphs` before its detail so colour is not all that says so.
@@ -58,7 +58,7 @@ A line is a plain value (`true`, `45`, `/walls/sunset.jpg`) or a JSON object, an
   - `actions`, `[{ key, desc, icon, closes }]`, are its own menu (`M-` and its digit, `M-RET` while filtering), each running `run` with the item's id and the action's key.
 - `empty`: why `items` is empty, shown in its place (`No devices paired`).
 
-A line that is not a JSON object is logged and skipped. The shell ignores fields it does not know, and a plugin may read its own (`recording`'s `since`).
+A line that is not a JSON object is logged and skipped. The shell ignores fields it does not know, logging once a line that names `glyph` or an item's `label`, the old names of `icon` and `desc`, and a plugin may read its own (`recording`'s `since`).
 
 ## A pop-up for a command
 
@@ -68,7 +68,7 @@ The pop-up shows a change of state, never a command's run: the shell cannot tell
 plugins.screenshot = {
   type = "command";
   read = ''printf '{"text": "%s"}' "$(ls -t ~/Pictures/Screenshots | head -n 1)"'';
-  glyph = "󰹑";
+  icon = "󰹑";
 };
 popups.show = [ "sink" "source" "brightness" "keyboardLayout" "keepAwake" "screenshot" ];
 menu.entries = [
@@ -114,7 +114,7 @@ What it gets:
 
 What it gives:
 
-- `glyph`, `text`, `detail`, `glyphs` (before the detail, in its tone), `active` and `tone`, shown wherever its name is a `status`, and `fields` by name for an entry's `format`.
+- `icon`, `text`, `detail`, `glyphs` (before the detail, in its tone), `active` and `tone`, shown wherever its name is a `status`, and `fields` by name for an entry's `format`.
 - `fieldTones`: a tone per field, kept when a `format` shows it (`{ updated: "warning" }` on an old sync).
 - `error`: why its source or its last action failed, by default its state's own `error`. A level listing it shows it beside its keys, in `alert`.
 - `activate()` for a click on it in a bar, and `refresh()`, called as the menu opens.

@@ -161,7 +161,8 @@ ShellRoot {
       text += table(["Setting", "Type", "Default", "Allowed", "Description"], merged(rows)) + "\n";
       if (group === "theme") text += presets();
     }
-    const renamed = Object.keys(Config.renamed).map(path => [code(path), Config.renamed[path]]);
+    const renamed = Object.keys(Config.renamed).map(path => [code(path), Config.renamed[path]])
+      .concat(Object.keys(Config.renamedPluginSettings).map(key => [code("plugins.<name>." + key), Config.renamedPluginSettings[key]]));
     if (renamed.length) text += "### Renamed and removed\n\nA config still setting an old key fails its check, saying what to write instead, or that it is gone.\n\n" + table(["Old key", "Instead"], renamed) + "\n";
     return text;
   }

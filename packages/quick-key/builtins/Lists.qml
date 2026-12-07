@@ -80,7 +80,7 @@ Singleton {
     const plugin = Plugins.get(list);
     return Array.from(plugin?.items ?? []).map(item => Object.keys(itemDefaults).reduce((found, key) => Object.assign(found, { [key]: item[key] ?? itemDefaults[key] }), {
       id: item.id,
-      desc: item.label ?? item.id,
+      desc: item.desc ?? item.id,
       meter: item.meter,
       glyphs: Array.from(item.glyphs ?? []),
       select: () => plugin.select(item.id),

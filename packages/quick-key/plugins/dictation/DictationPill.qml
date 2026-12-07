@@ -15,6 +15,6 @@ CornerPill {
   Icon {
     busy: pill.plugin.transcribing
     tone: Audio.sourceMuted && !busy ? "dim" : "normal"
-    glyph: pill.plugin.glyph
+    glyph: pill.plugin.icon
   }
 }

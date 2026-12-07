@@ -415,8 +415,8 @@ ShellRoot {
           if (!ask) return false;
           if (!root.recalledOnce) root.recalledOnce = ask.recall();
           const [old, older] = ask.items;
-          return root.picked === "recaller" && !ask.listing && ask.items.length === 2 && old.label === "An old question" && old.verb === "resume" && old.enabled
-            && old.detail === Clock.recent(new Date("2026-11-01T10:00:00Z")) && older.label === "older" && ask.recalls;
+          return root.picked === "recaller" && !ask.listing && ask.items.length === 2 && old.desc === "An old question" && old.verb === "resume" && old.enabled
+            && old.detail === Clock.recent(new Date("2026-11-01T10:00:00Z")) && older.desc === "older" && ask.recalls;
         }
       },
       {
@@ -458,8 +458,8 @@ ShellRoot {
         }
       },
       {
-        name: "its status shows its glyph only while it has something to report",
-        until: () => Plugins.get("idle")?.glyph === "" && Plugins.get("idle").settings.glyph !== ""
+        name: "its status shows its icon only while it has something to report",
+        until: () => Plugins.get("idle")?.icon === "" && Plugins.get("idle").settings.icon !== ""
       }
     ]
   }

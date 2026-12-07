@@ -21,7 +21,7 @@
     "watcher": {
       "type": "command",
       "watch": "echo up",
-      "glyph": "W"
+      "icon": "W"
     },
     "chooser": {
       "type": "command",
@@ -56,12 +56,12 @@
       "read": "echo true",
       "show": {
         "true": {
-          "glyph": "B",
+          "icon": "B",
           "tone": "alert",
           "active": true
         },
         "false": {
-          "glyph": "b"
+          "icon": "b"
         }
       }
     },
@@ -81,11 +81,11 @@
       "items": [
         {
           "id": "a",
-          "label": "A"
+          "desc": "A"
         },
         {
           "id": "b",
-          "label": "B",
+          "desc": "B",
           "icon": "I"
         },
         {

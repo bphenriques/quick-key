@@ -69,6 +69,11 @@ Singleton {
   // Keys renamed or removed, by their old path to what to write instead: a config still setting an old one fails its check saying so. A rename adds its line here.
   // A plugin's name is the user's, so a removed plugin gets no line.
   readonly property var renamed: ({})
+  // A plugin's settings renamed, by their old name, as `renamed`: any plugin's, under whatever name it is listed.
+  readonly property var renamedPluginSettings: Object.assign(Object.create(null), {
+      glyph: "now icon",
+      promptGlyph: "now promptIcon"
+    })
 
   // A plugin's setting as given, a map over its default map, as the core's groups take part of theirs.
   function over(declared, value) {

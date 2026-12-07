@@ -169,9 +169,9 @@ Scope {
     const rest = Array.from(items);
     const pinned = Array.from(pins ?? []).map(pin => {
       const index = rest.findIndex(item => MenuKeys.glob(pin.match, item.id));
-      if (index < 0) return { desc: pin.label, icon: pin.icon ?? Lists.builtin[list]?.icon ?? Glyphs.tray, enabled: false };
+      if (index < 0) return { desc: pin.desc, icon: pin.icon ?? Lists.builtin[list]?.icon ?? Glyphs.tray, enabled: false };
       const item = rest.splice(index, 1)[0];
-      return Object.assign({}, item, { desc: pin.label, icon: pin.icon ?? item.icon });
+      return Object.assign({}, item, { desc: pin.desc, icon: pin.icon ?? item.icon });
     });
     return pinned.concat(rest);
   }
