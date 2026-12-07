@@ -9,7 +9,7 @@ let
   cfg = config.programs.quick-key;
 
   json = pkgs.formats.json { };
-  # The files under quick-key/<dir>/ (plugins, themes), so the check finds them as the shell will.
+  # So the check finds them as the shell will.
   besides = dir: lib.filterAttrs (name: _: lib.hasPrefix "quick-key/${dir}/" name) config.xdg.configFile;
   # The shell checks the settings it is given, so a wrong one fails the build, not the session.
   configFile =
@@ -50,7 +50,7 @@ let
   presets = map (lib.removeSuffix ".json") (lib.attrNames (builtins.readDir (self + "/packages/quick-key/themes")));
   themeName = cfg.settings.theme.name or null;
 
-  # extraPackages, then the standard tools the shell's and its plugins' defaults name, before the session's PATH; systemd's come with the system.
+  # extraPackages, then the tools the shell's and its plugins' defaults name, before the session's PATH; systemd's come with the system.
   launcher = pkgs.writeShellScript "quick-key" ''
     export PATH=${
       lib.makeBinPath (
@@ -185,7 +185,7 @@ in
       };
       Service = {
         ExecStart = "${launcher}";
-        # The restart above follows a change, so the shell does not reload itself as well: a reload over a restart only tears down what goes anyway.
+        # The restart above follows a change, so the shell does not reload too: a reload over a restart only tears down what goes anyway.
         Environment = [ "QUICK_KEY_WATCH_CONFIG=0" ];
         Restart = "on-failure";
         # A stop by signal leaves the socket (Quickshell removes it only on a clean exit), which the next start logs as stale; the compositor imports WAYLAND_DISPLAY.

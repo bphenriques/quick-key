@@ -1,4 +1,4 @@
-# Runs a working tree of the shell in a nested niri, then opens a shell inside it to drive it, or runs a steps file and exits.
+# A working tree of the shell in a nested niri, then a shell inside it to drive it, or a steps file run and exit.
 dir=$(realpath "${1:?usage: quick-key-preview <shell dir> [config.json] [steps.sh]}")
 config_home=${XDG_CONFIG_HOME:-$HOME/.config}
 config=$(realpath "${2:-$config_home/quick-key/config.json}")
@@ -37,7 +37,7 @@ if ! read -r -t 30 -u 3 display socket; then
 fi
 export WAYLAND_DISPLAY=$display NIRI_SOCKET=$socket
 
-# A steps file runs a copy, whose path keys its own state (pause, drafts, a list's order), so no run leaks into the next; by hand, the tree, so edits reload.
+# A steps file runs a copy, whose path keys its own state, so no run leaks into the next; by hand, the tree, so edits reload.
 if [ -n "${3:-}" ]; then
   cp -r --no-preserve=mode "$dir" "$work/shell"
   dir=$work/shell

@@ -1,4 +1,4 @@
-# Docs site: the mdBook in docs/, the reference (the settings and names the shell declares, then the module's options) generated over its placeholder.
+# The mdBook in docs/, its reference (the settings and names the shell declares, then the module's options) generated over its placeholder.
 { pkgs, self }:
 let
   inherit (pkgs) lib;

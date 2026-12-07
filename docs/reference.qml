@@ -6,15 +6,15 @@ import qs
 import qs.builtins
 import qs.ui
 
-// The docs' reference as Markdown to $OUT: settings and names as the running shell declares them, comments from the source; docs.nix runs it in the shell's root.
+// Markdown to $OUT: settings and names as the running shell declares them, comments from the source; docs.nix runs it in the shell's root.
 ShellRoot {
   id: root
 
-  // The source online, so a default too long for a table links to its line.
+  // So a default too long for a table links to its line.
   readonly property string source: Quickshell.env("SOURCE")
   property bool done: false
 
-  // The shipped plugins and theme presets, by folder: QML lists no directory otherwise.
+  // By folder: QML lists no directory otherwise.
   FolderListModel {
     id: plugins
     folder: "file://" + Quickshell.shellPath("plugins")
@@ -52,8 +52,7 @@ ShellRoot {
     return text;
   }
 
-  // What only the source says of each declaration, by its dotted path: the one comment line above it (with `carry`, else the sibling's above),
-  // its type, its value as written, a trailing comment and its line.
+  // By dotted path: the one comment line above it (with `carry`, else the sibling's above), its type, its value as written, a trailing comment and its line.
   function declarations(file, carry, from) {
     const found = {};
     const open = [];
@@ -92,19 +91,19 @@ ShellRoot {
     return text === "" ? "" : tick + text + tick;
   }
 
-  // A comment as prose, a pointer into the docs a link.
+  // A pointer into the docs becomes a link.
   function prose(comment) {
     return comment.replace(/docs\/src\/([\w-]+\.md(#[\w-]+)?)/g, "[$1]($1)");
   }
 
-  // Rows as a Markdown table, a column empty in every row left out.
+  // A column empty in every row left out.
   function table(head, rows) {
     const used = head.map((_, column) => column === 0 || rows.some(row => row[column]));
     const line = cells => "| " + cells.filter((_, column) => used[column]).map(cell => String(cell ?? "").replace(/\|/g, "\\|")).join(" | ") + " |";
     return [line(head), line(head.map(() => "---"))].concat(rows.map(line)).join("\n") + "\n";
   }
 
-  // A default as shown: the setting or glyph it follows, else JSON; one too long for a table, or with glyphs a browser's font lacks, links to its source line.
+  // The setting or glyph it follows, else JSON; one too long for a table, or with glyphs a browser's font lacks, links to its source line.
   function shown(value, declared) {
     const setting = declared.value.match(/^(?:adapter|Config|root)\.(\w+\.\w+)$/);
     if (setting) return "as " + code(setting[1]);
@@ -120,7 +119,7 @@ ShellRoot {
     return { real: "number", string: "string", bool: "boolean" }[declared.type] ?? (value == null ? Config.unsetKinds[path] ?? "any" : Config.kind(value));
   }
 
-  // What a setting or a field takes beyond its kind, by the rule Validation checks.
+  // Beyond its kind, by the rule Validation checks.
   function allowed(rule) {
     return rule.choices ? rule.choices.map(choice => code(JSON.stringify(choice))).join(", ") : rule.range ? Validation.bounds(rule.range) : "";
   }
@@ -136,7 +135,7 @@ ShellRoot {
     return found;
   }
 
-  // Each setting under a group of the config, its own groups' flattened to dotted paths, in the order declared.
+  // Its own groups' flattened to dotted paths, in the order declared.
   function leaves(group, kinds, prefix) {
     return Object.keys(kinds).reduce((found, key) => found.concat(typeof kinds[key] === "object" ? leaves(group[key], kinds[key], prefix + key + ".") : [{ path: prefix + key, value: group[key] }]), []);
   }
@@ -190,7 +189,7 @@ ShellRoot {
     return table(["Glyph", "Takes", "Default (Nerd Fonts)", "Description"], rows) + "\n";
   }
 
-  // A built-in table's names, with what its source says of each and the columns given: a table where any has a value, else a line of names.
+  // What its source says of each and the columns given: a table where any has a value, else a line of names.
   function names(title, head, builtin, file, columns) {
     const declared = declarations(file, false);
     const rows = Object.keys(builtin).map(name => [code(name)].concat(columns.map(([, of]) => of(builtin[name])), prose(declared["builtin." + name]?.comment ?? "")));
@@ -217,7 +216,7 @@ ShellRoot {
       + names("Views", "View", Views.builtin, "builtins/Views.qml", []);
   }
 
-  // A plugin's settings, in its file's order: what it declares, and the common ones it gives a default of its own.
+  // In its file's order: what it declares, and the common ones it gives a default of its own.
   function pluginSettings(object, base) {
     const declared = declarations(object === base ? "PluginSettings.qml" : "plugins/" + object.name + "/Settings.qml", true);
     const common = declarations("PluginSettings.qml", true);
@@ -243,7 +242,7 @@ ShellRoot {
     return text;
   }
 
-  // Each IpcHandler in the files docs.nix finds ($IPC), its target, calls and their comments; a target named by a property shows as a placeholder.
+  // In the files docs.nix finds ($IPC); a target named by a property shows as a placeholder.
   function ipc() {
     let text = "## IPC calls\n\nWhat `qs -c quick-key ipc call <target> <call> [argument]` runs, as the shell declares it. A target the socket serves takes the same line through `quick-key-send` ([Getting started](getting-started.md)).\n\n";
     for (const file of Quickshell.env("IPC").split(/\s+/).filter(file => file)) {

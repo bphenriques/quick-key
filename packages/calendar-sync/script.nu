@@ -1,4 +1,4 @@
-# Syncs calendars.yaml's calendars into quick-key's events file via vdirsyncer and khal (docs/src/calendar.md), their tasks via todoman (docs/src/tasks.md).
+# Syncs calendars.yaml into quick-key's events file via vdirsyncer and khal (docs/src/calendar.md), its tasks via todoman (docs/src/tasks.md).
 
 # ISO throughout, so khal's output is read without parsing dates.
 const KHAL_LOCALE = "[locale]
