@@ -17,6 +17,8 @@ QtObject {
   property real minimumHeight: 0
   // While set, it keeps the tallest it has been, its content against the screen's edge, until it changes.
   property var holdKey: ""
+  // Taller than its content, the content sits at its top instead, as a list's rows read down from the first.
+  property bool fromTop: false
   property bool split: false
   // Cut to what the screen leaves past the other islands, when it must be.
   property bool cut: false

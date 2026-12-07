@@ -196,8 +196,8 @@ Scope {
         Loader {
           id: content
           anchors.verticalCenter: parent.verticalCenter
-          // Held or kept taller than it is, against the screen's edge.
-          anchors.verticalCenterOffset: Math.max(0, island.height - island.own) / 2
+          // Held or kept taller than it is, against the screen's edge, or at its top.
+          anchors.verticalCenterOffset: Places.offset(island.height, island.own, island.modelData.fromTop)
           anchors.left: parent.left
           anchors.right: parent.right
           anchors.leftMargin: island.side

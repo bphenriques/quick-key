@@ -21,3 +21,8 @@ function of(heights, shown, cut, screen, margin, gap) {
   }
   return places;
 }
+
+// How far an island `height` tall moves its content (`own` with its padding) from its centre: down against the screen's edge, or up to its top `fromTop`; none when it fits.
+function offset(height, own, fromTop) {
+  return (fromTop ? -1 : 1) * Math.max(0, height - own) / 2;
+}
