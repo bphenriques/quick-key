@@ -87,4 +87,5 @@ With Nix, the config that owns a tool adds its entries next to it (`lib.mkOrder`
 
 - [Recipes](recipes.md): short configs to adapt, from a command to a plugin.
 - [Configuration](configuration.md): themes, defaults and what is kept.
+- [niri](niri.md): the binds and layer rules to add to niri.
 - [Plugins](plugins.md): status and actions from any command.
