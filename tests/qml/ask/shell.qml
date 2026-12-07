@@ -326,6 +326,14 @@ ShellRoot {
         }
       },
       {
+        name: "after a failed answer the prompt under it says the input's own label, after an answer Reply",
+        until: () => {
+          const ask = Plugins.get("unanswered");
+          const failed = ask?.exchanges.length ? ask.describe(ask.exchanges[ask.exchanges.length - 1]) : null;
+          return failed?.phase === "error" && Words.next(failed.phase, "Ask...") === "Ask..." && Words.next("done", "Ask...") === Words.replyPrompt;
+        }
+      },
+      {
         name: "an answer that is a table stays marked, so the menu opens the panel on it",
         start: () => {
           Plugins.get("chooser").startVisit();

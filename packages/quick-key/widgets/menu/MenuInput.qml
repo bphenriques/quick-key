@@ -62,7 +62,7 @@ ColumnLayout {
     key: filter || !root.model.input ? "" : "Tab"
     glyph: filter ? Glyphs.search : Glyphs.prompt
     detail: filter ? root.menu.focused.filter.count : ""
-    placeholder: filter ? Words.filterPrompt : root.model.turn ? Words.next(root.model.turn.phase) : root.model.input?.desc ?? ""
+    placeholder: filter ? Words.filterPrompt : root.model.turn ? Words.next(root.model.turn.phase, root.model.input?.desc ?? "") : root.model.input?.desc ?? ""
     // Focused, Escape while it clears, then its plugin's keys that act here, then its past conversations while it can list them and the text is empty.
     keys: filter || !root.menu.inputFocused ? []
       : (text !== "" ? [{ key: "Escape", what: Words.clear, clickable: true }] : [])

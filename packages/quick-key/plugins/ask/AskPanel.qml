@@ -147,7 +147,8 @@ Scope {
           onImplicitHeightChanged: panel.inputExtra = implicitHeight - Metrics.prompt
           glyph: panel.plugin.settings.promptGlyph || Glyphs.prompt
           // Until a turn says what Return does next, as the menu's input does.
-          placeholder: panel.last ? Words.next(panel.last.phase) : panel.plugin.settings.placeholder.replace(/\{title\}/g, panel.plugin.title)
+          readonly property string own: panel.plugin.settings.placeholder.replace(/\{title\}/g, panel.plugin.title)
+          placeholder: panel.last ? Words.next(panel.last.phase, own) : own
           onBack: Panels.back()
           onTextChanged: panel.plugin.keepDraft(text)
           Component.onCompleted: set(panel.plugin.draft)
