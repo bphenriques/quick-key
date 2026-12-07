@@ -176,6 +176,10 @@ ShellRoot {
     return null;
   }
 
+  function findAll(item, test) {
+    return Array.from(item.children).reduce((found, child) => found.concat(test(child) ? [child] : [], root.findAll(child, test)), []);
+  }
+
   function inputPrompt() {
     return Array.from(inputView.children).find(child => child instanceof Prompt);
   }
@@ -246,6 +250,15 @@ ShellRoot {
 
     MenuBody {
       id: bodyView
+      width: 300
+      menu: menu
+      level: menu.body
+    }
+
+    // A pinned level's island, given its level by a case.
+    MenuBody {
+      id: pinView
+      y: 200
       width: 300
       menu: menu
       level: menu.body
@@ -1802,22 +1815,41 @@ ShellRoot {
         }
       },
       {
-        name: "a pinned list past its limit counts the items its rows leave out for its hint, in room it keeps, beside its thumb",
-        until: () => {
-          const plugin = Plugins.get("keyed");
-          if (!plugin) return false;
-          const was = plugin.items;
-          const items = length => Array.from({ length }, (_, i) => ({ id: "i" + i }));
-          plugin.items = items(5);
+        name: "a pinned list past its limit counts the rest on its last row's line, right of its values, which hold one column; within it, nothing moves",
+        start: () => {
+          root.acted = null;
           root.pinning(2, [{ key: "k", desc: "Keyed", list: "keyed", limit: 3 }]);
-          const pin = menu.modelOf("k");
-          const part = pin?.beyond, room = pin?.moreRoom, share = pin?.shownFraction;
-          plugin.items = items(3);
-          const whole = pin?.beyond;
-          const kept = room > 0 && pin?.moreRoom === room && share === 3 / 5 && pin?.shownFraction === 1;
-          plugin.items = was;
-          if (part !== 2 || whole !== 0 || !kept) console.info("# " + [part, whole, room].join(" | "));
-          return part === 2 && whole === 0 && kept && root.unpinning();
+        },
+        until: () => {
+          const plugin = Plugins.get("keyed"), pin = menu.modelOf("k");
+          if (!plugin || !pin) return false;
+          const items = length => Array.from({ length }, (_, i) => ({ id: "i" + i, label: "Item " + i, icon: Glyphs.search, detail: (i + 1) * 7 + " Dec" }));
+          if (!root.acted) {
+            root.acted = { was: plugin.items };
+            plugin.items = items(5);
+            pinView.level = pin;
+            return false;
+          }
+          // Each row's value's right edge, and the hint's left and middle while it shows.
+          const rows = root.findAll(pinView, child => child instanceof MenuRow && child.visible && !!child.item.detail);
+          const ends = rows.map(row => root.findIn(row, child => child instanceof Label && child.text === row.item.detail)).map(value => value ? Math.round(value.mapToItem(pinView, value.width, 0).x) : -1);
+          const hint = root.findIn(pinView, child => child instanceof KeyLegend);
+          const shape = { height: pinView.implicitHeight, ends: ends.join(), hint: hint.visible ? [hint.mapToItem(pinView, 0, 0).x, hint.mapToItem(pinView, 0, hint.height / 2).y] : null };
+          const column = ends.length === 3 && ends.every(end => end > 0 && end === ends[0]);
+          if (!root.acted.five) {
+            const five = column && shape.height === 3 * Metrics.row && shape.hint && shape.hint[0] >= Math.max(ends[0], pinView.width - pin.moreWidth) && Math.abs(shape.hint[1] - 2.5 * Metrics.row) < 1
+              && pin.beyond === 2 && pin.shownFraction === 3 / 5;
+            if (!five) return false;
+            root.acted.five = shape;
+            plugin.items = items(3);
+            return false;
+          }
+          const same = column && shape.hint === null && shape.height === root.acted.five.height && shape.ends === root.acted.five.ends && pin.beyond === 0 && pin.shownFraction === 1;
+          if (!same) return false;
+          plugin.items = root.acted.was;
+          pinView.level = menu.body;
+          root.acted = null;
+          return root.unpinning();
         }
       },
       {

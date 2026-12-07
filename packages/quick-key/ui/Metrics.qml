@@ -33,6 +33,11 @@ Singleton {
     return glyphMetrics.tightBoundingRect(glyph).width * size * 0.75 / glyphMetrics.font.pointSize;
   }
 
+  // A text's width as a Label draws it, rounded up; a binding follows the font only as it also reads `cell` or `line`.
+  function textWidth(text) {
+    return Math.ceil(fontMetrics.advanceWidth(text));
+  }
+
   // At the icon size, in points as Icon draws a glyph.
   FontMetrics {
     id: glyphMetrics

@@ -67,10 +67,10 @@ Scope {
   readonly property bool more: island !== "body" && unhidden > limit
   // The share of its list its rows show at rest, which a thumb beside them draws when short of all.
   readonly property real shownFraction: more && !filtering ? limit / unhidden : 1
-  // How many more items than its rows show at rest, which a hint below them counts.
+  // How many more items than its rows show at rest, which a hint on its last row's line counts.
   readonly property int beyond: more && !filtering ? unhidden - limit : 0
-  // A pinned list with a limit keeps fixed room below its rows for that hint.
-  readonly property real moreRoom: island !== "body" && !!level?.entry?.list && Number.isInteger(level.entry.limit) ? Math.ceil(Metrics.line) : 0
+  // A pinned list with a limit leaves that hint's width at `0 +9` right of every row, shown or not, so its values hold one column.
+  readonly property real moreWidth: island !== "body" && !!level?.entry?.list && Number.isInteger(level.entry.limit) ? Metrics.cell + Config.theme.spacing + Metrics.textWidth("+9") + 2 * Metrics.itemPaddingX : 0
   // Only keys the state changes; fixed ones are listed on `?`, and show here too as its entry's `legend` names them.
   readonly property var levelLegend: (viewModel ? viewModel.legend : Lists.builtin[level?.entry?.list]?.legend ?? [])
     .concat(more ? [{ key: "0", what: Words.rangeOf(0, limit, unhidden), clickable: true }]
