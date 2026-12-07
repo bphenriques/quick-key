@@ -116,7 +116,7 @@ ShellRoot {
 
   function type(value, declared, path) {
     if (declared.type === "int" || Validation.wholes.includes(path)) return "integer";
-    return { real: "number", string: "string", bool: "boolean" }[declared.type] ?? (value == null ? "any" : Config.kind(value));
+    return { real: "number", string: "string", bool: "boolean" }[declared.type] ?? (value == null ? Config.unsetKinds[path] ?? "any" : Config.kind(value));
   }
 
   // What a setting or a field takes beyond its kind, by the rule Validation checks.

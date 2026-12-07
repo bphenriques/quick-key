@@ -112,6 +112,9 @@ Singleton {
     return kinds;
   }
 
+  // The kinds of the settings unset (null) by default, which their default cannot say; the docs' reference reads them.
+  readonly property var unsetKinds: ({ "menu.entries": "list", "menu.bar.left": "list", "menu.bar.center": "list", "menu.bar.right": "list", "menu.input": "map", "menu.height": "integer" })
+
   // The settings' kinds, read before config.json loads over their defaults.
   property var declaredKinds: Object.create(null)
   Component.onCompleted: declaredKinds = kindsOf(adapter)
