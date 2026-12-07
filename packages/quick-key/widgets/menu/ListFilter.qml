@@ -31,7 +31,9 @@ QtObject {
   readonly property string count: found.length === 0 ? "" : Words.rangeOf(first, rows.length, found.length)
   readonly property string emptyText: items.length > 0 && found.length === 0 ? Words.noMatch(query.trim()) : ""
   // Only what the state changes; the menu adds what its item takes and Escape while it clears.
-  readonly property var legend: rows.length > 0 ? [{ key: rows.length > 1 ? "1-" + rows.length : "1", what: Words.pick }, { key: ["Up", "Down"], what: Words.move }] : []
+  readonly property var legend: rows.length > 0 ? [{ key: rows.length > 1 ? "1-" + rows.length : "1", what: verb }, { key: ["Up", "Down"], what: Words.move }] : []
+  // The digits say what Return says when every row shown does the same.
+  readonly property string verb: rows.every(row => row.verb === rows[0]?.verb) && rows[0]?.verb || Words.pick
 
   // Case and accents aside, so "cafe" finds "Café".
   function fold(text) {

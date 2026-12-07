@@ -49,6 +49,16 @@ Fixture {
         }
       },
       {
+        name: "the filter's digits take the verb its rows share, else pick",
+        until: () => {
+          probe.search("");
+          probe.items = [{ id: "a", desc: "A", verb: "tick" }, { id: "b", desc: "B", verb: "tick" }];
+          const shared = probe.legend[0]?.what === "tick";
+          probe.items = [{ id: "a", desc: "A", verb: "tick" }, { id: "b", desc: "B" }];
+          return shared && probe.legend[0]?.what === Words.pick;
+        }
+      },
+      {
         name: "the filter finds an item whose label the source gave as a number",
         until: () => {
           probe.items = Lists.items("numbered");
