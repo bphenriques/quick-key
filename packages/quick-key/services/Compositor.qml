@@ -8,8 +8,8 @@ import qs.services.compositor
 Singleton {
   id: root
 
-  readonly property string backend: Quickshell.env("NIRI_SOCKET") ? "niri" : ""
-  readonly property var impl: backend === "niri" ? Niri : Wayland
+  readonly property string backend: internal.picked.name
+  readonly property var impl: internal.picked.impl()
 
   // Each output twice, by connector name and by make, model and serial: those connected, and those on. Read at start and on refresh().
   readonly property var connected: internal.connected
@@ -46,6 +46,11 @@ Singleton {
 
   QtObject {
     id: internal
+    // The backends by the variable their compositor sets, the first set picked, else Wayland's; `impl` a function, so only the one picked is made.
+    readonly property var backends: [
+      { name: "niri", env: "NIRI_SOCKET", impl: () => Niri }
+    ]
+    readonly property var picked: backends.find(backend => Quickshell.env(backend.env)) ?? { name: "", impl: () => Wayland }
     property var connected: []
     property var enabled: []
     property bool read: false
