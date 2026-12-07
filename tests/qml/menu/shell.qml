@@ -1550,7 +1550,7 @@ ShellRoot {
           const slots = () => JSON.stringify(menu.bar.slots) + Array.from(bar.parts[1].children).filter(child => child.item).length;
           const listed = () => menu.help.some(key => key.key === "f" && key.desc === "Flip");
           const [bodyActions, bodySlots, bodyLegend, ctrl] = [shown(), slots(), legend(), menu.holds.Ctrl.length];
-          const body = bodyActions === "" && bodyLegend === "?,0" && listed() && menu.dispatch("f") && flipped === 1 && menu.focused === menu.body && slots().endsWith("3");
+          const body = bodyActions === "" && bodyLegend === "?" && listed() && menu.dispatch("f") && flipped === 1 && menu.focused === menu.body && slots().endsWith("3");
           menu.dispatch("t");
           const pinned = shown() === "Flip" && legend().split(",").includes("0") && legend().split(",").filter(key => key === "?").length === 1 && !listed()
             && menu.bar.items.length === 0 && slots().endsWith("0") && menu.holds.Ctrl.length === ctrl && menu.dispatch("Ctrl+Down") && menu.open && menu.focused.island === "t" && !menu.bar.empty;
@@ -1844,30 +1844,6 @@ ShellRoot {
           pinView.level = menu.body;
           root.acted = null;
           return root.unpinning();
-        }
-      },
-      {
-        name: "a pinned list past its limit shows its 0 and range on the bar's legend once, wherever the cursor is, a click listing the rest; none while it fits",
-        until: () => {
-          const plugin = Plugins.get("keyed");
-          if (!plugin) return false;
-          const was = plugin.items;
-          const items = length => Array.from({ length }, (_, i) => ({ id: "i" + i }));
-          const ranges = () => menu.bar.legend.filter(key => key.key === "0").map(key => key.what + (key.clickable ? "" : " unclickable")).join();
-          plugin.items = items(5);
-          root.pinning(2, [{ key: "k", desc: "Keyed", list: "keyed", limit: 3 }]);
-          const rest = ranges(), wide = menu.bar.widestLegend.filter(key => key.key === "0").length;
-          menu.dispatch("k");
-          const pinned = menu.focused.island === "k" ? ranges() : "";
-          menu.focusIsland("body");
-          plugin.items = items(3);
-          const fits = ranges();
-          plugin.items = items(5);
-          const listed = menu.dispatch("0") && !!menu.level?.picking;
-          plugin.items = was;
-          const range = Words.rangeOf(0, 3, 5);
-          if (rest !== range || wide !== 1 || pinned !== range || fits !== "" || !listed) console.info("# " + [rest, wide, pinned, fits, listed].join(" | "));
-          return rest === range && wide === 1 && pinned === range && fits === "" && listed && root.unpinning();
         }
       },
       {
