@@ -461,7 +461,7 @@ Fixture {
           menu.push({ kind: "entry", entry: Object.assign({ legend: ["Ctrl+Down", "Escape", "Ctrl+Up", "Ctrl+"] }, root.calendarLevel.entry) });
           const chosen = shown();
           menu.hide();
-          return chosen.join() === own.concat(["C-↑↓ Move a year", "ESC Clear, else back"]).join();
+          return chosen.join() === own.concat(["C-↑↓ Move a year", "ESC Back"]).join();
         }
       },
       {

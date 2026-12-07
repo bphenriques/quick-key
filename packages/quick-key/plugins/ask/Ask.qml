@@ -52,7 +52,7 @@ Plugin {
     { key: "Page_Up", desc: words.helpScrollUp },
     { key: "Page_Down", desc: words.helpScrollDown },
     { key: "Ctrl+Shift+Return", desc: Words.helpSendLeave },
-    { key: "Escape", desc: Words.helpEscape }
+    { key: "Escape", desc: draft ? Words.helpClear : Words.helpBack }
   ]
   property bool helping: false
 

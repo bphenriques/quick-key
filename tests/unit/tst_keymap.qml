@@ -6,7 +6,7 @@ import "keymap.js" as Keymap
 TestCase {
   name: "keymap"
 
-  readonly property var words: ({ helpMove: "Move", helpRun: "Run", helpEscape: "Back", helpTab: "Tab", helpFilter: "Filter", helpMore: "More", helpItemMenu: "Menu", helpBarItemMenu: "Bar menu", helpBarKeys: "Bar", helpSendLeave: "Send", helpRecall: "Recall" })
+  readonly property var words: ({ helpMove: "Move", helpRun: "Run", helpBack: "Back", helpClear: "Clear", helpTab: "Tab", helpFilter: "Filter", helpMore: "More", helpItemMenu: "Menu", helpBarItemMenu: "Bar menu", helpBarKeys: "Bar", helpSendLeave: "Send", helpRecall: "Recall" })
   readonly property var letters: ["a", "A", "b", "d", "w", "m"].map(key => ({ key, desc: key }))
   readonly property var tasks: [{ key: "s", desc: "Sort" }, { key: "c", desc: "Done" }, { key: "y", desc: "Sync" }].concat([1, 2, 3].map(i => ({ key: String(i), desc: "Task " + i, listed: true })))
   // The owner's: Ask on top, Tasks pinned on t (Sort, Done, Sync; three items, more on 0), the top level's letters with the cursor, the bar's Ctrl keys.
@@ -150,6 +150,8 @@ TestCase {
     compare(listed(owner), ["Ctrl+ Bar", "s Sort", "c Done", "y Sync", "t Tasks", "Ctrl+Alt+1 Bar menu", "Up,Down,Left,Right Move", "Return Run", "0 More", "/ Filter", "Tab Tab", "Escape Back"]);
     compare(Keymap.help(owner)[6].paired, true);
     compare(listed(Keymap.typing({ tab: true, words })), ["Tab Tab", "Ctrl+Shift+Return Send", "Escape Back"]);
+    // ESC says Clear only while there is text to clear.
+    compare(listed(Keymap.typing({ tab: true, clears: true, words })).pop(), "Escape Clear");
   }
 
   // The check: a pin's letter on a body letter, two pinned lists, a bar key the body binds with Ctrl, a view's key on a pin.
