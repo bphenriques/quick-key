@@ -111,7 +111,7 @@ Scope {
       view: (binding, name, model) => model.viewModel.handleKey(name),
       row: (binding, name, model) => activate(binding.item, name, model),
       fine: (binding, name, model) => binding.item.enabled !== false && run(binding.item.entry, binding.name, model, 1) !== false,
-      pin:binding => focusIsland(binding.key),
+      pin: binding => focusIsland(binding.key),
       more: (binding, name, model) => pickList(model.level.entry.list, model.level.entry.hide, model.level.entry.pins),
       // Typed in the input, which shows the cursor island's.
       filter: (binding, name, model) => {
