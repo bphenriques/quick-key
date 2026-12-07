@@ -81,7 +81,7 @@ From the review before a week of use (2026-11-26, beta.18; navigation, design an
 - README's pitch and a tour at its top (B6): after the week.
 - `input.plugin` may name a plugin that takes no text (C10): the check cannot know.
 - Null-default settings show kind "any" in the reference: a declared kind needs a table.
-- The owner's Tasks `c` (Done, persisted) sits one modifier from `C-c` Calendar and acts unseen at the top (A7): the owner's config, not the shell's.
+- The owner's Tasks `c` (Done, persisted) sits one modifier from `C-c` Calendar and acts unseen at the top (A7): the owner's config, not the shell's. The docs put Done on `d` since 2026-12-07, and it now opens its choices.
 
 ## Open
 

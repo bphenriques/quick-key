@@ -15,7 +15,7 @@ plugins.tasks = {
 };
 menu.entries = [ { key = "k"; desc = "Tasks"; status = "tasks"; list = "tasks"; submenu = [
   { key = "s"; desc = "Sort..."; action = "sort"; }
-  { key = "c"; desc = "Done..."; action = "completed"; }
+  { key = "d"; desc = "Done..."; action = "completed"; }
 ]; } ];
 ```
 
