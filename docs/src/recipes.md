@@ -412,3 +412,5 @@ theme = {
 ```
 
 The [reference](options.md) lists the theme's sizes and opacities, each bounded by the check.
+
+**Where next?** [Menu](menu.md) for entries and keys, [Plugins](plugins.md) for sources and the state line, [Configuration](configuration.md) for themes, and the [reference](options.md) for every setting.
