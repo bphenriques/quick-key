@@ -194,6 +194,7 @@ ShellRoot {
     ["a tasks sort it does not have", { plugins: { t: { type: "tasks", sort: "date" } } }, "plugins.t.sort is 'date', not one of due, priority, title, list"],
     ["a command ending in ;, which would run its first argument", { calendar: { remind: "notify-send x ;\n" } }, "calendar.remind ends in ';'"],
     ["a plugin's command ending in &&", { plugins: { t: { type: "tasks", done: "todo done &&" } } }, "plugins.t.done ends in '&&'"],
+    ["a plugin key it does not declare ending in ;", { plugins: { t: { type: "tasks", don: "todo done ;" } } }, "plugins.t.don is not a setting"],
     ["an input's command ending in a pipe", menu([{ key: "x", desc: "X", icon: "x", list: "tray", input: { desc: "Add", cmd: "add |" } }]), "input.cmd ends in '|'"]
   ]
 

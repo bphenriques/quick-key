@@ -192,13 +192,11 @@ Singleton {
     return end ? [path + " ends in '" + end[1] + "', so an argument given it would run as a command"] : [];
   }
 
-  // Every text setting, the plugins' too, as any may be a command.
+  // Every text setting, as any may be a command; a plugin's are checked with its settings.
   function operatorProblems(json) {
     const found = [];
     for (const [group, kinds] of Object.entries(Config.declaredKinds))
       if (typeof kinds === "object") for (const name of Object.keys(kinds)) found.push(...endsInOperator(group + "." + name, json[group]?.[name]));
-    for (const [name, plugin] of Object.entries(json.plugins ?? {}))
-      if (Config.kind(plugin) === "map") for (const key of Object.keys(plugin)) found.push(...endsInOperator("plugins." + name + "." + key, plugin[key]));
     return found;
   }
 
@@ -297,6 +295,7 @@ Singleton {
       const given = Config.pluginSettings(defaults, plugin);
       found.push(...given.unknown.map(key => at + "." + key + " is not a setting"));
       found.push(...given.mistyped.map(problem => at + "." + problem));
+      for (const key of Object.keys(given.values)) found.push(...endsInOperator(at + "." + key, plugin[key]));
       if ("legend" in defaults && Config.kind(plugin.legend) === "list" && legendProblem(plugin.legend)) found.push(at + "." + legendProblem(plugin.legend));
       defaults.destroy();
       // Its own checks on what it declares, so every problem shows at once, not one build at a time.
