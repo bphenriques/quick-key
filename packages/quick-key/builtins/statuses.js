@@ -13,11 +13,6 @@ function value(status, fields, format) {
   return { text: formatted(text, fields), detail: formatted(detail ?? "", fields) };
 }
 
-// Fields without those named in `said`.
-function unsaid(fields, said) {
-  return Object.keys(fields).filter(name => !said.includes(name)).reduce((kept, name) => Object.assign(kept, { [name]: fields[name] }), {});
-}
-
 // Whether a bar draws an item: one showing a status, while it has a glyph, or a text or detail under the item's format. `shape`: the status's (Statuses.of).
 function shown(item, shape) {
   if (!item.status) return true;

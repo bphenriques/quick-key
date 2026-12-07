@@ -932,24 +932,25 @@ ShellRoot {
         }
       },
       {
-        name: "in a bar, Bluetooth off is its glyph alone and connected its device and battery; a row says off",
+        name: "in a bar, Bluetooth off is its glyph alone and connected its device and battery; an icon or a format of its own, or a row, says off",
         until: () => {
           const bluetooth = Statuses.builtin.bluetooth;
           const was = [bluetooth.fields, barItem.item, filledRow.item];
           const statusOf = item => Array.from(item.content).find(child => child instanceof MenuStatus);
-          const shows = fields => {
+          const shows = (fields, own = {}) => {
             bluetooth.fields = () => fields;
-            barItem.item = { status: "bluetooth" };
+            barItem.item = Object.assign({ status: "bluetooth" }, own);
             filledRow.item = { key: "b", desc: "Bluetooth", status: "bluetooth" };
-            return [statusOf(barItem), statusOf(filledRow)].map(status => status.text + "|" + status.detail).join(" ");
+            return [statusOf(barItem).value, statusOf(filledRow)].map(status => status.text + "|" + status.detail).join(" ");
           };
-          const off = shows({ state: Words.off });
-          const on = shows({ device: "Headset", battery: "80%" });
+          const off = { state: Words.off };
+          const seen = [shows(off), shows({ device: "Headset", battery: "80%" }), shows(off, { icon: "x" }), shows(off, { format: "{state}" })].join(" / ");
           bluetooth.fields = was[0];
           barItem.item = was[1];
           filledRow.item = was[2];
-          if (off !== "| |off" || on !== "Headset|80% Headset|80%") console.info("# " + off + " / " + on);
-          return off === "| |off" && on === "Headset|80% Headset|80%";
+          const want = "| |off / Headset|80% Headset|80% / |off |off / off| |off";
+          if (seen !== want) console.info("# " + seen);
+          return seen === want;
         }
       },
       {

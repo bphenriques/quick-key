@@ -11,7 +11,7 @@ import "statuses.js" as Lib
 Singleton {
   id: root
 
-  // Each: glyph(), fields(pinned), names (the fields a format may name), value(fields) as { text, detail, glyphs }; optional fieldTones(), tone(), phase(), strong, meter() (below 0, none), muted(), adjust (the pair action the OSD wheel runs), toggle (the action a middle click on its row or bar item runs), output() (the output it concerns, which its pop-up shows on), popup and popupWidth (the OSD pill text and its widest), change() (what is worth a pop-up), ready() (its first value is state, not a change), brief (its value beside its icon in a bar), glyphSays (the fields its glyph already shows, which a bar leaves out).
+  // Each: glyph(), fields(pinned), names (the fields a format may name), value(fields) as { text, detail, glyphs }; optional fieldTones(), tone(), phase(), strong, meter() (below 0, none), muted(), adjust (the pair action the OSD wheel runs), toggle (the action a middle click on its row or bar item runs), output() (the output it concerns, which its pop-up shows on), popup and popupWidth (the OSD pill text and its widest), change() (what is worth a pop-up), ready() (its first value is state, not a change), brief (its value beside its icon in a bar), barFormat (its format in a bar without an icon or format of its own).
   readonly property var builtin: Object.assign(Object.create(null), {
     // The default audio output.
     sink: {
@@ -68,7 +68,6 @@ Singleton {
     // The connected device and its battery, else that Bluetooth is off or nothing is connected; off, a bar shows its glyph alone.
     bluetooth: {
       names: ["device", "state", "battery"],
-      glyphSays: ["state"],
       glyph: () => !Bluez.enabled ? Glyphs.bluetoothOff : Bluez.connected.length ? Glyphs.bluetoothConnected : Glyphs.bluetooth,
       fields: pinned => {
         if (!Bluez.present) return {};
@@ -79,6 +78,7 @@ Singleton {
         return { device: pinned(device.address, device.name), battery: device.batteryAvailable ? Math.round(device.battery * 100) + "%" : "" };
       },
       format: "{device}|{state}{battery}",
+      barFormat: "{device}|{battery}",
       // A pop-up as it powers on or off or a device comes or goes, not at every percent of a headset's battery.
       change: () => [Bluez.enabled, Bluez.connected.map(device => device.address)],
       toggle: "bluetooth",
@@ -159,33 +159,29 @@ Singleton {
 
   // What a name neither built in nor a plugin's shows: nothing; change, when set, is all a pop-up watches.
   readonly property var none: ({ glyph: "", text: "", detail: "", glyphs: [], fields: {}, fieldTones: {}, tone: "", phase: "idle", active: false,
-    strong: false, brief: false, barFields: {}, bar: { text: "", detail: "", glyphs: [] }, meter: -1, muted: false, popup: "", popupWidth: 0, change: null, ready: false, adjust: "", toggle: "", output: "" })
+    strong: false, brief: false, barFormat: "", meter: -1, muted: false, popup: "", popupWidth: 0, change: null, ready: false, adjust: "", toggle: "", output: "" })
 
   function formatted(format, fields) {
     return Lib.formatted(format, fields);
   }
 
-  // A status by name, a built-in's or else the plugin's, in one shape, none's: what a bar, a row and the pop-up all show for it; a bar shows bar, from barFields.
+  // A status by name, a built-in's or else the plugin's, in one shape, none's: what a bar, a row and the pop-up all show for it.
   function of(name, pinned = (id, label) => label) {
     const status = builtin[name];
     const plugin = status ? null : Plugins.get(name);
-    if (plugin) {
-      const shape = Object.assign({}, none, {
-        glyph: plugin.glyph, text: plugin.text, detail: plugin.detail, glyphs: Array.from(plugin.glyphs), fieldTones: plugin.fieldTones,
-        fields: Object.assign({ text: plugin.text, detail: plugin.detail }, plugin.fields), tone: plugin.tone, phase: plugin.phase, active: plugin.active,
-        popup: [plugin.text, plugin.detail].filter(part => part).join(" "),
-        ready: plugin.ready
-      });
-      return Object.assign(shape, { barFields: shape.fields, bar: { text: shape.text, detail: shape.detail, glyphs: shape.glyphs } });
-    }
+    if (plugin) return Object.assign({}, none, {
+      glyph: plugin.glyph, text: plugin.text, detail: plugin.detail, glyphs: Array.from(plugin.glyphs), fieldTones: plugin.fieldTones,
+      fields: Object.assign({ text: plugin.text, detail: plugin.detail }, plugin.fields), tone: plugin.tone, phase: plugin.phase, active: plugin.active,
+      popup: [plugin.text, plugin.detail].filter(part => part).join(" "),
+      ready: plugin.ready
+    });
     if (!status) return none;
     const fields = status.fields(pinned);
     const own = value(status, fields, "");
-    const barFields = Lib.unsaid(fields, status.glyphSays ?? []);
     const call = key => status[key] ? status[key]() : none[key];
     return Object.assign({}, none, own, {
-      glyph: status.glyph(), fields, barFields, bar: value(status, barFields, ""), fieldTones: call("fieldTones"), tone: call("tone"), phase: call("phase"), meter: call("meter"), muted: call("muted"),
-      strong: !!status.strong, brief: !!status.brief, popup: status.popup ? status.popup() : own.text, popupWidth: call("popupWidth"),
+      glyph: status.glyph(), fields, fieldTones: call("fieldTones"), tone: call("tone"), phase: call("phase"), meter: call("meter"), muted: call("muted"),
+      strong: !!status.strong, brief: !!status.brief, barFormat: status.barFormat ?? "", popup: status.popup ? status.popup() : own.text, popupWidth: call("popupWidth"),
       change: call("change"), ready: !status.ready || status.ready(), adjust: status.adjust ?? "", toggle: status.toggle ?? "", output: call("output")
     });
   }
