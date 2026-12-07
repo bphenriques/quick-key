@@ -68,29 +68,7 @@ Singleton {
 
   // Keys renamed or removed, by their old path to what to write instead: a config still setting an old one fails its check saying so. A rename adds its line here.
   // A plugin's name is the user's, so a removed plugin gets no line.
-  readonly property var renamed: ({
-      "theme.monochromeTray": "now theme.appIcons, true as \"grey\"",
-      "menu.edge": "removed: the menu always sits at the bottom",
-      "menu.align": "removed: the menu is always centred",
-      "theme.titleScale": "removed: titles take the font's size",
-      "theme.motion": "removed: pop-ups always fade",
-      "glyphs.link": "removed: an answer's links stay in its text",
-      "glyphs.close": "removed with the notifications plugin",
-      "glyphs.urgent": "removed with the notifications plugin",
-      "menu.inputSide": "now menu.layout: [\"body\", \"input\", \"bar\"] puts the input between the body and the bar",
-      "popups.position": "removed: the pop-up always sits at the right edge",
-      "menu.margin": "removed: every surface sits theme.edgeMargin from the edge",
-      "popups.margin": "removed: every surface sits theme.edgeMargin from the edge",
-      "theme.osdLength": "removed: a fixed size of the kit",
-      "theme.osdIconSize": "removed: a fixed size of the kit",
-      "theme.meterThickness": "removed: a fixed size of the kit",
-      "theme.meterLength": "removed: a fixed size of the kit",
-      "theme.itemPaddingX": "removed: a fixed size of the kit",
-      "theme.itemPaddingY": "removed: a fixed size of the kit",
-      "theme.listSpacing": "removed: a fixed size of the kit",
-      "menu.header": "now menu.bar",
-      "menu.islands": "now menu.splitBar"
-    })
+  readonly property var renamed: ({})
 
   // A plugin's setting as given, a map over its default map, as the core's groups take part of theirs.
   function over(declared, value) {

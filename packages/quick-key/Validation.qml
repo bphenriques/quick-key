@@ -383,13 +383,12 @@ Singleton {
   function inputProblems(entry, plugins) {
     const input = entry.input;
     const found = [];
-    const unknown = Object.keys(input).filter(key => !["desc", "cmd", "plugin", "context", "format", "after"].includes(key));
+    const unknown = Object.keys(input).filter(key => !["desc", "cmd", "plugin", "context", "after"].includes(key));
     if (unknown.length) found.push("sets input." + unknown.join(", input.") + ", which no input takes");
     if (typeof input.desc !== "string") found.push("needs an input with a desc");
     if (input.cmd != null && input.plugin != null) found.push("gives its input's text to both input.cmd and input.plugin");
     if (input.plugin != null && !plugins.includes(input.plugin)) found.push("gives its input's text to plugin '" + input.plugin + "', which is not one");
     if (input.cmd == null && input.plugin == null && !plugins.includes(entry.list)) found.push("gives its input's text to nothing: needs input.cmd, input.plugin, or a list that is a plugin");
-    if (input.format != null) found.push("sets input.format, now input.context: what the agent is told beside each message, the text sent as typed");
     if (input.context != null && input.cmd != null) found.push("sets input.context, which only a plugin is told: input.cmd gets the text alone");
     found.push(...endsInOperator("input.cmd", input.cmd));
     return found;
@@ -454,9 +453,7 @@ Singleton {
     })
 
   // Fields renamed, as Config.renamed names settings: an entry still setting one is told what to write instead.
-  readonly property var renamedFields: Object.assign(Object.create(null), {
-      header: "now bar"
-    })
+  readonly property var renamedFields: Object.create(null)
 
   // What each set field asks of the rest, as `fields` says.
   function fieldProblems(entry, plugins, inBar, pinned) {
