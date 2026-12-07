@@ -17,7 +17,7 @@ QtObject {
   readonly property var slots: slotsAt(menu.focused)
   readonly property var items: itemsOf(slots)
   // Its left: the cursor island's actions and legend, then what Return runs there, so the other islands' keys act unlisted (`?` lists them); filtering, the filter's keys alone.
-  readonly property var actions: menu.focused.barActions.map(item => ({ item: isCurrent(actionId(item)) ? Object.assign({ current: true }, item) : item, model: menu.focused }))
+  readonly property var actions: menu.focused.barActions.map(item => ({ item: isCurrent(actionId(item)) ? Object.assign({ current: true }, item) : menu.yields(item) ? Object.assign({ yielded: true }, item) : item, model: menu.focused }))
   readonly property var legend: legendOf(menu.focused)
   // That legend with the cursor's at its widest, which the actions' room keeps whether it shows or not, so moving the cursor never folds their labels.
   readonly property var widestLegend: legendOf(menu.focused, true)
@@ -32,10 +32,12 @@ QtObject {
   readonly property Cursor cursor: Cursor {
     ids: root.stops.map(stop => stop.id)
     columns: Math.max(1, ids.length)
-    // Each pair only where no row on screen binds either key, so a level's volume keeps ←→.
-    free: [["Up", "Down"], ["Left", "Right"]].filter(pair => root.stops.length && !pair.some(key => root.menu.shown.some(model => root.menu.find(model.items, key))))
-      .reduce((all, pair) => all.concat(pair), [])
+    // ↑↓ only where no row on screen binds either; ←→ always, taken from a row binding them (a level's volume) while the cursor is here.
+    free: [["Up", "Down"]].filter(pair => root.stops.length && !pair.some(key => root.menu.shown.some(model => root.menu.find(model.items, key))))
+      .reduce((all, pair) => all.concat(pair), root.takes)
   }
+  // The arrows its cursor takes before any row, while it stands here.
+  readonly property var takes: stops.length ? ["Left", "Right"] : []
   // What Return runs while the cursor is on it.
   readonly property var cursorItem: stops.find(stop => stop.id === cursor.current)?.item ?? null
 

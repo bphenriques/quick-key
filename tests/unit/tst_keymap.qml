@@ -102,6 +102,15 @@ TestCase {
     verify(!Keymap.help(onBar).some(entry => entry.desc === "Sort"));
   }
 
+  // A row's ←→ pair yields to the bar's cursor while it stands there, and only then.
+  function test_bar_takes_arrows_from_a_pair() {
+    const pair = [{ key: ["Left", "Right"], desc: "Volume" }];
+    const at = onBar => Keymap.rest({ islands: [{ name: "body", items: pair, focused: !onBar, free: ["Up", "Down"] }, { name: "bar", focused: onBar, free: ["Left", "Right"], takes: ["Left", "Right"] }], words: words });
+    compare(to(at(true), "Right"), "bar:cursor");
+    compare(Keymap.help(at(true)).find(entry => entry.desc === "Move").key.join(), "Left,Right");
+    compare(to(at(false), "Right"), "body:row");
+  }
+
   function test_filter_typing_help_modes() {
     const filtering = Keymap.filtering({ island: "t", rows: [{ id: "a" }], item: { id: "a" }, size: 9 });
     compare(to(filtering, "1"), "t:choose");

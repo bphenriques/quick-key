@@ -72,7 +72,7 @@ Scope {
       Super: bar.keyed.filter(item => bar.shortcutOf(item)).map(item => bar.hint(item, bar.shortcutOf(item)))
     })
   // The keys on screen, one map (keymap.js): every island's at rest, the input's while typing, the filter's while filtering, any key closing `?`'s list.
-  readonly property var rest: Keymap.rest({ islands: shown.map(islandOf).concat([{ name: bar.island, focused: cursorOnBar, free: bar.cursor.free, cursorItem: bar.cursorItem }]), bar: bar.keyed, holds: { Ctrl: holds.Ctrl.length > 0, Super: holds.Super.length > 0 }, tab: inputs.length > 0, words: Words })
+  readonly property var rest: Keymap.rest({ islands: shown.map(islandOf).concat([{ name: bar.island, focused: cursorOnBar, free: bar.cursor.free, takes: bar.takes, cursorItem: bar.cursorItem }]), bar: bar.keyed, holds: { Ctrl: holds.Ctrl.length > 0, Super: holds.Super.length > 0 }, tab: inputs.length > 0, words: Words })
   readonly property var typing: Keymap.typing({ tab: input.input !== null, recalls: !!input.plugin?.recalls, keys: input.keys.map(entry => entry.key), bar: bar.keyed, words: Words })
   readonly property var bindings: held === "Help" ? Keymap.helping() : focused.filtering ? Keymap.filtering({ island: focused.island, rows: focused.filter.rows, item: focused.filter.item, size: focused.filter.size, bar: bar.keyed })
     : inputFocused ? typing : rest
@@ -320,6 +320,11 @@ Scope {
 
   function find(candidates, name) {
     return candidates.find(item => MenuKeys.matches(item.key, name));
+  }
+
+  // Whether a row's keys go to the bar's cursor while it stands there, so its key dims.
+  function yields(item) {
+    return cursorOnBar && bar.takes.some(name => MenuKeys.matches(item.key ?? "", name));
   }
 
   // A click on a pair runs nothing; an action keeps the menu open unless it `closes` it. `from` is the island whose level it acts on.

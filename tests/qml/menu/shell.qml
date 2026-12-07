@@ -851,7 +851,7 @@ ShellRoot {
         }
       },
       {
-        name: "on a level whose rows take ←→ the bar's cursor passes their pair, which RET cannot run, stays put as they step, and ? names only ↑↓ as moving it",
+        name: "on a level whose rows take ←→ the bar's cursor passes their pair, which RET cannot run; on the bar ←→ move it, the pair dimmed, and on the rows they step",
         until: () => {
           const plugin = Plugins.get("keyed");
           if (!plugin) return false;
@@ -865,13 +865,17 @@ ShellRoot {
           menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: ["Left", "Right"], desc: "Step", action: "step" }, { key: "m", desc: "Mute", action: "mute" }],
             bar: { left: [{ key: "v", desc: "Vee", cmd: "true", keepOpen: true }] } } });
           const on = menu.dispatch("Down") && menu.dispatch("Down") && menu.cursorOnBar && menu.bar.cursorItem?.desc === "Mute";
-          const still = menu.dispatch("Right") && steps === 1 && menu.bar.cursorItem?.desc === "Mute";
-          const runs = menu.dispatch("Return") && mutes === 1;
-          const moves = menu.help.filter(key => key.desc === Words.helpMove).map(key => [].concat(key.key).join()).join();
+          const moves = () => menu.help.filter(key => key.desc === Words.helpMove).map(key => [].concat(key.key).join()).join();
+          const dimmed = () => menu.bar.actions.find(action => action.item.desc === "Step")?.item.yielded === true;
+          const onBar = moves() === "Left,Right,Up,Down" && dimmed();
+          const moved = menu.dispatch("Right") && steps === 0 && menu.bar.cursorItem?.desc === "Vee" && menu.dispatch("Left") && menu.bar.cursorItem?.desc === "Mute";
+          const runs = menu.dispatch("Return") && mutes === 1 && menu.cursorOnBar;
+          const rows = menu.dispatch("Up") && !menu.cursorOnBar && !dimmed() && moves() === "Up,Down" && menu.dispatch("Right") && steps === 1;
+          if (!(on && onBar && moved && runs && rows)) console.info("# " + [on, onBar, moved, runs, rows, moves(), steps].join(" | "));
           menu.hide();
           plugin.items = was[0];
           plugin.actions = was[1];
-          return on && still && runs && moves === "Up,Down";
+          return on && onBar && moved && runs && rows;
         }
       },
       {

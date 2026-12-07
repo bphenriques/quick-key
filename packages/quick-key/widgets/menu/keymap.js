@@ -3,7 +3,7 @@
 // The menu's one key map, pure: a binding per key on screen, which a key reaches from anywhere, `?` lists and the check refuses twice.
 // A binding: { key, island, what: its handler, desc: on `?`, label: its holder, for the check, item: the row it runs, name: a bar key's own, cursor: no key path's }.
 // An island (the bar too, while the cursor may stand on it): { name, items, pins: [{ key, desc }], view: [{ key, desc, label }], more: `0`, filters: `/`,
-// focused: has the cursor, barShows: its actions are on the bar (else while focused), free: the arrows it takes, content, cursorItem: the row Return runs }.
+// focused: has the cursor, barShows: its actions are on the bar (else while focused), free: the arrows it takes, takes: those it takes before any row (the bar's ←→), content, cursorItem: the row Return runs }.
 
 // Keys of the island with the cursor alone: a view's too.
 const cursorKeys = ["Up", "Down", "Left", "Right", "Return", "Alt+Return"];
@@ -16,7 +16,7 @@ function hasMenu(item) {
   return item?.actions?.length > 0 || !!item?.app?.hasMenu;
 }
 
-// At rest: `?`, each view's keys, the holds `?` lists, every island's rows and pins, the bar's with Ctrl, the cursor, item menus, `0`, `/`, Tab, Escape. Where two may meet, the first wins: a view before rows, rows before the bar and the cursor.
+// At rest: `?`, each view's keys, the holds `?` lists, every island's rows and pins, the bar's with Ctrl, the cursor, item menus, `0`, `/`, Tab, Escape. Where two may meet, the first wins: the arrows an island with the cursor takes, a view, rows, then the bar and the cursor.
 // `at`: { islands, bar: its items, holds: { Ctrl, Super } while each lists something, tab: an input to go to, words: Words }.
 function rest(at) {
   const out = [];
@@ -25,6 +25,7 @@ function rest(at) {
   const islands = Array.from(at.islands ?? []);
   const focused = islands.find(island => island.focused);
   add("?", "", "help");
+  for (const key of focused?.takes ?? []) add(key, focused.name, "cursor", { desc: words.helpMove, cursor: true });
   for (const island of islands)
     for (const entry of island.view ?? [])
       for (const key of names(entry.key)) if (island.focused || !cursorKeys.includes(key)) add(key, island.name, "view", { desc: entry.desc, label: entry.label });
@@ -38,7 +39,7 @@ function rest(at) {
   }
   out.push(...barred(at.bar, words));
   if (focused?.free?.length) {
-    for (const key of focused.free) add(key, focused.name, "cursor", { desc: words.helpMove, cursor: true });
+    for (const key of focused.free) if (!focused.takes?.includes(key)) add(key, focused.name, "cursor", { desc: words.helpMove, cursor: true });
     add("Return", focused.name, "return", { item: focused.cursorItem ?? null, desc: focused.content ? undefined : words.helpRun, cursor: true });
   }
   if (focused && hasMenu(focused.cursorItem)) add("Alt+Return", focused.name, "itemMenu", { item: focused.cursorItem, cursor: true });

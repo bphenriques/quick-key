@@ -25,6 +25,7 @@ ListItem {
   KeyHint {
     key: row.item.key ?? ""
     paired: row.item.paired ?? false
+    tone: row.item.yielded ? "dim" : "primary"
     chars: MenuKeys.gutter(row.chars)
   }
 
