@@ -205,6 +205,10 @@ ShellRoot {
         until: () => Config.starterEntries.length > 0 && root.names({}, []) && root.names(root.menu(Array.from(Config.starterEntries)), [])
       },
       {
+        name: "the starter names what ends the session by its verb, Shut down",
+        until: () => JSON.stringify(Config.starterBar.right).includes("\"Shut down\"") && !JSON.stringify(Config.starterBar.right).includes("Shutdown")
+      },
+      {
         name: "an input handing a plugin its text and context, on a view in a bar has nothing wrong",
         timeout: 0,
         until: () => root.names({ plugins: { agent: { type: "ask", ask: "true" } }, menu: { bar: { left: [{ key: "c", desc: "Calendar", status: "clock", view: "calendar", input: { desc: "Add an event", plugin: "agent", context: "Calendar", after: "true" } }] } } }, [])

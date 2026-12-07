@@ -175,7 +175,7 @@
             },
             {
               "key": "S",
-              "desc": "Shutdown",
+              "desc": "Shut down",
               "icon": "󰐥",
               "cmd": "systemctl poweroff"
             },
