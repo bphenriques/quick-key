@@ -199,7 +199,7 @@ ShellRoot {
           && Plugins.get("tasks").items.map(item => item.id).join() === "a,f,b,c,d,e"
       },
       {
-        name: "the sort action steps through due, priority (none last), title and list, then due again, the done ones last under each, the one in use its value; completed through hidden, shown and only the done ones, each with when it was done",
+        name: "the sort action picks due, priority (none last), title or list, the done ones last under each, the one in use its value; completed hidden, shown or only the done ones, each with when it was done",
         until: () => {
           const tasks = Plugins.get("tasks");
           Kept.set("tasks.sort", "due");
@@ -207,20 +207,45 @@ ShellRoot {
           const ids = () => tasks.items.map(item => item.id).join();
           const shown = () => tasks.items.filter(item => !item.hidden).map(item => item.id).join();
           const sorts = [];
-          for (let i = 0; i < 4; i++) {
-            tasks.actions.sort.run();
+          for (const id of ["priority", "title", "list", "due"]) {
+            tasks.actions.sort.choose(id);
             sorts.push(tasks.actions.sort.detail() + " " + ids() + " " + tasks.fields.title);
           }
           const shows = [];
           const details = [];
-          for (let i = 0; i < 3; i++) {
-            tasks.actions.completed.run();
+          for (const id of ["shown", "only", "hidden"]) {
+            tasks.actions.completed.choose(id);
             shows.push(tasks.completed + " " + shown());
             details.push(tasks.items.find(item => item.id === "e").detail);
           }
           return sorts.join() === "by priority b,a,f,c,d,e Late,by title a,c,b,f,d,e Late,by list f,b,d,a,c,e Late,by due date a,f,b,c,d,e Late"
             && shows.join() === "shown a,f,b,c,d,e,only e,hidden a,f,b,c,d" && details.join() === "yesterday," + Clock.time(new Date(2000, 0, 1, 9, 0)) + ",yesterday"
             && tasks.actions.completed.icon() === Glyphs.completed.hidden && tasks.actions.sort.icon() === Glyphs.sorts.due;
+        }
+      },
+      {
+        name: "an action with choices opens them on digits in one column, the one in use marked; a digit picks one and steps back, so a key path picks the same every time",
+        until: () => {
+          const tasks = Plugins.get("tasks");
+          const entries = Config.menu.entries;
+          Kept.set("tasks.sort", "due");
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }] }];
+          menu.press("k s");
+          const rows = menu.body.bodyActions;
+          const opened = menu.level?.kind === "actions" && menu.level.title === "Sort..." && menu.body.columns === 1
+            && rows.map(row => row.key + " " + row.desc).join() === "1 By due date,2 By priority,3 By title,4 By list"
+            && rows[0].active && rows[0].glyphs.join() === Glyphs.check && !rows[1].active && rows[1].glyphs.length === 0;
+          menu.dispatch("2");
+          const back = menu.level?.entry?.list === "tasks" && tasks.sort === "priority";
+          menu.hide();
+          const paths = [];
+          for (let i = 0; i < 2; i++) {
+            menu.press("k s 3");
+            paths.push(tasks.sort + " " + menu.open);
+          }
+          Config.menu.entries = entries;
+          Kept.set("tasks.sort", "due");
+          return opened && back && paths.join() === "title false,title false";
         }
       },
       {

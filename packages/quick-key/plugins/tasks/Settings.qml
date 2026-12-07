@@ -17,12 +17,12 @@ PluginSettings {
   property int syncAfter: 5
   // Minutes after which the last sync shows in warning.
   property int staleAfter: 120
-  // The order to start in; the `sort` action steps through them.
+  // The order to start in; the `sort` action picks another.
   property string sort: "due"
-  // What the done ones show at the start; the `completed` action steps through them.
+  // What the done ones show at the start; the `completed` action picks another.
   property string completed: "hidden"
   // Given a title and a time, as a timed task falls due; unset, no reminders.
   property string remind
-  // What sort and completed take, in the order the actions step through them.
+  // What sort and completed take, in the order their actions list them.
   readonly property var choices: ({ sort: ["due", "priority", "title", "list"], completed: ["hidden", "shown", "only"] })
 }

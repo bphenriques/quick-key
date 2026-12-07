@@ -55,7 +55,7 @@ Scope {
   // As MenuBody lays them out, numbered rows apart from letters by its spacing, so a level of that many is as tall.
   readonly property real minHeight: minRows * Metrics.row + (minRows && rows.length && bodyActions.length ? Config.theme.padding : 0)
   // About twelve characters each.
-  readonly property int columns: Math.max(1, Math.min(level?.entry?.columns ?? Config.menu.columns, Math.floor(width / (12 * Metrics.cell))))
+  readonly property int columns: Math.max(1, Math.min(level?.columns ?? level?.entry?.columns ?? Config.menu.columns, Math.floor(width / (12 * Metrics.cell))))
   readonly property string emptyText: level?.entry?.list && rows.length === 0 ? (filtering && filter.emptyText) || Lists.empty(level.entry.list) : ""
   readonly property bool slashFilters: !!level?.entry?.list && !menu.find(items, "/") && menu.layout.includes("input")
   readonly property int unhidden: levelList.filter(item => !item.hidden).length
@@ -135,6 +135,8 @@ Scope {
             key: action.key,
             desc: action.desc,
             icon: action.icon,
+            active: action.active ?? false,
+            glyphs: action.glyphs ?? [],
             closes: action.closes,
             select: () => {
               if (!action.closes) root.menu.back();

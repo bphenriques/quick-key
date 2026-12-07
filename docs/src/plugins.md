@@ -120,7 +120,7 @@ What it gives:
 - `activate()` for a click on it in a bar, and `refresh()`, called as the menu opens.
 - `press(path)` for a key path on a surface of its own (`<name> press "2 x"`), run as typing it would; false if it takes none.
 - `items`, `select(id)` and `run(id, key)` (an action from an item's own menu) for an entry whose `list` is its name. An item may bring a `meter` (0 to 1).
-- `actions`: actions by name, as the built-in ones (`{ icon, detail, available, run }`), which an entry of a level listing it names in its `action` (the tasks' `sort`).
+- `actions`: actions by name, as the built-in ones (`{ icon, detail, available, run }`), which an entry of a level listing it names in its `action` (the tasks' `sort`). Nothing cycles: two states are a toggle that lights, and three or more are `choices` (below).
 - `words`: what only it says (its empty list, its failures). The words the surfaces share are `Words`'s, which a plugin never adds to.
 - `submit(text, after, context)` for an input's text when it sets no `cmd`, running `after` once done; `context` is the input's, for an agent to be told beside the text. It answers false when it does not take the text, which the input then keeps. `busy` while it takes no text shows a spinner in the input; a plugin sets its `phase` to working or blocked rather than `busy`.
 - `watched` while the menu shows an input giving it text, set as a visit starts, and `visitEnded` (through `endVisit()`) as it ends: the menu leaves the level or closes. The keys moving between islands end none.
@@ -132,6 +132,20 @@ What it gives:
 - `empty`: why its list is empty, shown in its place; by default its state's own `empty`.
 - `shortcut`, its compositor key.
 
-Every plugin answers `<name> activate`, `<name> refresh` and `<name> action <action>` over IPC, the last running one of its `actions` as an entry naming it would.
+One with three or more states takes `choices`, `[{ id, desc, icon, current }]`, and `choose(id)` in place of `run`. Its key opens them as a level, on digits in one column, the current one marked; a digit runs `choose` and steps back, so `t s 2` picks the second every time. Its entry's label takes an ellipsis.
+
+```qml
+actions: ({
+  sort: {
+    icon: () => Glyphs.sorts[root.sort],
+    detail: () => root.sort,
+    available: () => true,
+    choices: () => [{ id: "due", desc: "By due date" }, { id: "title", desc: "By title" }].map(choice => Object.assign({ current: choice.id === root.sort }, choice)),
+    choose: id => Kept.set(root.name + ".sort", id)
+  }
+})
+```
+
+Every plugin answers `<name> activate`, `<name> refresh` and `<name> action <action>` over IPC, the last running one of its `actions` as an entry naming it would, but for one with choices, which a key path picks (`menu press "t s 2"`).
 
 Next: [Kit](kit.md), the pieces a plugin's views are built from.

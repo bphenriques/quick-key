@@ -19,7 +19,7 @@ Scope {
   }
   // Its surface stays built, so a view resets what it keeps for itself (a scroll, a caret) here.
   signal opened
-  // An entry ("entry"), app menu ("menu") or item menu ("actions"), each keeping the island, input and bar stop it opened from, for Escape.
+  // An entry ("entry"), app menu ("menu") or item menu or choices ("actions"), each keeping the island, input and bar stop it opened from, for Escape.
   property var levels: []
   // Escape closes there.
   property int base: 0
@@ -334,6 +334,7 @@ Scope {
   // A click on a pair runs nothing; an action keeps the menu open unless it `closes`. `from` is the island it acts on; `by`, a fine pair's step.
   function run(entry, name, from = focused, by) {
     const action = from.actionOf(entry);
+    if (action?.choices) return openChoices(entry, action);
     if (action) {
       const second = MenuKeys.names(entry.key).indexOf(name);
       if (action.pair && second < 0) return;
@@ -405,6 +406,15 @@ Scope {
     } else {
       run(item.entry, name, from);
     }
+  }
+
+  // On digits in one column, the current marked; a pick steps back first, so a key path ends where it began.
+  function openChoices(entry, action) {
+    const choices = Array.from(action.choices()).slice(0, 9).map((choice, i) => ({
+      key: String(i + 1), desc: choice.desc ?? choice.id, icon: choice.icon ?? "", active: !!choice.current, glyphs: choice.current ? [Glyphs.check] : [],
+      select: () => action.choose(choice.id)
+    }));
+    push({ kind: "actions", title: entry.desc ?? "", icon: entry.icon ?? (action.icon ? action.icon() : ""), actions: choices, columns: 1, width: body.width });
   }
 
   // Alt with its digit, or a right click; in the body.

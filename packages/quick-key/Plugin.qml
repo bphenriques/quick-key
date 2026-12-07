@@ -180,10 +180,10 @@ Scope {
       root.refresh();
     }
 
-    // Runs one of its actions by name, as an entry naming it does.
+    // Runs one of its actions by name, as an entry naming it does; one with choices is picked by a key path (`menu press`).
     function action(name: string): void {
       const action = root.actions[name];
-      if (action?.available([])) action.run(false, [], null);
+      if (action?.run && action.available([])) action.run(false, [], null);
     }
 
     // Runs a key path on its own surface, as `menu press` does on the menu.

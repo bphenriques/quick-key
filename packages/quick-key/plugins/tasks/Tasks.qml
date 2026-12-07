@@ -14,7 +14,8 @@ Plugin {
     none: "No tasks",
     adding: "Adding" + Words.ellipsis,
     noneDone: "No completed tasks",
-    sortedBy: { due: "by due date", priority: "by priority", title: "by title", list: "by list" },
+    sort: { due: "By due date", priority: "By priority", title: "By title", list: "By list" },
+    completed: { hidden: "Hidden", shown: "Shown", only: "Only" },
     addFailed: what => "Could not add " + what,
     tickFailed: what => "Could not tick off " + what,
     reopenFailed: what => "Could not reopen " + what
@@ -48,8 +49,20 @@ Plugin {
   text: ""
   empty: completed === "only" ? words.noneDone : words.none
   actions: ({
-    sort: { icon: () => Glyphs.sorts[root.sort] ?? "", detail: () => root.words.sortedBy[root.sort], available: () => true, run: () => Kept.set(root.name + ".sort", root.after(root.settings.choices.sort, root.sort)) },
-    completed: { icon: () => Glyphs.completed[root.completed] ?? "", detail: () => root.completed, available: () => true, run: () => Kept.set(root.name + ".completed", root.after(root.settings.choices.completed, root.completed)) }
+    sort: {
+      icon: () => Glyphs.sorts[root.sort] ?? "",
+      detail: () => root.words.sort[root.sort].toLowerCase(),
+      available: () => true,
+      choices: () => root.choicesOf("sort", Glyphs.sorts),
+      choose: id => Kept.set(root.name + ".sort", id)
+    },
+    completed: {
+      icon: () => Glyphs.completed[root.completed] ?? "",
+      detail: () => root.completed,
+      available: () => true,
+      choices: () => root.choicesOf("completed", Glyphs.completed),
+      choose: id => Kept.set(root.name + ".completed", id)
+    }
   })
   // At most two characters, so the row holds still.
   detail: {
@@ -81,8 +94,9 @@ Plugin {
     };
   })
 
-  function after(cycle, current) {
-    return cycle[(cycle.indexOf(current) + 1) % cycle.length];
+  // A setting's values as an action's choices, the one in use current.
+  function choicesOf(setting, glyphs) {
+    return settings.choices[setting].map(id => ({ id, desc: words[setting][id], icon: glyphs[id] ?? "", current: id === root[setting] }));
   }
 
   // A tick shows at once; its command queues, as each takes the calendar's lock, which a sync may hold too.
