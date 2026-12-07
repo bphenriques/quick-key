@@ -27,6 +27,8 @@ A recipe's entries and bar items then join them from any module, in the order `l
 
 A row that runs a command.
 
+![The Lock row among the menu's](images/run-command.png)
+
 ```nix
 menu.entries = [
   { key = "l"; desc = "Lock"; icon = "<glyph>"; cmd = "loginctl lock-session"; }
@@ -38,6 +40,8 @@ The menu closes as it runs; `keepOpen = true` keeps it open, for a command you r
 ### A level of commands
 
 A key that opens a level of commands.
+
+![The Screenshot level, its two commands](images/command-level.png)
 
 ```nix
 { key = "s"; desc = "Screenshot"; icon = "<glyph>"; submenu = [
@@ -77,6 +81,8 @@ Mod+P { spawn "${config.programs.quick-key.exec.send}" "menu" "toggleEntry" "d";
 
 Your devices on fixed digits from 1, dimmed while absent, so `a 2` is always the headphones.
 
+![The audio output's pins, dimmed while absent](images/pins.png)
+
 ```nix
 menu.entries = map (entry: if entry.key == "a" then entry // {
   pins = [
@@ -91,6 +97,8 @@ The pins go on the starter's Audio output, so this takes the place of `entries =
 ### Clipboard history
 
 What you copied, a digit putting it back on the clipboard.
+
+![A clipboard history as a level](images/clipboard.png)
 
 ```nix
 plugins.clipboard = {
@@ -144,6 +152,8 @@ The digits follow niri's layout as the menu opens, so a key path into the level 
 
 A row with a value on its right, here the load.
 
+![The load beside Processes...](images/load.png)
+
 ```nix
 plugins.load = {
   type = "command";
@@ -161,6 +171,8 @@ A plain line (`0.42`) would take the label's place instead of `detail`.
 ### A night light
 
 A row lit while wlsunset runs, its key turning it on or off.
+
+![Night light lit while it runs](images/night-light.png)
 
 ```nix
 plugins.nightLight = {
@@ -181,6 +193,8 @@ A `read` source is read as the menu opens, so the command asks for another read 
 ### Pick one of a few
 
 A few fixed choices on the digits, the one in use lit and shown beside the label.
+
+![Display layouts, Extend lit as the one in use](images/displays.png)
 
 ```nix
 plugins.displays = {
@@ -204,6 +218,8 @@ menu.entries = [
 
 A list a command prints, here podman's containers, a digit restarting one.
 
+![Containers, each with its status](images/containers.png)
+
 ```nix
 plugins.containers = {
   type = "command";
@@ -223,6 +239,8 @@ The state line carries the items when the settings list none.
 
 A script's state in the bar while it has one, alert when it fails.
 
+![A failed backup, alert in the bar](images/backup.png)
+
 ```nix
 plugins.backup = {
   type = "command";
@@ -238,6 +256,8 @@ The script writes `running` to the file as it starts, then empties it or writes 
 ### A VPN
 
 Tailscale in the bar, a click turning it on or off.
+
+![The VPN connected, in the bar](images/vpn.png)
 
 ```nix
 plugins.vpn = {
@@ -279,6 +299,8 @@ menu.bar.center = [ "weather" ];
 
 An external monitor's brightness on `←→`, its level beside the label.
 
+![The monitor's brightness beside its row](images/monitor-brightness.png)
+
 ```nix
 plugins.monitor = {
   type = "command";
@@ -317,6 +339,8 @@ The bar counts down from the file and shows the glyph alone once the loop emptie
 ### In the bar
 
 dunst's do-not-disturb in the bar: a bell, struck and lit while paused, a click toggling it.
+
+![dunst paused, its bell struck and lit in the bar](images/dunst.png)
 
 ```nix
 plugins.dunst = { };
