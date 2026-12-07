@@ -1,6 +1,6 @@
 # Recipes
 
-Short configs for the common shapes, each to adapt. They are written for `programs.quick-key.settings`; a plain `config.json` takes the same keys. `<glyph>` stands for a Nerd Font glyph.
+Short configs for the common shapes, each to adapt. They are written for `programs.quick-key.settings`; a plain `config.json` takes the same keys. `<glyph>` stands for a Nerd Font glyph. What a recipe **needs** goes in `extraPackages`, or on `PATH` without Nix.
 
 ## Extend the starter
 
@@ -25,6 +25,8 @@ A recipe's entries and bar items then join them from any module, in the order `l
 
 ### Run a command
 
+A row that runs a command.
+
 ```nix
 menu.entries = [
   { key = "l"; desc = "Lock"; icon = "<glyph>"; cmd = "loginctl lock-session"; }
@@ -35,6 +37,8 @@ The menu closes as it runs; `keepOpen = true` keeps it open, for a command you r
 
 ### A level of commands
 
+A key that opens a level of commands.
+
 ```nix
 { key = "s"; desc = "Screenshot"; icon = "<glyph>"; submenu = [
   { key = "s"; desc = "Screen"; icon = "<glyph>"; cmd = "grim"; }
@@ -42,7 +46,11 @@ The menu closes as it runs; `keepOpen = true` keeps it open, for a command you r
 ]; }
 ```
 
+**Needs:** `grim`, `slurp`.
+
 ### Power and brightness
+
+The power profiles on the digits, the one in use beside the label, and the backlight on `←→`, all built in.
 
 ```nix
 { key = "p"; desc = "Power"; status = "powerProfile"; list = "powerProfiles"; submenu = [
@@ -50,20 +58,24 @@ The menu closes as it runs; `keepOpen = true` keeps it open, for a command you r
 ]; }
 ```
 
-Both are built in, so neither needs a command: the profiles take the digits, the one in use shown beside the label, and `←→` step the backlight as they step the volume.
+**Needs:** power-profiles-daemon or tuned-ppd on the system, for the profiles.
 
 ### Open an entry from a compositor key
+
+A compositor key that opens the menu on an entry.
 
 ```kdl
 // niri
 Mod+P { spawn "qs" "-c" "quick-key" "ipc" "call" "menu" "toggleEntry" "d"; }
+// niri, from Nix
+Mod+P { spawn "${config.programs.quick-key.exec.send}" "menu" "toggleEntry" "d"; }
 ```
 
-`d` is the entry's key. With Nix, `Mod+P { spawn "${config.programs.quick-key.exec.send}" "menu" "toggleEntry" "d"; }`.
+`d` is the entry's key.
 
 ### Keep a device on its digit
 
-`pins` go on the starter's Audio output, so this takes the place of `entries = starter.entries` in [Extend the starter](#extend-the-starter):
+Your devices on fixed digits from 1, dimmed while absent, so `a 2` is always the headphones.
 
 ```nix
 menu.entries = map (entry: if entry.key == "a" then entry // {
@@ -74,9 +86,11 @@ menu.entries = map (entry: if entry.key == "a" then entry // {
 } else entry) starter.entries;
 ```
 
-Pins take the digits from 1, dimmed while absent, so `a 2` is always the headphones.
+The pins go on the starter's Audio output, so this takes the place of `entries = starter.entries` in [Extend the starter](#extend-the-starter).
 
 ### Clipboard history
+
+What you copied, a digit putting it back on the clipboard.
 
 ```nix
 plugins.clipboard = {
@@ -90,13 +104,20 @@ menu.entries = [
 ];
 ```
 
-`/` filters the list as you type; `cliphist` and `wl-clipboard` go in `extraPackages`.
+**Needs:** `cliphist`, `wl-clipboard`, `jq`.
+
+`/` filters the list as you type.
 
 ### niri's windows
+
+Every window by workspace and output: a digit focuses it, `M-` with the digit closes it or sends it to the next monitor.
+
+![niri's windows as a level, each with its workspace and output](images/niri-windows.png)
 
 ```nix
 plugins.niriWindows = {
   type = "command";
+  # Read as the menu opens and after each action: niri's event stream would rebuild it on every title change.
   read = ''
     { niri msg --json workspaces; niri msg --json windows; } | jq -sc '
       (.[0] | map({key: (.id | tostring), value: .}) | from_entries) as $ws
@@ -113,13 +134,15 @@ menu.entries = [
 ];
 ```
 
-![niri's windows as a level, each with its workspace and output](images/niri-windows.png)
+**Needs:** `jq`.
 
-A digit focuses its window, and `M-` with the digit opens its menu: close it, or send it to the next monitor. The digits follow niri's layout as the menu opens, so a key path into the level is not stable; `/` filters by title. The list is read as the menu opens and after each action: niri's event stream would rebuild it on every title change while the menu is closed. An item takes a glyph, not the app's icon.
+The digits follow niri's layout as the menu opens, so a key path into the level is not stable; `/` filters by title.
 
 ## Status and toggles
 
 ### A value beside a label
+
+A row with a value on its right, here the load.
 
 ```nix
 plugins.load = {
@@ -131,9 +154,13 @@ menu.entries = [
 ];
 ```
 
-`detail` sits on the right of the label. A plain line (`0.42`) would take the label's place instead.
+**Needs:** `foot`, `btop`.
+
+A plain line (`0.42`) would take the label's place instead of `detail`.
 
 ### A night light
+
+A row lit while wlsunset runs, its key turning it on or off.
 
 ```nix
 plugins.nightLight = {
@@ -147,9 +174,13 @@ menu.entries = [
 ];
 ```
 
-A `read` source is read as the menu opens, so the command asks for another read once it is done. A tool with events needs none: give it as `watch`.
+**Needs:** wlsunset as a user service.
+
+A `read` source is read as the menu opens, so the command asks for another read once done; a tool with events gives `watch` instead and needs none.
 
 ### Pick one of a few
+
+A few fixed choices on the digits, the one in use lit and shown beside the label.
 
 ```nix
 plugins.displays = {
@@ -167,9 +198,11 @@ menu.entries = [
 ];
 ```
 
-The items take the digits; the one the source names is lit, and is what the entry shows.
+**Needs:** a `display-layout` script of your own.
 
 ### Items that come and go
+
+A list a command prints, here podman's containers, a digit restarting one.
 
 ```nix
 plugins.containers = {
@@ -182,9 +215,13 @@ menu.entries = [
 ];
 ```
 
+**Needs:** `podman`, `jq`.
+
 The state line carries the items when the settings list none.
 
 ### State a script writes
+
+A script's state in the bar while it has one, alert when it fails.
 
 ```nix
 plugins.backup = {
@@ -196,9 +233,11 @@ plugins.backup = {
 menu.bar.right = [ "backup" ];
 ```
 
-The script writes `running` to the file as it starts, then empties it, or writes `failed`; the shell reads it on every change, with nothing running in between. The bar shows the text only while the file holds a state, and `error` turns it alert ([The state line](plugins.md#the-state-line)).
+The script writes `running` to the file as it starts, then empties it or writes `failed`, and the shell reads each change with nothing running in between ([The state line](plugins.md#the-state-line)).
 
 ### A VPN
+
+Tailscale in the bar, a click turning it on or off.
 
 ```nix
 plugins.vpn = {
@@ -211,9 +250,15 @@ plugins.vpn = {
 menu.bar.right = [ "vpn" ];
 ```
 
-A click on it in the bar toggles it. For a key, give it one: `{ key = "v"; desc = "VPN"; status = "vpn"; }` in a bar runs it on `C-v`. A NetworkManager or WireGuard connection is the same shape: `read` from `nmcli -g GENERAL.STATE connection show wg0`, toggle with `nmcli connection up` and `down`.
+**Needs:** `tailscale`, `jq`.
+
+For a key, `{ key = "v"; desc = "VPN"; status = "vpn"; }` in its place runs it on `C-v`; a NetworkManager or WireGuard connection takes the same shape over `nmcli`.
 
 ### The weather
+
+The sky and the temperature in the bar's centre.
+
+![The weather in the bar's centre, its glyph the sky's](images/weather.png)
 
 ```nix
 plugins.weather = {
@@ -226,11 +271,13 @@ plugins.weather = {
 menu.bar.center = [ "weather" ];
 ```
 
-![The weather in the bar's centre, its glyph the sky's](images/weather.png)
+**Needs:** `curl`, `jq`.
 
-Read as the menu opens. `show` picks the glyph by the sky, and its other [symbols](https://github.com/chubin/wttr.in/blob/master/internal/renderer/oneline/constants.go) take `glyph`; with no network, `glyph` shows alone until the next read. Leave the place out (`wttr.in/?format=...`) for wttr.in to guess it from your address.
+`show` gives wttr.in's [symbols](https://github.com/chubin/wttr.in/blob/master/internal/renderer/oneline/constants.go) their glyphs, `glyph` standing alone with no network; without the place (`wttr.in/?format=...`), wttr.in guesses it from your address.
 
 ### An external monitor's brightness
+
+An external monitor's brightness on `←→`, its level beside the label.
 
 ```nix
 plugins.monitor = {
@@ -243,9 +290,15 @@ menu.entries = [
 ];
 ```
 
-DDC is slow, a second or so a step; each step asks for another read once it is done, as the night light does.
+**Needs:** `ddcutil`, with access to the monitor's I2C bus.
+
+DDC takes a second or so a step, and each step asks for another read once done.
 
 ### A focus timer
+
+A 25-minute countdown in the bar, started by `C-f` or a click.
+
+![The timer counting down in the bar](images/focus.png)
 
 ```nix
 plugins.focus = {
@@ -257,22 +310,28 @@ plugins.focus = {
 menu.bar.center = [ { key = "f"; desc = "Focus"; status = "focus"; } ];
 ```
 
-![The timer counting down in the bar](images/focus.png)
-
-`C-f`, or a click, starts 25 minutes. The bar counts them down from the file, and shows the glyph alone once the loop empties it.
+The bar counts down from the file and shows the glyph alone once the loop empties it.
 
 ## The bar
 
 ### In the bar
+
+dunst's do-not-disturb in the bar: a bell, struck and lit while paused, a click toggling it.
 
 ```nix
 plugins.dunst = { };
 menu.bar.right = [ "dunst" ];
 ```
 
-A plugin in a bar shows its glyph, lit while active; a click calls its `activate`. Any `command` plugin works the same. For a key, give it one: `{ key = "d"; desc = "Do not disturb"; status = "dunst"; }` in a bar runs it on `C-d`.
+**Needs:** `dunst`.
+
+Any `command` plugin shows the same way; for a key, `{ key = "d"; desc = "Do not disturb"; status = "dunst"; }` in its place runs it on `C-d`.
 
 ### Text of your own in the bar
+
+The last line a command prints, beside a glyph in the bar.
+
+![The uptime in the bar's centre](images/uptime.png)
 
 ```nix
 plugins.uptime = {
@@ -283,34 +342,40 @@ plugins.uptime = {
 menu.bar.center = [ "uptime" ];
 ```
 
-![The uptime in the bar's centre](images/uptime.png)
-
-The last line a command prints is the text beside the glyph. For text a script writes, give `file` instead ([State a script writes](#state-a-script-writes)).
+For text a script writes, give `file` instead ([State a script writes](#state-a-script-writes)).
 
 ### A bar as islands
+
+Each of the bar's slots on an island of its own.
+
+![The menu's bar split into islands over the body](images/islands.png)
 
 ```nix
 menu.splitBar = true;
 ```
 
-![The menu's bar split into islands over the body](images/islands.png)
-
-Each of the bar's slots sits on an island of its own. It is still the menu: it shows on a key and hides on `ESC`, so it does not replace a bar that is always there. Keep waybar for that, with `theme.besideBars = true` so the menu keeps clear of it. A bar at the top or down a side, or one that sizes itself to what it shows, is not on offer: a level keeps the bottom edge and its width.
+It is still the menu, shown on a key and hidden on `ESC`, so keep waybar for a bar that is always there, with `theme.besideBars = true` so the menu keeps clear of it.
 
 ## The look
 
 ### Colours from the wallpaper
 
-A tool that writes a theme file is a theme: matugen's template is the shipped theme's keys filled from its palette.
+A theme from your wallpaper's palette, applied as matugen rewrites it.
 
 ```json
 { "background": "{{colors.surface.default.hex}}", "foreground": "{{colors.on_surface.default.hex}}", "primary": "{{colors.primary.default.hex}}",
   "alert": "{{colors.error.default.hex}}", "warning": "{{colors.tertiary.default.hex}}", "border": "{{colors.outline_variant.default.hex}}" }
 ```
 
-matugen writes it to `$XDG_CONFIG_HOME/quick-key/themes/matugen.json`, `theme.name = "matugen"` picks it, and its colours apply as the file changes, nothing reloading. With Nix, which owns that folder, matugen writes elsewhere and the theme links to it, so the build knows it: `xdg.configFile."quick-key/themes/matugen.json".source = config.lib.file.mkOutOfStoreSymlink "${config.xdg.cacheHome}/matugen/quick-key.json";`. pywal works the same way, its template using `{background}`, `{foreground}` and `{color1}` to `{color8}`.
+**Needs:** `matugen`, or pywal with `{background}`, `{foreground}` and `{color1}` to `{color8}` in the template.
+
+matugen writes it to `$XDG_CONFIG_HOME/quick-key/themes/matugen.json` for `theme.name = "matugen"`, or with Nix, which owns that folder, elsewhere for the theme to link: `xdg.configFile."quick-key/themes/matugen.json".source = config.lib.file.mkOutOfStoreSymlink "${config.xdg.cacheHome}/matugen/quick-key.json";`.
 
 ### A look of your own
+
+A preset of your choice, rounder, more see-through and roomier.
+
+![The calendar in tokyo-night, rounder and more see-through](images/look.png)
 
 ```nix
 theme = {
@@ -321,7 +386,5 @@ theme = {
   padding = 18;
 };
 ```
-
-![The calendar in tokyo-night, rounder and more see-through](images/look.png)
 
 The [reference](options.md) lists the theme's sizes and opacities, each bounded by the check.
