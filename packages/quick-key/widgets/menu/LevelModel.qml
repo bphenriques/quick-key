@@ -93,6 +93,7 @@ Scope {
       detail: action?.detail ? action.detail(levelList) : "",
       enabled: available(entry),
       paired: isPair(entry),
+      fine: !!Actions.builtin[entry.action]?.fine,
       active: isOn(entry.activeWhen ?? action?.state),
       entry: entry
     };

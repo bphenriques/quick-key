@@ -7,20 +7,20 @@ import qs.ui
 
 // Built-in actions by name, run in place of an entry's `cmd`; no prototype, as in Statuses.qml.
 Singleton {
-  // Each: run(second, list, menu), told whether a pair's second key was pressed, given its level's list and the menu; detail(list), a value beside it; available(list); icon(), showing its state where it has one; the state lighting it; pair; closes, to hide the menu first.
+  // Each: run(second, list, menu, by), told whether a pair's second key was pressed, given its level's list and the menu; detail(list), a value beside it; available(list); icon(), showing its state where it has one; the state lighting it; pair; fine, a pair whose run takes `by`, the percent its Ctrl form steps (1), else its setting's step; closes, to hide the menu first.
   readonly property var builtin: Object.assign(Object.create(null), {
-    // Turns the default output down, then up, by audio.step.
-    sinkVolume: { pair: true, icon: () => Glyphs.volume, available: () => Audio.sink !== null, run: up => Audio.adjust(Audio.sink, up) },
+    // Turns the default output down, then up, by audio.step, or 1 with Ctrl on its keys.
+    sinkVolume: { pair: true, fine: true, icon: () => Glyphs.volume, available: () => Audio.sink !== null, run: (up, list, menu, by) => Audio.adjust(Audio.sink, up, by) },
     // Mutes or unmutes the default output.
     sinkMute: { icon: () => Glyphs.volumeOff, state: "sinkMuted", available: () => Audio.sink !== null, run: () => Audio.toggleMute(Audio.sink) },
-    // Turns the microphone down, then up, by audio.step.
-    sourceVolume: { pair: true, icon: () => Glyphs.microphone, available: () => Audio.source !== null, run: up => Audio.adjust(Audio.source, up) },
-    // Dims, then brightens, the backlight by brightness.step.
-    brightness: { pair: true, icon: () => Glyphs.brightnessLevels[1], available: () => Brightness.lit, run: up => Brightness.adjust(up) },
+    // Turns the microphone down, then up, by audio.step, or 1 with Ctrl on its keys.
+    sourceVolume: { pair: true, fine: true, icon: () => Glyphs.microphone, available: () => Audio.source !== null, run: (up, list, menu, by) => Audio.adjust(Audio.source, up, by) },
+    // Dims, then brightens, the backlight by brightness.step, or 1 with Ctrl on its keys.
+    brightness: { pair: true, fine: true, icon: () => Glyphs.brightnessLevels[1], available: () => Brightness.lit, run: (up, list, menu, by) => Brightness.adjust(up, by) },
     // Mutes or unmutes the microphone.
     sourceMute: { icon: () => Glyphs.microphoneOff, state: "sourceMuted", available: () => Audio.source !== null, run: () => Audio.toggleMute(Audio.source) },
-    // Turns the app picked on the streams list down, then up, by audio.step.
-    streamVolume: { pair: true, icon: () => Glyphs.volume, available: () => Audio.stream !== null, run: up => Audio.adjust(Audio.stream, up) },
+    // Turns the app picked on the streams list down, then up, by audio.step, or 1 with Ctrl on its keys.
+    streamVolume: { pair: true, fine: true, icon: () => Glyphs.volume, available: () => Audio.stream !== null, run: (up, list, menu, by) => Audio.adjust(Audio.stream, up, by) },
     // Mutes or unmutes the app picked on the streams list.
     streamMute: { icon: () => Glyphs.volumeOff, state: "streamMuted", available: () => Audio.stream !== null, run: () => Audio.toggleMute(Audio.stream) },
     // Turns Wi-Fi on or off.

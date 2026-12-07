@@ -4,6 +4,7 @@ import qs
 import qs.builtins
 import qs.services
 import qs.ui
+import qs.widgets.menu
 
 // How plugins load, read their source and turn its state into what they show; qs.ui is imported for the shipped ones.
 ShellRoot {
@@ -24,6 +25,11 @@ ShellRoot {
   property string brightnessAtReady: ""
   readonly property bool brightnessReady: Statuses.of("brightness").ready
   onBrightnessReadyChanged: if (brightnessReady) brightnessAtReady = JSON.stringify([Brightness.percentage, Brightness.lit])
+
+  // What a key on a level does to brightness (its `set` is `true`, so a write is the level asked for).
+  MenuModel {
+    id: menu
+  }
 
   CommandProcess {
     id: complainer
@@ -55,6 +61,28 @@ ShellRoot {
       {
         name: "brightness concerns its panel's output, where its pop-up shows; the volume concerns none, so it shows on the focused one",
         until: () => Statuses.of("brightness").output === Brightness.panel && Statuses.of("sink").output === "" && Statuses.of("lastLine").output === ""
+      },
+      {
+        name: "a built-in pair's keys with Ctrl step by 1, its keys alone by its step",
+        start: () => {
+          menu.push({ kind: "entry", entry: { submenu: [{ key: ["Left", "Right"], desc: "Brightness", action: "brightness" }] } });
+          menu.dispatch("Ctrl+Right");
+        },
+        until: () => Brightness.percentage === 41
+      },
+      {
+        name: "after a fine step, the pair's own key steps by brightness.step",
+        start: () => menu.dispatch("Right"),
+        until: () => Brightness.percentage === 46
+      },
+      {
+        name: "back down by the step, then by 1 with Ctrl",
+        start: () => menu.dispatch("Left") && menu.dispatch("Ctrl+Left"),
+        until: () => {
+          if (Brightness.percentage !== 40) return false;
+          menu.hide();
+          return true;
+        }
       },
       {
         name: "a watch that ends takes its work with it, and leaves its result to be seen, as Rex has it",

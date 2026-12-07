@@ -1,7 +1,7 @@
 .pragma library
 
 // The menu's one key map, pure: a binding per key on screen, which a key reaches from anywhere, `?` lists and the check refuses twice.
-// A binding: { key, island, what: its handler, desc: on `?`, label: its holder, for the check, item: the row it runs, name: a bar key's own, cursor: no key path's }.
+// A binding: { key, island, what: its handler, desc: on `?`, label: its holder, for the check, item: the row it runs, name: a bar or fine key's own, cursor: no key path's }.
 // An island (the bar too, while the cursor may stand on it): { name, items, pins: [{ key, desc }], view: [{ key, desc, label }], more: `0`, filters: `/`,
 // focused: has the cursor, barShows: its actions are on the bar (else while focused), free: the arrows it takes, takes: those it takes before any row (the bar's ←→), content, cursorItem: the row Return runs }.
 
@@ -35,6 +35,10 @@ function rest(at) {
     // A content island's actions sit on the bar only while it is the cursor's: `?` lists them otherwise.
     const unshown = item => !(island.barShows ?? island.focused) && island.content && !item.listed;
     for (const item of island.items ?? []) for (const key of names(item.key)) add(key, island.name, "row", { item, label: item.desc, desc: unshown(item) ? item.desc : undefined });
+    for (const item of island.items ?? []) {
+      const desc = words.fine ? words.fine(item.desc) : undefined;
+      for (const name of fine(item)) add("Ctrl+" + name, island.name, "fine", { item, name, label: desc ?? item.desc, desc });
+    }
     for (const pin of island.pins ?? []) add(pin.key, island.name, "pin", { label: pin.desc, desc: pin.desc });
   }
   out.push(...barred(at.bar, words));
@@ -56,6 +60,11 @@ function rest(at) {
   }
   add("Escape", "", "back", { desc: words.helpEscape });
   return out;
+}
+
+// The keys of a pair whose action takes a step (`fine`), which with Ctrl step by 1: a letter or a named key, which Ctrl leaves a name.
+function fine(item) {
+  return item?.fine && item.paired ? names(item.key).filter(name => /^[A-Za-z][A-Za-z_]*$/.test(name)) : [];
 }
 
 // The bar's keys, with Ctrl wherever the keys are: its entries, and a listed item's own menu with Alt too, the first named on `?` given `words`.
@@ -132,19 +141,20 @@ function overlaps(bindings) {
   return Array.from(by).filter(([, held]) => held.length > 1).map(([key, held]) => ({ key, held }));
 }
 
-// The keys a level of the config puts on screen at once, for the check: its rows and its view's keys, each pinned entry's rows, list digits and view keys, the bar's with Ctrl.
-// `level`: { entries, pinned: the keys its layout pins, bar: its bar's entries, view, list }; `views`: each view by name, its `keys` (Views.builtin).
-function ofLevel(level, views) {
+// The keys a level of the config puts on screen at once, for the check: its rows, their fine steps and its view's keys, each pinned entry's rows, list digits and view keys, the bar's with Ctrl.
+// `level`: { entries, pinned: the keys its layout pins, bar: its bar's entries, view, list }; `views`: each view by name, its `keys` (Views.builtin); `actions`: the built-in actions by name (Actions.builtin); `words`: Words.
+function ofLevel(level, views, actions, words) {
   const entries = Array.from(level.entries ?? []).filter(entry => entry && typeof entry === "object");
   const pinned = [...new Set(level.pinned ?? [])];
   const viewOf = name => Array.from(views[name]?.keys ?? []).map(entry => ({ key: entry.key, label: "the " + name + " view" }));
   const pins = pinned.map(key => entries.find(entry => entry.key === key)).filter(entry => entry);
   const digits = (list, limit, desc) => list ? Array.from({ length: Math.min(9, limit ?? 9) }, (_, i) => ({ key: String(i + 1), desc })) : [];
-  const rows = entry => Array.from(entry.submenu ?? []).filter(row => row && typeof row === "object").concat(digits(entry.list, entry.limit, entry.desc));
+  const stepping = entry => actions?.[entry.action]?.fine ? Object.assign({ fine: true, paired: true }, entry) : entry;
+  const rows = entry => Array.from(entry.submenu ?? []).filter(row => row && typeof row === "object").map(stepping).concat(digits(entry.list, entry.limit, entry.desc));
   // Its own list's digits only beside a pin: a row of its own on a digit is its entry's problem ("binds a digit").
-  const body = entries.filter(entry => !pins.includes(entry)).concat(pins.length ? digits(level.list, 9, level.list) : []);
+  const body = entries.filter(entry => !pins.includes(entry)).map(stepping).concat(pins.length ? digits(level.list, 9, level.list) : []);
   const islands = [{ name: "body", focused: true, items: body, pins: pins.map(entry => ({ key: entry.key, desc: entry.desc })), view: viewOf(level.view) }]
     .concat(pins.map(entry => ({ name: entry.key, items: rows(entry), view: viewOf(entry.view) })));
-  return rest({ islands, bar: Array.from(level.bar ?? []).filter(entry => entry && typeof entry === "object") })
-    .filter(binding => ["view", "row", "pin", "bar"].includes(binding.what));
+  return rest({ islands, bar: Array.from(level.bar ?? []).filter(entry => entry && typeof entry === "object"), words })
+    .filter(binding => ["view", "row", "fine", "pin", "bar"].includes(binding.what));
 }

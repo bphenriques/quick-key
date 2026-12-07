@@ -35,10 +35,10 @@ Singleton {
     return node?.audio?.muted ? Words.muted : Math.round((node?.audio?.volume ?? 0) * 100) + "%";
   }
 
-  // A device's or stream's volume a step down or up (Config.audio.step), never past Config.audio.max; up never lowers one set above it elsewhere.
-  function adjust(node, up) {
+  // A device's or stream's volume a step down or up (`by` percent, else Config.audio.step), never past Config.audio.max; up never lowers one set above it elsewhere.
+  function adjust(node, up, by = Config.audio.step) {
     if (!node?.audio) return;
-    const step = Config.audio.step / 100;
+    const step = by / 100;
     const next = Math.max(0, Math.min(Config.audio.max / 100, Math.round((node.audio.volume + (up ? step : -step)) / step) * step));
     node.audio.volume = up ? Math.max(node.audio.volume, next) : next;
   }

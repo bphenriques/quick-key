@@ -111,6 +111,20 @@ TestCase {
     compare(to(at(false), "Right"), "body:row");
   }
 
+  // A pair whose action takes a step steps by 1 on its keys with Ctrl, listed on `?`; a command pair has none, and the check refuses a row on one.
+  function test_fine_step() {
+    const fineWords = Object.assign({ fine: desc => desc + ", fine" }, words);
+    const rows = [{ key: ["Left", "Right"], desc: "Volume", paired: true, fine: true }, { key: ["Down", "Up"], desc: "Cmd", paired: true }];
+    const level = Keymap.rest({ islands: [{ name: "body", items: rows, focused: true }], words: fineWords });
+    compare(to(level, "Ctrl+Right"), "body:fine");
+    compare(Keymap.route(level, "Ctrl+Right").name, "Right");
+    compare(to(level, "Right"), "body:row");
+    compare(to(level, "Ctrl+Up"), "");
+    compare(Keymap.help(level).map(entry => [].concat(entry.key).join() + " " + entry.desc), ["Ctrl+Left,Ctrl+Right Volume, fine", "Escape Back"]);
+    const clash = Keymap.overlaps(Keymap.ofLevel({ entries: [{ key: ["Left", "Right"], desc: "Volume", action: "sinkVolume" }, { key: "Ctrl+Left", desc: "Back", cmd: "true" }] }, {}, { sinkVolume: { fine: true } }, fineWords));
+    compare(clash.map(overlap => overlap.key + ":" + overlap.held.map(binding => binding.label).join("+")), ["Ctrl+Left:Back+Volume, fine"]);
+  }
+
   function test_filter_typing_help_modes() {
     const filtering = Keymap.filtering({ island: "t", rows: [{ id: "a" }], item: { id: "a" }, size: 9 });
     compare(to(filtering, "1"), "t:choose");

@@ -128,4 +128,9 @@ Singleton {
   readonly property string helpSendLeave: "Send and leave"
   readonly property string helpRecall: "Resume an earlier conversation"
   readonly property string helpEscape: "Clear, else back"
+
+  // A pair's Ctrl form, stepping by 1 (Volume, fine).
+  function fine(desc) {
+    return desc + ", fine";
+  }
 }

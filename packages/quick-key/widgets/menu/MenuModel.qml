@@ -110,7 +110,8 @@ Scope {
       back: () => stepBack(),
       view: (binding, name, model) => model.viewModel.handleKey(name),
       row: (binding, name, model) => activate(binding.item, name, model),
-      pin: binding => focusIsland(binding.key),
+      fine: (binding, name, model) => binding.item.enabled !== false && run(binding.item.entry, binding.name, model, 1) !== false,
+      pin:binding => focusIsland(binding.key),
       more: (binding, name, model) => pickList(model.level.entry.list, model.level.entry.hide, model.level.entry.pins),
       // Typed in the input, which shows the cursor island's.
       filter: (binding, name, model) => {
@@ -327,8 +328,8 @@ Scope {
     return cursorOnBar && bar.takes.some(name => MenuKeys.matches(item.key ?? "", name));
   }
 
-  // A click on a pair runs nothing; an action keeps the menu open unless it `closes` it. `from` is the island whose level it acts on.
-  function run(entry, name, from = focused) {
+  // A click on a pair runs nothing; an action keeps the menu open unless it `closes` it. `from` is the island whose level it acts on; `by`, a fine pair's step.
+  function run(entry, name, from = focused, by) {
     const action = from.actionOf(entry);
     if (action) {
       const second = MenuKeys.names(entry.key).indexOf(name);
@@ -337,7 +338,7 @@ Scope {
       const list = from.levelList;
       if (action.closes) hide();
       internal.ran = entry;
-      action.run(second === 1, list, root);
+      action.run(second === 1, list, root, by);
       return;
     }
     const cmd = MenuKeys.isPair(entry) ? Array.from(entry.cmd)[MenuKeys.names(entry.key).indexOf(name)] : entry.cmd;
