@@ -125,26 +125,26 @@ ShellRoot {
         }
       },
       {
-        name: "Return on a focused event shows it whole, its legend then naming Return no more; Escape hides it, then leaves the event",
+        name: "Return on a focused event shows it whole, its legend then dimming Return; Escape hides it, then leaves the event",
         until: () => {
-          const returns = () => calendar.legend.some(key => key.key === "Return");
+          const dim = () => calendar.legend.find(key => key.key === "Return")?.dim;
           calendar.select(new Date(2026, 10, 12));
           calendar.handleKey("Return");
-          const focused = calendar.focused !== "" && !calendar.details && returns();
+          const focused = calendar.focused !== "" && !calendar.details && dim() === false;
           calendar.handleKey("Return");
-          const shown = calendar.details && !returns();
+          const shown = calendar.details && dim() === true;
           return focused && shown && calendar.stepBack() && !calendar.details && calendar.focused !== ""
             && calendar.stepBack() && calendar.focused === "" && !calendar.stepBack();
         }
       },
       {
-        name: "the legend names Return only with an event on or after the selected day for it to focus",
+        name: "the legend dims Return without an event on or after the selected day for it to focus",
         until: () => {
-          const returns = () => calendar.legend.some(key => key.key === "Return");
+          const dim = () => calendar.legend.find(key => key.key === "Return")?.dim;
           calendar.select(new Date(2026, 10, 27));
-          const after = returns();
+          const after = dim();
           calendar.select(new Date(2026, 10, 26));
-          return !after && returns();
+          return after === true && dim() === false;
         }
       },
       {

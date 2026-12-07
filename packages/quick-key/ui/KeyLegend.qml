@@ -7,7 +7,8 @@ import QtQuick.Layouts
 RowLayout {
   id: root
 
-  // [{ key, what, clickable }], a key being a name or a pair of names (["Left", "Right"]); a `?` entry's desc, lowercased, stands in for what.
+  // [{ key, what, clickable, dim }], a key being a name or a pair of names (["Left", "Right"]); a `?` entry's desc, lowercased, stands in for what.
+  // `dim` for a key that cannot run now: it keeps its place but takes no click.
   property var keys: []
   // 0 to sit on a line of text.
   property real verticalPadding: Metrics.itemPaddingY
@@ -25,7 +26,7 @@ RowLayout {
       required property int index
       readonly property var hint: root.keys[index] ?? ({})
 
-      enabled: !!hint.clickable
+      enabled: !!hint.clickable && !hint.dim
       verticalPadding: root.verticalPadding
       dimsWhenDisabled: false
       onActivated: root.picked(entry.hint.key)
@@ -33,6 +34,7 @@ RowLayout {
       KeyHint {
         key: entry.hint.key ?? ""
         paired: true
+        tone: entry.hint.dim ? "dim" : "primary"
       }
 
       Label {

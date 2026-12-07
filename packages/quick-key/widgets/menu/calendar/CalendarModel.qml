@@ -17,9 +17,10 @@ QtObject {
 
   readonly property string title: Clock.monthHeading(selected)
   readonly property var keys: Views.builtin.calendar.keys
-  // RET only with an event on or after the selected day for it to focus.
-  readonly property var legend: focused ? [{ key: ["Up", "Down"], what: Words.event }].concat(details ? [] : [{ key: "Return", what: Words.details }])
-    : keys.filter(entry => entry.what && (entry.key !== "Return" || Calendar.firstOn(Calendar.timeline, Clock.dayKey(selected)) >= 0))
+  // RET dims, rather than leaving, with its details open or no event on or after the selected day to focus, so the legend holds still.
+  readonly property var legend: focused ? [{ key: ["Up", "Down"], what: Words.event }, { key: "Return", what: Words.details, dim: details }]
+    : keys.filter(entry => entry.what).map(entry => entry.key !== "Return" ? entry
+      : Object.assign({}, entry, { dim: Calendar.firstOn(Calendar.timeline, Clock.dayKey(selected)) < 0 }))
   readonly property string error: Calendar.syncing ? "" : Calendar.error
 
   // How a calendar level opens.
