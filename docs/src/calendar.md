@@ -29,6 +29,9 @@ menu.bar.left = [
 
 Each day heads its events, with its year when not this one. A timed event takes one line, `09:00–09:15`, and its place a second. One running past its day says when it ends (`to Sat 18:00`), or only the date a week or more on (`to 3 Dec`), and the days it fills are all day. What is over dims, and two or more of today's timed events that are over fold into one line (`3 earlier`) until the arrows reach one. Today opens under its heading, or at its first timed event not over yet when the day's start would still leave it out of view, and any day, the last included, scrolls to the top. A row that does not fit whole is not drawn. On a level too narrow for titles beside the times, the times fold into each title's second line.
 
+## Calendars
+
+The `calendars` list holds the calendars the events file names, in its order, each with a box ticked while it shows and its colour as a dot; a digit hides or shows one. A hidden calendar shows nowhere: not on the month, among the events, in the `calendar` status or in reminders. What you hide is kept over a restart; a calendar never toggled follows the file's `hidden`.
 ## The events file
 
 The shell only reads `calendar.file`, watching it for changes; until it exists, the month shows alone. `calendarSync` writes it from a list of calendars (vdirsyncer, khal), but anything that writes this works:
@@ -38,9 +41,13 @@ The shell only reads `calendar.file`, watching it for changes; until it exists, 
   "updated": "2026-11-12T14:30",
   "synced": { "from": "2026-09-11", "to": "2027-11-12" },
   "error": "personal: could not sync",
+  "calendars": [
+    { "name": "personal", "color": "#4285f4" },
+    { "name": "holidays", "color": "#33b679", "hidden": true }
+  ],
   "events": [
-    { "title": "Dentist", "start": "2026-11-12T14:00", "end": "2026-11-12T15:00", "color": "#4285f4", "location": "Rua Augusta 120" },
-    { "title": "Trip", "start": "2026-11-20", "end": "2026-11-22", "allDay": true, "color": "#33b679" }
+    { "title": "Dentist", "start": "2026-11-12T14:00", "end": "2026-11-12T15:00", "color": "#4285f4", "location": "Rua Augusta 120", "calendar": "personal" },
+    { "title": "Trip", "start": "2026-11-20", "end": "2026-11-22", "allDay": true, "color": "#33b679", "calendar": "holidays" }
   ]
 }
 ```
@@ -49,7 +56,8 @@ The shell only reads `calendar.file`, watching it for changes; until it exists, 
 - A repeating event is one entry per occurrence.
 - `synced` is the first and last day the events cover: a day past them says `Not synced`, not `No events`. Without it, events show only within a year of today.
 - `uid` tells apart two events alike in title, time and colour, so the keys reach each.
-- `uid`, `location`, `synced`, `error` and `syncing: true` are optional.
+- `calendars` are the calendars, in the order the `calendars` list numbers them, `hidden` for one that starts hidden; an event's `calendar` names its own.
+- `uid`, `location`, `synced`, `error`, `syncing: true`, `calendars` and `calendar` are optional.
 
 `calendar.remind` reminds of each timed event once, `calendar.remindBefore` minutes before it starts, a restart of the shell repeating none.
 

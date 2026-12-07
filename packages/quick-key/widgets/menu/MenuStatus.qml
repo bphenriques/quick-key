@@ -31,6 +31,7 @@ StatusLine {
   image: item.image ?? ""
   iconHeld: item.iconHeld ?? false
   swatch: item.swatch ?? ""
+  dot: item.dot ?? ""
   busy: item.busy ?? false
   squareIcon: !quiet
   title: status && !quiet ? item.desc ?? "" : ""

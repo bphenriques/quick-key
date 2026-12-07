@@ -9,6 +9,34 @@ function line(text) {
   return (text ?? "").trim().replace(/\s*\n\s*/g, ", ");
 }
 
+// The file's calendars in its order, each { name, color, hidden }: hidden as `kept` says by name, else as the file does.
+function calendars(json, kept) {
+  return Array.from(json.calendars ?? []).filter(calendar => typeof calendar?.name === "string" && calendar.name !== "")
+    .map(calendar => ({ name: calendar.name, color: calendar.color ?? "", hidden: kept?.[calendar.name] ?? !!calendar.hidden }));
+}
+
+// `kept` with one calendar flipped, keeping only what differs from the file, so a default changed there reaches those never flipped.
+function toggled(json, kept, name) {
+  const now = Object.assign({}, kept);
+  const calendar = calendars(json, kept).find(calendar => calendar.name === name);
+  if (!calendar) return now;
+  if (!calendar.hidden === calendars(json, {}).find(given => given.name === name).hidden) delete now[name];
+  else now[name] = !calendar.hidden;
+  return now;
+}
+
+// `timeline`'s read without the `hidden` calendars' events, so they show nowhere.
+function shown(read, hidden) {
+  if (hidden.length === 0) return read;
+  const shows = event => !hidden.includes(event.calendar);
+  const days = {};
+  for (const key of Object.keys(read.days)) {
+    const kept = read.days[key].filter(shows);
+    if (kept.length > 0) days[key] = kept;
+  }
+  return { events: read.events.filter(shows), synced: read.synced, days, rows: read.rows.filter(row => shows(row.event)) };
+}
+
 // `days` by key, all-day first, then by start; `rows` in order, { id, key, day, event }, `id` stable across reads.
 function timeline(json, now) {
   const events = Array.from(json.events ?? []).map(event => {
@@ -18,7 +46,7 @@ function timeline(json, now) {
     if (event.allDay) end.setDate(end.getDate() + 1);
     const title = line(event.title);
     // Two alike in title, time and colour differ by uid, which the file may leave out.
-    return { id: event.uid ? event.start + " " + event.uid : [event.start, event.color, title].join(" "), title, start, end, allDay: !!event.allDay, color: event.color ?? "", location: line(event.location) };
+    return { id: event.uid ? event.start + " " + event.uid : [event.start, event.color, title].join(" "), title, start, end, allDay: !!event.allDay, color: event.color ?? "", location: line(event.location), calendar: event.calendar ?? "" };
   }).sort((a, b) => a.start - b.start);
   const synced = json.synced?.from && json.synced?.to ? { from: json.synced.from, to: json.synced.to } : null;
   // Within the synced days, else a year either side of now, so one spanning centuries is not a row a day.

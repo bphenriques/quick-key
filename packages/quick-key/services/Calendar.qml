@@ -17,14 +17,21 @@ Singleton {
   readonly property bool syncing: store.syncing
   readonly property string error: store.error
   // { id, key, day, event }, `id` the same across reads of the file.
-  readonly property var timeline: store.timeline
+  readonly property var timeline: store.shown.rows
   // And how many timed ones start later today besides it.
-  readonly property var next: Lib.next(store.events, Clock.date)
-  readonly property int more: Lib.more(store.events, next, Clock.date)
+  readonly property var next: Lib.next(store.shown.events, Clock.date)
+  readonly property int more: Lib.more(store.shown.events, next, Clock.date)
+  // { name, color, hidden } in the file's order; a hidden one's events show nowhere, reminders included.
+  readonly property var calendars: Lib.calendars(store.json, keptHidden.value)
+
+  // Kept over a restart, as only what differs from the file.
+  function toggle(name) {
+    Kept.set("calendar.hidden", Lib.toggled(store.json, keptHidden.value, name));
+  }
 
   // All-day first, then by start.
   function eventsOn(day) {
-    return store.days[Clock.dayKey(day)] ?? [];
+    return store.shown.days[Clock.dayKey(day)] ?? [];
   }
 
   function colorsOn(day) {
@@ -34,7 +41,8 @@ Singleton {
   // By the range it was synced over; a file that names none covers every day.
   function synced(day) {
     const key = Clock.dayKey(day);
-    return !store.synced || key >= store.synced.from && key <= store.synced.to;
+    const synced = store.read.synced;
+    return !synced || key >= synced.from && key <= synced.to;
   }
 
   // From the clock's minute.
@@ -57,44 +65,44 @@ Singleton {
     property var updated: null
     property bool syncing: false
     property string error: ""
-    // As the file keys them; null when it says none.
-    property var synced: null
-    property var events: []
-    property var days: ({})
-    property var timeline: []
+    property var json: ({})
+    // Every calendar's, as timeline() gives it; `synced` null when the file says none.
+    property var read: ({ events: [], synced: null, days: {}, rows: [] })
+    // Filtered once here for every reader.
+    readonly property var shown: Lib.shown(read, root.calendars.filter(calendar => calendar.hidden).map(calendar => calendar.name))
     // Read for its change, which checks the reminders: a Connections to Clock fails qmllint once calendar.js imports clock.js.
     readonly property date minute: Clock.date
     onMinuteChanged: root.remind()
 
-    function read(json) {
-      const read = Lib.timeline(json, Clock.date);
-      events = read.events;
-      synced = read.synced;
-      days = read.days;
-      timeline = read.rows;
-      updated = json.updated ? Clock.parse(json.updated) : null;
-      syncing = !!json.syncing;
-      error = json.error ?? "";
+    function load(given) {
+      read = Lib.timeline(given, Clock.date);
+      json = given;
+      updated = given.updated ? Clock.parse(given.updated) : null;
+      syncing = !!given.syncing;
+      error = given.error ?? "";
       loaded = true;
     }
 
     function clear() {
-      events = [];
-      days = {};
-      timeline = [];
+      json = {};
+      read = { events: [], synced: null, days: {}, rows: [] };
       updated = null;
       syncing = false;
       error = "";
-      synced = null;
       loaded = false;
     }
+  }
+
+  KeptValue {
+    id: keptHidden
+    key: "calendar.hidden"
   }
 
   // On the clock's own minute; kept by id, so a restart repeats none.
   function remind() {
     if (!Config.calendar.remind || !store.loaded) return;
     const kept = Array.from(Kept.value("calendar.reminded") ?? []);
-    const found = Lib.due(store.events, kept, Clock.date, Config.calendar.remindBefore);
+    const found = Lib.due(store.shown.events, kept, Clock.date, Config.calendar.remindBefore);
     for (const event of found.remind) Commands.run(Config.calendar.remind, event.title, Clock.time(event.start) + (event.location ? " · " + event.location : ""));
     if (found.fired.join("\n") !== kept.join("\n")) Kept.set("calendar.reminded", found.fired);
   }
@@ -106,7 +114,7 @@ Singleton {
     onFileChanged: reload()
     onLoaded: {
       try {
-        store.read(JSON.parse(text()));
+        store.load(JSON.parse(text()));
       } catch (error) {
         // A file that cannot be read keeps what was shown.
         console.warn("calendar:", Config.calendar.file + ":", error);

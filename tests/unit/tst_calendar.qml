@@ -124,4 +124,33 @@ TestCase {
     compare(start.remind.map(event => event.id), ["soon"]);
     compare(Calendar.due(events, start.fired, at(14, 5), 0).remind, []);
   }
+
+  // Each calendar the file lists, in its order, hidden as kept by name, else as the file says; a flip keeps only what differs from the file.
+  function test_calendars() {
+    const json = { calendars: [{ name: "work", color: "#4285f4" }, { name: "birthdays", color: "#33b679", hidden: true }, { color: "#000000" }, { name: "" }] };
+    compare(Calendar.calendars(json, null), [{ name: "work", color: "#4285f4", hidden: false }, { name: "birthdays", color: "#33b679", hidden: true }]);
+    compare(Calendar.calendars(json, { work: true, birthdays: false }).map(calendar => calendar.hidden), [true, false]);
+    compare(Calendar.calendars({}, { work: true }), []);
+    compare(Calendar.toggled(json, null, "work"), { work: true });
+    compare(Calendar.toggled(json, { work: true }, "work"), {});
+    compare(Calendar.toggled(json, { work: true }, "birthdays"), { work: true, birthdays: false });
+    compare(Calendar.toggled(json, { work: true }, "gone"), { work: true });
+  }
+
+  // A hidden calendar's events leave the events, every day and every row; one without a calendar always shows.
+  function test_shown() {
+    const read = Calendar.timeline({ events: [
+      { title: "Standup", start: "2026-11-25T09:00", end: "2026-11-25T09:15", calendar: "work" },
+      { title: "Birthday", start: "2026-11-25", end: "2026-11-25", allDay: true, calendar: "birthdays" },
+      { title: "Trip", start: "2026-11-27", end: "2026-11-27", allDay: true, calendar: "birthdays" },
+      { title: "Loose", start: "2026-11-26T10:00", end: "2026-11-26T11:00" }
+    ] }, now);
+    verify(Calendar.shown(read, []) === read);
+    const shown = Calendar.shown(read, ["birthdays"]);
+    compare(shown.events.map(event => event.title), ["Standup", "Loose"]);
+    compare(shown.days["2026-11-25"].map(event => event.title), ["Standup"]);
+    compare(Object.keys(shown.days).sort(), ["2026-11-25", "2026-11-26"]);
+    compare(shown.rows.map(row => row.event.title), ["Standup", "Loose"]);
+    compare(Calendar.shown(read, ["work", "birthdays"]).events.map(event => event.title), ["Loose"]);
+  }
 }
