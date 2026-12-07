@@ -6,23 +6,23 @@ import Quickshell.Io
 import qs
 import "calendar.js" as Lib
 
-// Events from Config.calendar.file (docs/src/calendar.md), read again whenever the file is replaced.
+// Read again whenever the file is replaced (docs/src/calendar.md).
 Singleton {
   id: root
 
-  // Whether the file has been read; until then the month shows alone.
+  // Until then the month shows alone.
   readonly property bool enabled: store.loaded
   readonly property var updated: store.updated
-  // Whether a sync is running, and why the last one failed ("" when it did not): the file's own word.
+  // And why the last sync failed ("" when it did not): the file's own word.
   readonly property bool syncing: store.syncing
   readonly property string error: store.error
-  // Each event once per day it falls on, in order: { id, key, day, event }, `id` the same across reads of the file.
+  // { id, key, day, event }, `id` the same across reads of the file.
   readonly property var timeline: store.timeline
-  // The next event not over yet, and how many timed ones start later today besides it, as calendar.js decides.
+  // And how many timed ones start later today besides it.
   readonly property var next: Lib.next(store.events, Clock.date)
   readonly property int more: Lib.more(store.events, next, Clock.date)
 
-  // The events on a day, all-day first, then by start.
+  // All-day first, then by start.
   function eventsOn(day) {
     return store.days[Clock.dayKey(day)] ?? [];
   }
@@ -31,13 +31,13 @@ Singleton {
     return [...new Set(eventsOn(day).map(event => event.color))];
   }
 
-  // Whether the file covers a day, by the range it was synced over; a file that names none covers every day.
+  // By the range it was synced over; a file that names none covers every day.
   function synced(day) {
     const key = Clock.dayKey(day);
     return !store.synced || key >= store.synced.from && key <= store.synced.to;
   }
 
-  // As calendar.js has them, from the clock's minute.
+  // From the clock's minute.
   function firstOn(rows, key) {
     return Lib.firstOn(rows, key, Clock.date);
   }
@@ -46,7 +46,6 @@ Singleton {
     return Lib.earlier(row, Clock.date);
   }
 
-  // The list's rows from the day of `key`, those of `ids` folded.
   function rowsFrom(key, ids) {
     return Lib.rows(timeline, key, ids);
   }
@@ -58,7 +57,7 @@ Singleton {
     property var updated: null
     property bool syncing: false
     property string error: ""
-    // { from, to }, the first and last day synced, as the file keys them; null when it says none.
+    // As the file keys them; null when it says none.
     property var synced: null
     property var events: []
     property var days: ({})

@@ -5,7 +5,7 @@ import Quickshell
 import qs
 import "clock.js" as Lib
 
-// The time to the minute, its locale (Config.clock, else the machine's), and the one place a moment is said, so every surface says it alike: clock.js, from now.
+// The one place a moment is said (clock.js, from now), so every surface says it alike; locale from Config.clock, else the machine's.
 Singleton {
   id: root
 
@@ -16,7 +16,7 @@ Singleton {
   readonly property var weekdays: names.weekdays
   readonly property string text: Config.clock.format ? Lib.format(date, Config.clock.format, names)
     : Lib.format(date, "%A %-d %B", names) + " " + Lib.time(date, names)
-  // As clock.js has them, needing no now.
+  // Needing no now.
   readonly property var dayKey: Lib.dayKey
   readonly property var minuteKey: Lib.minuteKey
   readonly property var parse: Lib.parse
@@ -46,12 +46,12 @@ Singleton {
     return Lib.dayAfter(moment, from, timed, names);
   }
 
-  // Whether a moment is `minutes` or more ago; never for none.
+  // Never for none.
   function stale(moment, minutes) {
     return !!moment && date - moment >= minutes * 60000;
   }
 
-  // A month as a heading (November 2026), in sentence case as `heading` is.
+  // November 2026, in sentence case as `heading` is.
   function monthHeading(moment) {
     const text = locale.standaloneMonthName(moment.getMonth()) + " " + moment.getFullYear();
     return text[0].toUpperCase() + text.slice(1);

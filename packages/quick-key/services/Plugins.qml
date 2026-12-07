@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import qs
 
-// Loads the plugins Config.plugins names; one that fails to load is logged and left out.
+// One that fails to load is logged and left out.
 Singleton {
   id: root
 
@@ -30,7 +30,7 @@ Singleton {
       return found;
     }
 
-    // The plugin's Settings.qml, beside it, set from its part of config.json but `type`; a key it does not declare is logged and left out.
+    // Set from its part of config.json but `type`; a key it does not declare is logged and left out.
     function settings(name, component, spec) {
       const file = Qt.createComponent(component.url.toString().replace(/[^/]*$/, "Settings.qml"));
       const object = file.createObject(root);

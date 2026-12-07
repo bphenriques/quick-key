@@ -6,18 +6,17 @@ import Quickshell.Services.Pipewire
 import qs
 import qs.ui
 
-// Default output and input, and every device to pick from.
 Singleton {
   id: root
 
   readonly property PwNode sink: Pipewire.defaultAudioSink
   readonly property PwNode source: Pipewire.defaultAudioSource
 
-  // Outputs and inputs backed by hardware, internal first then by label: { node, kind, name, type, label }.
+  // Backed by hardware, internal first then by label: { node, kind, name, type, label }.
   readonly property var sinks: internal.devices.filter(device => device.kind === "sink")
   readonly property var sources: internal.devices.filter(device => device.kind === "source")
 
-  // The type (headset, headphones, internal, external, microphone) picks the glyph.
+  // Headset, headphones, internal, external or microphone: it picks the glyph.
   readonly property string sinkType: internal.sinkDevice?.type ?? ""
   readonly property string sourceType: internal.sourceDevice?.type ?? "microphone"
   readonly property string sinkName: internal.sinkDevice?.label || sink?.nickname || sink?.description || ""
@@ -25,17 +24,17 @@ Singleton {
   readonly property bool sinkMuted: sink?.audio?.muted ?? false
   readonly property bool sourceMuted: source?.audio?.muted ?? false
 
-  // What apps play, each a stream with its own volume; the one picked, which the stream actions change, else the first.
+  // Each with its own volume; the one picked, which the stream actions change, else the first.
   readonly property var streams: internal.streams.filter(node => node.properties["application.name"])
   readonly property PwNode stream: streams.find(node => node.id === internal.picked) ?? streams[0] ?? null
   readonly property bool streamMuted: stream?.audio?.muted ?? false
 
-  // A device's volume as said beside it: muted, else its percentage.
+  // Muted, else its percentage.
   function level(node) {
     return node?.audio?.muted ? Words.muted : Math.round((node?.audio?.volume ?? 0) * 100) + "%";
   }
 
-  // A device's or stream's volume a step down or up (`by` percent, else Config.audio.step), never past Config.audio.max; up never lowers one set above it elsewhere.
+  // `by` percent, never past Config.audio.max; up never lowers one set above it elsewhere.
   function adjust(node, up, by = Config.audio.step) {
     if (!node?.audio) return;
     const step = by / 100;
@@ -43,7 +42,7 @@ Singleton {
     node.audio.volume = up ? Math.max(node.audio.volume, next) : next;
   }
 
-  // A volume as a meter fills, full at Config.audio.max when it allows more than 100%.
+  // Full at Config.audio.max when it allows more than 100%.
   function meter(node) {
     return (node?.audio?.volume ?? 0) * 100 / Math.max(100, Config.audio.max);
   }

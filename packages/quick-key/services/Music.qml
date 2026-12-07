@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Services.Mpris
 import qs
 
-// The MPRIS player Config.music.player names, else the one playing, else the last that played, else any. No position: MPRIS updates it only when polled.
+// Config.music.player, else the one playing, else the last that played, else any. No position: MPRIS updates it only when polled.
 Singleton {
   readonly property bool present: internal.player !== null
   readonly property bool playing: internal.player?.isPlaying ?? false
@@ -13,7 +13,7 @@ Singleton {
   readonly property string artist: internal.split?.[2]?.trim() ?? internal.track?.trackArtist ?? ""
   readonly property bool repeat: (internal.player?.loopState ?? MprisLoopState.None) !== MprisLoopState.None
   readonly property bool shuffle: internal.player?.shuffle ?? false
-  // What the player takes: one that cannot ignores the call, so its action dims instead.
+  // A player that cannot ignores the call, so its action dims instead.
   readonly property bool canPlay: internal.player?.canTogglePlaying ?? false
   readonly property bool canSkip: !!(internal.player?.canGoNext || internal.player?.canGoPrevious)
   readonly property bool canRepeat: internal.player?.loopSupported ?? false
@@ -41,7 +41,7 @@ Singleton {
 
     readonly property var players: Mpris.players.values
     readonly property var playing: players.find(player => player.isPlaying) ?? null
-    // The player that played last, so a pause then play resumes it rather than another.
+    // So a pause then play resumes it rather than another.
     property var last: null
     onPlayingChanged: if (playing) last = playing
     readonly property var player: Config.music.player

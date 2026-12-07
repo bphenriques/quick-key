@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Io
 
-// A config command run for as long as it lasts, read by line; restarts back off up to a minute, so a missing tool cannot spin.
+// Read by line; restarts back off up to a minute, so a missing tool cannot spin.
 CommandProcess {
   id: root
 

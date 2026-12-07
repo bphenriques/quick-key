@@ -5,21 +5,21 @@ import Quickshell
 import Quickshell.Io
 import qs
 
-// The backlight's file and maximum come from Config.brightness.backlight; the file is watched, every write to it notifies.
+// The file is watched: every write to it notifies.
 Singleton {
   id: root
 
   readonly property bool present: internal.maximum > 0
-  // Its maximum, its level and the outputs have each been read, arriving in no set order: before, its look is not yet state.
+  // Maximum, level and outputs arrive in no set order: before all are read, its look is not yet state.
   readonly property bool ready: present && internal.loaded && Compositor.read
-  // The backlight directory's name, which is how logind addresses it.
+  // How logind addresses the backlight.
   readonly property string name: internal.file.replace(/\/brightness$/, "").split("/").pop()
-  // The panel it dims is on, as of the last time the outputs were read (Compositor).
+  // As of the last time the outputs were read (Compositor).
   readonly property string panel: Config.brightness.panel || Compositor.connected.find(output => /^(eDP|LVDS|DSI)-/.test(output)) || ""
   readonly property bool lit: present && Compositor.enabled.includes(panel)
   readonly property int percentage: present ? Math.round(internal.current * 100 / internal.maximum) : 0
 
-  // From the level last asked for while a write is under way; by at least 1, so a panel with few levels moves, and never below 1, which turns the backlight off.
+  // From the level asked for while a write is under way; by at least 1, so a panel with few levels moves, never below 1, which turns the backlight off.
   function adjust(up, percent = Config.brightness.step) {
     const by = Math.max(1, Math.round(percent * internal.maximum / 100));
     const from = internal.wanted >= 0 ? internal.wanted : internal.current;
@@ -33,7 +33,7 @@ Singleton {
     property int maximum: 0
     property int current: 0
     property bool loaded: false
-    // The level asked for while a write is under way, else -1.
+    // While a write is under way, else -1.
     property int wanted: -1
   }
 

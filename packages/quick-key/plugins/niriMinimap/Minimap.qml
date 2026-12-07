@@ -6,7 +6,7 @@ import Quickshell.Wayland
 import qs
 import qs.ui
 
-// The map in the corner of the focused output while NiriMinimap shows it, sized by its settings.
+// In the corner of the focused output while NiriMinimap shows it.
 Scope {
   id: view
 
@@ -22,7 +22,7 @@ Scope {
   readonly property int gap: 2 * Config.theme.borderWidth
   readonly property real dot: view.settings.height / 8
   readonly property real strip: view.settings.height / 5
-  // Sized to mapHeight for the output's height, shrunk further if any of the three workspaces would pass maxWidth.
+  // Shrunk further if any of the three workspaces would pass maxWidth.
   readonly property real scale: {
     if (!screen || !view.plugin.map) return 0;
     let fit = view.settings.height / screen.height;
@@ -37,7 +37,7 @@ Scope {
     return Math.max(...column.map(window => window.width));
   }
 
-  // A window, its app's icon in the middle; the focused one outlined in the primary colour.
+  // Its app's icon in the middle; the focused one outlined in the primary colour.
   component Tile: Rectangle {
     id: tile
 
@@ -59,7 +59,7 @@ Scope {
     }
   }
 
-  // A neighbouring workspace: one block per column, without windows or icons; the column focus would land on is outlined.
+  // A neighbouring workspace: a block per column, without windows; the column focus would land on is outlined.
   component Strip: Row {
     id: strip
 

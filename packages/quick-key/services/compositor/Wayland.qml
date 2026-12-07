@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-// The backend without a compositor of its own: Wayland's screens, each on, no layouts, the active window's output as the focused one.
+// Without a compositor of its own: Wayland's screens, each on, no layouts, the active window's output as the focused one.
 Singleton {
   id: root
 

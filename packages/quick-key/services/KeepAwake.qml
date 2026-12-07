@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Whether the screen is kept awake (widgets/KeepAwakeInhibitor holds the idle inhibitor); on until switched off, over a reload or restart (Kept).
+// widgets/KeepAwakeInhibitor holds the inhibitor; on until switched off, over a reload or restart (Kept).
 Singleton {
   id: root
 
@@ -19,7 +19,7 @@ Singleton {
     Kept.set("keepAwake", !enabled);
   }
 
-  // On whatever it was, for a script that cannot know (an idle warning's "Keep awake").
+  // For a script that cannot know what it was (an idle warning's "Keep awake").
   function enable() {
     Kept.set("keepAwake", true);
   }

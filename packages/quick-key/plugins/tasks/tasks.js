@@ -1,6 +1,6 @@
 .pragma library
 
-// The tasks' order, lateness and reminders, pure: `now` and `today` are the file's minute and day keys (Clock.minuteKey, Clock.dayKey), fixed by tests/unit.
+// Pure: `now` and `today` are the file's minute and day keys (Clock.minuteKey, Clock.dayKey), fixed by tests/unit.
 
 // Dates by code point: a locale may sort the undated mark (~) before digits.
 function order(a, b) {
@@ -18,7 +18,7 @@ function priorityOf(task) {
   return rank <= 0 || rank === 5 ? "" : rank < 5 ? "high" : "low";
 }
 
-// Those `settled` (done as the menu opened) after the rest, then by `sort`, then by due (undated last), then by title; priority 1 first, none last.
+// Those `settled` (done as the menu opened) last, then by `sort`, then by due (undated last), then by title; priority 1 first, none last.
 function compare(a, b, sort, settled) {
   const done = settled.includes(a.id) - settled.includes(b.id);
   if (done) return done;

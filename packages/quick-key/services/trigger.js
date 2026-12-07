@@ -1,6 +1,6 @@
 .pragma library
 
-// What a line `<target> <call> [argument]` answers: the call's result as text, "" for none, else `error: <message>`.
+// `<target> <call> [argument]`: the call's result as text, "" for none, else `error: <message>`.
 // The argument is the rest of the line, so a key path keeps its spaces.
 function answer(line, targets) {
   const [, target, call, argument = ""] = /^\s*(\S+)\s+(\S+)(?:\s+(.*?))?\s*$/.exec(line) ?? [];

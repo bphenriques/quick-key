@@ -2,15 +2,15 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// A plugin's state from its one source: watch, read or file (docs/src/plugins.md#sources); a plain line is its `value`.
+// From its one source: watch, read or file (docs/src/plugins.md#sources); a plain line is its `value`.
 Scope {
   id: root
 
   property string watch
   property string read
-  // A path; a relative one is under $XDG_RUNTIME_DIR.
+  // A relative one is under $XDG_RUNTIME_DIR.
   property string file
-  // The last good state: icon, text, detail, active, tone and items, each optional.
+  // The last good one: icon, text, detail, active, tone and items, each optional.
   property var state: ({})
 
   QtObject {
@@ -43,7 +43,7 @@ Scope {
     }
   }
 
-  // Its watch ended: work under way (working, blocked) goes with it, as Rex has it, and a result (done, error) stays to be seen.
+  // Work under way (working, blocked) goes with it, as Rex has it; a result (done, error) stays to be seen.
   function ended() {
     internal.line = "";
     if (state.phase !== "done" && state.phase !== "error") state = {};
@@ -53,7 +53,7 @@ Scope {
     return text.trim().split("\n").pop().trim();
   }
 
-  // Its work lasts as long as it runs, so a command that dies leaves nothing stale on screen, but a result to see.
+  // A command that dies leaves nothing stale on screen, but a result to see.
   CommandWatcher {
     shell: root.watch
     onRead: line => root.apply(line.trim())

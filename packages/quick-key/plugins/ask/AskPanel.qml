@@ -11,9 +11,9 @@ Scope {
   id: panel
 
   required property var plugin
-  // The prompt's height past a line, which the conversation gives up.
+  // Past a line, which the conversation gives up.
   property real inputExtra: 0
-  // Read from the conversation, not the exchange, whose width its bubbles make.
+  // From the conversation, not the exchange, whose width its bubbles make.
   property real threadWidth: 0
   // For the placeholder.
   readonly property var last: plugin.exchanges.length > 0 ? plugin.describe(plugin.exchanges[plugin.exchanges.length - 1]) : null
@@ -21,10 +21,10 @@ Scope {
   property var selection: null
 
   signal paged(bool down)
-  // Escape clicked in the legend, for the prompt.
+  // For the prompt.
   signal escaped
 
-  // The plugin's keys first, so any key closes its list of them.
+  // So any key closes its list of them.
   function handle(event) {
     const name = MenuKeys.name(event);
     // Held, C-y would answer the approval queued behind this one too.
@@ -43,7 +43,7 @@ Scope {
   component Turn: Exchange {
     id: turn
     required property int index
-    // Its exchange's place in the conversation: the list runs from the newest up.
+    // The list runs from the newest up.
     readonly property int at: panel.plugin.exchanges.length - 1 - index
     readonly property var drawn: panel.plugin.describe(panel.plugin.exchanges[at] ?? ({}))
     maximumWidth: panel.threadWidth * 0.85
@@ -87,7 +87,7 @@ Scope {
         name: "thread"
         cut: true
         content: ColumnLayout {
-          // In the conversation's place and height, next to the prompt, as the menu's `?` lists its keys.
+          // In the conversation's place, next to the prompt, as the menu's `?` lists its keys.
           Item {
             visible: panel.plugin.helping
             Layout.fillWidth: true
@@ -113,7 +113,7 @@ Scope {
             delegate: Turn {
               width: thread.width
             }
-            // Empty, it says only that it is being resumed or could not be.
+            // It says only that it is being resumed or could not be.
             emptyTone: panel.plugin.failure ? "alert" : "dim"
             emptyText: panel.plugin.stage === "resuming" ? panel.plugin.words.resuming : panel.plugin.failure
 
@@ -139,11 +139,11 @@ Scope {
       Island {
         name: "prompt"
         padding: Config.theme.padding / 2
-        // As a row's content is, so its key column lines up with the menu's keys.
+        // So its key column lines up with the menu's keys.
         inset: Metrics.itemPaddingX
         content: Prompt {
           id: prompt
-          // A prompt taller than a line takes its height from the conversation, so the panel holds still.
+          // Taken from the conversation, so the panel holds still.
           onImplicitHeightChanged: panel.inputExtra = implicitHeight - Metrics.prompt
           glyph: panel.plugin.settings.promptIcon || Glyphs.prompt
           // Until a turn says what Return does next, as the menu's input does.
@@ -176,7 +176,7 @@ Scope {
               if (prompt.text !== panel.plugin.draft) prompt.set(panel.plugin.draft, true);
             }
 
-            // As it first showed: the draft, the caret at its end.
+            // The draft, the caret at its end.
             function onShownChanged() {
               if (panel.plugin.shown) prompt.set(panel.plugin.draft);
             }
@@ -187,13 +187,12 @@ Scope {
         name: "bar"
         split: Config.menu.splitBar
         padding: Config.theme.padding / 4
-        // At least a padded line, as tall as the menu's bar.
+        // As tall as the menu's bar.
         minimumHeight: Metrics.line + 2 * Metrics.itemPaddingY + Config.theme.padding / 2
         content: RowLayout {
-          // With `menu.splitBar`, the legend and the top level's right slot each on an island of its own.
+          // With `menu.splitBar`, each on an island of its own.
           readonly property var parts: [legend].concat(statuses.item ? [statuses.item] : [])
 
-          // Only what the state changes.
           KeyLegend {
             id: legend
             keys: panel.plugin.keys.filter(entry => entry.shows() && !entry.hidden).map(entry => ({ key: entry.key, what: entry.what, clickable: true }))

@@ -6,7 +6,7 @@ import qs
 import qs.services
 import qs.ui
 
-// Whether a screen recording runs, and for how long; RecordingPill.qml draws it.
+// RecordingPill.qml draws it.
 Plugin {
   id: root
 
@@ -23,7 +23,7 @@ Plugin {
   active: recording
   views: ["RecordingPill.qml"]
 
-  // The time the pill shows, kept while it fades out so it holds its size.
+  // Kept while the pill fades out, so it holds its size.
   property string shownTime: ""
   onTextChanged: if (recording) shownTime = text
 

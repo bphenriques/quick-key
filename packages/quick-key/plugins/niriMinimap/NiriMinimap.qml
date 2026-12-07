@@ -7,7 +7,7 @@ import qs.services
 import qs.services.compositor
 import qs.ui
 
-// When you move between windows or workspaces, the layout Minimap.qml draws; every column, since niri does not report scrolling.
+// On a move between windows or workspaces, Minimap.qml draws the layout; every column, since niri does not report scrolling.
 Plugin {
   id: root
 
@@ -15,7 +15,7 @@ Plugin {
   views: ["Minimap.qml"]
 
   property bool overview: false
-  // The focused output's workspaces and the columns around the active one, without titles, so it changes only with the layout.
+  // Without titles, so it changes only with the layout.
   property var map: null
 
   Transient {
@@ -26,7 +26,7 @@ Plugin {
   // niri's first layout is the state at start, not a move.
   onMapChanged: if (map !== null && !transient.armed) Qt.callLater(() => transient.armed = true)
 
-  // You moved: focus went to another window or workspace. A window that opens or closes moves focus without it.
+  // Focus went to another window or workspace; a window that opens or closes moves focus without it.
   function moved() {
     if (!overview) transient.show();
   }
@@ -35,7 +35,7 @@ Plugin {
     id: tracked
     property var workspaces: ({})
     property var windows: ({})
-    // The window focus was last on; a layer such as the menu taking the keyboard reports none, and giving it back the same one.
+    // A layer such as the menu taking the keyboard reports none, and giving it back the same one.
     property var focused: null
   }
 

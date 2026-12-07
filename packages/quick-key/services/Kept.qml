@@ -21,14 +21,14 @@ Singleton {
     else internal.save();
   }
 
-  // Written at once, then at most twice a second: a choice survives a restart, and typing or a streamed answer costs a write per half second, not one a key.
+  // Written at once, then at most twice a second: a choice survives a restart, and typing or a streamed answer costs a write per half second.
   Timer {
     id: write
     interval: 500
     onTriggered: if (internal.dirty) internal.save()
   }
 
-  // Read before anyone reads it, so a value is never set over one still loading.
+  // So a value is never set over one still loading.
   Component.onCompleted: {
     try {
       const values = JSON.parse(file.text() || "{}");
@@ -38,7 +38,7 @@ Singleton {
     }
   }
 
-  // In the runtime dir, which a new session starts empty; by shell, so a preview or a test never writes the running one's.
+  // A new session starts the runtime dir empty; by shell, so a preview or a test never writes the running one's.
   FileView {
     id: file
     path: `${Quickshell.env("XDG_RUNTIME_DIR")}/quick-key/${Quickshell.shellId}.json`

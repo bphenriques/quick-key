@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Io
 
-// A command from the config whose failure is logged with its last word on stderr, which a Process left without a parser drops.
+// Logs a failure with its last word on stderr, which a Process left without a parser drops.
 Process {
   id: root
 

@@ -9,7 +9,7 @@ import qs.ui
 import qs.ui.conversation
 import "exchanges.js" as Exchanges
 
-// An ACP agent in a panel, kept running between turns (docs/src/plugins.md).
+// Kept running between turns (docs/src/plugins.md).
 Plugin {
   id: root
 
@@ -33,7 +33,7 @@ Plugin {
     helpScrollUp: "Scroll up",
     helpScrollDown: "Scroll down"
   })
-  // Each key once, `what` and `shows` for the legend, which leaves out a `hidden` one; it runs only while it shows, `run` returning false to leave it to the prompt.
+  // `what` and `shows` for the legend, which leaves out a `hidden` one; it runs only while it shows, `run` returning false to leave it to the prompt.
   keys: [
     { key: "Ctrl+y", what: words.allow, shows: () => approval !== "", run: () => answerApproval(true) },
     { key: "Ctrl+n", what: words.deny, shows: () => approval !== "", run: () => answerApproval(false) },
@@ -46,7 +46,7 @@ Plugin {
     // `?` with Ctrl, as the prompt has the keys throughout.
     { key: "Ctrl+?", what: Words.help, shows: () => true, hidden: !Config.menu.keysHint, run: () => helping = true }
   ].filter(entry => entry.when !== false)
-  // The keys the bar leaves out, listed in the conversation's place while `helping`; any key closes them.
+  // Listed in the conversation's place while `helping`; any key closes them.
   readonly property var help: [
     { key: "Shift+Return", desc: words.helpBreak },
     { key: "Page_Up", desc: words.helpScrollUp },
@@ -56,16 +56,16 @@ Plugin {
   ]
   property bool helping: false
 
-  // [{ prompt, reply, error, stopped, after, input, table, steps }], the last streaming while busy; `input` when a level input sent it.
+  // As exchanges.js shapes them, the last streaming while busy; `input` when a level input sent it.
   property var exchanges: []
   property alias session: agent.session
   property string draft: ""
   readonly property bool shown: Panels.top === root
   onShownChanged: helping = false
   property bool unread: false
-  // "working" on a turn (send), "resuming" a conversation it replays (resume), else "idle", as the agent's end sets it (close).
+  // "working" on a turn, "resuming" a conversation it replays, else "idle", as the agent's end sets it.
   property string stage: "idle"
-  // This visit sent it a turn, so the next send continues that conversation.
+  // So the next send continues that conversation.
   property bool visited: false
   property string approval: ""
   property string activity: ""
@@ -73,11 +73,10 @@ Plugin {
   property bool touched: false
   // Applied at most every 50 ms, so a fast stream redraws a few times a second.
   property string streamed: ""
-  // [{ sessionId, title, updatedAt }], as the agent lists them.
   property var conversations: []
   property bool listing: false
   property string failure: ""
-  // The history the agent replays, built in place and shown once whole.
+  // Built in place and shown once whole.
   property var recalled: []
   // Seconds the run has taken, ticking only while it runs and shows.
   property int sentAt: 0
@@ -120,7 +119,7 @@ Plugin {
     if (key === "o") exec(settings.open, id);
   }
 
-  // The one open just shows; another loads, its history replayed (Acp.load).
+  // The open one just shows; another loads, its history replayed (Acp.load).
   function select(id) {
     if (busy) return;
     if (id !== session || exchanges.length === 0) {
@@ -158,7 +157,7 @@ Plugin {
     return true;
   }
 
-  // Answered above the input while the menu shows it, else as a notification; one conversation per visit.
+  // Above the input while the menu shows it, else as a notification; one conversation per visit.
   function submit(text, after, context) {
     if (busy || !settings.ask) return false;
     if (!visited) reset();
@@ -167,12 +166,11 @@ Plugin {
     return true;
   }
 
-  // The menu shows this answer, above the input that sent it.
   function seen(exchange) {
     return !!exchange?.input && watched;
   }
 
-  // Not seen, or seen while another input or a panel shows instead: told as when the menu is closed.
+  // Seen while another input or a panel shows instead counts as missed, told as when the menu is closed.
   function missed(exchange) {
     return !seen(exchange) || !displayed;
   }
@@ -181,7 +179,7 @@ Plugin {
     return Exchanges.described(exchange, exchange === exchanges[exchanges.length - 1] && stage === "working", approval, activity, words.allowQuestion);
   }
 
-  // For the menu, while it shows it (Plugin.turn).
+  // For the menu while it shows it (Plugin.turn).
   function report() {
     const last = exchanges[exchanges.length - 1];
     if (seen(last)) turn = describe(last);
@@ -242,7 +240,7 @@ Plugin {
     notifier.running = true;
   }
 
-  // Allow or deny once; an agent offering neither for the answer is told it was cancelled. The next request it holds shows next.
+  // An agent offering neither for the answer is told it was cancelled; the next request it holds shows next.
   function answerApproval(allowed) {
     if (!approval) return;
     const what = approval;
@@ -284,9 +282,9 @@ Plugin {
     draft = text;
   }
 
-  // True when the key was the panel's; Escape and the rest are the prompt's, which has the keys throughout.
+  // True when the key was the panel's; the rest are the prompt's, which has the keys throughout.
   function act(key) {
-    // Any key closes the list, but a modifier alone, which has no name.
+    // A modifier alone has no name.
     if (helping && key) {
       helping = false;
       return true;
@@ -297,13 +295,13 @@ Plugin {
     return !!entry && entry.shows() && entry.run() !== false;
   }
 
-  // Kept over a reload or a restart; the agent loads the conversation again on its next turn.
+  // The agent loads the conversation again on its next turn.
   readonly property var kept: ({ exchanges: exchanges, session: session, draft: draft })
-  // Saved once taken, so a conversation being made never overwrites the one it takes; and once a turn settles, not per streamed piece.
+  // Saved once taken, so a conversation being made never overwrites the one it takes; and once a turn settles, not per piece.
   property bool taken: false
   onKeptChanged: save()
   onStageChanged: save()
-  // And the moment a turn opens its session, so a restart mid-answer resumes that session.
+  // And as a turn opens its session, so a restart mid-answer resumes it.
   onSessionChanged: if (taken) Kept.set(name, kept)
 
   function save() {
@@ -326,7 +324,7 @@ Plugin {
     visited = false;
     turn = null;
   }
-  // An answer this visit missed, another input or panel showing, is read once its input shows it.
+  // An answer missed while another input or panel showed is read once its input shows it.
   onDisplayedChanged: if (displayed && visited && seen(exchanges[exchanges.length - 1])) unread = false
 
   Timer {

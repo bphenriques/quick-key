@@ -1,6 +1,6 @@
 import qs
 
-// A plugin made of commands, under any name (`type = "command"`); see docs/src/plugins.md.
+// Under any name (`type = "command"`); see docs/src/plugins.md.
 Plugin {
   id: root
 

@@ -168,7 +168,7 @@ Singleton {
     return Lib.formatted(format, fields);
   }
 
-  // A status by name, a built-in's or else the plugin's, in one shape, none's: what a bar, a row and the pop-up all show for it.
+  // A built-in's, else the plugin's, else none's, in one shape: what a bar, a row and the pop-up all show for it.
   function of(name, pinned = (id, label) => label) {
     const status = builtin[name];
     const plugin = status ? null : Plugins.get(name);
@@ -193,17 +193,16 @@ Singleton {
     return Lib.value(status, fields, format);
   }
 
-  // An item's pins naming what its status shows (Wi-Fi's network, an output), else the name the status gives.
+  // Pins naming what its status shows (Wi-Fi's network, an output), else the name the status gives.
   function pinned(item) {
     return (id, name) => Array.from(item.entry?.pins ?? []).find(pin => MenuKeys.glob(pin.match, id))?.desc ?? name;
   }
 
-  // Whether a bar draws an item (statuses.js).
   function shown(item) {
     return Lib.shown(item, item.status ? of(item.status, pinned(item)) : none);
   }
 
-  // The next event and when, and how old the events are: their age even after a failed sync, the line under the legend saying why.
+  // The age shows even after a failed sync, the line under the legend saying why.
   function calendar() {
     if (!Calendar.enabled) return {};
     const updated = Calendar.syncing ? Words.syncing : Calendar.updated ? Words.updated(Clock.when(Calendar.updated, true)) : "";

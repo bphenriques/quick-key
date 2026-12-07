@@ -1,9 +1,9 @@
 import QtQuick
 import Quickshell
-// By name, not as the folder: so tools see Kept as the singleton it is.
+// By name, not as the folder, so tools see Kept as the singleton it is.
 import qs.services
 
-// A value Kept keeps, to bind to: it wakes only when its own key changes, never for another's; set it through Kept.set.
+// Wakes only when its own key changes, never for another's; set it through Kept.set.
 Scope {
   id: root
 

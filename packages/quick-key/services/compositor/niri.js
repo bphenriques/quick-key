@@ -26,7 +26,7 @@ function focusedOutput(outputs, focused) {
   return outputs[focused] ?? "";
 }
 
-// An Outputs reply's outputs connected and those on, each by connector name and by make, model and serial; one that is off has no logical size.
+// Connected and on, each by connector name and by make, model and serial; one that is off has no logical size.
 function outputs(reply) {
   const all = Object.entries(reply.Outputs);
   const names = ([name, output]) => [name, `${output.make} ${output.model} ${output.serial ?? "Unknown"}`];

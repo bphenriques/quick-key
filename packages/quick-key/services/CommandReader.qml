@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Io
 
-// A command from the config, run once it is known and on refresh(), and read whole. A request while it runs runs it once more afterwards, so the last state wins.
+// Run once known and on refresh(), read whole; a request while it runs runs it once more afterwards, so the last state wins.
 CommandProcess {
   id: root
 

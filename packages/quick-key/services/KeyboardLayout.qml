@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import qs
 
-// The compositor's keyboard layouts, with the short labels from Config.keyboardLayout.labels.
+// Short labels from Config.keyboardLayout.labels.
 Singleton {
   readonly property var names: Compositor.layouts
   readonly property int index: Compositor.layoutIndex

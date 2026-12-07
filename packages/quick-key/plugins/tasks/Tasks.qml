@@ -4,12 +4,11 @@ import qs.services
 import qs.ui
 import "tasks.js" as Lib
 
-// Tasks from a file (docs/src/tasks.md).
 Plugin {
   id: root
 
   readonly property string today: Clock.dayKey(Clock.date)
-  // A timed task is late once its minute has passed.
+  // Late once its minute has passed.
   readonly property string now: Clock.minuteKey(Clock.date)
   words: ({
     none: "No tasks",
@@ -20,30 +19,30 @@ Plugin {
     tickFailed: what => "Could not tick off " + what,
     reopenFailed: what => "Could not reopen " + what
   })
-  // In the order chosen, those done as the menu opened last: a tick in the visit keeps its digit, so the same key unticks it. A tick shows before the file has it.
+  // Done ones last: a tick in the visit keeps its digit, so the same key unticks it. A tick shows before the file has it.
   readonly property var tasks: Array.from(state.tasks ?? []).map(task => Object.prototype.hasOwnProperty.call(pending, task.id) ? Object.assign({}, task, { done: pending[task.id] }) : task).sort((a, b) => Lib.compare(a, b, root.sort, root.settled))
-  // A task being added shows in the input as a turn does, so no row moves under the keys until it is listed; a failed add gives its text back to the input.
+  // Shown as a turn, so no row moves under the keys until it is listed; a failed add gives its text back to the input.
   turn: adding.length > 0 ? { question: adding.join(" · "), text: "", phase: "working", activity: words.adding }
     : refused ? { question: refused, text: failure, phase: "error" } : null
-  // Kept once the level's actions step them, over a reload or a restart.
+  // Kept over a reload or a restart once the level's actions step it.
   readonly property string sort: keptSort.value ?? settings.sort
   readonly property string completed: keptCompleted.value ?? settings.completed
-  // Ticks and adds not in the file yet, and their commands, run one at a time.
+  // Not in the file yet; their commands run one at a time.
   property var pending: ({})
   property var adding: []
   property var queue: []
-  // The last tick or add that failed, until the next one or opening: it shows above the file's own error.
+  // Until the next one or opening: it shows above the file's own error.
   property string failure: ""
-  // The title of the last add that failed, while its failure shows.
+  // While its failure shows.
   property string refused: ""
   readonly property var due: tasks.filter(task => !task.done && task.due && task.due.slice(0, 10) <= today)
   readonly property var late: due.filter(task => Lib.isLate(task, root.now, root.today))
   readonly property var updated: state.updated ? Clock.parse(state.updated) : null
-  // Done as the menu opened: hidden for the visit, so a tick made in it stays to untick.
+  // Hidden for the visit, so a tick made in it stays to untick.
   property var settled: []
-  // Reminders fired, by title and due, kept so a restart repeats none; unset before the first check.
+  // By title and due, kept so a restart repeats none; unset before the first check.
   readonly property var reminded: keptReminded.value
-  // A list's colour tells lists apart, so with one it shows on no row.
+  // With one list, its colour shows on no row.
   readonly property bool manyLists: new Set(tasks.map(task => task.list)).size > 1
 
   text: ""
@@ -60,7 +59,7 @@ Plugin {
   tone: late.length > 0 ? "warning" : ""
   glyphs: late.length > 0 ? [Glyphs.late] : []
   error: [refused ? "" : failure, state.error ?? ""].filter(line => line).join("\n")
-  // The most urgent, whatever the order chosen: late first, then by due.
+  // Whatever the order chosen: late first, then by due.
   fields: ({ title: (late.length > 0 ? late : due).slice().sort((a, b) => Lib.order(a.due, b.due))[0]?.title ?? "", count: detail, updated: updated ? Words.updated(Clock.when(updated, true)) : "" })
   fieldTones: ({ updated: Clock.stale(updated, settings.staleAfter) ? "warning" : "" })
   items: tasks.map(task => {
@@ -107,7 +106,7 @@ Plugin {
     return queue.some(job => ticks(job, id)) || toggler.running && ticks(toggler.job, id);
   }
 
-  // Shows at once, dim until the file has it.
+  // Dim until the file has it.
   function submit(text, after) {
     failure = "";
     refused = "";
@@ -124,12 +123,12 @@ Plugin {
     toggler.running = true;
   }
 
-  // The file has a tick once it says the same with no command of its task left: it needs showing on its own no longer.
+  // Once the file says the same with no command of its task left.
   function landed() {
     pending = kept((id, done) => ticking(id) || Array.from(state.tasks ?? []).find(task => task.id === id)?.done !== done);
   }
 
-  // An added task needs showing on its own no longer once the file holds its title.
+  // Once the file holds an added title, it needs showing on its own no longer.
   onStateChanged: {
     landed();
     adding = adding.filter(title => !Array.from(state.tasks ?? []).some(task => task.title === title));
@@ -141,7 +140,7 @@ Plugin {
     return Object.keys(pending).reduce((kept, id) => test(id, pending[id]) ? Object.assign(kept, { [id]: pending[id] }) : kept, {});
   }
 
-  // As the menu opens, a sync when the file is old (syncAfter), and what is done by then hides; a failed tick is old news by then.
+  // A sync when the file is old (syncAfter), and what is done by then hides; a failed tick is old news by then.
   function refresh() {
     failure = "";
     refused = "";
@@ -179,20 +178,20 @@ Plugin {
     }
   }
 
-  // A tick whose command is done but the file never says so is dropped, the file's state shown again.
+  // The file never saying so, the tick is dropped and the file's state shown again.
   Timer {
     id: settle
     interval: 5000
     onTriggered: root.pending = root.kept(id => root.ticking(id))
   }
 
-  // Each tick and add written in turn; the sync after the last takes them to the server.
+  // In turn; the sync after the last takes them to the server.
   CommandProcess {
     id: toggler
-    // { verb, arg, title, after }: done or reopen, an id and its title, or add and a title, then what runs once it is added.
+    // { verb, arg, title, after }: done or reopen with an id and its title, or add with a title, then what runs once added.
     property var job: null
     onExited: code => {
-      // An add is over as its command is, whatever title the file gave it (a command may read a date out of it).
+      // Over as its command is, whatever title the file gave it (a command may read a date out of it).
       if (job.verb === "add") root.adding = root.adding.filter(title => title !== job.arg);
       if (code === 0) {
         if (job.verb === "add") root.refused = "";

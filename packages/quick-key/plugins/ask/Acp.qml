@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Io
 
-// An ACP client (agentclientprotocol.com, protocol v1) for one agent on its stdio, one turn at a time, the agent kept until `idle` minutes pass.
+// An ACP client (agentclientprotocol.com, v1) for one agent on its stdio, one turn at a time, the agent kept until `idle` minutes pass.
 Item {
   id: root
 
@@ -18,16 +18,16 @@ Item {
   property bool canLoad: false
   property bool canResume: false
   property bool canList: false
-  // Initialized: until then, what it can do (canList) is not yet known.
+  // Until then, what it can do (canList) is not known.
   readonly property bool started: internal.ready
 
   signal text(string chunk)
-  // A loaded conversation's history, as the agent replays it: `role` user or agent, a piece of its text.
+  // As the agent replays it: `role` user or agent, a piece of its text.
   signal history(string role, string chunk)
   signal tool(string title)
   signal restarted
   signal permission(string title)
-  // The turn's end: `answered` (`stopped` when cancelled), else the `error` the user reads.
+  // `answered` (`stopped` when cancelled), else the `error` the user reads.
   signal ended(var outcome)
 
   readonly property int authRequired: -32000
@@ -40,32 +40,31 @@ Item {
     property var waiters: null
     property string opened: ""
     property bool replaying: false
-    // Each piece of work's ticket, the one under way, and whether it ended.
     property int tickets: 0
     property int current: 0
     property bool done: true
-    // The ticket whose session/prompt is unanswered, 0 for none; while a cancelled one is, the next work waits in `queued`.
+    // 0 for none; while a cancelled one is unanswered, the next work waits in `queued`.
     property int prompting: 0
     property var queued: null
     property bool spoke: false
-    // Permission requests, answered in order, the first one shown.
+    // Answered in order, the first one shown.
     property var asking: []
     property string complaint: ""
     property int nextId: 1
     property var pending: ({})
   }
 
-  // A turn: `blocks` are ACP content blocks.
+  // `blocks` are ACP content blocks.
   function turn(blocks) {
     const live = begin();
     settled(() => connect(() => live() && open(live, () => ask(live, blocks)), why => live() && fail(why)));
   }
 
-  // An earlier conversation, between turns: its history replayed through `history`, then `ended` with `loaded`.
+  // Between turns: its history replayed through `history`, then `ended` with `loaded`.
   function load(id) {
     if (!internal.done) return;
     session = id;
-    // Loaded even when open here already, as one just cleared still is, so its history replays.
+    // Even when open here already, as one just cleared still is, so its history replays.
     internal.opened = "";
     const live = begin();
     settled(() => {
@@ -74,7 +73,7 @@ Item {
     });
   }
 
-  // Its conversations where it works, every page, as it orders them: then([{ sessionId, title, updatedAt }]), else then(null, why).
+  // Every page, in its order: then([{ sessionId, title, updatedAt }]), else then(null, why).
   function list(then) {
     connect(() => {
       if (!canList) return then(null, name + " keeps no list of conversations");
@@ -98,7 +97,7 @@ Item {
     return !!option;
   }
 
-  // Ends the turn now; the agent hears a cancel, and is stopped if it still answers two seconds later.
+  // The agent hears a cancel, and is stopped if it still answers two seconds later.
   function cancel() {
     if (internal.done) return;
     for (const asked of internal.asking) respond(asked.id, { outcome: { outcome: "cancelled" } });
@@ -115,7 +114,7 @@ Item {
     process.running = false;
   }
 
-  // A piece of work, the one under way from now: `live()`, for its callbacks, is false once another begins or it ends.
+  // The one under way from now: `live()`, for its callbacks, is false once another begins or it ends.
   function begin() {
     const ticket = internal.current = ++internal.tickets;
     internal.done = false;
@@ -147,7 +146,7 @@ Item {
     else go();
   }
 
-  // Started and initialized once for every caller waiting meanwhile: each hears `then()`, or `failed(why)`.
+  // Once for every caller waiting meanwhile: each hears `then()`, or `failed(why)`.
   function connect(then, failed) {
     if (internal.ready) return then();
     if (internal.waiters) return internal.waiters.push({ then, failed });
@@ -171,7 +170,7 @@ Item {
     });
   }
 
-  // Open in this process already, else resumed (loaded, for its history), else a new one, saying so when the old one is gone.
+  // Open here already, else resumed (loaded, for its history), else new, saying so when the old one is gone.
   function open(live, then) {
     if (session && internal.opened === session) return then();
     const use = id => {
@@ -283,7 +282,7 @@ Item {
       }
     }
 
-    // Logged, so its own account of a failure is in the journal.
+    // So its own account of a failure is in the journal.
     stderr: SplitParser {
       onRead: line => {
         if (!line.trim()) return;

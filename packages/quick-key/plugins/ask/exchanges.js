@@ -1,8 +1,8 @@
 .pragma library
 
-// A conversation's exchanges as a turn goes, pure for tests/unit: each { prompt, reply, error, stopped, after, input, table, steps }.
+// Pure, for tests/unit: each exchange { prompt, reply, error, stopped, after, input, table, steps }.
 
-// A turn sent: asking again what failed replaces that exchange, keeping its `after`.
+// Asking again what failed replaces that exchange, keeping its `after`.
 function sent(exchanges, prompt, after, input) {
   const last = exchanges[exchanges.length - 1];
   const retried = last && last.error && last.prompt === prompt;
@@ -10,14 +10,14 @@ function sent(exchanges, prompt, after, input) {
   return kept.concat([{ prompt, reply: "", error: "", stopped: false, after: after || (retried ? last.after : ""), input }]);
 }
 
-// The last exchange as its turn ends (Acp's outcome): stopped, what streamed stays, as people stop because they have read enough; answered with nothing, `none`.
+// Stopped, what streamed stays, as people stop because they have read enough; answered with nothing, `none`.
 function closed(last, outcome, none, hasTable) {
   const reply = outcome.answered || outcome.stopped ? last.reply : "";
   const error = outcome.answered ? (reply ? "" : none) : outcome.error ?? "Stopped";
   return Object.assign({}, last, { reply, error, stopped: !outcome.answered && !!outcome.stopped, table: !!(outcome.answered && hasTable(reply)) });
 }
 
-// As an Exchange draws it (Phase): blocked on an approval while `working`, its question then `asking` it.
+// Blocked on an approval while `working`, its question then `asking` it.
 function described(exchange, working, approval, activity, asking) {
   const phase = working ? (approval ? "blocked" : "working") : exchange.stopped ? "idle" : exchange.error ? "error" : "done";
   const kind = phase === "blocked" ? "permission" : "";
@@ -33,13 +33,13 @@ function described(exchange, working, approval, activity, asking) {
   };
 }
 
-// Kept over a restart: a turn the restart cut short reads as stopped, as one you stopped does, not as answered with nothing.
+// A turn a restart cut short reads as stopped, as one you stopped does, not as answered with nothing.
 function restored(exchanges) {
   const last = exchanges[exchanges.length - 1];
   return last && !last.reply && !last.error ? exchanges.slice(0, -1).concat([Object.assign({}, last, { error: "Stopped", stopped: true })]) : exchanges;
 }
 
-// An input's context, sent beside what was typed on a line of its own; `typed` drops it from a replayed prompt, so a turn shows as typed.
+// Sent on a line of its own beside what was typed; `typed` drops it from a replayed prompt, so a turn shows as typed.
 function marked(context) {
   return "\n[" + context + "]";
 }
@@ -48,7 +48,7 @@ function typed(prompt) {
   return prompt.replace(/\n+\[[^\n]*\]\s*$/, "").trim();
 }
 
-// A chunk of the history an agent replays, added to `history` in place, as it is built whole before it shows: a user's after a reply starts the next exchange.
+// Built in place, whole before it shows: a user's chunk after a reply starts the next exchange.
 function replayed(history, role, chunk) {
   const last = history[history.length - 1];
   if (role === "user" && (!last || last.reply)) history.push({ prompt: chunk, reply: "" });
@@ -57,7 +57,7 @@ function replayed(history, role, chunk) {
   else history.push({ prompt: "", reply: chunk });
 }
 
-// What a tool's run shows: an MCP tool by its server (mcp__meals__plan_week: meals), the rest by name.
+// An MCP tool by its server (mcp__meals__plan_week: meals), the rest by name.
 function activityOf(title) {
   return title.startsWith("mcp__") ? title.split("__")[1] : title;
 }

@@ -2,7 +2,7 @@ import QtQuick
 import qs.services
 import qs.ui
 
-// The pill on every screen while dictating: its icon while it listens, a spinner while it transcribes.
+// Its icon while it listens, a spinner while it transcribes.
 CornerPill {
   id: pill
 

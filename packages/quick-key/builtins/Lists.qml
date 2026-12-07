@@ -73,8 +73,7 @@ Singleton {
   // A plugin's item's fields that take a default, each when it sets none (docs/src/plugins.md).
   readonly property var itemDefaults: ({ icon: "", detail: "", active: false, enabled: true, done: false, hidden: false, busy: false, swatch: "", tone: "", verb: "", closes: false })
 
-  // A list's items, built-in or a plugin's, as menu and picker show them: `id` is what pins match, `select` what its digit runs, `actions` its own menu;
-  // `hide`, the ids its entry leaves out (the tray's).
+  // `id` is what pins match, `select` what its digit runs, `actions` its own menu; `hide`, the ids its entry leaves out (the tray's).
   function items(list, hide) {
     if (!list) return [];
     if (builtin[list]) return builtin[list].items(Array.from(hide ?? []));
@@ -95,7 +94,7 @@ Singleton {
     return builtin[list]?.empty() ?? Plugins.get(list)?.empty ?? "";
   }
 
-  // Each device with its own volume and meter, which the wheel over it changes.
+  // The wheel over a device changes its own volume.
   function audio(devices, current) {
     return devices.map(device => {
       return {
@@ -111,14 +110,14 @@ Singleton {
     });
   }
 
-  // A stream's icon by name: its own, else its app's desktop entry's, found by its binary.
+  // Its own, else its app's desktop entry's, found by its binary.
   function appIcon(properties) {
     // Read so a list over it follows the entries, which load after the first lookup.
     const loaded = DesktopEntries.applications.values.length > 0;
     return properties["application.icon-name"] ?? (loaded ? DesktopEntries.heuristicLookup(properties["application.process.binary"] ?? "")?.icon : null) ?? "";
   }
 
-  // An app's stream, by its name and icon (else the volume's glyph), as a device is.
+  // By its name and icon (else the volume's glyph), as a device is.
   function stream(node, picked) {
     return {
       id: String(node.id),
@@ -133,7 +132,7 @@ Singleton {
     };
   }
 
-  // A device or network: connects it, or disconnects it when connected.
+  // Connects a device or network, or disconnects it when connected.
   function toggle(target) {
     if (target.connected) target.disconnect();
     else target.connect();
