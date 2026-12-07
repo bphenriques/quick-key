@@ -16,11 +16,13 @@ QtObject {
   // The cursor island's bar, as the input is its input: its actions and legend, then its level's slots, a pinned level having none.
   readonly property var slots: slotsAt(menu.focused)
   readonly property var items: itemsOf(slots)
-  // Its left: the cursor island's actions and legend, then what Return runs there, so the other islands' keys act unlisted (`?` lists them); filtering, the filter's keys alone.
+  // Its left: the cursor island's actions and legend, then what Return runs there, so the other islands' keys act unlisted (`?` lists them) but for a pinned list's range; filtering, the filter's keys alone.
   readonly property var actions: menu.focused.barActions.map(item => ({ item: isCurrent(actionId(item)) ? Object.assign({ current: true }, item) : menu.yields(item) ? Object.assign({ yielded: true }, item) : item, model: menu.focused }))
-  readonly property var legend: legendOf(menu.focused)
+  readonly property var legend: legendOf(menu.focused).concat(pinRanges)
   // That legend with the cursor's at its widest, which the actions' room keeps whether it shows or not, so moving the cursor never folds their labels.
-  readonly property var widestLegend: legendOf(menu.focused, true)
+  readonly property var widestLegend: legendOf(menu.focused, true).concat(pinRanges)
+  // Each other pinned list past its limit, its `0` and range, as a body list shows its `/` range; the cursor island's own legend holds its own.
+  readonly property var pinRanges: menu.focused.filtering ? [] : menu.shown.filter(model => model !== menu.focused && model.more && !model.filtering).map(model => model.levelLegend.find(key => key.key === "0"))
   // Nothing to show for any island the cursor may be on, so its moving never adds or removes it: it then shows empty, unless at either end (Places.shown).
   readonly property bool empty: keyed.length === 0 && items.length === 0 && menu.shown.every(model => model.barActions.length === 0 && legendOf(model).length === 0)
 
