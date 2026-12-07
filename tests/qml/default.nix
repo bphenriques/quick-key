@@ -1,4 +1,5 @@
-# The shell's logic in a real Quickshell, headless, one check per folder: its shell.qml replaces the shipped one and runs its cases through Suite.qml; a TypeError or ReferenceError fails it too, as does a view not created for any reason but its window, which needs a session.
+# The shell's logic in a real Quickshell, headless, a check per folder: its shell.qml replaces the shipped one and runs its cases through Suite.qml.
+# A TypeError or ReferenceError fails it too, as does a view not created for any reason but its window, which needs a session.
 # The menu's folder holds several suites instead, each a check of its own on the folder's config and its Fixture.qml.
 { pkgs, self }:
 let

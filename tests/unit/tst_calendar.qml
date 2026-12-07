@@ -41,7 +41,7 @@ TestCase {
     compare(unsynced.synced, null);
   }
 
-  // Two or more of today's timed events that are over fold into one line where the first was, so its heading and what is next stay in view; one keeps its row; a day without events shows still.
+  // Two or more of today's timed events that are over fold into one line where the first was; one keeps its row; a day without events still shows.
   function test_rows() {
     const rows = [
       { id: "a", key: today, event: { title: "Holiday", allDay: true, end: at(24, 0) } },

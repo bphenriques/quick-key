@@ -1,5 +1,6 @@
 # The suites' stand-in ACP agent, on the SDK's agent side: argv names its session and, optionally, a behaviour; otherwise the prompt picks the answer.
-# It leaves traces in $XDG_RUNTIME_DIR for the cases: `<session>-log` (initialize, load, resume, a permission's outcome), and `trapped` when a turn is cancelled; it lists two conversations, a page each, and a load replays one exchange, but of `gone`, which fails.
+# Traces in $XDG_RUNTIME_DIR: `<session>-log` (initialize, load, resume, a permission's outcome), `trapped` when a turn is cancelled.
+# It lists two conversations, a page each; a load replays one exchange, but of `gone`, which fails.
 import asyncio
 import os
 import sys

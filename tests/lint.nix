@@ -1,4 +1,5 @@
-# qmllint over the shell, through the qs module Quickshell writes for tools once a .qmlls.ini exists; what it cannot type is left out (Config's JSON adapter, Quickshell's own singletons and types), so whatever it does say fails the check.
+# qmllint over the shell, through the qs module Quickshell writes for tools once a .qmlls.ini exists;
+# what it cannot type is left out (Config's JSON adapter, Quickshell's singletons and types), so whatever it says fails the check.
 { pkgs, self }:
 pkgs.runCommand "quick-key-lint"
   {

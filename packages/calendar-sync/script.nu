@@ -1,4 +1,4 @@
-# Syncs the calendars in a YAML file (calendars.yaml) into quick-key's events file (docs/src/calendar.md), via vdirsyncer and khal, and their tasks into its tasks file (docs/src/tasks.md), via todoman.
+# Syncs calendars.yaml's calendars into quick-key's events file via vdirsyncer and khal (docs/src/calendar.md), their tasks via todoman (docs/src/tasks.md).
 
 # ISO throughout, so khal's output is read without parsing dates.
 const KHAL_LOCALE = "[locale]
@@ -294,7 +294,7 @@ def "main reopen" [calendars_file: path, events_file: path, id: string, title: s
   locked $events_file tick "--" reopen $calendars_file $events_file $id $title
 }
 
-# What done and reopen run under the lock: the one task shown with that title, open for done and done for reopen, whatever id it was given, as a tick queued behind another may carry the number todoman gave it before.
+# done and reopen act under the lock on the one shown task with that title, open or done, whatever its id: a tick queued behind another may carry an old number.
 def "main tick" [how: string, calendars_file: path, events_file: path, id: string, title: string] {
   let state = $events_file | path dirname
   let config = todoman-config $state
@@ -311,7 +311,8 @@ def "main tick" [how: string, calendars_file: path, events_file: path, id: strin
     let run = ^todo --config $config done $id | complete
     if $run.exit_code != 0 { error make { msg: ($run.stderr | str trim) } }
   } else {
-    # Edited in place, as todoman writes a task anew from its cache, losing what it does not read: the lines a tick sets go with those they fold onto (RFC 5545), only a task's in a CalDAV file (RFC 4791), and come back after BEGIN:VTODO in its line endings.
+    # Edited in place, as todoman rewrites a task from its cache, losing what it does not read.
+    # The lines a tick sets go with those folded onto them (RFC 5545), only the task's in a CalDAV file (RFC 4791), back after BEGIN:VTODO in its line endings.
     # LAST-MODIFIED too, so another client takes this change as the newer.
     let now = date now | date to-timezone UTC | format date '%Y%m%dT%H%M%SZ'
     let set = (if $how == "done" { [STATUS:COMPLETED $"COMPLETED:($now)" PERCENT-COMPLETE:100] } else { [STATUS:NEEDS-ACTION] }) | append $"LAST-MODIFIED:($now)"

@@ -188,7 +188,7 @@ in
         # The restart above follows a change, so the shell does not reload itself as well: a reload over a restart only tears down what goes anyway.
         Environment = [ "QUICK_KEY_WATCH_CONFIG=0" ];
         Restart = "on-failure";
-        # A stop by signal leaves the socket (Quickshell removes it only on a clean exit), which the next start would find and log as stale; WAYLAND_DISPLAY is the compositor's, as it imports it.
+        # A stop by signal leaves the socket (Quickshell removes it only on a clean exit), which the next start logs as stale; the compositor imports WAYLAND_DISPLAY.
         ExecStopPost = "${pkgs.coreutils}/bin/rm -f %t/quick-key-\${WAYLAND_DISPLAY}.sock";
       };
       Install.WantedBy = [ config.wayland.systemd.target ];

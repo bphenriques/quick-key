@@ -1,4 +1,4 @@
-# Takes the docs' images of a shell on the live niri desktop, as a second instance with made-up events and a canned agent. Usage: shots.sh <images dir> [shell dir]
+# The docs' images from a second shell instance on the live niri desktop, with made-up events and a canned agent. Usage: shots.sh <images dir> [shell dir]
 set -euo pipefail
 pgrep -x hyprlock >/dev/null && { echo "Session locked: unlock first." >&2; exit 1; }
 
@@ -14,7 +14,7 @@ python=$(nix build --no-link --print-out-paths --impure --expr '(builtins.getFla
 
 jq -f "$here/../../record-tour/scripts/events.jq" "$here/../../record-tour/scripts/events.json" > "$work/events.json"
 
-# The live config with those events and made-up tasks, minus Wi-Fi, whose status names the network, the canned agent under a generic name, and the sizes the frames below expect.
+# The live config with those events and made-up tasks, minus Wi-Fi (its status names the network), the agent under a generic name, sized for the frames below.
 mkdir -p "$work/config/quick-key"
 ln -s "${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig" "$work/config/fontconfig"
 today=$(date +%Y-%m-%d)

@@ -37,7 +37,7 @@ if ! read -r -t 30 -u 3 display socket; then
 fi
 export WAYLAND_DISPLAY=$display NIRI_SOCKET=$socket
 
-# A steps file runs a copy, whose path keys a saved state of its own (pause, drafts, a list's order), so one run never leaves it for the next; by hand, the tree itself, so an edit reloads.
+# A steps file runs a copy, whose path keys its own state (pause, drafts, a list's order), so no run leaks into the next; by hand, the tree, so edits reload.
 if [ -n "${3:-}" ]; then
   cp -r --no-preserve=mode "$dir" "$work/shell"
   dir=$work/shell

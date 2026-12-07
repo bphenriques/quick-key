@@ -1,4 +1,5 @@
-# calendar-sync offline: the todoman fields it reads, the tasks file from a synced folder written as the iPhone writes, then a tick, an untick, a repeating task's and an added task there; then a whole sync of events from a calendar served on loopback, and one whose server is gone.
+# calendar-sync offline: todoman's fields, a tasks file from a folder written as the iPhone writes, a tick, an untick, a repeating task's and an add;
+# then a whole sync of events from a calendar served on loopback, and one whose server is gone.
 { pkgs, self }:
 pkgs.runCommand "quick-key-calendar-sync"
   {

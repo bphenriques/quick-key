@@ -6,7 +6,7 @@ import qs
 import qs.builtins
 import qs.ui
 
-// The docs' reference as Markdown, written to $OUT: the settings and names as the running shell declares them, their comments from the source; docs.nix runs it from the shell's root.
+// The docs' reference as Markdown to $OUT: settings and names as the running shell declares them, comments from the source; docs.nix runs it in the shell's root.
 ShellRoot {
   id: root
 
@@ -52,7 +52,8 @@ ShellRoot {
     return text;
   }
 
-  // What only the source says of each declaration, by its path through the objects holding it: its comment, else with `carry` that of the sibling just above; its type, its value as written, a comment after it, and its line.
+  // What only the source says of each declaration, by its dotted path: the one comment line above it (with `carry`, else the sibling's above),
+  // its type, its value as written, a trailing comment and its line.
   function declarations(file, carry, from) {
     const found = {};
     const open = [];
@@ -103,7 +104,7 @@ ShellRoot {
     return [line(head), line(head.map(() => "---"))].concat(rows.map(line)).join("\n") + "\n";
   }
 
-  // A default as shown: another setting or a glyph it follows, else its value as JSON; one too long for a table, or holding glyphs a browser's font lacks, left to its line in the source.
+  // A default as shown: the setting or glyph it follows, else JSON; one too long for a table, or with glyphs a browser's font lacks, links to its source line.
   function shown(value, declared) {
     const setting = declared.value.match(/^(?:adapter|Config|root)\.(\w+\.\w+)$/);
     if (setting) return "as " + code(setting[1]);

@@ -1,4 +1,4 @@
-# The shell's pure logic in qmltestrunner, without a shell: each tests/unit/tst_*.qml beside the JS library it tests, every one of the shell's in one folder, so their names are unique.
+# The shell's pure logic in qmltestrunner: each tests/unit/tst_*.qml beside the JS library it tests, all the shell's in one folder, so their names are unique.
 { pkgs, self }:
 pkgs.runCommand "quick-key-unit"
   {

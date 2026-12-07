@@ -9,7 +9,7 @@ import qs.widgets
 import qs.widgets.menu
 import qs.widgets.menu.calendar
 
-// Every view the shell ships parses, those no other suite creates (Menu, Osd, plugins' views) among them; singletons compile wherever a suite uses them, and the imports register the modules they reach.
+// Every shipped view parses, those no other suite creates (Menu, Osd, plugins' views) too; singletons compile where suites use them, imports register modules.
 ShellRoot {
   id: root
 

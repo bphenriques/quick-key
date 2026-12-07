@@ -346,7 +346,7 @@ Fixture {
         name: "a one-line prompt's island is as tall as the bar's, and three lines grow it by two",
         timeout: 5000,
         until: () => {
-          // Padded as Menu pads their islands: half the theme's padding for the input, a quarter for the bar; once the bar's item is laid out at the font the case before restored.
+          // As Menu pads islands: half the theme's padding for the input, a quarter for the bar; once the bar's item is laid out at the font the case before restored.
           if (!root.promptLine && iconItem.implicitHeight === Metrics.row && linePrompt.implicitHeight + Config.theme.padding === iconItem.implicitHeight + Config.theme.padding / 2) {
             root.promptLine = linePrompt.implicitHeight;
             linePrompt.text = "one\ntwo\nthree";
