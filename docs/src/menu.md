@@ -129,7 +129,7 @@ Music follows `music.player`, else the player playing, else the last that played
 
 Power profiles (power saver, balanced, performance where the machine has it) are offered only where their daemon, power-profiles-daemon or tuned-ppd, is on the system bus, which `daemons.list` reads as the menu opens. Without it the action dims, the list says so and the status shows nothing.
 
-A level lists up to nine items on fixed digits. While the list holds more than the rows show, the legend says how many (`/ 1-9 of 14`). An empty list says why: off, or nothing found.
+A level lists up to nine items on fixed digits. While the list holds more than the rows show, the legend says how many (`/ 1-9 of 14`). A list holding more than it shows says so by a range in a legend, or by a `+N` item in a slot of icons (the tray). An empty list says why: off, or nothing found.
 
 `/` filters the list in place, as in a pager or a browser, unless the level binds `/` itself. The filter takes the level's input and keeps the items whose label holds every word typed, case and accents aside (`cafe` finds `Café`), hidden ones too. They show in the rows' place, as many as the level showed, so nothing moves.
 
