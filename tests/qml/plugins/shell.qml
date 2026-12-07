@@ -297,6 +297,7 @@ ShellRoot {
       {
         name: "a timed task reminds as it falls due",
         // Due this minute only for a minute: written again as the case starts, and again should the minute turn before it is read.
+        timeout: 5000,
         until: () => {
           const minute = Qt.formatDateTime(Clock.date, "yyyy-MM-ddTHH:mm");
           const tasks = Plugins.get("tasks");
