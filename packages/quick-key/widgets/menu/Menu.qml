@@ -46,21 +46,26 @@ Scope {
       keys: () => root.menu.keyMap()
     })
 
+  // The menu.
   IpcHandler {
     target: "menu"
 
+    // Opens the menu at its top level, or closes it.
     function toggle(): void {
       root.calls.toggle();
     }
 
+    // Opens the top level's row, pinned level or bar entry on that key, or closes it.
     function toggleEntry(key: string): void {
       root.calls.toggleEntry(key);
     }
 
+    // Runs a key path (`a 2`) from the top level as typing it would; false if a key took nothing.
     function press(path: string): bool {
       return root.calls.press(path);
     }
 
+    // The key paths `press` takes, as Markdown.
     function keys(): string {
       return root.calls.keys();
     }

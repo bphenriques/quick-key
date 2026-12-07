@@ -155,23 +155,27 @@ Scope {
     file: root.settings.file
   }
 
+  // Each listed plugin, by its name under `plugins`.
   IpcHandler {
     target: root.name
 
+    // Runs its `activate` command, as clicking its status does.
     function activate(): void {
       root.activate();
     }
 
+    // Runs its `read` command now.
     function refresh(): void {
       root.refresh();
     }
 
-    // As an entry naming it runs it: what a compositor binding calls.
+    // Runs one of its actions by name, as an entry naming it does.
     function action(name: string): void {
       const action = root.actions[name];
       if (action?.available([])) action.run(false, [], null);
     }
 
+    // Runs a key path on its own surface, as `menu press` does on the menu.
     function press(path: string): void {
       root.press(path);
     }

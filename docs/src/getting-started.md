@@ -59,7 +59,7 @@ binds {
 
 With Nix, bind it through `exec.send`, the socket's client (below): `Mod+Space { spawn "${config.programs.quick-key.exec.send}" "menu" "toggle"; }`.
 
-Any key path binds the same way, so a binding never drifts from what the menu shows: `Mod+F2 { spawn "qs" "-c" "quick-key" "ipc" "call" "menu" "press" "a 2"; }` picks the second audio output as typing `a 2` would ([Keys](menu.md#keys)).
+Any key path binds the same way, so a binding never drifts from what the menu shows: `Mod+F2 { spawn "qs" "-c" "quick-key" "ipc" "call" "menu" "press" "a 2"; }` picks the second audio output as typing `a 2` would ([Keys](menu.md#keys)). The reference lists every [IPC call](options.md#ipc-calls).
 
 `qs ipc` starts a process of Quickshell's own, about 50 ms before the menu hears it. The shell also listens on a socket, `$XDG_RUNTIME_DIR/quick-key-$WAYLAND_DISPLAY.sock`, for the same `menu` calls a line each, the argument the rest of the line (`menu press a 2`), answering each with what the call returns (`menu keys` takes many lines), or `error: …`, then closing. One shell per display listens; a second answers only `qs ipc`. The flake's `quick-key-send` (the module's `exec.send`) writes its arguments as that line and prints the answer, exiting 1 with a message when no shell listens: `Mod+F2 { spawn "quick-key-send" "menu" "press" "a 2"; }`.
 

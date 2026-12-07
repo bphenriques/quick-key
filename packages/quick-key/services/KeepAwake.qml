@@ -24,13 +24,16 @@ Singleton {
     Kept.set("keepAwake", true);
   }
 
+  // Whether the screen is kept awake.
   IpcHandler {
     target: "keepAwake"
 
+    // Switches keeping awake on or off.
     function toggle(): void {
       root.toggle();
     }
 
+    // Switches it on, whatever it was.
     function enable(): void {
       root.enable();
     }

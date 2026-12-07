@@ -48,7 +48,9 @@ pkgs.runCommand "quick-key-docs"
     mkdir -p $XDG_RUNTIME_DIR
     cp -r --no-preserve=mode ${shell}/share/quick-key shell
     cp ${./docs/reference.qml} shell/reference.qml
-    OUT=$PWD/book/src/options.md SOURCE=${repo}/blob/main/packages/quick-key/ timeout 60 qs -p shell/reference.qml
+    # The files declaring IPC targets, the menu first.
+    IPC=$(cd shell && grep -rlE --include="*.qml" "^\s*IpcHandler \{$" . | sed "s|^\./||" | sort -r) \
+      OUT=$PWD/book/src/options.md SOURCE=${repo}/blob/main/packages/quick-key/ timeout 60 qs -p shell/reference.qml
     {
       echo "## Module options"; echo
       cat ${optionsDoc.optionsCommonMark}

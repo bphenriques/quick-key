@@ -241,11 +241,35 @@ ShellRoot {
     return text;
   }
 
+  // Each IpcHandler in the files docs.nix finds ($IPC), its target, calls and their comments; a target named by a property shows as a placeholder.
+  function ipc() {
+    let text = "## IPC calls\n\nWhat `qs -c quick-key ipc call <target> <call> [argument]` runs, as the shell declares it. A target the socket serves takes the same line through `quick-key-send` ([Getting started](getting-started.md)).\n\n";
+    for (const file of Quickshell.env("IPC").split(/\s+/).filter(file => file)) {
+      const lines = read(file).split("\n");
+      const served = (read(file).match(/^\s*targets: \(\{(.*)\}\)/m)?.[1] ?? "").split(",").map(pair => pair.split(":")[0].trim());
+      const note = index => lines[index - 1]?.match(/^\s*\/\/ (.*)$/)?.[1] ?? "";
+      for (let start = 0; start < lines.length; start++) {
+        if (!/^\s*IpcHandler \{$/.test(lines[start])) continue;
+        const indent = lines[start].search(/\S/);
+        const rows = [];
+        let target = "";
+        for (let index = start + 1; index < lines.length && !(lines[index].search(/\S/) === indent && lines[index].trim() === "}"); index++) {
+          const named = lines[index].match(/^\s*target: (?:"(\w+)"|\S*?(\w+))$/);
+          if (named) target = named[1] ?? "<" + named[2] + ">";
+          const call = lines[index].match(/^\s*function (\w+)\((.*)\)(?:: (\w+))? \{$/);
+          if (call) rows.push([code(call[1]), call[2].split(/,\s*/).filter(arg => arg).map(arg => code(arg.split(":")[0]) + " (" + arg.split(":")[1].trim() + ")").join(", "), call[3] === "void" ? "" : call[3] ?? "", prose(note(index))]);
+        }
+        text += "### " + code(target) + "\n\n" + prose(note(start)) + (served.includes(target) ? " Also through `quick-key-send`." : "") + "\n\n" + table(["Call", "Arguments", "Returns", "Description"], rows) + "\n";
+      }
+    }
+    return text;
+  }
+
   function generate() {
     if (done || plugins.status !== FolderListModel.Ready || themes.status !== FolderListModel.Ready) return;
     done = true;
     try {
-      out.setText("# Reference\n\n" + settings() + entries() + pluginsReference());
+      out.setText("# Reference\n\n" + settings() + entries() + pluginsReference() + ipc());
     } catch (error) {
       console.error("reference:", error, error.stack);
       Qt.exit(1);
