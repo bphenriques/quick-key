@@ -92,6 +92,31 @@ menu.entries = [
 
 `/` filters the list as you type; `cliphist` and `wl-clipboard` go in `extraPackages`.
 
+### niri's windows
+
+```nix
+plugins.niriWindows = {
+  type = "command";
+  read = ''
+    { niri msg --json workspaces; niri msg --json windows; } | jq -sc '
+      (.[0] | map({key: (.id | tostring), value: .}) | from_entries) as $ws
+      | {items: .[1] | map(. + {ws: $ws[.workspace_id | tostring]})
+        | sort_by(.ws.output, .ws.idx, .layout.pos_in_scrolling_layout)
+        | map({id: (.id | tostring), label: (.title // .app_id), icon: "<glyph>", detail: "\(.ws.name // .ws.idx) on \(.ws.output)", closes: true,
+            actions: [{key: "c", desc: "Close", icon: "<glyph>"}, {key: "m", desc: "To the next monitor", icon: "<glyph>", closes: true}]})}' '';
+  select = "niri msg action focus-window --id";
+  # niri moves only the focused window to the next monitor, so it focuses first.
+  run = ''act() { case "$2" in c) niri msg action close-window --id "$1" ;; m) niri msg action focus-window --id "$1" && niri msg action move-window-to-monitor-next ;; esac; }; act'';
+};
+menu.entries = [
+  { key = "w"; desc = "Windows"; icon = "<glyph>"; list = "niriWindows"; }
+];
+```
+
+![niri's windows as a level, each with its workspace and output](images/niri-windows.png)
+
+A digit focuses its window, and `M-` with the digit opens its menu: close it, or send it to the next monitor. The digits follow niri's layout as the menu opens, so a key path into the level is not stable; `/` filters by title. The list is read as the menu opens and after each action: niri's event stream would rebuild it on every title change while the menu is closed. An item takes a glyph, not the app's icon.
+
 ## Status and toggles
 
 ### A value beside a label
