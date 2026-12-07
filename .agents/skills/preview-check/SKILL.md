@@ -24,6 +24,7 @@ A change is done when it is seen working. The preview runs a tree in a nested ni
 Rules:
 - Never run `qs ipc` or `quickshell ipc` against the live shell; the preview's `ipc` reaches only its own.
 - Never change volume or brightness. The preview has no PipeWire (its audio levels list nothing); trigger a pop-up with a fixture plugin's state or a made-up `brightness.file`.
+- Wi-Fi, Bluetooth and power reach the real system bus: never pick, toggle or middle-click their rows or bar items in the preview. Leave them out of the fixture, or stand them in with a fixture plugin.
 - A file a plugin reads (`file` sources) lives under the real `$XDG_RUNTIME_DIR`: use a name of your own, never one the live shell reads, and remove it after.
 - Strip colour codes before grepping a log (`sed 's/\x1b\[[0-9;]*m//g'`): they sit between `WARN` and its category.
 - The nested niri only draws while its window is visible: keep its workspace on screen.
