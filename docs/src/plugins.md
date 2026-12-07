@@ -60,6 +60,25 @@ A line is a plain value (`true`, `45`, `/walls/sunset.jpg`) or a JSON object, an
 
 A line that is not a JSON object is logged and skipped. The shell ignores fields it does not know, and a plugin may read its own (`recording`'s `since`).
 
+## A pop-up for a command
+
+The pop-up shows a change of state, never a command's run: the shell cannot tell what success means to a command, so a command reports its own success or failure (`notify-send`), and a key path to a plain `cmd` shows nothing. For a confirmation, give a plugin the state the command changes and list it in `popups.show`. Each change of its text then pops up as the volume's does, from the menu or a binding (`menu press "s"`).
+
+```nix
+plugins.screenshot = {
+  type = "command";
+  read = ''printf '{"text": "%s"}' "$(ls -t ~/Pictures/Screenshots | head -n 1)"'';
+  glyph = "󰹑";
+};
+popups.show = [ "sink" "source" "brightness" "keyboardLayout" "keepAwake" "screenshot" ];
+menu.entries = [
+  { key = "s"; desc = "Screenshot"; icon = "󰹑";
+    cmd = ''grim ~/Pictures/Screenshots/"$(date +%F-%H%M%S)".png && qs -c quick-key ipc call screenshot refresh || notify-send "Screenshot failed"''; }
+];
+```
+
+The newest file is the state, so each screenshot is a change and a failed one changes nothing. `popups.show` replaces the default list, so it names the built-ins again.
+
 ## Shipped
 
 List one by name to use it: `plugins.niriMinimap = { };`.
