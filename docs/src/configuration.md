@@ -20,7 +20,7 @@ The defaults are a suggested setup, not a ceiling. Sizes given in pixels that yo
 
 ## Checking
 
-`qs -p <the shell's folder>/check.qml` checks `config.json` and shows nothing. It prints what is wrong (a setting that does not exist, a value of another kind, a menu entry or plugin that cannot work) and exits 1. The shell logs the same as it starts. With Nix, the module runs it as the configuration builds, so a wrong setting fails the build, not the session; the shell's folder is the package's `share/quick-key`. A plugin linked out of the store (`mkOutOfStoreSymlink`) is beyond the build's reach, so its own settings go unchecked. Without a display, as in CI or over SSH, run it with `QT_QPA_PLATFORM=offscreen`.
+`qs -p <the shell's folder>/check.qml` checks `config.json` and shows nothing. It prints what is wrong (a setting that does not exist, a value of another kind, a menu entry or plugin that cannot work) and exits 1: every problem at once, except that a value of another kind is named alone, as the checks after it read each setting as its kind. The shell logs the same as it starts. With Nix, the module runs it as the configuration builds, so a wrong setting fails the build, not the session; the shell's folder is the package's `share/quick-key`. A plugin linked out of the store (`mkOutOfStoreSymlink`) is beyond the build's reach, so its own settings go unchecked. Without a display, as in CI or over SSH, run it with `QT_QPA_PLATFORM=offscreen`.
 
 ## Themes
 

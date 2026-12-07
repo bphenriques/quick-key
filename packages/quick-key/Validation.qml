@@ -46,13 +46,14 @@ Singleton {
   // Esc steps back, ? lists the keys no row shows, Tab moves to the input and Shift+Tab back.
   readonly property var reservedKeys: ["Escape", "?", "Tab", "Backtab"]
 
-  // Renamed keys, saying what to write instead, beside what else is wrong without them; kinds before the rest, as the checks after them read the config in the shapes the settings declare.
+  // Renamed keys, saying what to write instead, beside what else is wrong without them; a wrong kind before the rest, as the checks after it read the config in the shapes the settings declare, which a key they never read leaves alone.
   function check(json) {
     const moved = renames(json, Config.renamed);
     if (moved.length) json = without(json, Object.keys(Config.renamed));
     const kinds = Config.undeclared(json);
-    if (kinds.length) return moved.concat(kinds);
-    const values = moved.concat(settingProblems(json), colourProblems(json.theme ?? {}), operatorProblems(json));
+    const unknown = kinds.filter(problem => problem.endsWith(" is not a setting"));
+    if (kinds.length > unknown.length) return moved.concat(kinds);
+    const values = moved.concat(unknown, settingProblems(json), colourProblems(json.theme ?? {}), operatorProblems(json));
     const plugins = Object.keys(json.plugins ?? {});
     // The top level's bar as it will be, the starter's slots included.
     const bar = Object.assign({}, json.menu?.bar);
