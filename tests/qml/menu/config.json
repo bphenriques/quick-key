@@ -38,6 +38,7 @@
     },
     "notified": {
       "type": "command",
+      "title": "Notices",
       "file": "notified"
     },
     "nothing": {

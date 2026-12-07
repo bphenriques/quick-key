@@ -17,6 +17,10 @@ Fixture {
         until: () => Lists.items("hides").length === 2 && menu.bar.barOf([{ desc: "H", list: "hides", limit: 1 }]).length === 1
       },
       {
+        name: "a plugin named on the bar goes by its title in the Super list and the tips, a status by its name",
+        until: () => menu.bar.barOf(["notified", "clock"]).map(item => item.desc).join() === "Notices,clock"
+      },
+      {
         name: "a bare list level's bar shows ? keys before its cursor, naming Return once it shows, and the top level's bar holds still",
         until: () => {
           const plugin = Plugins.get("keyed");

@@ -67,7 +67,7 @@ QtObject {
 
   // A name is a status or plugin, an entry with a list and no key each of its items; `uid` is what the view follows an item by.
   function barOf(slot) {
-    return Array.from(slot ?? []).reduce((items, part) => items.concat(typeof part === "string" ? [{ key: "", desc: part, status: part, uid: part }]
+    return Array.from(slot ?? []).reduce((items, part) => items.concat(typeof part === "string" ? [{ key: "", desc: Plugins.get(part)?.title ?? part, status: part, uid: part }]
       : part.list && !part.key ? barList(part).map(item => Object.assign({}, item, { uid: part.list + ":" + (item.id ?? "more") }))
       : [Object.assign(menu.body.itemOf(part), { uid: part.key || part.desc })]), []);
   }
