@@ -60,7 +60,7 @@ Scope {
       root.calls.toggleEntry(key);
     }
 
-    // Runs a key path (`a 2`) from the top level as typing it would; false if a key took nothing.
+    // Runs a key path (`a 2`) from the top level as typing it would; false if a key took nothing or closed the menu before the path ended.
     function press(path: string): bool {
       return root.calls.press(path);
     }
