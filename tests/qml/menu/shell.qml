@@ -1695,6 +1695,18 @@ ShellRoot {
         }
       },
       {
+        name: "an unavailable bar entry is disabled though its status names a toggle",
+        until: () => {
+          const was = barItem.item;
+          barItem.item = { key: "u", status: "sink", action: "sinkMute", enabled: false };
+          const unavailable = !barItem.enabled;
+          barItem.item = { key: "u", status: "sink", action: "sinkMute" };
+          const available = barItem.enabled;
+          barItem.item = was;
+          return unavailable && available;
+        }
+      },
+      {
         name: "opening a level ends the input's visit, where the keys moving to a pin and back do not",
         until: () => {
           const agent = Plugins.get("agent");

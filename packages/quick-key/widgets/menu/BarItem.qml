@@ -22,7 +22,7 @@ ListItem {
   Layout.maximumWidth: implicitWidth
   visible: Statuses.shown(item)
   // A status that only shows still takes a middle click where it names a toggle.
-  enabled: clicks || !!menu.toggleOf(item)
+  enabled: item.enabled !== false && (runs || !!menu.toggleOf(item))
   dimsWhenDisabled: runs
   current: menuBar && menu.bar.isCurrent(item.uid)
   onActivated: if (clicks) menuBar ? menu.clickBar(root.item) : menu.activate(root.item, root.item.key, menu.body)
