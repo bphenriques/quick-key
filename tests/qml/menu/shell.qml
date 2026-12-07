@@ -932,6 +932,27 @@ ShellRoot {
         }
       },
       {
+        name: "in a bar, Bluetooth off is its glyph alone and connected its device and battery; a row says off",
+        until: () => {
+          const bluetooth = Statuses.builtin.bluetooth;
+          const was = [bluetooth.fields, barItem.item, filledRow.item];
+          const statusOf = item => Array.from(item.content).find(child => child instanceof MenuStatus);
+          const shows = fields => {
+            bluetooth.fields = () => fields;
+            barItem.item = { status: "bluetooth" };
+            filledRow.item = { key: "b", desc: "Bluetooth", status: "bluetooth" };
+            return [statusOf(barItem), statusOf(filledRow)].map(status => status.text + "|" + status.detail).join(" ");
+          };
+          const off = shows({ state: Words.off });
+          const on = shows({ device: "Headset", battery: "80%" });
+          bluetooth.fields = was[0];
+          barItem.item = was[1];
+          filledRow.item = was[2];
+          if (off !== "| |off" || on !== "Headset|80% Headset|80%") console.info("# " + off + " / " + on);
+          return off === "| |off" && on === "Headset|80% Headset|80%";
+        }
+      },
+      {
         name: "a status says its state in lowercase but for a name",
         until: () => Statuses.value(Statuses.builtin.music, Statuses.builtin.music.fields()).text === "no song playing"
           && [Words.disconnected, Words.noInternet, Words.noDevice].every(word => word === word.toLowerCase())

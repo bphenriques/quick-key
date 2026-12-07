@@ -22,7 +22,8 @@ StatusLine {
   readonly property string itemTone: item.tone ?? ""
   // Built-in or a plugin's, in one shape.
   readonly property var shape: Statuses.of(status, Statuses.pinned(item))
-  readonly property var value: format ? Statuses.value({}, shape.fields, format) : shape
+  // In a bar, without what its glyph already shows (Bluetooth off).
+  readonly property var value: format ? Statuses.value({}, quiet ? shape.barFields : shape.fields, format) : quiet ? shape.bar : shape
   // Its work (Phase), drawn as every surface draws it: a spinner while working, its tone otherwise.
   readonly property bool statusBusy: shape.phase === "working"
 

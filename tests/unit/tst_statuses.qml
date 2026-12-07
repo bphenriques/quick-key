@@ -14,6 +14,11 @@ TestCase {
     compare(Statuses.value({ format: "{a}|{b}" }, { a: "A", b: "B" }, ""), { text: "A", detail: "B" });
   }
 
+  function test_unsaid() {
+    compare(Statuses.unsaid({ state: "off", battery: "80%" }, ["state"]), { battery: "80%" });
+    compare(Statuses.unsaid({ state: "off" }, []), { state: "off" });
+  }
+
   function test_shown() {
     // An item showing no status draws: its icon, its label.
     verify(Statuses.shown({ desc: "Tray" }, blank));
