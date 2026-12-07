@@ -2,7 +2,7 @@ import QtQuick
 
 // What every plugin takes in config.json's `plugins.<name>`, beside its `type`; each plugin's Settings.qml adds its own.
 QtObject {
-  // Its source, at most one set: a command printing a line per change, one run as the menu opens, or a file in $XDG_RUNTIME_DIR (docs/src/plugins.md#sources).
+  // Its source, at most one set: a command printing a line per change, one run on opening, or a file relative to $XDG_RUNTIME_DIR (docs/src/plugins.md#sources).
   property string watch
   property string read
   property string file
