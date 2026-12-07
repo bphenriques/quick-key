@@ -59,7 +59,7 @@ ColumnLayout {
   Item {
     Layout.fillWidth: true
     implicitWidth: rowsColumn.implicitWidth
-    implicitHeight: body.level.filtering ? body.level.filterSlots * Metrics.row : rowsColumn.implicitHeight
+    implicitHeight: body.level.filtering ? body.level.filterSlots * Metrics.row + body.level.moreRoom : rowsColumn.implicitHeight
     visible: !body.hinting && (body.level.rows.length > 0 || body.level.filtering || body.level.emptyText !== "")
 
     // While they hold part of its list, centred in the island's right padding (the theme's, on a pinned island).
@@ -100,6 +100,22 @@ ColumnLayout {
       Item {
         visible: body.level.filtering
         Layout.fillHeight: true
+      }
+
+      // Past its limit, how many more it holds, on `0` as the bar's `+N`, left of the thumb, in room kept while all fit so nothing moves.
+      Item {
+        visible: body.level.moreRoom > 0
+        Layout.fillWidth: true
+        Layout.preferredHeight: body.level.moreRoom
+
+        KeyLegend {
+          anchors.right: parent.right
+          anchors.bottom: parent.bottom
+          visible: body.level.beyond > 0
+          verticalPadding: 0
+          keys: [{ key: "0", what: "+" + body.level.beyond, clickable: true }]
+          onPicked: body.menu.handlers.more(null, "0", body.level)
+        }
       }
     }
   }
