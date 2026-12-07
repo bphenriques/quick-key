@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs
+import qs.builtins
 
 // Each of `wrong`: what is wrong, a config holding it, and a part of each problem it names, nothing else.
 ShellRoot {
@@ -207,6 +208,14 @@ ShellRoot {
       {
         name: "the starter names what ends the session by its verb, Shut down",
         until: () => JSON.stringify(Config.starterBar.right).includes("\"Shut down\"") && !JSON.stringify(Config.starterBar.right).includes("Shutdown")
+      },
+      {
+        name: "the starter's Music level says why its rows dim with no player: its bar shows no song playing",
+        until: () => {
+          const music = Array.from(Config.starterEntries).find(entry => entry.key === "m");
+          const song = Array.from(music?.bar?.left ?? []).find(item => item.status === "music");
+          return !!song && song.format.includes("{song}") && Statuses.builtin.music.fields().song === "no song playing";
+        }
       },
       {
         name: "an input handing a plugin its text and context, on a view in a bar has nothing wrong",

@@ -125,7 +125,16 @@
             "desc": "Shuffle",
             "action": "shuffle"
           }
-        ]
+        ],
+        "bar": {
+          "left": [
+            {
+              "desc": "Song",
+              "status": "music",
+              "format": "{song}"
+            }
+          ]
+        }
       }
     ],
     "bar": {
