@@ -45,19 +45,20 @@ ShellRoot {
           && Calendar.colorsOn(new Date(2026, 10, 12)).join() === "#33b679,#4285f4" && Calendar.colorsOn(new Date(2026, 10, 15)).length === 0
       },
       {
-        name: "the calendars list holds the file's calendars in order, a box ticked while shown and its colour as a dot; a hidden one's events show nowhere until a digit shows it",
+        name: "the calendars list holds the file's calendars in order, a box ticked while shown and its colour as a dot; a hidden one's events show nowhere until a digit shows it, the calendars status counting those shown",
         until: () => {
           const titles = () => Calendar.timeline.map(row => row.event.title);
           const rows = () => Lists.items("calendars");
           const listed = rows().map(row => [row.desc, row.icon === Glyphs.checkboxChecked ? "shown" : "hidden", row.dot].join(" ")).join()
             === "work shown #4285f4,home shown #33b679,birthdays hidden #f6bf26";
-          const byFile = !titles().includes("Birthday");
+          const count = () => Statuses.of("calendars").detail;
+          const byFile = !titles().includes("Birthday") && count() === "2/3";
           rows()[0].select();
           const hidden = !titles().some(title => ["Night shift", "Call", "Standup"].includes(title)) && Calendar.colorsOn(new Date(2026, 10, 12)).join() === "#33b679"
-            && rows()[0].icon === Glyphs.checkbox && Kept.value("calendar.hidden").work === true;
+            && rows()[0].icon === Glyphs.checkbox && Kept.value("calendar.hidden").work === true && count() === "1/3";
           rows()[0].select();
           rows()[2].select();
-          const shown = titles().includes("Birthday") && titles().includes("Night shift");
+          const shown = titles().includes("Birthday") && titles().includes("Night shift") && count() === "";
           rows()[2].select();
           return listed && byFile && hidden && shown && JSON.stringify(Kept.value("calendar.hidden")) === "{}";
         }

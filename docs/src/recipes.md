@@ -191,12 +191,12 @@ Your calendars above the month on the calendar's `l`, a digit hiding or showing 
 
 ```nix
 menu.bar.left = [ { key = "c"; desc = "Calendar"; status = "clock"; view = "calendar"; submenu = [
-  { key = "l"; desc = "Calendars..."; icon = "<glyph>"; view = "calendar"; layout = [ { level = "l"; } "body" "bar" ];
+  { key = "l"; desc = "Calendars..."; icon = "<glyph>"; status = "calendars"; view = "calendar"; layout = [ { level = "l"; } "body" "bar" ];
     submenu = [ { key = "l"; desc = "Calendars"; list = "calendars"; width = 320; } ]; }
 ]; } ];
 ```
 
-The month stays on its day, so a toggle shows at once; the events file names the calendars ([Calendars](calendar.md#calendars)).
+The month stays on its day, so a toggle shows at once. While any is hidden, the entry says how many show (`2/3`). The events file names the calendars ([Calendars](calendar.md#calendars)).
 
 ## Status and toggles
 

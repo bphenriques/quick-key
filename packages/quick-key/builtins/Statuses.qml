@@ -109,6 +109,13 @@ Singleton {
       fieldTones: () => ({ updated: !Calendar.syncing && Clock.stale(Calendar.updated, Config.calendar.staleAfter) ? "warning" : "" }),
       format: "|{when}"
     },
+    // How many of the events file's calendars show, only while some are hidden (`2/3`): for the entry opening the calendars list.
+    calendars: {
+      names: ["shown"],
+      glyph: () => Glyphs.calendar,
+      fields: () => ({ shown: Words.shownOf(Calendar.calendars.filter(calendar => !calendar.hidden).length, Calendar.calendars.length) }),
+      format: "|{shown}"
+    },
     // The date and time, as clock.format writes them.
     clock: {
       names: ["date"],
