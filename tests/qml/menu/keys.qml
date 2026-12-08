@@ -460,15 +460,15 @@ Fixture {
         }
       },
       {
-        name: "on a calendar level, ? lists the arrows its legend leaves to the grid, and the year's keys; in its events, not the month's ↑↓",
+        name: "on a calendar level, ? lists the arrows its legend leaves to the grid, and the year's keys; in its events, the month's and today's too, not the week's ↑↓",
         until: () => {
           menu.hide();
           menu.push(root.calendarLevel);
           const labels = keys => keys.map(key => MenuKeys.label(key.key, true));
           const listed = labels(menu.help).join().startsWith("←→,↑↓,C-↑↓,") && !labels(menu.body.legend).includes("←→") && !labels(menu.body.legend).includes("C-↑↓");
-          // In the events ↑↓ move the focus, which the legend says, so ? leaves out the month's.
+          // In the events ↑↓ move the focus, which the legend says, so ? leaves out the week's; C-←→ and t still act, which it does not.
           menu.body.viewModel.focus({ id: "event", key: "2026-11-12", day: new Date(2026, 10, 12), event: { allDay: true } });
-          const events = labels(menu.help).join().startsWith("←→,C-↑↓,") && !menu.help.some(key => key.desc === Words.helpWeek)
+          const events = labels(menu.help).join().startsWith("←→,C-←→,C-↑↓,t,") && !menu.help.some(key => key.desc === Words.helpWeek)
             && menu.body.legend.some(key => key.what === Words.event);
           menu.hide();
           return listed && events;

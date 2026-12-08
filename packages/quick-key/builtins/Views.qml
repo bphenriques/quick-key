@@ -13,13 +13,13 @@ Singleton {
     calendar: {
       model: "calendar/CalendarModel.qml",
       source: "CalendarView.qml",
-      // Each moves the day by [years, months, days], or to today (null); the arrows (shown by the grid) and year list on `?` (desc), the rest in the legend (what).
+      // Each moves the day by [years, months, days], or to today (null); the legend shows what it names (what), `?` each desc the legend leaves out.
       keys: [
         { key: ["Left", "Right"], paired: true, desc: Words.helpDay, moves: { Left: [0, 0, -1], Right: [0, 0, 1] } },
         { key: ["Up", "Down"], paired: true, desc: Words.helpWeek, moves: { Up: [0, 0, -7], Down: [0, 0, 7] } },
-        { key: ["Ctrl+Left", "Ctrl+Right"], what: Words.month, moves: { "Ctrl+Left": [0, -1, 0], "Ctrl+Right": [0, 1, 0] } },
+        { key: ["Ctrl+Left", "Ctrl+Right"], what: Words.month, desc: Words.helpMonth, moves: { "Ctrl+Left": [0, -1, 0], "Ctrl+Right": [0, 1, 0] } },
         { key: ["Ctrl+Up", "Ctrl+Down"], paired: true, desc: Words.helpYear, moves: { "Ctrl+Up": [-1, 0, 0], "Ctrl+Down": [1, 0, 0] } },
-        { key: "t", what: Words.today, clickable: true, moves: { t: null } },
+        { key: "t", what: Words.today, desc: Words.helpToday, clickable: true, moves: { t: null } },
         { key: "Return", what: Words.events, clickable: true }
       ]
     }
