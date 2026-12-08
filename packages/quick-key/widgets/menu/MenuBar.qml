@@ -41,7 +41,12 @@ RowLayout {
     }
   }
   // Every text shortened: past it the bar overflows, which only a wider menu or fewer items mends, so the log says so.
-  readonly property real needed: [leftSlot, centreSlot, rightSlot].reduce((sum, slot) => sum + (slot.visible ? slot.Layout.minimumWidth + spacing : 0), actions.visible ? 0 : -spacing)
+  // The widest legend the cursor may add counts, as a legend never shortens.
+  readonly property real needed: [leftSlot, centreSlot, rightSlot].reduce((sum, slot) => sum + (slot.visible ? slot.Layout.minimumWidth + spacing : 0), actions.visible ? legendRoom : -spacing)
+  readonly property real legendRoom: {
+    const widest = Math.max(0, ...legendWidths);
+    return widest > 0 && menu.bar.actions.length > 0 ? widest + actions.spacing : widest;
+  }
   readonly property bool overflows: width > 0 && needed > width + 1
   onOverflowsChanged: if (overflows) settle.restart()
 

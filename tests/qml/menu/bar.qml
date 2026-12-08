@@ -114,6 +114,24 @@ Fixture {
         }
       },
       {
+        name: "the width a bar needs counts the widest legend the cursor may add, so a legend past the island warns",
+        until: () => {
+          const plugin = Plugins.get("keyed");
+          if (!plugin) return false;
+          const was = plugin.items;
+          plugin.items = [{ id: "a", verb: "untick" }];
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", cmd: "true" }] } });
+          const widest = Math.max(...bar.legendWidths);
+          const counted = widest > 0 && bar.needed >= widest + bar.parts[0].spacing;
+          if (!counted) console.info("# " + [widest, bar.needed].join(" | "));
+          menu.hide();
+          plugin.items = was;
+          return counted;
+        }
+      },
+      {
         name: "a bar folded to glyphs alone stays folded on that visit as its rows empty, though its labels would fit then; another visit unfolds it",
         start: () => {
           const plugin = Plugins.get("keyed");
