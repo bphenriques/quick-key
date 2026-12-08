@@ -52,6 +52,25 @@ Fixture {
         }
       },
       {
+        name: "a picker on a layout without an input says its range beside PgDn, as a pinned list's 0 does; with one the input says it",
+        until: () => {
+          if (Plugins.get("many")?.items.length !== 10000) return false;
+          const range = () => menu.body.legend.find(hint => hint.key === "Page_Down")?.what ?? "";
+          menu.hide();
+          Config.menu.layout = ["body", "bar"];
+          menu.pickList("many");
+          const first = range();
+          menu.dispatch("Page_Down");
+          const paged = range() === menu.body.filter.count && range() !== first;
+          menu.hide();
+          Config.menu.layout = ["input", "body", "bar"];
+          menu.pickList("many");
+          const withInput = range();
+          menu.hide();
+          return first === Words.rangeOf(0, 9, 10000) && paged && withInput === "";
+        }
+      },
+      {
         name: "↑ past the body's first row lands on the pinned level's last row, ↓ past its last back on the body's first; nothing lies above it, and ←→ never cross",
         until: () => {
           const pin = root.pinning(2);
