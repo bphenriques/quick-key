@@ -1,6 +1,6 @@
 .pragma library
 
-// What a bar's actions hold to, pure, given the widths its layout draws, so the cursor arriving never folds or moves them (docs/src/menu.md).
+// What a crowded bar folds and cuts, pure, given the widths its layout draws, so the cursor arriving never folds or moves them (docs/src/menu.md).
 
 // Glyphs alone when every label, `gap` apart, does not fit beside the widest legend the level can show and the slots, each `slotGap` before it.
 // `at`: { room, actions: labelled widths, gap, legends: each legend's width, slots: visible slots' widths, slotGap }.
