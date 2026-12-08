@@ -2,7 +2,7 @@ import QtQuick
 import qs.ui
 import "../../ui/cursor.js" as Steps
 
-// `/`: labels holding every word typed, digits on the first nine, a cursor staying on its item as the list changes.
+// `/`: labels holding every word typed, digits on the page holding the cursor, a cursor staying on its item as the list changes.
 QtObject {
   id: root
 
