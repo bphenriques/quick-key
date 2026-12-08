@@ -137,7 +137,7 @@ Power profiles (power saver, balanced, performance where the machine has it) are
 
 A level lists up to nine items on fixed digits. While the list holds more than the rows show, the legend says how many (`/ 1-9 of 14`). A list holding more than it shows says so by a range in a legend, or by a `+N` item in a slot of icons (the tray). An empty list says why: off, or nothing found.
 
-`/` filters the list in place, as in a pager or a browser, unless the level binds `/` itself. The filter takes the level's input and keeps the items whose label holds every word typed, case and accents aside (`cafe` finds `Café`), hidden ones too. They show in the rows' place, as many as the level showed, so nothing moves.
+`/` filters the list in place, as in a pager or a browser, unless the level binds `/` itself or the list is empty, when neither the legend nor `?` offers it. The filter takes the level's input and keeps the items whose label holds every word typed, case and accents aside (`cafe` finds `Café`), hidden ones too. They show in the rows' place, as many as the level showed, so nothing moves.
 
 While filtering, digits pick from the rows shown and never type. `↑↓` move the cursor, starting where it was at rest, `PgUp` and `PgDn` a page of rows, `RET` runs its item as its digit would, and `M-RET` opens its own menu. The legend names the digits by the verb their rows share (`1-4 tick`), else `pick`. The filter's range sits on its right (`2-10 of 14`). A layout without an input has no `/`, so neither the legend nor `?` lists it; a pinned list's `0` still opens all of it, its range in the legend (`PgDn 2-10 of 14`). `ESC` clears the filter, then closes it, and with it a level opened only to filter; the cursor stays on the row its arrows moved to.
 

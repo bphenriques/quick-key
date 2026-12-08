@@ -60,7 +60,8 @@ Scope {
   // About twelve characters each.
   readonly property int columns: picks ? 1 : Math.max(1, Math.min(level?.entry?.columns ?? Config.menu.columns, Math.floor(width / (12 * Metrics.cell))))
   readonly property string emptyText: level?.entry?.list && rows.length === 0 ? (filtering && filter.emptyText) || Lists.empty(level.entry.list) : ""
-  readonly property bool slashFilters: !!level?.entry?.list && !menu.find(items, "/") && menu.layout.includes("input")
+  // Only with something to filter, hidden items included; the legend and `?` both read it.
+  readonly property bool slashFilters: levelList.length > 0 && !menu.find(items, "/") && menu.layout.includes("input")
   readonly property int unhidden: levelList.filter(item => !item.hidden).length
   // 0 lists the rest on a level of their own, as a bar's +N does.
   readonly property bool more: island !== "body" && unhidden > limit

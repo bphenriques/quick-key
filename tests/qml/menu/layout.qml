@@ -27,7 +27,7 @@ Fixture {
         name: "a layout without an input shows no level's input and filters nothing",
         until: () => {
           menu.hide();
-          menu.levels = [root.keyedLevel];
+          menu.levels = [{ kind: "entry", entry: Object.assign({}, root.keyedLevel.entry, { list: "hides" }) }];
           const before = menu.input.input !== null && menu.body.slashFilters;
           Config.menu.layout = ["body", "bar"];
           const without = menu.input.input === null && !menu.body.slashFilters && !menu.dispatch("Tab") && !menu.inputFocused;

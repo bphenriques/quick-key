@@ -221,6 +221,16 @@ Fixture {
         }
       },
       {
+        name: "an empty list offers no / to filter it, on ? or in the legend",
+        until: () => {
+          menu.hide();
+          menu.push({ kind: "entry", entry: { list: "unexplained" } });
+          const offered = menu.help.some(key => key.key === "/") || menu.body.legend.some(key => key.key === "/");
+          menu.hide();
+          return !offered && !menu.body.filtering;
+        }
+      },
+      {
         name: "the wheel steps a pair on any keys, up as its second",
         until: () => {
           const plugin = Plugins.get("devices");
