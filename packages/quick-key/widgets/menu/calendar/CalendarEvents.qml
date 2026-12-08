@@ -61,6 +61,7 @@ ListView {
       contentY = Math.max(originY, item.y - headingHeight);
   }
 
+  // Rows changed under the same keys (an event retitled) signal nothing, and need not: each delegate rereads its row by index.
   onModelChanged: follow()
   // Kept built while closed, or pinned: shown again, it rests where a new one would.
   onVisibleChanged: if (visible) follow()
