@@ -60,10 +60,9 @@ ColumnLayout {
     busy: root.model.busy && root.model.turn === null && !filter
     key: filter || !root.model.input ? "" : "Tab"
     glyph: filter ? Glyphs.search : Glyphs.prompt
-    detail: filter ? root.menu.focused.filter.count : ""
     placeholder: filter ? Words.filterPrompt : root.model.turn ? Words.next(root.model.turn.phase, root.model.input?.desc ?? "") : root.model.input?.desc ?? ""
-    // Escape while it clears, its plugin's keys that act here, then past conversations while it can list them and the text is empty.
-    keys: filter || !root.menu.inputFocused ? []
+    // Filtering, its range; else Escape while it clears, its plugin's keys that act here, then past conversations while it can list them and the text is empty.
+    keys: filter ? root.menu.focused.filter.range : !root.menu.inputFocused ? []
       : (text !== "" ? [{ key: "Escape", what: Words.clear, clickable: true }] : [])
         .concat(root.model.keys.map(entry => ({ key: entry.key, what: entry.what, clickable: true })))
         .concat(text === "" && root.model.plugin?.recalls ? [{ key: "Ctrl+r", what: Words.history, clickable: true }] : [])

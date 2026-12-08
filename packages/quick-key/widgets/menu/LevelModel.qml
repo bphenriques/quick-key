@@ -81,7 +81,7 @@ Scope {
   readonly property var cursorLegends: !content || cursorRows.length === 0 ? [[]] : [...new Set(cursorRows.map(row => row.verb || Words.pick))].map(verb => [{ key: "Return", what: verb }]
     .concat(cursorRows.some(row => row.actions?.length > 0 || row.app?.hasMenu) ? [{ key: "Alt+Return", what: Words.menu }] : []))
   // Without an input to show it, a filter past its rows says its range here, as `0` does.
-  readonly property var pageLegend: !menu.layout.includes("input") && filter.found.length > filter.rows.length ? [{ key: "Page_Down", what: filter.count }] : []
+  readonly property var pageLegend: menu.layout.includes("input") ? [] : filter.range
   readonly property var legend: filtering ? filter.legend.concat(pageLegend, cursorLegend, filter.query ? [{ key: "Escape", what: Words.clear, clickable: true }] : []) : levelLegend.concat(cursorLegend)
   readonly property string error: viewModel ? viewModel.error : Plugins.get(level?.entry?.list ?? "")?.error ?? (level ? "" : Config.broken)
 

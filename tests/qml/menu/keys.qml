@@ -269,7 +269,7 @@ Fixture {
       {
         name: "the filter keeps the rows whose label holds every word, case aside; a digit never types",
         start: () => menu.body.filter.search("99 ITEM"),
-        until: () => menu.body.filter.found.length === 280 && menu.body.rows[0].desc === "Item 99" && menu.body.filter.count === "1-9 of 280" && menu.dispatch("5") && menu.body.filter.query === "99 ITEM"
+        until: () => menu.body.filter.found.length === 280 && menu.body.rows[0].desc === "Item 99" && menu.body.filter.range[0]?.what === "1-9 of 280" && menu.dispatch("5") && menu.body.filter.query === "99 ITEM"
       },
       {
         name: "nothing matching says so, in the rows' place",
@@ -319,11 +319,11 @@ Fixture {
         until: () => {
           if (root.acted === null && menu.body.rows.length === 1) {
             const legend = menu.body.legend.map(key => MenuKeys.label(key.key) + " " + key.what).join(", ");
-            const counted = menu.body.filter.count;
+            const counted = menu.body.filter.range.length;
             menu.dispatch("Alt+1");
             const own = menu.level.kind === "actions" && menu.body.items[0].key === "d" && menu.bar.slots.left[0].desc === "A";
             menu.dispatch("d");
-            root.acted = legend === "1 open, ↑ move, RET open, M-RET menu" && counted === "1 of 1" && own && menu.level.picking && menu.body.filtering;
+            root.acted = legend === "1 open, ↑ move, RET open, M-RET menu" && counted === 0 && own && menu.level.picking && menu.body.filtering;
           }
           return root.acted === true && Plugins.get("picked")?.text === "a d";
         }

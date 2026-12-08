@@ -52,7 +52,7 @@ Fixture {
         }
       },
       {
-        name: "a picker on a layout without an input says its range beside PgDn, as a pinned list's 0 does; with one the input says it",
+        name: "a picker says its range beside PgDn: on a layout without an input in its legend, as a pinned list's 0 does, else in the input",
         until: () => {
           if (Plugins.get("many")?.items.length !== 10000) return false;
           const range = () => menu.body.legend.find(hint => hint.key === "Page_Down")?.what ?? "";
@@ -61,13 +61,14 @@ Fixture {
           menu.pickList("many");
           const first = range();
           menu.dispatch("Page_Down");
-          const paged = range() === menu.body.filter.count && range() !== first;
+          const paged = range() === menu.body.filter.range[0]?.what && range() !== first;
           menu.hide();
           Config.menu.layout = ["input", "body", "bar"];
           menu.pickList("many");
           const withInput = range();
+          const inPrompt = root.inputPrompt().keys.map(hint => MenuKeys.label(hint.key) + " " + hint.what).join();
           menu.hide();
-          return first === Words.rangeOf(0, 9, 10000) && paged && withInput === "";
+          return first === Words.rangeOf(0, 9, 10000) && paged && withInput === "" && inPrompt === "PgDn " + first;
         }
       },
       {
