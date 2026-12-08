@@ -416,7 +416,7 @@ ShellRoot {
         }
       },
       {
-        name: "the tasks' lists action lists those the file names, in its order with their colours, an empty one too, a digit hiding one everywhere, its status and late count too, and the action saying how many show",
+        name: "the tasks' lists action lists those the file names, in its order with their colours, an empty one too, a digit hiding one everywhere, its status and late count too, the action saying how many show and the empty list that lists are hidden",
         until: () => {
           const tasks = Plugins.get("tasks");
           const entries = Config.menu.entries;
@@ -427,11 +427,16 @@ ShellRoot {
           const hidden = menu.level?.kind === "choices" && tasks.hiddenLists.join() === "work" && menu.body.bodyActions[1].icon === Glyphs.checkbox
             && !tasks.items.some(item => item.id === "a" || item.id === "c") && tasks.late.length === 0 && tasks.tone === "" && tasks.fields.title !== "Late"
             && tasks.actions.lists.detail() === "2/3";
+          menu.dispatch("1");
+          menu.dispatch("3");
+          const none = tasks.items.length === 0 && tasks.empty === "No tasks in the lists shown";
+          menu.dispatch("1");
+          menu.dispatch("3");
           menu.dispatch("2");
-          const shown = tasks.hiddenLists.length === 0 && tasks.items.some(item => item.id === "a") && tasks.tone === "warning";
+          const shown = tasks.hiddenLists.length === 0 && tasks.items.some(item => item.id === "a") && tasks.tone === "warning" && tasks.empty === "No tasks";
           menu.hide();
           Config.menu.entries = entries;
-          return listed && hidden && shown;
+          return listed && hidden && none && shown;
         }
       },
       {

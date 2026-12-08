@@ -12,6 +12,7 @@ Plugin {
   readonly property string now: Clock.minuteKey(Clock.date)
   words: ({
     none: "No tasks",
+    noneShown: "No tasks in the lists shown",
     adding: "Adding" + Words.ellipsis,
     noneDone: "No completed tasks",
     sort: { due: "By due date", priority: "By priority", title: "By title", list: "By list" },
@@ -63,7 +64,7 @@ Plugin {
   readonly property bool manyLists: new Set(tasks.map(task => task.list)).size > 1
 
   text: ""
-  empty: completed === "only" ? words.noneDone : words.none
+  empty: completed === "only" ? words.noneDone : lists.some(list => !list.active) ? words.noneShown : words.none
   actions: ({
     sort: {
       icon: () => root.settings.sortIcons[root.sort] ?? "",
