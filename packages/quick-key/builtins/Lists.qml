@@ -48,7 +48,7 @@ Singleton {
     powerProfiles: {
       icon: Glyphs.powerProfiles.balanced,
       empty: () => Words.noPowerProfiles,
-      items: () => Power.profiles.map(name => ({ id: name, desc: Words.powerProfiles[name], icon: Glyphs.powerProfiles[name], active: name === Power.profile, select: () => Power.setProfile(name) }))
+      items: () => Actions.builtin.powerProfile.choices().map(choice => Object.assign({ select: () => Power.setProfile(choice.id) }, choice))
     },
     // The audio outputs, the default lit, each with its volume; a digit makes one the default, the wheel sets its volume.
     sinks: {
