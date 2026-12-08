@@ -89,9 +89,13 @@ RowLayout {
         compact: bar.compact
         holds: true
         readonly property real kept: compact ? heldWidth : bar.heldWidths[index] ?? heldWidth
+        readonly property real own: Math.ceil(implicitWidth)
         Layout.fillWidth: true
-        Layout.preferredWidth: kept
-        Layout.maximumWidth: kept
+        Layout.preferredWidth: own
+        Layout.maximumWidth: own
+        // Its value right after its label, what it holds past that empty after it, joining the gap to the next.
+        readonly property real slack: Math.max(0, kept - own)
+        Layout.rightMargin: slack
         chars: MenuKeys.label(item.key ?? "", item.paired ?? false).length
       }
     }

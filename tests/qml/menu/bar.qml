@@ -92,13 +92,13 @@ Fixture {
           const at = root.acted;
           if (at.passed !== undefined) return at.passed;
           const rows = () => Array.from(bar.parts[0].children).filter(child => child instanceof MenuRow);
-          const keys = () => rows().map(row => Math.round(row.x) + ":" + Math.round(row.width)).join();
+          const keys = () => rows().map(row => Math.round(row.x) + ":" + Math.round(row.width + row.slack)).join();
           if (at.step === 1) {
             const labelled = bar.heldWidths.reduce((sum, width) => sum + width, 0) + (bar.heldWidths.length - 1) * bar.parts[0].spacing;
             bar.room = labelled + Math.max(...bar.legendWidths) + bar.parts[0].spacing + bar.slotWidths.reduce((sum, width) => sum + width + bar.spacing, 0);
             bar.width = bar.room;
           }
-          if (at.step > 1 && at.step < 6) at.seen.push(keys() + (bar.compact ? " compact" : "") + (rows().every(row => row.width >= row.heldWidth - 0.5) ? "" : " cut"));
+          if (at.step > 1 && at.step < 6) at.seen.push(keys() + (bar.compact ? " compact" : "") + (rows().every(row => row.width >= row.own - 0.5) ? "" : " cut"));
           if (at.step > 1 && at.step < 5) menu.dispatch("Down");
           if (at.step === 5) bar.room -= 1;
           if (++at.step <= 6) return false;
@@ -171,7 +171,7 @@ Fixture {
         }
       },
       {
-        name: "a bar's action with choices keeps the width of its widest choice from the start, so picking a wider one moves nothing after it",
+        name: "a bar's action with choices keeps the width of its widest choice from the start, so picking a wider one moves nothing after it, its value right after its label and the width held empty after it",
         start: () => {
           const plugin = Plugins.get("keyed");
           root.acted = { step: 0, was: [plugin.items, plugin.actions] };
@@ -189,15 +189,17 @@ Fixture {
         until: () => {
           const at = root.acted;
           if (at.passed !== undefined) return at.passed;
-          const place = () => Array.from(bar.parts[0].children).filter(child => child instanceof MenuRow).map(row => Math.round(row.x) + ":" + Math.round(row.width)).join();
+          const place = () => Array.from(bar.parts[0].children).filter(child => child instanceof MenuRow).map(row => Math.round(row.x) + ":" + Math.round(row.width + row.slack)).join();
+          const pick = () => Array.from(bar.parts[0].children).find(child => child instanceof MenuRow);
           if (at.step === 1) {
+            at.packed = pick().width <= pick().own + 0.5 && bar.heldWidths[0] > pick().own + 1;
             at.before = place();
             menu.dispatch("p");
             menu.dispatch("2");
           }
           if (++at.step <= 2) return false;
-          at.passed = root.ran === "b" && !bar.compact && place() === at.before;
-          if (!at.passed) console.info("# " + [at.before, place(), root.ran, bar.compact].join(" | "));
+          at.passed = at.packed && root.ran === "b" && !bar.compact && place() === at.before;
+          if (!at.passed) console.info("# " + [at.packed, at.before, place(), root.ran, bar.compact].join(" | "));
           bar.room = 300;
           bar.width = Qt.binding(() => bar.implicitWidth);
           menu.hide();
@@ -224,7 +226,7 @@ Fixture {
         until: () => {
           const at = root.acted;
           if (at.passed !== undefined) return at.passed;
-          const place = () => Array.from(bar.parts[0].children).filter(child => child instanceof MenuRow).map(row => Math.round(row.x) + ":" + Math.round(row.width)).join();
+          const place = () => Array.from(bar.parts[0].children).filter(child => child instanceof MenuRow).map(row => Math.round(row.x) + ":" + Math.round(row.width + row.slack)).join();
           if (at.step === 1) {
             at.before = place();
             root.ran = "b";
