@@ -45,6 +45,10 @@
       "type": "command",
       "read": "echo '{\"items\": [], \"empty\": \"Nothing found\"}'"
     },
+    "unexplained": {
+      "type": "command",
+      "read": "echo '{\"items\": []}'"
+    },
     "hides": {
       "type": "command",
       "read": "echo '{\"items\":[{\"id\":\"a\"},{\"id\":\"b\",\"hidden\":true}]}'"

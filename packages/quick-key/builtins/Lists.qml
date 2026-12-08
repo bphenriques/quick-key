@@ -101,8 +101,9 @@ Singleton {
     });
   }
 
+  // A list's own reason, else the one word every list without one shares, so no empty level draws blank.
   function empty(list) {
-    return builtin[list]?.empty() ?? Plugins.get(list)?.empty ?? "";
+    return (builtin[list] ? builtin[list].empty() : Plugins.get(list)?.empty) || Words.emptyList;
   }
 
   // The wheel over a device changes its own volume.

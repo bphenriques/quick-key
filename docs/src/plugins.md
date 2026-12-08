@@ -57,7 +57,7 @@ A line is a plain value (`true`, `45`, `/walls/sunset.jpg`) or a JSON object, an
   - `dot`, a colour that names the item (a calendar's), is a dot before its label, in a column an icon wide.
   - `verb` names what choosing it does in the picker's legend (`tick`), and `closes` hides the menu first.
   - `actions`, `[{ key, desc, icon, closes }]`, are its own menu (`M-` and its digit, `M-RET` while filtering), each running `run` with the item's id and the action's key.
-- `empty`: why `items` is empty, shown in its place (`No devices paired`).
+- `empty`: why `items` is empty, shown in its place (`No devices paired`); without it, `No items`.
 
 A line that is not a JSON object is logged and skipped. The shell ignores fields it does not know, logging once a line that names `glyph` or an item's `label`, the old names of `icon` and `desc`, and a plugin may read its own (`recording`'s `since`).
 

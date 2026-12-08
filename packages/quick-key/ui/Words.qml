@@ -57,7 +57,8 @@ Singleton {
     return parts.filter(part => part).join(" · ");
   }
 
-  // Why an empty list says it is empty.
+  // Why an empty list says it is empty; emptyList for one that gives no reason (a plugin without `empty`).
+  readonly property string emptyList: "No items"
   readonly property string emptyTray: "No apps in the tray"
   readonly property string emptyNetworks: "No saved networks in range"
   readonly property string emptyNoAdapter: "No Bluetooth adapter"

@@ -172,6 +172,11 @@ Fixture {
         }
       },
       {
+        name: "a plugin's empty list that gives no reason says the one Words gives every such list",
+        start: () => menu.push({ kind: "entry", entry: { list: "unexplained" } }),
+        until: () => menu.body.emptyText === Words.emptyList && Words.emptyList === "No items"
+      },
+      {
         name: "a hidden label takes its tone at once, so a surface opens on it settled",
         timeout: 0,
         start: () => {
