@@ -133,7 +133,7 @@ What it gives:
 - `empty`: why its list is empty, shown in its place; by default its state's own `empty`.
 - `shortcut`, its compositor key.
 
-One with three or more states takes `choices`, `[{ id, desc, icon, active }]` as items are, and `choose(id)` in place of `run`. Its key opens them as a level, on digits in one column, the one in use marked and the first arrow moving from it; a digit runs `choose` and steps back, so `k s 2` picks the second every time. Its entry's label takes an ellipsis, and dims while there are none. A script picks one by id, whatever the keys: `qs -c quick-key ipc call tasks action "sort priority"`. A missing or unknown id is refused, the call answering with the ids there are.
+One with three or more states takes `choices`, `[{ id, desc, icon, active }]` as items are, and `choose(id)` in place of `run`. Its key opens them as a level, on digits in one column, the one in use marked and the first arrow moving from it; a digit runs `choose` and steps back, so `k s 2` picks the second every time. It shows nine at most, the log warning once of the rest; one in use past them shows beside the level's title. Its entry's label takes an ellipsis, and dims while there are none. A script picks one by id, whatever the keys: `qs -c quick-key ipc call tasks action "sort priority"`. A missing or unknown id is refused, the call answering with the ids there are.
 
 With `cycle: true` its key steps to the one after the one in use instead, as the built-in `powerProfile` does; an entry's `cycle` overrides either way.
 

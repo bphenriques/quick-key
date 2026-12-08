@@ -336,7 +336,7 @@ Scope {
   function run(entry, name, from = focused, by) {
     const action = from.actionOf(entry);
     const cycles = !!action?.choices && (entry.cycle ?? action.cycle ?? false);
-    if (action?.choices && !cycles) return openChoices(entry, action);
+    if (action?.choices && !cycles) return openChoices(entry, action, from);
     if (action) {
       const second = MenuKeys.names(entry.key).indexOf(name);
       if (action.pair && second < 0) return;
@@ -419,12 +419,25 @@ Scope {
   }
 
   // On digits in one column, the current marked; a pick steps back first, so a key path ends where it began.
-  function openChoices(entry, action) {
-    const choices = Array.from(action.choices()).slice(0, 9).map((choice, i) => ({
+  // Nine at most: one in use past them shows beside the title, as beside its entry.
+  function openChoices(entry, action, from) {
+    const all = Array.from(action.choices());
+    warnsChoices(Actions.builtin[entry.action] ? "menu" : "plugin " + (from.level?.entry?.list ?? ""), entry.action, all.length);
+    const past = all.slice(9).find(choice => choice.active);
+    const choices = all.slice(0, 9).map((choice, i) => ({
       key: String(i + 1), desc: choice.desc ?? choice.id, icon: choice.icon ?? "", active: !!choice.active, glyphs: choice.active ? [Glyphs.check] : [],
       select: () => action.choose(choice.id)
     }));
-    push({ kind: "actions", title: entry.desc ?? "", icon: entry.icon ?? (action.icon ? action.icon() : ""), actions: choices, columns: 1, width: body.width });
+    const title = [entry.desc ?? "", past ? past.desc ?? past.id : ""].filter(part => part).join(" ");
+    push({ kind: "actions", title: title, icon: entry.icon ?? (action.icon ? action.icon() : ""), actions: choices, columns: 1, width: body.width });
+  }
+
+  // Once per action, as the rest have no digit; whether it warned.
+  function warnsChoices(owner, name, count) {
+    if (count <= 9 || internal.warned.includes(owner + " " + name)) return false;
+    internal.warned.push(owner + " " + name);
+    console.warn(owner + ":", name, "has", count, "choices; the menu shows the first 9");
+    return true;
   }
 
   // Alt with its digit, or a right click; in the body.
@@ -529,5 +542,7 @@ Scope {
     property string tabFrom: "body"
     // The entry or item whose action the last key ran.
     property var ran: null
+    // The actions whose choices past nine were warned of.
+    property var warned: []
   }
 }

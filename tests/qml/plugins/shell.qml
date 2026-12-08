@@ -337,6 +337,28 @@ ShellRoot {
         }
       },
       {
+        name: "an action's choices show the first nine, warned of once; one in use past them shows beside the title",
+        until: () => {
+          const custom = Plugins.get("custom");
+          const entries = Config.menu.entries;
+          Config.menu.entries = [{ key: "c", desc: "Custom", list: "custom", submenu: [{ key: "p", desc: "Pick...", action: "pick" }] }];
+          custom.count = 40;
+          custom.picked = "c35";
+          menu.press("c p");
+          const past = menu.body.bodyActions.length === 9 && menu.level?.title === "Pick... c35";
+          const warnedOnce = !menu.warnsChoices("plugin custom", "pick", 40);
+          menu.hide();
+          custom.picked = "c2";
+          menu.press("c p");
+          const within = menu.level?.title === "Pick..." && menu.body.bodyActions[1].active;
+          menu.hide();
+          custom.count = 3;
+          custom.picked = "c1";
+          Config.menu.entries = entries;
+          return past && warnedOnce && within;
+        }
+      },
+      {
         name: "picking an open task ticks it off, then syncs, and it stays to untick",
         start: () => Plugins.get("tasks").select("c"),
         until: () => Plugins.get("tasks").items.find(item => item.id === "c").done && !Plugins.get("tasks").items.find(item => item.id === "c").hidden && Plugins.get("tasks").items.find(item => item.id === "c").verb === "untick" && Plugins.get("synced")?.text === "synced"
