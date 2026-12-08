@@ -114,6 +114,42 @@ Fixture {
         }
       },
       {
+        name: "a bar's action with choices keeps the width of its widest choice from the start, so picking a wider one moves nothing after it",
+        start: () => {
+          const plugin = Plugins.get("keyed");
+          root.acted = { step: 0, was: [plugin.items, plugin.actions] };
+          root.ran = "a";
+          plugin.items = [{ id: "a" }];
+          plugin.actions = { pick: { icon: () => "", detail: () => root.ran === "b" ? "by a much longer name" : "by a", available: () => true,
+              choices: () => [{ id: "a", desc: "By a" }, { id: "b", desc: "By a much longer name" }].map(choice => Object.assign({ active: choice.id === root.ran }, choice)),
+              choose: id => root.ran = id } };
+          bar.room = 1000;
+          bar.width = 1000;
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "p", desc: "Pick...", action: "pick" }, { key: "m", desc: "Mute", cmd: "true" }] } });
+        },
+        until: () => {
+          const at = root.acted;
+          if (at.passed !== undefined) return at.passed;
+          const place = () => Array.from(bar.parts[0].children).filter(child => child instanceof MenuRow).map(row => Math.round(row.x) + ":" + Math.round(row.width)).join();
+          if (at.step === 1) {
+            at.before = place();
+            menu.dispatch("p");
+            menu.dispatch("2");
+          }
+          if (++at.step <= 2) return false;
+          at.passed = root.ran === "b" && !bar.compact && place() === at.before;
+          if (!at.passed) console.info("# " + [at.before, place(), root.ran, bar.compact].join(" | "));
+          bar.room = 300;
+          bar.width = Qt.binding(() => bar.implicitWidth);
+          menu.hide();
+          [Plugins.get("keyed").items, Plugins.get("keyed").actions] = at.was;
+          if (at.passed) root.acted = null;
+          return at.passed;
+        }
+      },
+      {
         name: "a click on a bar item leaves the input and the filter, one cursor standing; a bar left with no stops gives the cursor back for good",
         until: () => {
           const plugin = Plugins.get("keyed");

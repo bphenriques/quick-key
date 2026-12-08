@@ -29,4 +29,12 @@ TestCase {
   function test_unmeasured() {
     compare(Fit.glyphsAlone({ room: 100, actions: [undefined, 200], gap: 0, legends: [], slots: [], slotGap: 0 }), true);
   }
+
+  function test_details() {
+    const choices = [{ id: "due", desc: "By due date" }, { id: "priority", desc: "By priority" }];
+    compare(Fit.details("by priority", choices), ["by priority", "by due date"]);
+    // A detail that reads otherwise is the only one known.
+    compare(Fit.details("due", choices), ["due"]);
+    compare(Fit.details("", []), [""]);
+  }
 }

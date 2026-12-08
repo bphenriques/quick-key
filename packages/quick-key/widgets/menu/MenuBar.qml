@@ -81,7 +81,7 @@ RowLayout {
     }
   }
 
-  // Never drawn, so whether they fit never depends on how they are drawn.
+  // Never drawn, so whether they fit never depends on how they are drawn: each action once per detail it may show (Fit.details).
   Item {
     id: labelled
     visible: false
@@ -94,7 +94,8 @@ RowLayout {
         required property int index
         readonly property var action: bar.menu.bar.actions[index] ?? ({})
         readonly property var item: action.item ?? ({})
-        readonly property var details: [item.detail ?? ""]
+        readonly property var choosing: action.model?.actionOf(item.entry ?? {}) ?? null
+        readonly property var details: Fit.details(item.detail ?? "", choosing?.choices && !choosing.multiple ? choosing.choices() : [])
         readonly property real widest: Array.from(children).reduce((wide, row) => Math.max(wide, row.heldWidth ?? 0), 0)
 
         Repeater {

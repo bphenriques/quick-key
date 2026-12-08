@@ -12,3 +12,9 @@ function glyphsAlone(at) {
   const labelled = actions.reduce((sum, width) => sum + width, 0) + (actions.length - 1) * at.gap;
   return labelled > at.room - slots - (legend > 0 ? legend + at.gap : 0);
 }
+
+// The details an action may show: with choices, each one's label lowercased when the one in use reads so, else only the one it shows.
+function details(detail, choices) {
+  const each = Array.from(choices ?? []).map(choice => String(choice.desc ?? choice.id ?? "").toLowerCase());
+  return each.includes(detail) ? [detail].concat(each.filter(other => other !== detail)) : [detail];
+}

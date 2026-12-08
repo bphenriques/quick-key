@@ -30,7 +30,7 @@ A `Stack` places its islands against the screen's edge; each `Island` is one sur
 | `KeyHint` | a key in its gutter, never narrower than the key, in its `tone`: `primary`, or `dim` while it cannot run now |
 | `KeyLegend` | keys a level takes beyond its rows, on one line on its bar after a content level's actions: only those the state changes, each while it applies (the fixed ones are `?`'s, unless a `legend` names them); each key as `KeyHint` shows it, then what it does in a lowercase word or two (`today`, `terminal...`) |
 | `KeyList` | keys and what each does, a row each |
-| `fit.js` | whether a bar's actions show their glyphs alone (`glyphsAlone`), given the widths its layout draws: each action's widest, the widest legend the cursor may add to, and the slots, so the cursor arriving never folds or moves them |
+| `fit.js` | whether a bar's actions show their glyphs alone (`glyphsAlone`), given the widths its layout draws: each action's widest, of every detail it may show (`details`), the widest legend the cursor may add to, and the slots, so the cursor arriving never folds or moves them |
 | `Cursor` | the row the arrows are on, by id, over rows laid out row-major in `columns`: `↓↑` a row and `←→` one, only those `free` names (what its owner leaves free), the first from `from` (the item in use), else onto the first row or the last, stopping at the edges; `key` moves it, `atEdge` says whether `↑↓` would leave its rows, `point` puts it on a row or none, and its owner says what `RET` runs; pure, in `cursor.js` |
 | `Meter` | a thin level bar |
 | `ScrollHint` | a thumb down its parent's side from the top, as long as the `fraction` of a list shown (a pinned list past its `limit`), a line at least, in the dim tone; none while all of it shows |
