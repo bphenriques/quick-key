@@ -156,6 +156,9 @@ Plugin {
   function submit(text, after) {
     failure = "";
     refused = "";
+    // An add goes to the first list (Settings.add), shown if hidden, else the task would vanish as it lands; only a file naming its lists says which.
+    const first = state.lists?.[0]?.name;
+    if (hiddenLists.includes(first)) Kept.set(name + ".hiddenLists", Lib.flip(hiddenLists, first));
     adding = adding.concat([text]);
     queue = queue.concat([{ verb: "add", arg: text, after: after }]);
     next();
@@ -163,8 +166,7 @@ Plugin {
 
   function next() {
     if (toggler.running || queue.length === 0) return;
-    // An add takes the ids as it starts, so a sync landing while it waits in the queue adds nothing to it (showArrived).
-    toggler.job = queue[0].verb === "add" ? Object.assign({ before: new Set(Array.from(state.tasks ?? []).map(task => task.id)) }, queue[0]) : queue[0];
+    toggler.job = queue[0];
     queue = queue.slice(1);
     toggler.command = commandLine(settings[toggler.job.verb], toggler.job.arg, ...("title" in toggler.job ? [toggler.job.title] : []));
     toggler.running = true;
@@ -181,13 +183,6 @@ Plugin {
     adding = adding.filter(title => !Array.from(state.tasks ?? []).some(task => task.title === title));
     // Once `tasks` has the change: a task the file adds already due reminds without waiting for the minute.
     Qt.callLater(root.remind);
-  }
-
-  // An added task's list shows again if hidden, else the task would vanish as it lands; read once, as the add ends, so no later sync's task counts.
-  function showArrived(before) {
-    reread();
-    const landed = Lib.arrived(Array.from(state.tasks ?? []), before);
-    if (hiddenLists.some(list => landed.includes(list))) Kept.set(name + ".hiddenLists", hiddenLists.filter(list => !landed.includes(list)));
   }
 
   function kept(test) {
@@ -249,16 +244,13 @@ Plugin {
   // In turn; the sync after the last takes them to the server.
   CommandProcess {
     id: toggler
-    // { verb, arg, title, after, before }: done or reopen with an id and its title, or add with a title, what runs once added and the ids before it.
+    // { verb, arg, title, after }: done or reopen with an id and its title, or add with a title and what runs once added.
     property var job: null
     onExited: code => {
       // Over as its command is, whatever title the file gave it (a command may read a date out of it).
       if (job.verb === "add") root.adding = root.adding.filter(title => title !== job.arg);
       if (code === 0) {
-        if (job.verb === "add") {
-          root.refused = "";
-          root.showArrived(job.before);
-        }
+        if (job.verb === "add") root.refused = "";
         root.exec(job.after);
         root.landed();
         settle.restart();

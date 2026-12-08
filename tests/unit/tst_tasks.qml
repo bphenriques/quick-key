@@ -92,11 +92,4 @@ TestCase {
     compare(Tasks.flip([], "home"), ["home"]);
     compare(Tasks.flip(["home", "work"], "home"), ["work"]);
   }
-
-  // The lists of the tasks not there before, each once.
-  function test_arrived() {
-    const tasks = [{ id: "a", list: "home" }, { id: "b", list: "work" }, { id: "c", list: "work" }, { id: "d" }];
-    compare(Tasks.arrived(tasks, new Set(["a"])), ["work"]);
-    compare(Tasks.arrived(tasks, new Set(["a", "b", "c", "d"])), []);
-  }
 }

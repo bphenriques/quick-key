@@ -70,8 +70,3 @@ function lists(tasks, named, hidden) {
 function flip(hidden, name) {
   return hidden.includes(name) ? hidden.filter(other => other !== name) : hidden.concat([name]);
 }
-
-// The lists of the tasks whose ids are not in the Set `before`: where an add landed.
-function arrived(tasks, before) {
-  return Array.from(new Set(tasks.filter(task => task.list && !before.has(task.id)).map(task => task.list)));
-}

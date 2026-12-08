@@ -96,10 +96,6 @@ Scope {
     source.refresh();
   }
 
-  function reread() {
-    source.reread();
-  }
-
   // `name`, or `name id` for an action with choices; "" once run, else why not.
   function callAction(call) {
     const [name, id = ""] = call.trim().split(/\s+/);

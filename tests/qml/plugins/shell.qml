@@ -504,28 +504,19 @@ ShellRoot {
           && Plugins.get("tasks").turn?.text === "Could not add Fail" && Plugins.get("tasks").error === "" && Plugins.get("added")?.text === "added"
       },
       {
-        name: "a task added to a hidden list shows that list again, so it does not vanish as it lands",
-        timeout: 5000,
+        name: "an add shows the first list the file names as it is asked, if hidden, so its task does not vanish as it lands; another hidden list stays so",
         start: () => {
-          Kept.set("tasks.hiddenLists", ["home"]);
+          Kept.set("tasks.hiddenLists", ["home", "work"]);
           Plugins.get("tasks").submit("Homed", "");
         },
-        until: () => Plugins.get("tasks").hiddenLists.length === 0 && Plugins.get("tasks").items.some(item => item.desc === "Homed")
+        until: () => Plugins.get("tasks").hiddenLists.join() === "work" && Plugins.get("tasks").turn?.phase === "working"
       },
       {
-        name: "an add whose command lists nothing new shows no hidden list",
-        start: () => {
-          Kept.set("tasks.hiddenLists", ["work"]);
-          Plugins.get("tasks").submit("Ghost", "");
-        },
-        until: () => Plugins.get("tasks").turn === null && Plugins.get("tasks").queue.length === 0 && Plugins.get("tasks").hiddenLists.join() === "work"
-      },
-      {
-        name: "nor does a task of that list a sync writes later",
-        start: () => root.tasks("phoned"),
+        name: "and the task lands in it",
+        timeout: 5000,
         until: () => {
           const tasks = Plugins.get("tasks");
-          const held = Array.from(tasks.state.tasks).some(task => task.id === "Phoned") && tasks.hiddenLists.join() === "work";
+          const held = tasks.turn === null && tasks.items.some(item => item.desc === "Homed");
           if (held) Kept.set("tasks.hiddenLists", []);
           return held;
         }
