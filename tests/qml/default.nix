@@ -1,5 +1,5 @@
 # The shell's logic in a real Quickshell, headless, a check per folder: its shell.qml replaces the shipped one and runs its cases through Suite.qml.
-# A TypeError or ReferenceError fails it too, as does a view not created for any reason but its window, which needs a session.
+# A TypeError, ReferenceError or use before declaration fails it too, as does a view not created for any reason but its window, which needs a session.
 # The menu's folder holds several suites instead, each a check of its own on the folder's config and its Fixture.qml.
 { pkgs, self }:
 let
@@ -35,7 +35,7 @@ let
         cp ${./. + "/${folder}/${suite}.qml"} shell/shell.qml
         ${pkgs.lib.optionalString (bus name) "dbus-run-session --config-file=${pkgs.dbus}/share/dbus-1/session.conf -- "}timeout 60 qs -p shell 2>&1 | tee log
         grep -q '# done' log
-        if grep -qE 'not ok|TypeError|ReferenceError' log || grep 'not created' log | grep -vq 'unavailable$'; then exit 1; fi
+        if grep -qE 'not ok|TypeError|ReferenceError|usedbeforedeclared' log || grep 'not created' log | grep -vq 'unavailable$'; then exit 1; fi
         touch $out
       '';
 in

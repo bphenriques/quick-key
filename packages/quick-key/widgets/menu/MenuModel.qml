@@ -492,7 +492,7 @@ Scope {
     const lines = [];
     const path = (prefix, key) => MenuKeys.names(key).map(name => "`" + (prefix + " " + name).trim() + "`").join(" ");
     // On Ctrl in their level: a list without a key on its digits, the rest on 0.
-    const bar = (slots, prefix, depth) => {
+    function bar(slots, prefix, depth) {
       for (const part of Validation.barParts(slots)) {
         if (typeof part === "string" || !part.key && !part.list) continue;
         const shown = Math.min(part.limit ?? 9, 9);
@@ -501,8 +501,8 @@ Scope {
         lines.push("  ".repeat(depth) + "- " + keys + " " + (part.desc ?? part.status ?? ""));
         if (part.key) walk(part.submenu, (prefix + " Ctrl+" + MenuKeys.names(part.key)[0]).trim(), depth + 1);
       }
-    };
-    const walk = (entries, prefix, depth) => {
+    }
+    function walk(entries, prefix, depth) {
       for (const entry of Array.from(entries ?? [])) {
         const at = (prefix + " " + MenuKeys.names(entry.key ?? "")[0]).trim();
         lines.push("  ".repeat(depth) + "- " + path(prefix, entry.key ?? "") + " " + (entry.desc ?? entry.status ?? ""));
@@ -511,7 +511,7 @@ Scope {
         walk(entry.submenu, at, depth + 1);
         bar(entry.bar, at, depth + 1);
       }
-    };
+    }
     walk(entries, "", 0);
     bar(root.bar.top, "", 0);
     return lines.join("\n");
