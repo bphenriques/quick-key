@@ -165,6 +165,24 @@ menu.entries = [
 
 The digits follow niri's layout as the menu opens, so a key path into the level is not stable; `/` filters by title.
 
+### A level of niri actions
+
+niri's own actions on keys: the screens off, the workspace to the other monitor, and what a screencast shares.
+
+![The Display level, its niri actions](images/niri-actions.png)
+
+```nix
+{ key = "d"; desc = "Display"; icon = "<glyph>"; submenu = [
+  { key = "o"; desc = "Screens off"; icon = "<glyph>"; cmd = "niri msg action power-off-monitors"; }
+  { key = "m"; desc = "Workspace to the other monitor"; icon = "<glyph>"; cmd = "niri msg action move-workspace-to-monitor-next"; }
+  { key = "w"; desc = "Cast this window"; icon = "<glyph>"; cmd = "niri msg action set-dynamic-cast-window"; }
+  { key = "s"; desc = "Cast this screen"; icon = "<glyph>"; cmd = "niri msg action set-dynamic-cast-monitor"; }
+  { key = "x"; desc = "Cast nothing"; icon = "<glyph>"; cmd = "niri msg action clear-dynamic-cast-target"; }
+]; }
+```
+
+The cast keys set what a screencast of niri's dynamic target shows: the focused window or screen, or nothing.
+
 ### Show and hide calendars
 
 Your calendars above the month on the calendar's `l`, a digit hiding or showing one's events everywhere, until `ESC`.
