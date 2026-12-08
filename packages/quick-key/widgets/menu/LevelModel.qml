@@ -197,9 +197,10 @@ Scope {
     return menu.keyChars(bodyActions.filter((_, i) => i % columns === index % columns));
   }
 
-  // A command can always run; an action when it has something to act on.
+  // A command can always run; an action when it has something to act on, one with choices when it has any.
   function available(entry) {
-    return entry.action ? actionOf(entry)?.available(levelList) ?? false : true;
+    const action = entry.action ? actionOf(entry) : null;
+    return !entry.action || !!action?.available(levelList) && (!action.choices || action.choices().length > 0);
   }
 
   function actionOf(entry) {

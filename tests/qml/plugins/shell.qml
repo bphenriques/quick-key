@@ -318,6 +318,25 @@ ShellRoot {
         }
       },
       {
+        name: "an action whose choices are none dims and opens nothing, as one with nothing to act on",
+        until: () => {
+          const custom = Plugins.get("custom");
+          const entries = Config.menu.entries;
+          Config.menu.entries = [{ key: "c", desc: "Custom", list: "custom", submenu: [{ key: "p", desc: "Pick...", action: "pick" }] }];
+          custom.count = 0;
+          menu.press("c p");
+          const row = menu.body.items.find(item => item.key === "p");
+          const dimmed = row?.enabled === false && menu.level?.entry?.list === "custom";
+          menu.hide();
+          custom.count = 3;
+          menu.press("c");
+          const lit = menu.body.items.find(item => item.key === "p")?.enabled === true;
+          menu.hide();
+          Config.menu.entries = entries;
+          return dimmed && lit;
+        }
+      },
+      {
         name: "picking an open task ticks it off, then syncs, and it stays to untick",
         start: () => Plugins.get("tasks").select("c"),
         until: () => Plugins.get("tasks").items.find(item => item.id === "c").done && !Plugins.get("tasks").items.find(item => item.id === "c").hidden && Plugins.get("tasks").items.find(item => item.id === "c").verb === "untick" && Plugins.get("synced")?.text === "synced"
