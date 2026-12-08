@@ -35,12 +35,14 @@ The file is read on every change. Opening the menu syncs once it is `syncAfter` 
 One line, so the plugin reads it as its state:
 
 ```json
-{"updated": "2026-11-17T14:30", "error": "personal: could not sync", "tasks": [
+{"updated": "2026-11-17T14:30", "error": "personal: could not sync",
+ "lists": [{"name": "personal", "color": "#ff8c00"}, {"name": "work", "color": "#4285f4"}], "tasks": [
   {"id": "12", "title": "Pay the electricity", "due": "2026-11-20T18:00", "done": false, "list": "personal", "priority": 1, "color": "#ff8c00"},
   {"id": "13", "title": "Call the plumber", "due": "2026-11-18", "done": true, "completed": "2026-11-17T09:12", "list": "personal", "color": "#ff8c00"}]}
 ```
 
 - `updated` is when the lists last synced, left out until one has; `error` is why the last sync failed. A tick or an add writes neither anew, so a file that cannot sync shows its age.
+- `lists` names the lists in order, each with its colour; the first is where an add lands. Without it, the plugin lists those the tasks name, and a task's `color` gives its list's.
 - Times are local, without an offset; a due date without a time is due that day.
 - `id` names one task and stays the same after a tick; `done` and `reopen` are given it, with `title`.
 - `priority` runs from 1, the highest, to 9; unset or 0, none.

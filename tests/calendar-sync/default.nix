@@ -34,6 +34,7 @@ pkgs.runCommand "quick-key-calendar-sync"
     jq -e 'has("updated") | not' state/tasks.json > /dev/null || fail "a tasks file never synced says no sync"
     [ "$(jq '.tasks | length' state/tasks.json)" = 2 ] || fail "a task done more than 14 days ago is left out"
     [ "$(task | jq -c '[.due, .done, .list, .priority, .color]')" = '["2026-10-06T09:00",false,"personal",1,"#ff8c00"]' ] || fail "a task reads with its local time, open, with its list, priority and calendar's colour"
+    jq -e '.lists == [{ name: "personal", color: "#ff8c00" }]' state/tasks.json > /dev/null || fail "the tasks file names its lists, in the calendars' order, with their colours"
 
     id=$(task | jq -r .id)
     tick done "$id" "Pay the bills"
@@ -113,6 +114,7 @@ pkgs.runCommand "quick-key-calendar-sync"
       jq -e --arg t "$title" '[.tasks[] | select(.title == $t)] | length == 1' state/tasks.json > /dev/null || fail "add takes a title like a flag after --, as the module passes it: $title"
     done
     grep -lq '^SUMMARY:-Call the plumber' state/vdirs/personal/*.ics || fail "add writes it to the first list"
+    jq -e '.lists | length == 1' state/tasks.json > /dev/null || fail "an add names the lists too"
     [ ! -e state/__pycache__ ] || fail "todoman leaves no bytecode beside its config"
     mkdir state/tasks.json.tmp
     ! quick-key-calendar-sync add ${./calendars.yaml} state/events.json -- "Fix the tap" 2> err && grep -q "added, but the tasks file was not written" err \

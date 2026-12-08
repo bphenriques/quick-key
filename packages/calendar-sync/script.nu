@@ -175,7 +175,9 @@ def write-tasks [calendars: list, state: path, --synced, --error: string] {
   let previous = try { open $file } catch { {} }
   let updated = if $synced { date now | format date "%Y-%m-%dT%H:%M" } else { $previous.updated? }
   let error = if $synced { $error } else { $error | default $previous.error? }
-  let content = { updated: $updated, error: $error, tasks: $tasks }
+  # In calendars.yaml's order, so a list keeps its digit while it shows no task, and the first is where an add lands.
+  let lists = $calendars | each {|c| { name: $c.name, color: $c.color } }
+  let content = { updated: $updated, error: $error, lists: $lists, tasks: $tasks }
   # One line, as quick-key reads a plugin's file.
   $content | reject ...($content | columns | where {|c| ($content | get $c) == null }) | to json --raw | save -f $"($file).tmp"
   mv -f $"($file).tmp" $file
