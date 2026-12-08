@@ -16,7 +16,8 @@ QtObject {
   readonly property bool unfolded: internal.unfolded
 
   readonly property string title: Clock.monthHeading(selected)
-  readonly property var keys: Views.builtin.calendar.keys
+  // In the events ↑↓ move the focus, as the legend says, so `?` leaves out the month's.
+  readonly property var keys: Views.builtin.calendar.keys.map(entry => focused && MenuKeys.matches(entry.key, "Up") ? Object.assign({}, entry, { desc: "" }) : entry)
   // RET dims, rather than leaving, with its details open or no event on or after the selected day to focus, so the legend holds still.
   readonly property var legend: focused ? [{ key: ["Up", "Down"], what: Words.event }, { key: "Return", what: Words.details, dim: details }]
     : keys.filter(entry => entry.what).map(entry => entry.key !== "Return" ? entry

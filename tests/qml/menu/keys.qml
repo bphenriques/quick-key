@@ -445,14 +445,18 @@ Fixture {
         }
       },
       {
-        name: "on a calendar level, ? lists the arrows its legend leaves to the grid, and the year's keys",
+        name: "on a calendar level, ? lists the arrows its legend leaves to the grid, and the year's keys; in its events, not the month's ↑↓",
         until: () => {
           menu.hide();
           menu.push(root.calendarLevel);
           const labels = keys => keys.map(key => MenuKeys.label(key.key, true));
           const listed = labels(menu.help).join().startsWith("←→,↑↓,C-↑↓,") && !labels(menu.body.legend).includes("←→") && !labels(menu.body.legend).includes("C-↑↓");
+          // In the events ↑↓ move the focus, which the legend says, so ? leaves out the month's.
+          menu.body.viewModel.focus({ id: "event", key: "2026-11-12", day: new Date(2026, 10, 12), event: { allDay: true } });
+          const events = labels(menu.help).join().startsWith("←→,C-↑↓,") && !menu.help.some(key => key.desc === Words.helpWeek)
+            && menu.body.legend.some(key => key.what === Words.event);
           menu.hide();
-          return listed;
+          return listed && events;
         }
       },
       {
