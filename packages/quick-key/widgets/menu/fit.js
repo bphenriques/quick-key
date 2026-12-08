@@ -18,7 +18,7 @@ function keepsValue(tone, hides) {
   return tone === "warning" || tone === "alert" || !!hides;
 }
 
-// The details an action may show: with choices, each one's label lowercased when the one in use reads so, else only the one it shows.
+// The details an action may show: with choices, each one's brief or else label lowercased when the one in use reads so, else only the one it shows.
 // `shownOf` (Words.shownOf) for a `multiple` action, whose detail counts the choices shown: its widest count, all but one of them, held too.
 function details(detail, choices, shownOf) {
   if (shownOf) {
@@ -26,7 +26,7 @@ function details(detail, choices, shownOf) {
     const widest = total > 0 ? shownOf(total - 1, total) : "";
     return widest && widest !== detail ? [detail, widest] : [detail];
   }
-  const each = Array.from(choices ?? []).map(choice => String(choice.desc ?? choice.id ?? "").toLowerCase());
+  const each = Array.from(choices ?? []).map(choice => choice.brief ?? String(choice.desc ?? choice.id ?? "").toLowerCase());
   return each.includes(detail) ? [detail].concat(each.filter(other => other !== detail)) : [detail];
 }
 

@@ -36,6 +36,9 @@ TestCase {
     // A detail that reads otherwise is the only one known.
     compare(Fit.details("due", choices), ["due"]);
     compare(Fit.details("", []), [""]);
+    // A choice's brief is how the detail reads while it is current, whatever its label.
+    const done = [{ id: "hidden", desc: "Hide done", brief: "hidden" }, { id: "shown", desc: "Show done", brief: "shown" }];
+    compare(Fit.details("hidden", done), ["hidden", "shown"]);
   }
 
   function test_multipleDetails() {
