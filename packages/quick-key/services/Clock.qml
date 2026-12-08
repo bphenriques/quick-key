@@ -30,12 +30,13 @@ Singleton {
     return Lib.day(moment, date, names);
   }
 
-  function when(moment, timed) {
-    return Lib.when(moment, timed, date, names);
+  // Both read only now's day: given `from`, today's midnight, a binding that says days alone wakes once a day, not each minute.
+  function when(moment, timed, from) {
+    return Lib.when(moment, timed, from ?? date, names);
   }
 
-  function recent(moment) {
-    return Lib.recent(moment, date, names);
+  function recent(moment, from) {
+    return Lib.recent(moment, from ?? date, names);
   }
 
   function heading(moment) {

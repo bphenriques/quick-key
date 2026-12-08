@@ -43,6 +43,10 @@ Plugin {
   property string refused: ""
   readonly property var due: tasks.filter(task => !task.done && task.due && task.due.slice(0, 10) <= today)
   readonly property var late: due.filter(task => Lib.isLate(task, root.now, root.today))
+  // A string notifies only when it changes: the rows rebuild as a task turns late, never on a minute alone.
+  readonly property string lateIds: JSON.stringify(late.map(task => task.id))
+  // What the rows' dates are said from, so they wake once a day.
+  readonly property date day: Clock.parse(today)
   readonly property var updated: state.updated ? Clock.parse(state.updated) : null
   // Hidden for the visit, so a tick made in it stays to untick.
   property var settled: new Set()
@@ -81,9 +85,10 @@ Plugin {
   fields: ({ title: (late.length > 0 ? late : due).slice().sort((a, b) => Lib.order(a.due, b.due))[0]?.title ?? "", count: detail, updated: updated ? Words.updated(Clock.when(updated, true)) : "" })
   fieldTones: ({ updated: Clock.stale(updated, settings.staleAfter) ? "warning" : "" })
   items: {
-    const [now, today, completed, settled, manyLists] = [root.now, root.today, root.completed, root.settled, root.manyLists];
+    const [day, completed, settled, manyLists] = [root.day, root.completed, root.settled, root.manyLists];
+    const lateIds = new Set(JSON.parse(root.lateIds));
     return tasks.map(task => {
-      const late = Lib.isLate(task, now, today);
+      const late = lateIds.has(task.id);
       const priority = Lib.priorityOf(task);
       return {
         id: task.id,
@@ -91,8 +96,8 @@ Plugin {
         icon: task.done ? Glyphs.checkboxChecked : Glyphs.checkbox,
         glyphs: (priority ? [Glyphs.priorities[priority]] : []).concat(late ? [Glyphs.late] : []),
         // Showing only the done ones, when each was done.
-        detail: completed === "only" && task.done && task.completed ? Clock.recent(Clock.parse(task.completed))
-          : task.due ? Clock.when(Clock.parse(task.due), task.due.includes("T")) : "",
+        detail: completed === "only" && task.done && task.completed ? Clock.recent(Clock.parse(task.completed), day)
+          : task.due ? Clock.when(Clock.parse(task.due), task.due.includes("T"), day) : "",
         swatch: manyLists ? task.color ?? "" : "",
         done: !!task.done,
         hidden: completed === "hidden" ? !!task.done && settled.has(task.id) : completed === "only" && !task.done && !settled.has(task.id),
