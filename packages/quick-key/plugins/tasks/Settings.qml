@@ -21,6 +21,19 @@ PluginSettings {
   property string sort: "due"
   // What the done ones show at the start; the `completed` action picks another.
   property string completed: "hidden"
+  // The `sort` action's icon, by the order in use.
+  property var sortIcons: ({
+    due: "\u{F1547}", // md-sort_calendar_ascending
+    priority: "\u{F1389}", // md-sort_numeric_ascending
+    title: "\u{F05BD}", // md-sort_alphabetical_ascending
+    list: "\u{F1860}" // md-format_list_group
+  })
+  // The `completed` action's icon, by what the done ones show.
+  property var completedIcons: ({
+    hidden: "\u{F06D1}", // md-eye_off_outline
+    shown: "\u{F06D0}", // md-eye_outline
+    only: "\u{F012D}" // md-check_all
+  })
   // Given a title and a time, as a timed task falls due; unset, no reminders.
   property string remind
   // What sort and completed take, in the order their actions list them.

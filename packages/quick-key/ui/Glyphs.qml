@@ -41,18 +41,6 @@ Singleton {
   readonly property var brightnessLevels: Array.isArray(Config.glyphs.brightnessLevels) ? Config.glyphs.brightnessLevels : ["\u{F00DE}", "\u{F00DF}", "\u{F00E0}"] // md-brightness_5, _6, _7
   readonly property string check: Config.glyphs.check ?? "\u{F012C}" // md-check
   readonly property string search: Config.glyphs.search ?? "\u{F0349}" // md-magnify
-  // The tasks' order and what their done ones show, each by its value.
-  readonly property var sorts: Object.assign({
-    due: "\u{F1547}", // md-sort_calendar_ascending
-    priority: "\u{F1389}", // md-sort_numeric_ascending
-    title: "\u{F05BD}", // md-sort_alphabetical_ascending
-    list: "\u{F1860}" // md-format_list_group
-  }, Config.glyphs.sorts ?? {})
-  readonly property var completed: Object.assign({
-    hidden: "\u{F06D1}", // md-eye_off_outline
-    shown: "\u{F06D0}", // md-eye_outline
-    only: "\u{F012D}" // md-check_all
-  }, Config.glyphs.completed ?? {})
   // A task's priority, as iCalendar groups its ranks.
   readonly property var priorities: Object.assign({
     high: "\u{F013F}", // md-chevron_double_up

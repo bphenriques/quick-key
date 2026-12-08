@@ -224,7 +224,7 @@ ShellRoot {
           }
           return sorts.join() === "by priority b,a,f,c,d,e Late,by title a,c,b,f,d,e Late,by list f,b,d,a,c,e Late,by due date a,f,b,c,d,e Late"
             && shows.join() === "shown a,f,b,c,d,e,only e,hidden a,f,b,c,d" && details.join() === "yesterday," + Clock.time(new Date(2000, 0, 1, 9, 0)) + ",yesterday"
-            && tasks.actions.completed.icon() === Glyphs.completed.hidden && tasks.actions.sort.icon() === Glyphs.sorts.due;
+            && tasks.actions.completed.icon() === tasks.settings.completedIcons.hidden && tasks.actions.sort.icon() === tasks.settings.sortIcons.due;
         }
       },
       {

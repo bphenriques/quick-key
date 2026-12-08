@@ -59,17 +59,17 @@ Plugin {
   empty: completed === "only" ? words.noneDone : words.none
   actions: ({
     sort: {
-      icon: () => Glyphs.sorts[root.sort] ?? "",
+      icon: () => root.settings.sortIcons[root.sort] ?? "",
       detail: () => root.words.sort[root.sort].toLowerCase(),
       available: () => true,
-      choices: () => root.choicesOf("sort", Glyphs.sorts),
+      choices: () => root.choicesOf("sort", root.settings.sortIcons),
       choose: id => Kept.set(root.name + ".sort", id)
     },
     completed: {
-      icon: () => Glyphs.completed[root.completed] ?? "",
+      icon: () => root.settings.completedIcons[root.completed] ?? "",
       detail: () => root.completed,
       available: () => true,
-      choices: () => root.choicesOf("completed", Glyphs.completed),
+      choices: () => root.choicesOf("completed", root.settings.completedIcons),
       choose: id => Kept.set(root.name + ".completed", id)
     }
   })

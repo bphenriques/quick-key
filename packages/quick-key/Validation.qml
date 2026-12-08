@@ -247,7 +247,8 @@ Singleton {
   // Of the same kind as its default: a glyph, a list, or a map (audioDevices); objectName is what Glyphs inherits as a QObject.
   function glyphProblems(glyphs) {
     const kind = name => typeof Glyphs[name] === "string" ? "glyph" : Array.isArray(Glyphs[name]) ? "list of glyphs" : "map of glyphs";
-    return Object.keys(glyphs).map(name => !(name in Glyphs) || name === "objectName" || typeof Glyphs[name] === "function" ? "glyphs." + name + " is not a glyph"
+    const moved = { sorts: "plugins.tasks.sortIcons", completed: "plugins.tasks.completedIcons" };
+    return Object.keys(glyphs).map(name => moved[name] ? "glyphs." + name + " is now " + moved[name] : !(name in Glyphs) || name === "objectName" || typeof Glyphs[name] === "function" ? "glyphs." + name + " is not a glyph"
       : Config.kind(glyphs[name]) !== Config.kind(Glyphs[name]) ? "glyphs." + name + " takes a " + kind(name) : "").filter(problem => problem);
   }
 

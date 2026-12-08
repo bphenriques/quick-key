@@ -140,7 +140,7 @@ With `cycle: true` its key steps to the one after the one in use instead, as the
 ```qml
 actions: ({
   sort: {
-    icon: () => Glyphs.sorts[root.sort],
+    icon: () => root.settings.sortIcons[root.sort],
     detail: () => root.sort,
     available: () => true,
     choices: () => [{ id: "due", desc: "By due date" }, { id: "title", desc: "By title" }].map(choice => Object.assign({ active: choice.id === root.sort }, choice)),
