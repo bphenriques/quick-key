@@ -4,6 +4,7 @@ import qs
 import qs.services
 import qs.ui
 import qs.builtins
+import "keymap.js" as Keymap
 
 // What a level shows and does by itself; the menu keeps its history, bar and keys.
 Scope {
@@ -76,10 +77,10 @@ Scope {
     .concat(Config.menu.keysHint ? [{ key: "?", what: Words.help, clickable: true }] : [])
     .concat(MenuKeys.pick(menu.help, level?.entry?.legend))
   readonly property var cursorLegend: !focused ? [] : (cursorItem && (content || filtering) ? [{ key: "Return", what: cursorItem.verb || Words.pick, clickable: true }] : [])
-    .concat(cursorItem?.actions?.length > 0 || cursorItem?.app?.hasMenu ? [{ key: "Alt+Return", what: Words.menu, clickable: true }] : [])
+    .concat(Keymap.hasMenu(cursorItem) ? [{ key: "Alt+Return", what: Words.menu, clickable: true }] : [])
   // Each the cursor may add, one per verb, so the bar keeps room for the widest wherever the cursor is (MenuBar.compact).
   readonly property var cursorLegends: !content || cursorRows.length === 0 ? [[]] : [...new Set(cursorRows.map(row => row.verb || Words.pick))].map(verb => [{ key: "Return", what: verb }]
-    .concat(cursorRows.some(row => row.actions?.length > 0 || row.app?.hasMenu) ? [{ key: "Alt+Return", what: Words.menu }] : []))
+    .concat(cursorRows.some(Keymap.hasMenu) ? [{ key: "Alt+Return", what: Words.menu }] : []))
   // Without an input to show it, a filter past its rows says its range here, as `0` does.
   readonly property var pageLegend: menu.layout.includes("input") ? [] : filter.range
   readonly property var legend: filtering ? filter.legend.concat(pageLegend, cursorLegend, filter.query ? [{ key: "Escape", what: Words.clear, clickable: true }] : []) : levelLegend.concat(cursorLegend)
