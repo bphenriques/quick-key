@@ -366,8 +366,10 @@ Scope {
   // Over a plugin panel it is the only level, so Escape shows the panel again.
   function pickList(list, hide, pins) {
     const over = !open;
-    if (over) Panels.remove(root);
-    if (!open) show();
+    if (over) {
+      Panels.remove(root);
+      show();
+    }
     push({ kind: "entry", entry: { list: list, hide: hide, pins: pins }, picking: true, width: Config.menu.width });
     if (over) base = levels.length;
     body.filterSlots = 9;
