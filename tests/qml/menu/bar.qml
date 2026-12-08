@@ -150,6 +150,34 @@ Fixture {
         }
       },
       {
+        name: "toggles past nine say their range in the legend, on no key, and nine or fewer none",
+        until: () => {
+          const plugin = Plugins.get("keyed");
+          if (!plugin) return false;
+          const was = plugin.actions;
+          const count = { n: 11 };
+          plugin.actions = { flip: { icon: () => "", available: () => true, multiple: true, choose: () => {},
+              choices: () => Array.from({ length: count.n }, (_, i) => ({ id: "t" + i, desc: "T" + i, active: true })) } };
+          const ranges = () => menu.bar.legend.filter(hint => / of /.test(hint.what)).map(hint => "[" + hint.key + "]" + hint.what + (hint.clickable ? " click" : "")).join();
+          const level = { kind: "entry", entry: { list: "keyed", submenu: [{ key: "t", desc: "Toggles...", action: "flip" }] } };
+          menu.hide();
+          menu.show();
+          menu.push(level);
+          menu.dispatch("t");
+          const past = ranges();
+          menu.hide();
+          count.n = 9;
+          menu.show();
+          menu.push(level);
+          menu.dispatch("t");
+          const nine = ranges();
+          menu.hide();
+          plugin.actions = was;
+          if (past !== "[]1-9 of 11" || nine !== "") console.info("# " + [past, nine].join(" | "));
+          return past === "[]1-9 of 11" && nine === "";
+        }
+      },
+      {
         name: "a click on a bar item leaves the input and the filter, one cursor standing; a bar left with no stops gives the cursor back for good",
         until: () => {
           const plugin = Plugins.get("keyed");

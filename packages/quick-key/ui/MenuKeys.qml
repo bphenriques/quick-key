@@ -48,6 +48,11 @@ Singleton {
   readonly property var glob: Keys.glob
   readonly property var assign: Keys.assign
 
+  // A legend's range while `shown` rows from `first` are short of `total` (`/ 1-9 of 14`), on the key that reaches the rest; none without one.
+  function range(key, first, shown, total) {
+    return shown < total ? [{ key, what: Words.rangeOf(first, shown, total), clickable: key !== "" }] : [];
+  }
+
   // A pair runs one command per key; config lists are list-like, so Array.isArray cannot tell.
   function isPair(entry) {
     return entry?.cmd != null && typeof entry.cmd !== "string";

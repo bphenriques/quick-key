@@ -31,7 +31,9 @@ RowLayout {
       dimsWhenDisabled: false
       onActivated: root.picked(entry.hint.key)
 
+      // A range no key reaches (an action's choices past nine) has none.
       KeyHint {
+        visible: key !== ""
         key: entry.hint.key ?? ""
         paired: true
         tone: entry.hint.dim ? "dim" : "primary"
