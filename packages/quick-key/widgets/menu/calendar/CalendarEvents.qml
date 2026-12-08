@@ -129,6 +129,8 @@ ListView {
   section.delegate: Item {
     id: group
     required property string section
+    // Apart from the check below, which reruns on each scroll frame.
+    readonly property real firstHeight: root.rowHeight(root.rows.find(row => row.key === group.section))
 
     width: root.width
     implicitHeight: heading.implicitHeight
@@ -136,7 +138,7 @@ ListView {
     Item {
       anchors.fill: parent
       // A heading alone at the bottom says nothing.
-      visible: !root.details && root.fits(group.y, group.height + root.rowHeight(root.rows.find(row => row.key === group.section)))
+      visible: !root.details && root.fits(group.y, group.height + group.firstHeight)
 
       DayHeading {
         id: heading
