@@ -144,7 +144,7 @@ TestCase {
     compare(to(filtering, "1"), "t:choose");
     compare(to(filtering, "5"), "t:choose");
     compare(to(filtering, "a"), "");
-    compare(Keymap.route(filtering, "Page_Down").by, 9);
+    compare(to(filtering, "Page_Down"), "t:page");
     const typing = Keymap.typing({ tab: true, recalls: true, words });
     compare(to(typing, "a"), "");
     compare(to(typing, "Backtab"), ":tab");

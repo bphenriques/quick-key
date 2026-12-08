@@ -277,21 +277,26 @@ Fixture {
         until: () => menu.body.rows.length === 0 && menu.body.emptyText === "Nothing matches \"plumb\""
       },
       {
-        name: "while filtering, the digits label the rows shown and move with the cursor, its row lit",
+        name: "while filtering, the digits label the page of rows holding the cursor, its row lit",
         start: () => {
           menu.body.filter.search("");
           menu.body.filter.move(10);
         },
-        until: () => menu.body.filter.index === 10 && menu.body.filter.first === 2 && menu.body.rows[0].desc === "Item 2" && menu.body.rows[8].key === "9" && menu.body.rows[8].desc === "Item 10" && menu.body.rows[8].current
+        until: () => menu.body.filter.index === 10 && menu.body.filter.first === 9 && menu.body.rows[0].desc === "Item 9" && menu.body.rows[1].key === "2" && menu.body.rows[1].desc === "Item 10" && menu.body.rows[1].current
       },
       {
-        name: "while filtering, PgDn and PgUp move the cursor a page of rows",
+        name: "while filtering, PgDn shows the next page of rows, the cursor on its first, and PgUp the one before; the range follows",
         until: () => {
-          menu.body.filter.search("");
+          // Items 999 to 8999 by thousands, then 9990-9999: nineteen, so the last page is one row.
+          menu.body.filter.search("item 999");
+          const range = () => menu.body.filter.range.map(hint => hint.key + " " + hint.what).join();
           const named = MenuKeys.name({ key: Qt.Key_PageDown, modifiers: Qt.NoModifier, text: "" }) === "Page_Down";
-          const down = menu.dispatch("Page_Down") && menu.body.filter.index === 9 && menu.body.rows[8].current;
-          const up = menu.dispatch("Page_Up") && menu.body.filter.index === 0 && menu.body.rows[0].current;
-          return named && down && up;
+          const atFirst = range() === "Page_Down 1-9 of 19";
+          const down = menu.dispatch("Page_Down") && menu.body.filter.index === 9 && menu.body.rows[0].desc === "Item 9990" && menu.body.rows[0].current;
+          const second = range() === "Page_Down 10-18 of 19";
+          const last = menu.dispatch("Page_Down") && menu.body.rows.length === 1 && menu.body.rows[0].current && range() === "Page_Up 19 of 19";
+          const up = menu.dispatch("Page_Up") && menu.dispatch("Page_Up") && menu.body.filter.index === 0 && menu.body.rows.length === 9 && menu.body.rows[0].current;
+          return named && atFirst && down && second && last && up;
         }
       },
       {

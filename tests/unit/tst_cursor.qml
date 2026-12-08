@@ -57,6 +57,24 @@ TestCase {
     verify(Steps.atEdge(2, 1, 1, "Down"));
   }
 
+  // A window of nine over fourteen shows 1-9 or 10-14, never 6-14, so PgDn shows only rows not yet seen.
+  function test_pages() {
+    compare(Steps.pageOf(14, 9, 0), 0);
+    compare(Steps.pageOf(14, 9, 8), 0);
+    compare(Steps.pageOf(14, 9, 9), 9);
+    compare(Steps.pageOf(14, 9, 13), 9);
+    compare(Steps.pageOf(0, 9, 0), 0);
+    // Past a shrunk list's end, its last page.
+    compare(Steps.pageOf(14, 9, 40), 9);
+    compare(Steps.paged(14, 9, 3, 1), 9);
+    compare(Steps.paged(14, 9, 11, -1), 0);
+    // On the last page, its last row; on the first, its first.
+    compare(Steps.paged(14, 9, 9, 1), 13);
+    compare(Steps.paged(14, 9, 4, -1), 0);
+    compare(Steps.paged(5, 9, 0, 1), 4);
+    compare(Steps.paged(0, 9, 0, 1), -1);
+  }
+
   function test_taken() {
     compare(step(0, "Right", ["Up", "Down"]), -1);
     compare(step(0, "Return"), -1);

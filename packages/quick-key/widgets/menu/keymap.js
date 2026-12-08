@@ -79,7 +79,7 @@ function barred(bar, words) {
   return out;
 }
 
-// Digits pick the rows shown and never type, arrows move the filter's cursor, Return picks its row. `at`: { island, rows, item, size, bar }.
+// Digits pick the rows shown and never type, arrows move the filter's cursor, Return picks its row. `at`: { island, rows, item, bar }.
 function filtering(at) {
   const out = [];
   const add = (key, what, more) => out.push(Object.assign({ key, island: at.island, what }, more));
@@ -89,7 +89,8 @@ function filtering(at) {
   }
   add("Return", "choose", { item: at.item });
   add("Alt+Return", "itemMenu", { item: at.item });
-  for (const [key, by] of [["Up", -1], ["Down", 1], ["Page_Up", -at.size], ["Page_Down", at.size]]) add(key, "move", { by });
+  for (const [key, by] of [["Up", -1], ["Down", 1]]) add(key, "move", { by });
+  for (const [key, by] of [["Page_Up", -1], ["Page_Down", 1]]) add(key, "page", { by });
   out.push(...barred(at.bar));
   add("Escape", "back");
   return out;
