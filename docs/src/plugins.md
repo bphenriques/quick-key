@@ -138,12 +138,13 @@ One with three or more states takes `choices`, `[{ id, desc, icon, active }]` as
 With `cycle: true` its key steps to the one after the one in use instead, as the built-in `powerProfile` does; an entry's `cycle` overrides either way.
 
 ```qml
+readonly property var sorts: ({ due: "By due date", title: "By title" })
 actions: ({
   sort: {
     icon: () => root.settings.sortIcons[root.sort],
-    detail: () => root.sort,
+    detail: () => root.sorts[root.sort].toLowerCase(),
     available: () => true,
-    choices: () => [{ id: "due", desc: "By due date" }, { id: "title", desc: "By title" }].map(choice => Object.assign({ active: choice.id === root.sort }, choice)),
+    choices: () => Object.keys(root.sorts).map(id => ({ id, desc: root.sorts[id], active: id === root.sort })),
     choose: id => Kept.set(root.name + ".sort", id)
   }
 })
