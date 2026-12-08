@@ -236,7 +236,7 @@ ShellRoot {
           Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }] }];
           menu.press("k s");
           const rows = menu.body.bodyActions;
-          const opened = menu.level?.kind === "actions" && menu.level.title === "Sort..." && menu.body.columns === 1 && tasks.actions.sort.choices()[0].active === true
+          const opened = menu.level?.kind === "choices" && menu.bar.slots.left[0]?.desc === "Sort..." && menu.body.columns === 1 && tasks.actions.sort.choices()[0].active === true
             && rows.map(row => row.key + " " + row.desc).join() === "1 By due date,2 By priority,3 By title,4 By list"
             && rows[0].active && rows[0].glyphs.join() === Glyphs.check && !rows[1].active && rows[1].glyphs.length === 0;
           menu.dispatch("2");
@@ -310,7 +310,7 @@ ShellRoot {
           menu.show();
           menu.dispatch("p");
           const rows = menu.body.bodyActions;
-          const opened = menu.level?.kind === "actions" && menu.level.title === "Power..." && rows.map(row => row.key + " " + row.desc).join() === "1 Power saver,2 Balanced"
+          const opened = menu.level?.kind === "choices" && menu.bar.slots.left[0]?.desc === "Power..." && rows.map(row => row.key + " " + row.desc).join() === "1 Power saver,2 Balanced"
             && !rows[0].active && rows[1].active && rows[1].glyphs.join() === Glyphs.check;
           menu.hide();
           Config.menu.entries = entries;
@@ -345,17 +345,37 @@ ShellRoot {
           custom.count = 40;
           custom.picked = "c35";
           menu.press("c p");
-          const past = menu.body.bodyActions.length === 9 && menu.level?.title === "Pick... c35";
+          const past = menu.body.bodyActions.length === 9 && menu.bar.slots.left[0]?.desc === "Pick... c35";
           const warnedOnce = !menu.warnsChoices("plugin custom", "pick", 40);
           menu.hide();
           custom.picked = "c2";
           menu.press("c p");
-          const within = menu.level?.title === "Pick..." && menu.body.bodyActions[1].active;
+          const within = menu.bar.slots.left[0]?.desc === "Pick..." && menu.body.bodyActions[1].active;
           menu.hide();
           custom.count = 3;
           custom.picked = "c1";
           Config.menu.entries = entries;
           return past && warnedOnce && within;
+        }
+      },
+      {
+        name: "an action's choices follow it while open, the one in use marked anew and the title naming it past nine, and show an item's fields, its dot too",
+        until: () => {
+          const custom = Plugins.get("custom");
+          const entries = Config.menu.entries;
+          Config.menu.entries = [{ key: "c", desc: "Custom", list: "custom", submenu: [{ key: "p", desc: "Pick...", action: "pick" }] }];
+          menu.press("c p");
+          const dot = menu.body.bodyActions.map(row => row.dot).join() === "#33b679,,";
+          custom.picked = "c3";
+          const followed = !menu.body.bodyActions[0].active && menu.body.bodyActions[2].active && menu.body.bodyActions[2].glyphs.join() === Glyphs.check;
+          custom.count = 12;
+          custom.picked = "c11";
+          const titled = menu.bar.slots.left[0]?.desc === "Pick... c11";
+          menu.hide();
+          custom.count = 3;
+          custom.picked = "c1";
+          Config.menu.entries = entries;
+          return dot && followed && titled;
         }
       },
       {

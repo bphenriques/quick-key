@@ -37,6 +37,8 @@ Scope {
   readonly property var actions: items.filter(item => !item.listed)
   // A list or a view makes it content, its actions on its bar (DESIGN.md, layout); any other is a menu, its actions its rows.
   readonly property bool content: level !== null && kinds[level.kind].content(level)
+  // One column, the first arrow from the one in use: an action's choices.
+  readonly property bool picks: level !== null && !!kinds[level.kind].picks
   readonly property var bodyActions: content ? [] : actions.map(marked)
   readonly property var barActions: content && !filtering ? actions : []
   readonly property var rows: filtering ? filter.rows : items.filter(item => item.listed).map(marked)
@@ -47,7 +49,7 @@ Scope {
     columns: root.content ? 1 : root.columns
     free: [["Up", "Down"]].concat(root.content ? [] : [["Left", "Right"]]).filter(pair => root.cursorRows.length && !pair.some(key => root.menu.find(root.items, key))).reduce((all, pair) => all.concat(pair), [])
     // The one in use, where a row marks it: a list's item or an action's choice; a menu's lit rows are toggles, not one in use.
-    from: root.content || root.level?.kind === "actions" ? root.cursorRows.filter(row => row.active).map(root.idOf)[0] : undefined
+    from: root.content || root.picks ? root.cursorRows.filter(row => row.active).map(root.idOf)[0] : undefined
   }
   readonly property var cursorItem: filtering ? filter.rows.find(row => row.current) ?? null : cursorRows.find(row => idOf(row) === cursor.current) ?? null
   readonly property int width: level?.width ?? Config.menu.width
@@ -56,7 +58,7 @@ Scope {
   // As MenuBody lays them out, numbered rows apart from letters by its spacing, so a level of that many is as tall.
   readonly property real minHeight: minRows * Metrics.row + (minRows && rows.length && bodyActions.length ? Config.theme.padding : 0)
   // About twelve characters each.
-  readonly property int columns: Math.max(1, Math.min(level?.columns ?? level?.entry?.columns ?? Config.menu.columns, Math.floor(width / (12 * Metrics.cell))))
+  readonly property int columns: picks ? 1 : Math.max(1, Math.min(level?.entry?.columns ?? Config.menu.columns, Math.floor(width / (12 * Metrics.cell))))
   readonly property string emptyText: level?.entry?.list && rows.length === 0 ? (filtering && filter.emptyText) || Lists.empty(level.entry.list) : ""
   readonly property bool slashFilters: !!level?.entry?.list && !menu.find(items, "/") && menu.layout.includes("input")
   readonly property int unhidden: levelList.filter(item => !item.hidden).length
@@ -138,16 +140,40 @@ Scope {
             key: action.key,
             desc: action.desc,
             icon: action.icon,
-            active: action.active ?? false,
-            glyphs: action.glyphs ?? [],
             closes: action.closes,
             select: () => {
               if (!action.closes) root.menu.back();
               action.select();
             }
           }))
+      },
+      // An action's, read live, nine at most; a pick steps back first, so a key path ends where it began.
+      choices: {
+        content: () => false,
+        picks: true,
+        bar: level => ({ left: [{ key: "", desc: root.choicesTitle(level), icon: level.entry.icon ?? (level.action.icon ? level.action.icon() : ""), named: true }], center: [], right: [] }),
+        items: level => Array.from(level.action.choices()).slice(0, 9).map((choice, i) => root.choiceOf(level.action, choice, String(i + 1)))
       }
     })
+
+  // As an item shows, on its digit, the one in use checked.
+  function choiceOf(action, choice, key) {
+    const item = Lists.fields(choice);
+    return Object.assign(item, {
+      key: key,
+      glyphs: item.glyphs.concat(item.active ? [Glyphs.check] : []),
+      select: () => {
+        root.menu.back();
+        action.choose(choice.id);
+      }
+    });
+  }
+
+  // Its entry's label, and the one in use past nine, as beside its entry.
+  function choicesTitle(level) {
+    const past = Array.from(level.action.choices()).slice(9).find(choice => choice.active);
+    return [level.entry.desc ?? "", past ? past.desc ?? past.id : ""].filter(part => part).join(" ");
+  }
 
   // A pinned entry's row leaves the level declaring the layout for its island.
   function itemsOf(level) {

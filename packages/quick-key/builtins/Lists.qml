@@ -86,16 +86,19 @@ Singleton {
     if (!list) return [];
     if (builtin[list]) return builtin[list].items(Array.from(hide ?? []));
     const plugin = Plugins.get(list);
-    return Array.from(plugin?.items ?? []).map(item => Object.keys(itemDefaults).reduce((found, key) => Object.assign(found, { [key]: item[key] ?? itemDefaults[key] }), {
-      id: item.id,
-      desc: item.desc ?? item.id,
-      meter: item.meter,
-      glyphs: Array.from(item.glyphs ?? []),
+    return Array.from(plugin?.items ?? []).map(item => Object.assign(fields(item), {
       select: () => plugin.select(item.id),
       actions: Array.from(item.actions ?? []).map(action => ({
         key: action.key, desc: action.desc ?? action.key, icon: action.icon ?? "", closes: action.closes ?? false, select: () => plugin.run(item.id, action.key)
       }))
     }));
+  }
+
+  // A plugin's item, or an action's choice, with what it shows, each field it leaves unset at its default.
+  function fields(item) {
+    return Object.keys(itemDefaults).reduce((found, key) => Object.assign(found, { [key]: item[key] ?? itemDefaults[key] }), {
+      id: item.id, desc: item.desc ?? item.id, meter: item.meter, glyphs: Array.from(item.glyphs ?? [])
+    });
   }
 
   function empty(list) {

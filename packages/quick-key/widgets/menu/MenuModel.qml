@@ -19,7 +19,7 @@ Scope {
   }
   // Its surface stays built, so a view resets what it keeps for itself (a scroll, a caret) here.
   signal opened
-  // An entry ("entry"), app menu ("menu") or item menu or choices ("actions"), each keeping the island, input and bar stop it opened from, for Escape.
+  // An entry ("entry"), app menu ("menu"), item menu ("actions") or choices ("choices"), each keeping the island, input and bar stop it opened from, for Escape.
   property var levels: []
   // Escape closes there.
   property int base: 0
@@ -418,18 +418,10 @@ Scope {
     return choices[(choices.findIndex(choice => choice.active) + 1) % choices.length]?.id;
   }
 
-  // On digits in one column, the current marked; a pick steps back first, so a key path ends where it began.
-  // Nine at most: one in use past them shows beside the title, as beside its entry.
+  // A level of its own (LevelModel's choices), as wide as the one it opens from.
   function openChoices(entry, action, from) {
-    const all = Array.from(action.choices());
-    warnsChoices(Actions.builtin[entry.action] ? "menu" : "plugin " + (from.level?.entry?.list ?? ""), entry.action, all.length);
-    const past = all.slice(9).find(choice => choice.active);
-    const choices = all.slice(0, 9).map((choice, i) => ({
-      key: String(i + 1), desc: choice.desc ?? choice.id, icon: choice.icon ?? "", active: !!choice.active, glyphs: choice.active ? [Glyphs.check] : [],
-      select: () => action.choose(choice.id)
-    }));
-    const title = [entry.desc ?? "", past ? past.desc ?? past.id : ""].filter(part => part).join(" ");
-    push({ kind: "actions", title: title, icon: entry.icon ?? (action.icon ? action.icon() : ""), actions: choices, columns: 1, width: body.width });
+    warnsChoices(Actions.builtin[entry.action] ? "menu" : "plugin " + (from.level?.entry?.list ?? ""), entry.action, Array.from(action.choices()).length);
+    push({ kind: "choices", entry: entry, action: action, width: body.width });
   }
 
   // Once per action, as the rest have no digit; whether it warned.
