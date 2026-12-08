@@ -46,4 +46,13 @@ TestCase {
     compare(Fit.details("9/10", lists, shownOf), ["9/10"]);
     compare(Fit.details("", [], shownOf), [""]);
   }
+
+  function test_waterline() {
+    // A short value stays whole while the long one gives way, until it is as short.
+    compare(Fit.waterline([90, 600], 500), 410);
+    compare(Fit.waterline([90, 600], 180), 90);
+    compare(Fit.waterline([90, 600], 100), 50);
+    compare(Fit.waterline([90, 600], 690), Number.POSITIVE_INFINITY);
+    compare(Fit.waterline([], 0), Number.POSITIVE_INFINITY);
+  }
 }

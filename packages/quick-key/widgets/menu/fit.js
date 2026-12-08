@@ -24,3 +24,16 @@ function details(detail, choices, shownOf) {
   const each = Array.from(choices ?? []).map(choice => String(choice.desc ?? choice.id ?? "").toLowerCase());
   return each.includes(detail) ? [detail].concat(each.filter(other => other !== detail)) : [detail];
 }
+
+// What each value in a crowded bar's slots keeps, so the longest give way first and a short one only once they are as short; Infinity while all fit.
+// `values`: each value's whole width; `room`: what they share.
+function waterline(values, room) {
+  const sorted = Array.from(values ?? [], width => width || 0).sort((a, b) => a - b);
+  let left = room;
+  for (let i = 0; i < sorted.length; i++) {
+    const rest = sorted.length - i;
+    if (sorted[i] * rest > left) return Math.max(0, left / rest);
+    left -= sorted[i];
+  }
+  return Number.POSITIVE_INFINITY;
+}

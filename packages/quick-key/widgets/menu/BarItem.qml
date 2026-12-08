@@ -16,6 +16,9 @@ ListItem {
   readonly property var plugin: item.entry ? null : Plugins.get(item.status)
   readonly property bool runs: menu.runs(item)
   readonly property bool clicks: runs && item.enabled !== false
+  // Its values' whole widths, and what a crowded bar leaves each (StatusLine).
+  readonly property var values: status.visible ? status.values : []
+  property real keeps: 0
 
   // Its text gives way before its neighbours.
   Layout.fillWidth: true
@@ -42,6 +45,7 @@ ListItem {
     visible: !!root.item.status
     item: root.item
     quiet: true
+    keeps: root.keeps
     // While it warns, so colour is not all that says so.
     glyphOnly: !!root.item.icon && !shape.brief && barTone !== "warning" && barTone !== "alert"
     busy: glyphOnly && statusBusy

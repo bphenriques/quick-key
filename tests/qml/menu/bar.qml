@@ -475,6 +475,33 @@ Fixture {
         }
       },
       {
+        name: "a crowded bar cuts its long value first, keeping a short one whole",
+        start: () => {
+          root.acted = { step: 0 };
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { submenu: [], bar: { left: [{ desc: "Next", status: "calendar", format: root.neighbour }, { desc: "Net", status: "calendar", format: "connected" }] } } });
+        },
+        until: () => {
+          const at = root.acted;
+          if (at.passed !== undefined) return at.passed;
+          if (at.step === 1) {
+            bar.room = bar.implicitWidth - 15 * Metrics.cell;
+            bar.width = bar.room;
+          }
+          if (++at.step <= 3) return false;
+          const seen = Array.from(bar.parts[1].children).filter(child => child instanceof BarItem)
+            .map(item => Array.from(item.content).find(child => child instanceof MenuStatus)).map(status => status.text + (status.cut ? " cut" : ""));
+          at.passed = seen.length === 2 && seen[0] === root.neighbour + " cut" && seen[1] === "connected";
+          if (!at.passed) console.info("# " + seen.join(" | "));
+          bar.room = 300;
+          bar.width = Qt.binding(() => bar.implicitWidth);
+          menu.hide();
+          if (at.passed) root.acted = null;
+          return at.passed;
+        }
+      },
+      {
         name: "a crowded bar shows an action by its glyph alone, its name and value in its tip",
         until: () => {
           const status = Array.from(compactRow.content).find(child => child instanceof MenuStatus);

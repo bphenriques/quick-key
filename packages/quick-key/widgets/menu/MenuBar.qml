@@ -58,6 +58,11 @@ RowLayout {
       + ": widen menu.width or the level's width, or list fewer items")
   }
 
+  // Short values last: the slots' values share the room past the actions (the widest legend at least, as `needed` counts), the gaps and their items' rest.
+  readonly property var values: [leftSlot, centreSlot, rightSlot].reduce((all, slot) => slot.visible ? all.concat(slot.values) : all, [])
+  readonly property real keeps: Fit.waterline(values, values.reduce((sum, width) => sum + width, room - slotWidths.reduce((sum, width) => sum + width + spacing, 0)
+    - (actions.visible ? Math.max(actions.implicitWidth, legendRoom) : -spacing)))
+
   // With `menu.splitBar`, each island draws its part apart.
   readonly property var parts: [actions, leftSlot.content, centreSlot.content, rightSlot.content]
 
@@ -161,6 +166,7 @@ RowLayout {
     id: leftSlot
     menu: bar.menu
     menuBar: true
+    keeps: bar.keeps
     centred: bar.centred
     sideMinimum: bar.centred ? bar.sideMinimum : contentMinimum
     items: bar.menu.bar.slots.left
@@ -170,6 +176,7 @@ RowLayout {
     id: centreSlot
     menu: bar.menu
     menuBar: true
+    keeps: bar.keeps
     alignment: Qt.AlignHCenter
     items: bar.menu.bar.slots.center
   }
@@ -178,6 +185,7 @@ RowLayout {
     id: rightSlot
     menu: bar.menu
     menuBar: true
+    keeps: bar.keeps
     centred: bar.centred
     sideMinimum: bar.centred ? bar.sideMinimum : contentMinimum
     alignment: Qt.AlignRight

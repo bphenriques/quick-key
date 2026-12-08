@@ -25,11 +25,16 @@ RowLayout {
   // Right after its title rather than on the right, for a row alone in reporting (an action in its level).
   property bool packed: false
 
-  // All of a short value (80%, EN), else `chars` characters.
+  // All of a short value (80%, EN), else `chars` characters, and at least `keeps` of it.
   function least(label, chars) {
     const whole = Math.ceil(label.implicitWidth);
-    return whole <= 6 * Metrics.cell ? whole : chars * Metrics.cell;
+    return Math.max(whole <= 6 * Metrics.cell ? whole : chars * Metrics.cell, Math.min(whole, keeps));
   }
+  // What a crowded bar leaves each value (Fit.waterline), so a short one stays whole beside a long one.
+  property real keeps: 0
+  // The whole widths `keeps` holds to: text and detail, but a strong value kept whole.
+  readonly property var values: [textLabel.visible && !(strong && keepsStrong) ? textLabel : null, detailLabel.visible ? detailLabel : null]
+    .filter(label => label).map(label => Math.ceil(label.implicitWidth))
   // The volume or brightness (0 to 1); below 0, none.
   property real meter: -1
   property string meterTone: "primary"

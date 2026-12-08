@@ -15,6 +15,9 @@ Item {
   // Summed from its items: asking the row while the bar tears down its old items reads freed memory (a crash moving between levels).
   readonly property real contentMinimum: Array.from(row.children).reduce((sum, item) => sum + (item.visible && item.implicitWidth > 0 ? item.Layout.minimumWidth : 0), 0)
   readonly property real wanted: row.implicitWidth
+  // Its items' values' whole widths, and what a crowded bar leaves each (BarItem).
+  readonly property var values: Array.from(row.children).reduce((all, item) => item.visible && item.values ? all.concat(item.values) : all, [])
+  property real keeps: 0
   // For an island behind it.
   readonly property Item content: row
   // On the sides: what their items need, or what either needs when there is a centre to keep centred.
@@ -51,6 +54,7 @@ Item {
         item: modelData
         menu: slot.menu
         menuBar: slot.menuBar
+        keeps: slot.keeps
       }
     }
   }
