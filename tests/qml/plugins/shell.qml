@@ -416,17 +416,17 @@ ShellRoot {
         }
       },
       {
-        name: "the tasks' lists action lists their lists by name with a colour, a digit hiding one everywhere, its status and late count too, and the action saying how many show",
+        name: "the tasks' lists action lists those the file names, in its order with their colours, an empty one too, a digit hiding one everywhere, its status and late count too, and the action saying how many show",
         until: () => {
           const tasks = Plugins.get("tasks");
           const entries = Config.menu.entries;
           Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "l", desc: "Lists...", action: "lists" }] }];
-          const listed = tasks.lists.map(list => list.id + " " + list.dot + " " + list.active).join() === "home  true,work #4285f4 true" && tasks.actions.lists.detail() === "";
+          const listed = tasks.lists.map(list => list.id + " " + list.dot + " " + list.active).join() === "home #ff8c00 true,work #4285f4 true,empty #00ff00 true" && tasks.actions.lists.detail() === "";
           menu.press("k l");
           menu.dispatch("2");
           const hidden = menu.level?.kind === "choices" && tasks.hiddenLists.join() === "work" && menu.body.bodyActions[1].icon === Glyphs.checkbox
             && !tasks.items.some(item => item.id === "a" || item.id === "c") && tasks.late.length === 0 && tasks.tone === "" && tasks.fields.title !== "Late"
-            && tasks.actions.lists.detail() === "1/2";
+            && tasks.actions.lists.detail() === "2/3";
           menu.dispatch("2");
           const shown = tasks.hiddenLists.length === 0 && tasks.items.some(item => item.id === "a") && tasks.tone === "warning";
           menu.hide();

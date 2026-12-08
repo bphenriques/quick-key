@@ -1,11 +1,12 @@
-# The tasks plugin's commands over a tasks file: `write` makes one around today (updated at $2, else now), `many` ten late tasks in one list,
-# `missed` one whose reminder fell due five minutes ago, `broken` one whose sync failed, `titled` one whose id is its title, a name every object has,
+# The tasks plugin's commands over a tasks file: `write` makes one around today (updated at $2, else now) naming three lists, the last empty,
+# `many` ten late ones in one list, `missed` one whose reminder fell due 5 minutes ago, `broken` one whose sync failed, `titled` one whose id is constructor,
 # `done` and `reopen` count their runs by task and flip it after a moment (task d fails; after `stick` the next leaves the file as it was),
 # `add` adds one to home, its id its title (Fail fails, Ghost writes nothing), `phoned` one to work as a sync would, `sync` and `remind` leave a trace.
 file="$XDG_RUNTIME_DIR/tasks"
 case "$1" in
   write)
-    printf '{"updated":"%s","tasks":[%s,%s,%s,%s,%s,%s]}\n' "${2:-$(date +%Y-%m-%dT%H:%M)}" \
+    printf '{"updated":"%s","lists":[%s],"tasks":[%s,%s,%s,%s,%s,%s]}\n' "${2:-$(date +%Y-%m-%dT%H:%M)}" \
+      '{"name":"home","color":"#ff8c00"},{"name":"work","color":"#4285f4"},{"name":"empty","color":"#00ff00"}' \
       '{"id":"d","done":false,"title":"Undated","list":"home"}' \
       "{\"id\":\"c\",\"done\":false,\"title\":\"Later\",\"list\":\"work\",\"due\":\"$(date -d tomorrow +%Y-%m-%d)\"}" \
       "{\"id\":\"b\",\"done\":false,\"title\":\"Now\",\"list\":\"home\",\"priority\":1,\"due\":\"$(date +%Y-%m-%dT%H:%M)\"}" \

@@ -73,11 +73,19 @@ TestCase {
     compare(Tasks.due(tasks.slice(1), unseen.fired, now).fired, ["Missed 2026-11-25T13:55"]);
   }
 
-  // By name whatever the file's order, the first colour given, shown unless hidden; a task without a list names none.
+  // Unnamed, by name whatever the file's order, the first colour given, shown unless hidden; a task without a list names none.
   function test_lists() {
     const tasks = [{ list: "work" }, { list: "home" }, { list: "work", color: "#4285f4" }, { list: "work", color: "#000000" }, {}];
-    compare(Tasks.lists(tasks, ["home"]), [{ id: "home", desc: "home", dot: "", active: false }, { id: "work", desc: "work", dot: "#4285f4", active: true }]);
-    compare(Tasks.lists([], []), []);
+    compare(Tasks.lists(tasks, undefined, ["home"]), [{ id: "home", desc: "home", dot: "", active: false }, { id: "work", desc: "work", dot: "#4285f4", active: true }]);
+    compare(Tasks.lists([], undefined, []), []);
+  }
+
+  // Named, in the file's order with its colours, a hidden one and one no task names listed too; a task's own colour and list ignored.
+  function test_named_lists() {
+    const named = [{ name: "work", color: "#4285f4" }, { name: "home", color: "#ff8c00" }, { name: "empty", color: "#00ff00" }];
+    compare(Tasks.lists([{ list: "home", color: "#000000" }, { list: "other" }], named, ["work"]), [{ id: "work", desc: "work", dot: "#4285f4", active: false },
+      { id: "home", desc: "home", dot: "#ff8c00", active: true }, { id: "empty", desc: "empty", dot: "#00ff00", active: true }]);
+    compare(Tasks.lists([{ list: "home" }], [], []), []);
   }
 
   function test_flip() {

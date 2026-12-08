@@ -33,7 +33,7 @@ Plugin {
     return allTasks.filter(task => !hidden.includes(task.list)).sort((a, b) => Lib.compare(a, b, sort, settled));
   }
   readonly property var hiddenLists: Array.from(keptHidden.value ?? [])
-  readonly property var lists: Lib.lists(Array.from(state.tasks ?? []), hiddenLists)
+  readonly property var lists: Lib.lists(Array.from(state.tasks ?? []), state.lists ? Array.from(state.lists) : undefined, hiddenLists)
   // Shown as a turn, so no row moves under the keys until it is listed; a failed add gives its text back to the input.
   turn: adding.length > 0 ? { question: adding.join(" · "), text: "", phase: "working", activity: words.adding }
     : refused ? { question: refused, text: failure, phase: "error" } : null

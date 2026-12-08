@@ -55,11 +55,15 @@ function due(tasks, reminded, now) {
   return { remind, fired };
 }
 
-// The lists the tasks name, by name so their digits hold, each with the first colour a task of it gives, shown unless in `hidden`.
-function lists(tasks, hidden) {
+// The lists the file names (`named`), in its order; else those the tasks name, by name so their digits hold, each with the first colour a task of it gives.
+// Each shown unless in `hidden`.
+function lists(tasks, named, hidden) {
   const colours = new Map();
-  for (const task of tasks) if (task.list && !colours.get(task.list)) colours.set(task.list, task.color ?? "");
-  return Array.from(colours.keys()).sort((a, b) => a.localeCompare(b)).map(name => ({ id: name, desc: name, dot: colours.get(name), active: !hidden.includes(name) }));
+  if (named) for (const list of named) colours.set(list.name, list.color ?? "");
+  else for (const task of tasks) if (task.list && !colours.get(task.list)) colours.set(task.list, task.color ?? "");
+  const names = Array.from(colours.keys());
+  if (!named) names.sort((a, b) => a.localeCompare(b));
+  return names.map(name => ({ id: name, desc: name, dot: colours.get(name), active: !hidden.includes(name) }));
 }
 
 // `hidden` with the list `name` shown if hidden, else hidden.
