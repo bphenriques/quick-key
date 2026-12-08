@@ -30,7 +30,7 @@ RowLayout {
     const whole = Math.ceil(label.implicitWidth);
     return Math.max(whole <= 6 * Metrics.cell ? whole : chars * Metrics.cell, Math.min(whole, keeps));
   }
-  // What a crowded bar leaves each value (Fit.waterline), so a short one stays whole beside a long one.
+  // What a crowded bar leaves each value (a crowded bar's share), so a short one stays whole beside a long one.
   property real keeps: 0
   // The whole widths `keeps` holds to: text and detail, but a strong value kept whole.
   readonly property var values: [textLabel.visible && !(strong && keepsStrong) ? textLabel : null, detailLabel.visible ? detailLabel : null]
