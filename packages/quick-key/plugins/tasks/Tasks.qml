@@ -16,7 +16,9 @@ Plugin {
     adding: "Adding" + Words.ellipsis,
     noneDone: "No completed tasks",
     sort: { due: "By due date", priority: "By priority", title: "By title", list: "By list" },
-    completed: { hidden: "Hidden", shown: "Shown", only: "Only" },
+    completed: { hidden: "Hide done", shown: "Show done", only: "Only done" },
+    // How an action's detail reads while that choice is current, its label reading alone.
+    briefs: { completed: { hidden: "hidden", shown: "shown", only: "only" } },
     addFailed: what => "Could not add " + what,
     tickFailed: what => "Could not tick off " + what,
     reopenFailed: what => "Could not reopen " + what
@@ -75,7 +77,7 @@ Plugin {
     },
     completed: {
       icon: () => root.settings.completedIcons[root.completed] ?? "",
-      detail: () => root.completed,
+      detail: () => root.words.briefs.completed[root.completed],
       available: () => true,
       choices: () => root.choicesOf("completed", root.settings.completedIcons),
       choose: id => Kept.set(root.name + ".completed", id)
@@ -126,7 +128,7 @@ Plugin {
 
   // A setting's values as an action's choices, the one in use active.
   function choicesOf(setting, glyphs) {
-    return settings.choices[setting].map(id => ({ id, desc: words[setting][id], icon: glyphs[id] ?? "", active: id === root[setting] }));
+    return settings.choices[setting].map(id => ({ id, desc: words[setting][id], brief: words.briefs[setting]?.[id], icon: glyphs[id] ?? "", active: id === root[setting] }));
   }
 
   // A tick shows at once; its command queues, as each takes the calendar's lock, which a sync may hold too.

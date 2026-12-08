@@ -5,6 +5,7 @@ import qs.builtins
 import qs.services
 import qs.ui
 import qs.widgets.menu
+import "widgets/menu/fit.js" as Fit
 
 // qs.ui is imported for the shipped plugins.
 ShellRoot {
@@ -225,6 +226,16 @@ ShellRoot {
           return sorts.join() === "by priority b,a,f,c,d,e Late,by title a,c,b,f,d,e Late,by list f,b,d,a,c,e Late,by due date a,f,b,c,d,e Late"
             && shows.join() === "shown a,f,b,c,d,e,only e,hidden a,f,b,c,d" && details.join() === "yesterday," + Clock.time(new Date(2000, 0, 1, 9, 0)) + ",yesterday"
             && tasks.actions.completed.icon() === tasks.settings.completedIcons.hidden && tasks.actions.sort.icon() === tasks.settings.sortIcons.due;
+        }
+      },
+      {
+        name: "the done ones' choices read alone, the action's detail still the one in use, all held from the start, so a pick moves nothing after it",
+        until: () => {
+          const done = Plugins.get("tasks").actions.completed;
+          Kept.set("tasks.completed", "hidden");
+          const choices = done.choices();
+          return choices.map(choice => choice.desc).join() === "Hide done,Show done,Only done" && done.detail() === "hidden"
+            && Fit.details(done.detail(), choices).join() === "hidden,shown,only";
         }
       },
       {
