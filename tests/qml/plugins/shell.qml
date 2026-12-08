@@ -379,14 +379,15 @@ ShellRoot {
         }
       },
       {
-        name: "a multiple action's choices toggle: a digit flips one and stays, each row a checkbox by whether it is on, with its dot; cycle opens them still, and IPC flips one",
+        name: "a multiple action's choices toggle: a digit flips one and stays, each row a checkbox by whether it is on, with its dot; cycle opens them still, warned of once, and IPC flips one",
         until: () => {
           const custom = Plugins.get("custom");
           const entries = Config.menu.entries;
           Config.menu.entries = [{ key: "c", desc: "Custom", list: "custom", submenu: [{ key: "t", desc: "Toggle...", action: "toggle", cycle: true }] }];
           menu.press("c t");
           const rows = () => menu.body.bodyActions.map(row => [row.key, row.icon === Glyphs.checkboxChecked ? "on" : row.icon === Glyphs.checkbox ? "off" : "?", row.dot, row.active, row.glyphs.length].join(" ")).join();
-          const opened = menu.level?.kind === "choices" && rows() === "1 on  false 0,2 off #33b679 false 0,3 off  false 0";
+          const opened = menu.level?.kind === "choices" && rows() === "1 on  false 0,2 off #33b679 false 0,3 off  false 0"
+            && menu.warnsCycle("plugin custom", { action: "other", cycle: false }, custom.actions.toggle) && !menu.warnsCycle("plugin custom", menu.level.entry, custom.actions.toggle);
           menu.dispatch("2");
           const stayed = menu.level?.kind === "choices" && custom.on.join() === "t1,t2" && rows().startsWith("1 on  false 0,2 on ");
           menu.dispatch("1");

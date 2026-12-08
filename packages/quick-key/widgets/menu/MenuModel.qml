@@ -420,15 +420,26 @@ Scope {
 
   // A level of its own (LevelModel's choices), as wide as the one it opens from.
   function openChoices(entry, action, from) {
-    warnsChoices(Actions.builtin[entry.action] ? "menu" : "plugin " + (from.level?.entry?.list ?? ""), entry.action, Array.from(action.choices()).length);
+    const owner = Actions.builtin[entry.action] ? "menu" : "plugin " + (from.level?.entry?.list ?? "");
+    warnsChoices(owner, entry.action, Array.from(action.choices()).length);
+    warnsCycle(owner, entry, action);
     push({ kind: "choices", entry: entry, action: action, width: body.width });
   }
 
   // Once per action, as the rest have no digit; whether it warned.
   function warnsChoices(owner, name, count) {
-    if (count <= 9 || internal.warned.includes(owner + " " + name)) return false;
-    internal.warned.push(owner + " " + name);
-    console.warn(owner + ":", name, "has", count, "choices; the menu shows the first 9");
+    return count > 9 && warnsOnce(owner + " " + name, owner + ": " + name + " has " + count + " choices; the menu shows the first 9");
+  }
+
+  // A plugin's action is known only as it runs, so the check cannot refuse this; whether it warned.
+  function warnsCycle(owner, entry, action) {
+    return entry.cycle != null && !!action.multiple && warnsOnce(owner + " " + entry.action + " cycle", owner + ": " + entry.action + " toggles its choices, so cycle does nothing");
+  }
+
+  function warnsOnce(key, message) {
+    if (internal.warned.includes(key)) return false;
+    internal.warned.push(key);
+    console.warn(message);
     return true;
   }
 
@@ -534,7 +545,7 @@ Scope {
     property string tabFrom: "body"
     // The entry or item whose action the last key ran.
     property var ran: null
-    // The actions whose choices past nine were warned of.
+    // What warnsOnce has warned of, by key.
     property var warned: []
   }
 }
