@@ -21,7 +21,12 @@ Plugin {
     reopenFailed: what => "Could not reopen " + what
   })
   // Done ones last: a tick in the visit keeps its digit, so the same key unticks it. A tick shows before the file has it.
-  readonly property var tasks: Array.from(state.tasks ?? []).map(task => Object.prototype.hasOwnProperty.call(pending, task.id) ? Object.assign({}, task, { done: pending[task.id] }) : task).sort((a, b) => Lib.compare(a, b, root.sort, root.settled))
+  readonly property var tasks: {
+    const listed = Array.from(state.tasks ?? []);
+    // Read after state, whose first read sets pending (onStateChanged): read before, that would loop.
+    const [pending, sort, settled] = [root.pending, root.sort, root.settled];
+    return listed.map(task => Object.prototype.hasOwnProperty.call(pending, task.id) ? Object.assign({}, task, { done: pending[task.id] }) : task).sort((a, b) => Lib.compare(a, b, sort, settled));
+  }
   // Shown as a turn, so no row moves under the keys until it is listed; a failed add gives its text back to the input.
   turn: adding.length > 0 ? { question: adding.join(" · "), text: "", phase: "working", activity: words.adding }
     : refused ? { question: refused, text: failure, phase: "error" } : null
@@ -40,7 +45,7 @@ Plugin {
   readonly property var late: due.filter(task => Lib.isLate(task, root.now, root.today))
   readonly property var updated: state.updated ? Clock.parse(state.updated) : null
   // Hidden for the visit, so a tick made in it stays to untick.
-  property var settled: []
+  property var settled: new Set()
   // By title and due, kept so a restart repeats none; unset before the first check.
   readonly property var reminded: keptReminded.value
   // With one list, its colour shows on no row.
@@ -75,24 +80,27 @@ Plugin {
   // Whatever the order chosen: late first, then by due.
   fields: ({ title: (late.length > 0 ? late : due).slice().sort((a, b) => Lib.order(a.due, b.due))[0]?.title ?? "", count: detail, updated: updated ? Words.updated(Clock.when(updated, true)) : "" })
   fieldTones: ({ updated: Clock.stale(updated, settings.staleAfter) ? "warning" : "" })
-  items: tasks.map(task => {
-    const late = Lib.isLate(task, root.now, root.today);
-    const priority = Lib.priorityOf(task);
-    return {
-      id: task.id,
-      desc: task.title,
-      icon: task.done ? Glyphs.checkboxChecked : Glyphs.checkbox,
-      glyphs: (priority ? [Glyphs.priorities[priority]] : []).concat(late ? [Glyphs.late] : []),
-      // Showing only the done ones, when each was done.
-      detail: root.completed === "only" && task.done && task.completed ? Clock.recent(Clock.parse(task.completed))
-        : task.due ? Clock.when(Clock.parse(task.due), task.due.includes("T")) : "",
-      swatch: root.manyLists ? task.color ?? "" : "",
-      done: !!task.done,
-      hidden: root.completed === "hidden" ? !!task.done && root.settled.includes(task.id) : root.completed === "only" && !task.done && !root.settled.includes(task.id),
-      tone: late ? "warning" : "",
-      verb: task.done ? "untick" : "tick"
-    };
-  })
+  items: {
+    const [now, today, completed, settled, manyLists] = [root.now, root.today, root.completed, root.settled, root.manyLists];
+    return tasks.map(task => {
+      const late = Lib.isLate(task, now, today);
+      const priority = Lib.priorityOf(task);
+      return {
+        id: task.id,
+        desc: task.title,
+        icon: task.done ? Glyphs.checkboxChecked : Glyphs.checkbox,
+        glyphs: (priority ? [Glyphs.priorities[priority]] : []).concat(late ? [Glyphs.late] : []),
+        // Showing only the done ones, when each was done.
+        detail: completed === "only" && task.done && task.completed ? Clock.recent(Clock.parse(task.completed))
+          : task.due ? Clock.when(Clock.parse(task.due), task.due.includes("T")) : "",
+        swatch: manyLists ? task.color ?? "" : "",
+        done: !!task.done,
+        hidden: completed === "hidden" ? !!task.done && settled.has(task.id) : completed === "only" && !task.done && !settled.has(task.id),
+        tone: late ? "warning" : "",
+        verb: task.done ? "untick" : "tick"
+      };
+    });
+  }
 
   // A setting's values as an action's choices, the one in use active.
   function choicesOf(setting, glyphs) {
@@ -158,7 +166,8 @@ Plugin {
   function refresh() {
     failure = "";
     refused = "";
-    settled = tasks.filter(task => task.done).map(task => task.id);
+    const done = Lib.settle(tasks, settled);
+    if (done !== settled) settled = done;
     if (!updated || Clock.stale(updated, settings.syncAfter)) exec(settings.sync);
   }
 

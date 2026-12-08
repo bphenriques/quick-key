@@ -33,12 +33,22 @@ TestCase {
       { id: "e", title: "Ticked", list: "home", due: "2026-11-24" },
       { id: "f", title: "Today", list: "home", due: today }
     ];
-    const sorted = (sort, settled) => tasks.slice().sort((a, b) => Tasks.compare(a, b, sort, settled)).map(task => task.id).join();
+    const sorted = (sort, settled) => tasks.slice().sort((a, b) => Tasks.compare(a, b, sort, new Set(settled))).map(task => task.id).join();
     compare(sorted("due", []), "a,e,f,b,c,d");
     compare(sorted("due", ["e"]), "a,f,b,c,d,e");
     compare(sorted("priority", ["e"]), "b,a,f,c,d,e");
     compare(sorted("title", ["e"]), "a,c,b,f,d,e");
     compare(sorted("list", ["e"]), "f,b,d,a,c,e");
+  }
+
+  // The done ones as the menu opens; the same Set while they are the same, so nothing sorts again.
+  function test_settle() {
+    const tasks = [{ id: "a", done: true }, { id: "b" }, { id: "c", done: true }];
+    const settled = Tasks.settle(tasks, new Set());
+    compare(Array.from(settled).sort(), ["a", "c"]);
+    verify(Tasks.settle(tasks, settled) === settled);
+    compare(Array.from(Tasks.settle(tasks.slice(1), settled)), ["c"]);
+    compare(Array.from(Tasks.settle([{ id: "a", done: true }, { id: "d", done: true }], settled)).sort(), ["a", "d"]);
   }
 
   // Once each as it falls due, however late the check; a first check, none fired yet, reminds only this minute's and keeps the rest as fired.

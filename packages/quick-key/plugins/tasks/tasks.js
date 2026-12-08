@@ -18,17 +18,26 @@ function priorityOf(task) {
   return rank <= 0 || rank === 5 ? "" : rank < 5 ? "high" : "low";
 }
 
-// Those `settled` (done as the menu opened) last, then by `sort`, then by due (undated last), then by title; priority 1 first, none last.
+// Those in the Set `settled` (done as the menu opened) last, then by `sort`, then by due (undated last), then by title; priority 1 first, none last.
+// The title only on a tie: localeCompare is a sort's dearest step.
 function compare(a, b, sort, settled) {
-  const done = settled.includes(a.id) - settled.includes(b.id);
+  const done = settled.has(a.id) - settled.has(b.id);
   if (done) return done;
   const due = order(a.due ?? "~", b.due ?? "~");
-  const title = a.title.localeCompare(b.title);
-  const rank = task => task.priority > 0 ? task.priority : 10;
-  if (sort === "title") return title || due;
-  if (sort === "priority") return rank(a) - rank(b) || due || title;
-  if (sort === "list") return order(a.list ?? "", b.list ?? "") || due || title;
-  return due || title;
+  if (sort === "title") return a.title.localeCompare(b.title) || due;
+  if (sort === "priority") return rank(a) - rank(b) || due || a.title.localeCompare(b.title);
+  if (sort === "list") return order(a.list ?? "", b.list ?? "") || due || a.title.localeCompare(b.title);
+  return due || a.title.localeCompare(b.title);
+}
+
+function rank(task) {
+  return task.priority > 0 ? task.priority : 10;
+}
+
+// The done ones' ids as a Set, `settled` itself when it holds the same, so a reopened menu sorts nothing again.
+function settle(tasks, settled) {
+  const done = tasks.filter(task => task.done).map(task => task.id);
+  return done.length === settled.size && done.every(id => settled.has(id)) ? settled : new Set(done);
 }
 
 // Open timed tasks once due, however late the check (a suspend, the shell off): those to remind, and all `fired` by title and due, unlisted ones forgotten.
