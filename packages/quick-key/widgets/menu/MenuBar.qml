@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs
 import qs.ui
-import "../../ui/fit.js" as Fit
+import "fit.js" as Fit
 
 // Actions and legend, then slots like waybar's modules-left, -center and -right; as in waybar, nothing grows the menu.
 RowLayout {
