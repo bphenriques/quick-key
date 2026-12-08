@@ -25,6 +25,11 @@ Singleton {
     return (count > 1 ? (first + 1) + "-" + (first + count) : String(first + 1)) + " of " + total;
   }
 
+  // How many show of all, only while some are hidden (2/3): a show-or-hide list's entry.
+  function shownOf(count, total) {
+    return count < total ? count + "/" + total : "";
+  }
+
   function noMatch(text) {
     return "Nothing matches \"" + text + "\"";
   }
