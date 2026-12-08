@@ -76,9 +76,9 @@ Scope {
     .concat(MenuKeys.pick(menu.help, level?.entry?.legend))
   readonly property var cursorLegend: !focused ? [] : (cursorItem && (content || filtering) ? [{ key: "Return", what: cursorItem.verb || Words.pick, clickable: true }] : [])
     .concat(cursorItem?.actions?.length > 0 || cursorItem?.app?.hasMenu ? [{ key: "Alt+Return", what: Words.menu, clickable: true }] : [])
-  // The bar keeps room for it wherever the cursor is (MenuBar.compact).
-  readonly property var widestCursorLegend: !content || cursorRows.length === 0 ? [] : [{ key: "Return", what: cursorRows.map(row => row.verb || Words.pick).reduce((wide, verb) => verb.length > wide.length ? verb : wide) }]
-    .concat(cursorRows.some(row => row.actions?.length > 0 || row.app?.hasMenu) ? [{ key: "Alt+Return", what: Words.menu }] : [])
+  // Each the cursor may add, one per verb, so the bar keeps room for the widest wherever the cursor is (MenuBar.compact).
+  readonly property var cursorLegends: !content || cursorRows.length === 0 ? [[]] : [...new Set(cursorRows.map(row => row.verb || Words.pick))].map(verb => [{ key: "Return", what: verb }]
+    .concat(cursorRows.some(row => row.actions?.length > 0 || row.app?.hasMenu) ? [{ key: "Alt+Return", what: Words.menu }] : []))
   // Without an input to show it, a filter past its rows says its range here, as `0` does.
   readonly property var pageLegend: !menu.layout.includes("input") && filter.found.length > filter.rows.length ? [{ key: "Page_Down", what: filter.count }] : []
   readonly property var legend: filtering ? filter.legend.concat(pageLegend, cursorLegend, filter.query ? [{ key: "Escape", what: Words.clear, clickable: true }] : []) : levelLegend.concat(cursorLegend)

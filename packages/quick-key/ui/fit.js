@@ -1,0 +1,14 @@
+.pragma library
+
+// What a bar's actions hold to, pure, given the widths its layout draws, so the cursor arriving never folds or moves them (docs/src/kit.md).
+
+// Glyphs alone when every label, `gap` apart, does not fit beside the widest legend the level can show and the slots, each `slotGap` before it.
+// `at`: { room, actions: labelled widths, gap, legends: each legend's width, slots: visible slots' widths, slotGap }.
+function glyphsAlone(at) {
+  const actions = Array.from(at.actions ?? [], width => width || 0);
+  if (actions.length === 0) return false;
+  const legend = Math.max(0, ...Array.from(at.legends ?? []));
+  const slots = Array.from(at.slots ?? []).reduce((sum, width) => sum + width + at.slotGap, 0);
+  const labelled = actions.reduce((sum, width) => sum + width, 0) + (actions.length - 1) * at.gap;
+  return labelled > at.room - slots - (legend > 0 ? legend + at.gap : 0);
+}

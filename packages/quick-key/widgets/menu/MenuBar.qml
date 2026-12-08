@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs
 import qs.ui
+import "../../ui/fit.js" as Fit
 
 // Actions and legend, then slots like waybar's modules-left, -center and -right; as in waybar, nothing grows the menu.
 RowLayout {
@@ -16,10 +17,11 @@ RowLayout {
   readonly property bool centred: centreSlot.visible && 2 * Math.max(leftSlot.wanted, rightSlot.wanted) + centreSlot.wanted + 2 * spacing <= room
   readonly property real sideMinimum: Math.max(leftSlot.contentMinimum, rightSlot.contentMinimum)
   // With less than every label needs, the actions show their glyphs alone, wherever the cursor is.
-  readonly property real slotsWidth: [leftSlot, centreSlot, rightSlot].reduce((sum, slot) => sum + (slot.visible ? slot.wanted + spacing : 0), 0)
-  readonly property real actionsRoom: room - slotsWidth - (menu.bar.widestLegend.length > 0 ? widestLegend.implicitWidth + actions.spacing : 0)
-  readonly property real labelledWidth: Array.from(labelled.children).reduce((sum, row) => sum + row.heldWidth, Math.max(0, menu.bar.actions.length - 1) * actions.spacing)
-  readonly property bool compact: labelledWidth > actionsRoom
+  readonly property var slotWidths: [leftSlot, centreSlot, rightSlot].filter(slot => slot.visible).map(slot => slot.wanted)
+  // By index, as the copies never drawn lay each out with every detail it may show; a Repeater is a child too.
+  readonly property var heldWidths: Array.from(labelled.children).reduce((all, held) => held.widest === undefined ? all : Object.assign(all, { [held.index]: held.widest }), [])
+  readonly property var legendWidths: Array.from(legends.children).filter(legend => legend.keys !== undefined).map(legend => legend.implicitWidth)
+  readonly property bool compact: Fit.glyphsAlone({ room, actions: heldWidths, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
   // Every text shortened: past it the bar overflows, which only a wider menu or fewer items mends, so the log says so.
   readonly property real needed: [leftSlot, centreSlot, rightSlot].reduce((sum, slot) => sum + (slot.visible ? slot.Layout.minimumWidth + spacing : 0), actions.visible ? 0 : -spacing)
   readonly property bool overflows: width > 0 && needed > width + 1
@@ -63,9 +65,10 @@ RowLayout {
         hugs: true
         compact: bar.compact
         holds: true
+        readonly property real kept: compact ? heldWidth : bar.heldWidths[index] ?? heldWidth
         Layout.fillWidth: true
-        Layout.preferredWidth: heldWidth
-        Layout.maximumWidth: heldWidth
+        Layout.preferredWidth: kept
+        Layout.maximumWidth: kept
         chars: MenuKeys.label(item.key ?? "", item.paired ?? false).length
       }
     }
@@ -86,25 +89,43 @@ RowLayout {
     Repeater {
       model: bar.menu.bar.actions.length
 
-      MenuRow {
+      Item {
+        id: held
         required property int index
-        item: bar.menu.bar.actions[index]?.item ?? ({})
-        menu: bar.menu
-        level: bar.menu.bar.actions[index]?.model ?? bar.menu.body
-        hugs: true
-        holds: true
-        chars: MenuKeys.label(item.key ?? "", item.paired ?? false).length
+        readonly property var action: bar.menu.bar.actions[index] ?? ({})
+        readonly property var item: action.item ?? ({})
+        readonly property var details: [item.detail ?? ""]
+        readonly property real widest: Array.from(children).reduce((wide, row) => Math.max(wide, row.heldWidth ?? 0), 0)
+
+        Repeater {
+          model: held.details.length
+
+          MenuRow {
+            required property int index
+            item: index === 0 ? held.item : Object.assign({}, held.item, { detail: held.details[index] })
+            menu: bar.menu
+            level: held.action.model ?? bar.menu.body
+            hugs: true
+            holds: true
+            chars: MenuKeys.label(item.key ?? "", item.paired ?? false).length
+          }
+        }
       }
     }
   }
 
-  // Never drawn: an Item hides it, as a hidden layout never sizes itself.
+  // Never drawn, each legend the cursor may show: an Item hides them, as a hidden layout never sizes itself.
   Item {
+    id: legends
     visible: false
 
-    KeyLegend {
-      id: widestLegend
-      keys: bar.menu.bar.widestLegend
+    Repeater {
+      model: bar.menu.bar.legends.length
+
+      KeyLegend {
+        required property int index
+        keys: bar.menu.bar.legends[index] ?? []
+      }
     }
   }
 

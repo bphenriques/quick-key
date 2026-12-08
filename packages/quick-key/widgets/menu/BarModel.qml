@@ -19,8 +19,8 @@ QtObject {
   // Other islands' keys act unlisted (`?` lists them); filtering, the filter's keys alone.
   readonly property var actions: menu.focused.barActions.map(item => ({ item: isCurrent(actionId(item)) ? Object.assign({ current: true }, item) : menu.yields(item) ? Object.assign({ yielded: true }, item) : item, model: menu.focused }))
   readonly property var legend: legendOf(menu.focused)
-  // The actions' room keeps it whether it shows or not, so moving the cursor never folds their labels.
-  readonly property var widestLegend: legendOf(menu.focused, true)
+  // Every legend the cursor may show: the actions' room keeps the widest whether it shows or not, so moving the cursor never folds their labels.
+  readonly property var legends: menu.focused.filtering ? [legend] : menu.focused.cursorLegends.map(keys => ownLegend(menu.focused).concat(keys))
   // For every island the cursor may be on, so its moving never adds or removes the bar; it shows empty unless at either end (Places.shown).
   readonly property bool empty: keyed.length === 0 && items.length === 0 && menu.shown.every(model => model.barActions.length === 0 && legendOf(model).length === 0)
 
@@ -48,8 +48,12 @@ QtObject {
     return menu.cursorOnBar && cursor.current === String(id);
   }
 
-  function legendOf(model, widest = false) {
-    return model.filtering ? model.legend : model.levelLegend.filter(key => menu.owns(model, key.key)).concat(widest ? model.widestCursorLegend : model.cursorLegend);
+  function legendOf(model) {
+    return model.filtering ? model.legend : ownLegend(model).concat(model.cursorLegend);
+  }
+
+  function ownLegend(model) {
+    return model.levelLegend.filter(key => menu.owns(model, key.key));
   }
 
   // The top's, an entry's `bar`, an app menu's own.

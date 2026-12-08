@@ -1,0 +1,32 @@
+import QtQuick
+import QtTest
+import "fit.js" as Fit
+
+// Three actions 100 wide, 10 apart, beside a legend and one slot 50 wide, 8 before it: 320 + 10 + legend + 58.
+TestCase {
+  name: "fit"
+
+  function alone(room, legends = [40, 60]) {
+    return Fit.glyphsAlone({ room, actions: [100, 100, 100], gap: 10, legends, slots: [50], slotGap: 8 });
+  }
+
+  function test_widestLegend() {
+    // The widest legend counts, whichever shows.
+    compare(alone(320 + 10 + 60 + 58), false);
+    compare(alone(320 + 10 + 60 + 58 - 1), true);
+  }
+
+  function test_noLegend() {
+    compare(alone(320 + 58, []), false);
+    compare(alone(320 + 58 - 1, [0]), true);
+  }
+
+  function test_noActions() {
+    compare(Fit.glyphsAlone({ room: 0, actions: [], gap: 10, legends: [500], slots: [], slotGap: 8 }), false);
+  }
+
+  // A width not yet laid out counts as none, never as a number that compares false.
+  function test_unmeasured() {
+    compare(Fit.glyphsAlone({ room: 100, actions: [undefined, 200], gap: 0, legends: [], slots: [], slotGap: 0 }), true);
+  }
+}

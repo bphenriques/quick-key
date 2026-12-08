@@ -77,11 +77,11 @@ Fixture {
         }
       },
       {
-        name: "a bar whose actions just fit their labels at rest keeps them as the cursor moves onto a row, its legend naming RET, or onto the bar",
+        name: "a bar whose actions just fit their labels beside the widest RET its rows may show keeps every key in place as the cursor moves onto a row or the bar; a pixel less shows glyphs alone",
         start: () => {
           const plugin = Plugins.get("keyed");
           root.acted = { step: 0, seen: [], was: plugin.items };
-          plugin.items = [{ id: "a", actions: [{ key: "d" }] }, { id: "b", verb: "connect" }];
+          plugin.items = [{ id: "a", verb: "tick" }, { id: "b", verb: "untick" }];
           menu.hide();
           menu.show();
           menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", cmd: "true" }, { key: "s", desc: "Speakers and headphones", cmd: "true" }],
@@ -91,15 +91,22 @@ Fixture {
         until: () => {
           const at = root.acted;
           if (at.passed !== undefined) return at.passed;
-          if (at.step === 1) bar.room += bar.labelledWidth + 1 - bar.actionsRoom;
-          if (at.step > 1) at.seen.push(bar.compact);
-          // On a row, the legend it shows is all the room kept for it.
-          if (at.step === 3) at.seen.push(bar.room - bar.slotsWidth - bar.actionsRoom < Array.from(bar.parts[0].children).find(child => child.keys).implicitWidth);
+          const rows = () => Array.from(bar.parts[0].children).filter(child => child instanceof MenuRow);
+          const keys = () => rows().map(row => Math.round(row.x) + ":" + Math.round(row.width)).join();
+          if (at.step === 1) {
+            const labelled = bar.heldWidths.reduce((sum, width) => sum + width, 0) + (bar.heldWidths.length - 1) * bar.parts[0].spacing;
+            bar.room = labelled + Math.max(...bar.legendWidths) + bar.parts[0].spacing + bar.slotWidths.reduce((sum, width) => sum + width + bar.spacing, 0);
+            bar.width = bar.room;
+          }
+          if (at.step > 1 && at.step < 6) at.seen.push(keys() + (bar.compact ? " compact" : "") + (rows().every(row => row.width >= row.heldWidth - 0.5) ? "" : " cut"));
           if (at.step > 1 && at.step < 5) menu.dispatch("Down");
-          if (++at.step <= 5) return false;
-          at.passed = !at.seen.some(compact => compact) && menu.cursorOnBar;
-          if (!at.passed) console.info("# " + [at.seen, menu.cursorOnBar].join(" | "));
+          if (at.step === 5) bar.room -= 1;
+          if (++at.step <= 6) return false;
+          const still = at.seen.length === 4 && at.seen.every(seen => seen === at.seen[0]) && !at.seen[0].includes(" ") && menu.cursorOnBar;
+          at.passed = still && bar.compact && bar.heldWidths.length === 2;
+          if (!at.passed) console.info("# " + [at.seen, menu.cursorOnBar, bar.compact].join(" | "));
           bar.room = 300;
+          bar.width = Qt.binding(() => bar.implicitWidth);
           menu.hide();
           Plugins.get("keyed").items = at.was;
           if (at.passed) root.acted = null;
