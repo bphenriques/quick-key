@@ -4,8 +4,9 @@ import qs
 import qs.services
 import qs.ui
 import qs.builtins
+import "fit.js" as Fit
 
-// Given both icon and status, the icon shows, the status lending tone, spinner, tip and its value while it warns.
+// Given both icon and status, the icon shows, the status lending tone, spinner, tip and its value as Fit.keepsValue says.
 ListItem {
   id: root
 
@@ -46,8 +47,8 @@ ListItem {
     item: root.item
     quiet: true
     keeps: root.keeps
-    // While it warns, so colour is not all that says so.
-    glyphOnly: !!root.item.icon && !shape.brief && barTone !== "warning" && barTone !== "alert"
+    // Kept while it warns or counts what is hidden (Fit.keepsValue), so colour is not all that says so.
+    glyphOnly: !!root.item.icon && !shape.brief && !Fit.keepsValue(barTone, root.item.hides)
     busy: glyphOnly && statusBusy
   }
 

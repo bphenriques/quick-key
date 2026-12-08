@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.ui
+import "fit.js" as Fit
 
 ListItem {
   id: row
@@ -12,7 +13,7 @@ ListItem {
   property int chars: 1
   // Against the right edge (the last column of a level): nothing to pack.
   property bool hugs: false
-  // Its key and glyph alone, label and value as its tip; without a glyph, its label stays, and its value while it warns.
+  // Its key and glyph alone, label and value as its tip; without a glyph, its label stays, and its value as Fit.keepsValue says.
   property bool compact: false
   // A bar's action: its widest yet for its key on its level, so a value that changes width (running...) never moves what follows.
   property bool holds: false
@@ -52,7 +53,7 @@ ListItem {
     Layout.fillWidth: true
     item: row.item
     labelShown: !row.compact || glyph === "" && image === ""
-    glyphOnly: !labelShown && ownValueTone !== "warning" && ownValueTone !== "alert"
+    glyphOnly: !labelShown && !Fit.keepsValue(ownValueTone, row.item.hides)
     packed: inLevel && !row.hugs
     // As a bar item's glyph does; a label shown says it in its value.
     busy: (row.item.busy ?? false) || glyphOnly && statusBusy

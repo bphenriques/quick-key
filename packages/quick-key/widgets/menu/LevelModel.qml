@@ -97,6 +97,8 @@ Scope {
       enabled: available(entry),
       paired: isPair(entry),
       fine: !!Actions.builtin[entry.action]?.fine,
+      // Its detail counts what a show-or-hide list shows (`2/3`).
+      hides: !!action?.multiple,
       active: isOn(entry.activeWhen ?? action?.state),
       entry: entry
     };

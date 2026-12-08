@@ -20,6 +20,8 @@ RowLayout {
   readonly property var slotWidths: [leftSlot, centreSlot, rightSlot].filter(slot => slot.visible).map(slot => slot.wanted)
   // By index, as the copies never drawn lay each out with every detail it may show; a Repeater is a child too.
   readonly property var heldWidths: Array.from(labelled.children).reduce((all, held) => held.widest === undefined ? all : Object.assign(all, { [held.index]: held.widest }), [])
+  // Folded, as wide as each draws a value kept beside its glyph (Fit.keepsValue).
+  readonly property var foldedWidths: Array.from(labelled.children).reduce((all, held) => held.folded === undefined ? all : Object.assign(all, { [held.index]: held.folded }), [])
   readonly property var legendWidths: Array.from(legends.children).filter(legend => legend.keys !== undefined).map(legend => legend.implicitWidth)
   readonly property bool crowded: Fit.glyphsAlone({ room, actions: heldWidths, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
   // Folded once on a visit, folded until its level, room or opening changes, so its list shrinking or growing never folds or unfolds them.
@@ -93,7 +95,7 @@ RowLayout {
         hugs: true
         compact: bar.compact
         holds: true
-        readonly property real kept: compact ? heldWidth : bar.heldWidths[index] ?? heldWidth
+        readonly property real kept: compact ? Math.max(heldWidth, bar.foldedWidths[index] ?? 0) : bar.heldWidths[index] ?? heldWidth
         readonly property real own: Math.ceil(implicitWidth)
         Layout.fillWidth: true
         Layout.preferredWidth: own
@@ -113,7 +115,7 @@ RowLayout {
     }
   }
 
-  // Never drawn, so whether they fit never depends on how they are drawn: each action once per detail it may show (Fit.details).
+  // Never drawn, so whether they fit never depends on how they are drawn: each action once per detail it may show (Fit.details), labelled and folded.
   Item {
     id: labelled
     visible: false
@@ -128,17 +130,20 @@ RowLayout {
         readonly property var item: action.item ?? ({})
         readonly property var choosing: action.model?.actionOf(item.entry ?? {}) ?? null
         readonly property var details: Fit.details(item.detail ?? "", choosing?.choices ? choosing.choices() : [], choosing?.multiple ? Words.shownOf : null)
-        readonly property real widest: Array.from(children).reduce((wide, row) => Math.max(wide, row.heldWidth ?? 0), 0)
+        readonly property real widest: Array.from(children).reduce((wide, row) => row.compact === false ? Math.max(wide, row.heldWidth) : wide, 0)
+        readonly property real folded: Array.from(children).reduce((wide, row) => row.compact === true ? Math.max(wide, row.heldWidth) : wide, 0)
 
         Repeater {
-          model: held.details.length
+          model: 2 * held.details.length
 
           MenuRow {
             required property int index
-            item: index === 0 ? held.item : Object.assign({}, held.item, { detail: held.details[index] })
+            readonly property int which: index % held.details.length
+            item: which === 0 ? held.item : Object.assign({}, held.item, { detail: held.details[which] })
             menu: bar.menu
             level: held.action.model ?? bar.menu.body
             hugs: true
+            compact: index >= held.details.length
             holds: true
             chars: MenuKeys.label(item.key ?? "", item.paired ?? false).length
           }

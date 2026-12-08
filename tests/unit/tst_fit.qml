@@ -47,6 +47,13 @@ TestCase {
     compare(Fit.details("", [], shownOf), [""]);
   }
 
+  function test_keepsValue() {
+    verify(Fit.keepsValue("warning", false));
+    verify(Fit.keepsValue("alert", false));
+    verify(Fit.keepsValue("", true));
+    verify(!Fit.keepsValue("primary", false));
+  }
+
   function test_waterline() {
     // A short value stays whole while the long one gives way, until it is as short.
     compare(Fit.waterline([90, 600], 500), 410);

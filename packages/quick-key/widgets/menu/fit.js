@@ -13,6 +13,11 @@ function glyphsAlone(at) {
   return labelled > at.room - slots - (legend > 0 ? legend + at.gap : 0);
 }
 
+// Beside a glyph shown alone, the value stays while it warns, or counts what a show-or-hide list leaves out (`2/3`): state the keys never hide.
+function keepsValue(tone, hides) {
+  return tone === "warning" || tone === "alert" || !!hides;
+}
+
 // The details an action may show: with choices, each one's label lowercased when the one in use reads so, else only the one it shows.
 // `shownOf` (Words.shownOf) for a `multiple` action, whose detail counts the choices shown: its widest count, all but one of them, held too.
 function details(detail, choices, shownOf) {

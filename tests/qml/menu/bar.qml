@@ -243,6 +243,43 @@ Fixture {
         }
       },
       {
+        name: "a folded bar keeps a show-or-hide count beside its glyph, held from the start, so hiding one moves nothing after it",
+        start: () => {
+          const plugin = Plugins.get("keyed");
+          root.acted = { step: 0, was: [plugin.items, plugin.actions] };
+          root.ran = "a";
+          plugin.items = [{ id: "a" }];
+          plugin.actions = { lists: { icon: () => Glyphs.search, detail: () => Words.shownOf(root.ran === "b" ? 2 : 3, 3), available: () => true, multiple: true, choose: () => {},
+              choices: () => ["a", "b", "c"].map(id => ({ id, desc: id.toUpperCase(), active: id !== root.ran })) },
+            mute: { icon: () => Glyphs.search, available: () => true, run: () => {} } };
+          bar.room = 100;
+          bar.width = 100;
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "l", desc: "Lists...", action: "lists" }, { key: "m", desc: "Mute", action: "mute" }] } });
+        },
+        until: () => {
+          const at = root.acted;
+          if (at.passed !== undefined) return at.passed;
+          const rows = () => Array.from(bar.parts[0].children).filter(child => child instanceof MenuRow);
+          const place = () => rows().map(row => Math.round(row.x) + ":" + Math.round(row.width + row.slack)).join();
+          if (at.step === 1) {
+            at.before = place();
+            root.ran = "b";
+          }
+          if (++at.step <= 2) return false;
+          const shown = Array.from(rows()[0]?.content ?? []).find(child => child instanceof MenuStatus)?.detail;
+          at.passed = bar.compact && shown === "2/3" && place() === at.before;
+          if (!at.passed) console.info("# " + [at.before, place(), shown, bar.compact].join(" | "));
+          bar.room = 300;
+          bar.width = Qt.binding(() => bar.implicitWidth);
+          menu.hide();
+          [Plugins.get("keyed").items, Plugins.get("keyed").actions] = at.was;
+          if (at.passed) root.acted = null;
+          return at.passed;
+        }
+      },
+      {
         name: "toggles past nine say their range in the legend, on no key, and nine or fewer none",
         until: () => {
           const plugin = Plugins.get("keyed");
