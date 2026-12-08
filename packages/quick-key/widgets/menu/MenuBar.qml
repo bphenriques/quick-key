@@ -21,7 +21,25 @@ RowLayout {
   // By index, as the copies never drawn lay each out with every detail it may show; a Repeater is a child too.
   readonly property var heldWidths: Array.from(labelled.children).reduce((all, held) => held.widest === undefined ? all : Object.assign(all, { [held.index]: held.widest }), [])
   readonly property var legendWidths: Array.from(legends.children).filter(legend => legend.keys !== undefined).map(legend => legend.implicitWidth)
-  readonly property bool compact: Fit.glyphsAlone({ room, actions: heldWidths, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
+  readonly property bool crowded: Fit.glyphsAlone({ room, actions: heldWidths, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
+  // Folded once on a visit, folded until its level, room or opening changes, so its list shrinking or growing never folds or unfolds them.
+  property bool folded: false
+  readonly property bool compact: folded || crowded
+  readonly property var visit: [menu.focused.level, room]
+  onCrowdedChanged: if (crowded) folded = true
+  // Later, as the new level's widths lay out after it arrives.
+  onVisitChanged: Qt.callLater(refold)
+
+  function refold() {
+    folded = crowded;
+  }
+
+  Connections {
+    target: bar.menu
+    function onOpened() {
+      Qt.callLater(bar.refold);
+    }
+  }
   // Every text shortened: past it the bar overflows, which only a wider menu or fewer items mends, so the log says so.
   readonly property real needed: [leftSlot, centreSlot, rightSlot].reduce((sum, slot) => sum + (slot.visible ? slot.Layout.minimumWidth + spacing : 0), actions.visible ? 0 : -spacing)
   readonly property bool overflows: width > 0 && needed > width + 1

@@ -114,6 +114,45 @@ Fixture {
         }
       },
       {
+        name: "a bar folded to glyphs alone stays folded on that visit as its rows empty, though its labels would fit then; another visit unfolds it",
+        start: () => {
+          const plugin = Plugins.get("keyed");
+          root.acted = { step: 0, was: plugin.items };
+          plugin.items = [{ id: "a", verb: "tick" }, { id: "b", verb: "untick" }];
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", cmd: "true" }, { key: "s", desc: "Speakers and headphones", cmd: "true" }] } });
+        },
+        until: () => {
+          const at = root.acted;
+          if (at.passed !== undefined) return at.passed;
+          if (at.step === 1) {
+            const labelled = bar.heldWidths.reduce((sum, width) => sum + width, 0) + (bar.heldWidths.length - 1) * bar.parts[0].spacing;
+            bar.room = labelled + Math.max(...bar.legendWidths) + bar.parts[0].spacing + bar.slotWidths.reduce((sum, width) => sum + width + bar.spacing, 0) - 1;
+            bar.width = bar.room;
+          }
+          if (at.step === 3) {
+            at.folded = bar.compact && bar.crowded;
+            Plugins.get("keyed").items = [];
+          }
+          if (at.step === 5) {
+            at.held = bar.compact && !bar.crowded;
+            menu.hide();
+            menu.show();
+            menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", cmd: "true" }, { key: "s", desc: "Speakers and headphones", cmd: "true" }] } });
+          }
+          if (++at.step <= 7) return false;
+          at.passed = at.folded && at.held && !bar.compact;
+          if (!at.passed) console.info("# " + [at.folded, at.held, bar.compact, bar.crowded].join(" | "));
+          bar.room = 300;
+          bar.width = Qt.binding(() => bar.implicitWidth);
+          menu.hide();
+          Plugins.get("keyed").items = at.was;
+          if (at.passed) root.acted = null;
+          return at.passed;
+        }
+      },
+      {
         name: "a bar's action with choices keeps the width of its widest choice from the start, so picking a wider one moves nothing after it",
         start: () => {
           const plugin = Plugins.get("keyed");
