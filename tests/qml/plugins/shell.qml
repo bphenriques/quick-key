@@ -421,7 +421,7 @@ ShellRoot {
           const tasks = Plugins.get("tasks");
           const entries = Config.menu.entries;
           Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "l", desc: "Lists...", action: "lists" }] }];
-          const listed = tasks.lists.map(list => list.id + " " + list.dot + " " + list.active).join() === "home #ff8c00 true,work #4285f4 true,empty #00ff00 true" && tasks.actions.lists.detail() === "";
+          const listed = tasks.lists.map(list => list.id + " " + list.dot + " " + list.active).join() === "home #ff8c00 true,work #4285f4 true,empty #00ff00 true" && tasks.actions.lists.detail() === "" && tasks.actions.lists.available();
           menu.press("k l");
           menu.dispatch("2");
           const hidden = menu.level?.kind === "choices" && tasks.hiddenLists.join() === "work" && menu.body.bodyActions[1].icon === Glyphs.checkbox
@@ -596,8 +596,17 @@ ShellRoot {
         until: () => Statuses.of("bare").glyph === Glyphs.tasks && Glyphs.tasks !== ""
       },
       {
-        name: "with one list in the file, no row shows its colour",
-        until: () => Plugins.get("tasks").items.length === 10 && Plugins.get("tasks").items.every(item => item.swatch === "")
+        name: "with one list in the file, no row shows its colour, and its lists action dims, as there is nothing to choose",
+        until: () => Plugins.get("tasks").items.length === 10 && Plugins.get("tasks").items.every(item => item.swatch === "") && !Plugins.get("tasks").actions.lists.available()
+      },
+      {
+        name: "but not while that one list is hidden, so it can be shown again",
+        start: () => Kept.set("tasks.hiddenLists", ["home"]),
+        until: () => {
+          const shown = Plugins.get("tasks").actions.lists.available();
+          if (shown) Kept.set("tasks.hiddenLists", []);
+          return shown;
+        }
       },
       {
         name: "a task titled as a name every object has (constructor), its id, reads as the file says",

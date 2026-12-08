@@ -86,7 +86,8 @@ Plugin {
         const shown = root.lists.filter(list => list.active).length;
         return shown < root.lists.length ? shown + "/" + root.lists.length : "";
       },
-      available: () => true,
+      // Nothing to choose with one list, unless it is hidden, which would leave it so.
+      available: () => root.lists.length > 1 || root.lists.some(list => !list.active),
       multiple: true,
       choices: () => root.lists,
       choose: id => Kept.set(root.name + ".hiddenLists", Lib.flip(root.hiddenLists, id))
