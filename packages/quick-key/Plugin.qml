@@ -96,6 +96,22 @@ Scope {
     source.refresh();
   }
 
+  // `name`, or `name id` for an action with choices; "" once run, else why not.
+  function callAction(call) {
+    const [name, id = ""] = call.trim().split(/\s+/);
+    const action = actions[name];
+    if (action?.choices) {
+      const ids = Array.from(action.choices()).map(choice => choice.id);
+      if (!ids.includes(id)) return (id ? "no such choice: " + id : name + " needs a choice") + "; one of " + ids.join(", ");
+      if (action.available([])) action.choose(id);
+    } else if (id) {
+      return name + " takes no choice";
+    } else if (action?.run && action.available([])) {
+      action.run(false, [], null);
+    }
+    return "";
+  }
+
   // The line's own fields win over the look; static items light by `value` and dim unless in `enabled`.
   function compose(line) {
     const value = line.value == null ? undefined : String(line.value);
@@ -180,10 +196,9 @@ Scope {
       root.refresh();
     }
 
-    // Runs one of its actions by name, as an entry naming it does; one with choices is picked by a key path (`menu press`).
-    function action(name: string): void {
-      const action = root.actions[name];
-      if (action?.run && action.available([])) action.run(false, [], null);
+    // Runs one of its actions by name, as an entry naming it does; one with choices takes the id after it (`sort priority`). What was refused, if any.
+    function action(call: string): string {
+      return root.callAction(call);
     }
 
     // Runs a key path on its own surface, as `menu press` does on the menu.

@@ -253,6 +253,19 @@ ShellRoot {
         }
       },
       {
+        name: "over IPC, an action with choices takes the id after its name; a missing or unknown one is refused, saying which there are",
+        until: () => {
+          const tasks = Plugins.get("tasks");
+          Kept.set("tasks.sort", "due");
+          const picked = tasks.callAction("sort priority") === "" && tasks.sort === "priority";
+          const missing = tasks.callAction("sort");
+          const unknown = tasks.callAction("sort size");
+          const kept = tasks.sort === "priority";
+          Kept.set("tasks.sort", "due");
+          return picked && kept && missing === "sort needs a choice; one of due, priority, title, list" && unknown === "no such choice: size; one of due, priority, title, list";
+        }
+      },
+      {
         name: "in an action's choices, the first arrow moves from the one in use",
         until: () => {
           const entries = Config.menu.entries;
