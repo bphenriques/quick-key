@@ -363,6 +363,29 @@ Fixture {
         }
       },
       {
+        name: "a pinned list's thumb stays a line long, from the top, however long the list",
+        start: () => {
+          root.acted = null;
+          root.pinning(2, [{ key: "k", desc: "Keyed", list: "keyed", limit: 3 }]);
+        },
+        until: () => {
+          const plugin = Plugins.get("keyed"), pin = menu.modelOf("k");
+          if (!plugin || !pin) return false;
+          if (!root.acted) {
+            root.acted = { was: plugin.items };
+            plugin.items = Array.from({ length: 200 }, (_, i) => ({ id: "i" + i, desc: "Item " + i }));
+            pinView.level = pin;
+            return false;
+          }
+          const thumb = root.findIn(pinView, child => child instanceof ScrollHint);
+          const seen = thumb?.visible && thumb.y === 0 && thumb.height === Metrics.line && thumb.height < pinView.implicitHeight;
+          plugin.items = root.acted.was;
+          pinView.level = menu.body;
+          root.acted = null;
+          return seen && root.unpinning();
+        }
+      },
+      {
         name: "past a pin's limit 0 lists the rest in the body, the pin stepping aside, and Escape gives the keys back to the pin",
         until: () => {
           const pin = root.pinning(1);
