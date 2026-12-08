@@ -177,10 +177,8 @@ Plugin {
     pending = kept((id, done) => ticking(id) || Array.from(state.tasks ?? []).find(task => task.id === id)?.done !== done);
   }
 
-  // Once the file holds an added title, it needs showing on its own no longer.
   onStateChanged: {
     landed();
-    adding = adding.filter(title => !Array.from(state.tasks ?? []).some(task => task.title === title));
     // Once `tasks` has the change: a task the file adds already due reminds without waiting for the minute.
     Qt.callLater(root.remind);
   }

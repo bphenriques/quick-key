@@ -522,6 +522,19 @@ ShellRoot {
         }
       },
       {
+        name: "a task of an add's title a sync writes while it runs leaves its turn working",
+        start: () => {
+          Plugins.get("tasks").submit("Twin", "");
+          root.tasks("twin", "Twin");
+        },
+        until: () => Array.from(Plugins.get("tasks").state.tasks).some(task => task.id === "synced") && Plugins.get("tasks").turn?.question === "Twin"
+      },
+      {
+        name: "and its command's exit ends it",
+        timeout: 5000,
+        until: () => Plugins.get("tasks").turn === null && Plugins.get("tasks").items.some(item => item.id === "Twin")
+      },
+      {
         name: "a timed task reminds as it falls due",
         // Due this minute only for a minute: written again as the case starts, and again should the minute turn before it is read.
         timeout: 5000,
