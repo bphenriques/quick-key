@@ -54,3 +54,20 @@ function due(tasks, reminded, now) {
   }
   return { remind, fired };
 }
+
+// The lists the tasks name, by name so their digits hold, each with the first colour a task of it gives, shown unless in `hidden`.
+function lists(tasks, hidden) {
+  const colours = new Map();
+  for (const task of tasks) if (task.list && !colours.get(task.list)) colours.set(task.list, task.color ?? "");
+  return Array.from(colours.keys()).sort((a, b) => a.localeCompare(b)).map(name => ({ id: name, desc: name, dot: colours.get(name), active: !hidden.includes(name) }));
+}
+
+// `hidden` with the list `name` shown if hidden, else hidden.
+function flip(hidden, name) {
+  return hidden.includes(name) ? hidden.filter(other => other !== name) : hidden.concat([name]);
+}
+
+// The lists of the tasks whose ids are not in the Set `before`: where an add landed.
+function arrived(tasks, before) {
+  return Array.from(new Set(tasks.filter(task => task.list && !before.has(task.id)).map(task => task.list)));
+}

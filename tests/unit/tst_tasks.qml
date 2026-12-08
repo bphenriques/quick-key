@@ -72,4 +72,23 @@ TestCase {
     // One the file no longer lists is forgotten.
     compare(Tasks.due(tasks.slice(1), unseen.fired, now).fired, ["Missed 2026-11-25T13:55"]);
   }
+
+  // By name whatever the file's order, the first colour given, shown unless hidden; a task without a list names none.
+  function test_lists() {
+    const tasks = [{ list: "work" }, { list: "home" }, { list: "work", color: "#4285f4" }, { list: "work", color: "#000000" }, {}];
+    compare(Tasks.lists(tasks, ["home"]), [{ id: "home", desc: "home", dot: "", active: false }, { id: "work", desc: "work", dot: "#4285f4", active: true }]);
+    compare(Tasks.lists([], []), []);
+  }
+
+  function test_flip() {
+    compare(Tasks.flip([], "home"), ["home"]);
+    compare(Tasks.flip(["home", "work"], "home"), ["work"]);
+  }
+
+  // The lists of the tasks not there before, each once.
+  function test_arrived() {
+    const tasks = [{ id: "a", list: "home" }, { id: "b", list: "work" }, { id: "c", list: "work" }, { id: "d" }];
+    compare(Tasks.arrived(tasks, new Set(["a"])), ["work"]);
+    compare(Tasks.arrived(tasks, new Set(["a", "b", "c", "d"])), []);
+  }
 }

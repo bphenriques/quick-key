@@ -1,7 +1,7 @@
 # The tasks plugin's commands over a tasks file: `write` makes one around today (updated at $2, else now), `many` ten late tasks in one list,
 # `missed` one whose reminder fell due five minutes ago, `broken` one whose sync failed, `titled` one whose id is its title, a name every object has,
 # `done` and `reopen` count their runs by task and flip it after a moment (task d fails; after `stick` the next leaves the file as it was),
-# `add` adds one (Fail fails), `sync` and `remind` leave a trace.
+# `add` adds one to home, its id its title (Fail fails), `sync` and `remind` leave a trace.
 file="$XDG_RUNTIME_DIR/tasks"
 case "$1" in
   write)
@@ -22,7 +22,7 @@ case "$1" in
   add)
     sleep 0.5
     [ "$2" = Fail ] && exit 1
-    sed "s/\"tasks\":\[/\"tasks\":[{\"id\":\"n\",\"done\":false,\"title\":\"$2\"},/" "$file" > "$file.tmp"
+    sed "s/\"tasks\":\[/\"tasks\":[{\"id\":\"$2\",\"done\":false,\"title\":\"$2\",\"list\":\"home\"},/" "$file" > "$file.tmp"
     mv "$file.tmp" "$file"
     ;;
   stick) touch "$XDG_RUNTIME_DIR/stuck" ;;

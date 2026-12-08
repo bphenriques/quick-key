@@ -399,6 +399,25 @@ ShellRoot {
         }
       },
       {
+        name: "the tasks' lists action lists their lists by name with a colour, a digit hiding one everywhere, its status and late count too, and the action saying how many show",
+        until: () => {
+          const tasks = Plugins.get("tasks");
+          const entries = Config.menu.entries;
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "l", desc: "Lists...", action: "lists" }] }];
+          const listed = tasks.lists.map(list => list.id + " " + list.dot + " " + list.active).join() === "home  true,work #4285f4 true" && tasks.actions.lists.detail() === "";
+          menu.press("k l");
+          menu.dispatch("2");
+          const hidden = menu.level?.kind === "choices" && tasks.hiddenLists.join() === "work" && menu.body.bodyActions[1].icon === Glyphs.checkbox
+            && !tasks.items.some(item => item.id === "a" || item.id === "c") && tasks.late.length === 0 && tasks.tone === "" && tasks.fields.title !== "Late"
+            && tasks.actions.lists.detail() === "1/2";
+          menu.dispatch("2");
+          const shown = tasks.hiddenLists.length === 0 && tasks.items.some(item => item.id === "a") && tasks.tone === "warning";
+          menu.hide();
+          Config.menu.entries = entries;
+          return listed && hidden && shown;
+        }
+      },
+      {
         name: "picking an open task ticks it off, then syncs, and it stays to untick",
         start: () => Plugins.get("tasks").select("c"),
         until: () => Plugins.get("tasks").items.find(item => item.id === "c").done && !Plugins.get("tasks").items.find(item => item.id === "c").hidden && Plugins.get("tasks").items.find(item => item.id === "c").verb === "untick" && Plugins.get("synced")?.text === "synced"
@@ -466,6 +485,15 @@ ShellRoot {
         start: () => Plugins.get("tasks").submit("Fail", "echo wrong > \"$XDG_RUNTIME_DIR/added\""),
         until: () => !Plugins.get("tasks").items.some(item => item.desc === "Fail") && Plugins.get("tasks").queue.length === 0
           && Plugins.get("tasks").turn?.text === "Could not add Fail" && Plugins.get("tasks").error === "" && Plugins.get("added")?.text === "added"
+      },
+      {
+        name: "a task added to a hidden list shows that list again, so it does not vanish as it lands",
+        timeout: 5000,
+        start: () => {
+          Kept.set("tasks.hiddenLists", ["home"]);
+          Plugins.get("tasks").submit("Homed", "");
+        },
+        until: () => Plugins.get("tasks").hiddenLists.length === 0 && Plugins.get("tasks").items.some(item => item.desc === "Homed")
       },
       {
         name: "a timed task reminds as it falls due",

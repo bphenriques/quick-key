@@ -20,13 +20,22 @@ Plugin {
     tickFailed: what => "Could not tick off " + what,
     reopenFailed: what => "Could not reopen " + what
   })
-  // Done ones last: a tick in the visit keeps its digit, so the same key unticks it. A tick shows before the file has it.
-  readonly property var tasks: {
+  // A tick shows before the file has it.
+  readonly property var allTasks: {
     const listed = Array.from(state.tasks ?? []);
     // Read after state, whose first read sets pending (onStateChanged): read before, that would loop.
-    const [pending, sort, settled] = [root.pending, root.sort, root.settled];
-    return listed.map(task => Object.prototype.hasOwnProperty.call(pending, task.id) ? Object.assign({}, task, { done: pending[task.id] }) : task).sort((a, b) => Lib.compare(a, b, sort, settled));
+    const pending = root.pending;
+    return listed.map(task => Object.prototype.hasOwnProperty.call(pending, task.id) ? Object.assign({}, task, { done: pending[task.id] }) : task);
   }
+  // Those of hidden lists left out everywhere, the status too; done ones last: a tick in the visit keeps its digit, so the same key unticks it.
+  readonly property var tasks: {
+    const [hidden, sort, settled] = [root.hiddenLists, root.sort, root.settled];
+    return allTasks.filter(task => !hidden.includes(task.list)).sort((a, b) => Lib.compare(a, b, sort, settled));
+  }
+  readonly property var hiddenLists: Array.from(keptHidden.value ?? [])
+  readonly property var lists: Lib.lists(Array.from(state.tasks ?? []), hiddenLists)
+  // The tasks' ids as an add started, so its list shows once the file has it (Lib.arrived).
+  property var arrivals: null
   // Shown as a turn, so no row moves under the keys until it is listed; a failed add gives its text back to the input.
   turn: adding.length > 0 ? { question: adding.join(" · "), text: "", phase: "working", activity: words.adding }
     : refused ? { question: refused, text: failure, phase: "error" } : null
@@ -71,6 +80,18 @@ Plugin {
       available: () => true,
       choices: () => root.choicesOf("completed", root.settings.completedIcons),
       choose: id => Kept.set(root.name + ".completed", id)
+    },
+    lists: {
+      icon: () => root.settings.listsIcon,
+      // How many show, only while some are hidden.
+      detail: () => {
+        const shown = root.lists.filter(list => list.active).length;
+        return shown < root.lists.length ? shown + "/" + root.lists.length : "";
+      },
+      available: () => true,
+      multiple: true,
+      choices: () => root.lists,
+      choose: id => Kept.set(root.name + ".hiddenLists", Lib.flip(root.hiddenLists, id))
     }
   })
   // At most two characters, so the row holds still.
@@ -138,7 +159,7 @@ Plugin {
     failure = "";
     refused = "";
     adding = adding.concat([text]);
-    queue = queue.concat([{ verb: "add", arg: text, after: after }]);
+    queue = queue.concat([{ verb: "add", arg: text, after: after, before: new Set(Array.from(state.tasks ?? []).map(task => task.id)) }]);
     next();
   }
 
@@ -159,8 +180,18 @@ Plugin {
   onStateChanged: {
     landed();
     adding = adding.filter(title => !Array.from(state.tasks ?? []).some(task => task.title === title));
+    showArrived();
     // Once `tasks` has the change: a task the file adds already due reminds without waiting for the minute.
     Qt.callLater(root.remind);
+  }
+
+  // An added task's list shows again if hidden, else the task would vanish as it lands.
+  function showArrived() {
+    if (!arrivals) return;
+    const landed = Lib.arrived(Array.from(state.tasks ?? []), arrivals);
+    if (landed.length === 0) return;
+    arrivals = null;
+    if (hiddenLists.some(list => landed.includes(list))) Kept.set(name + ".hiddenLists", hiddenLists.filter(list => !landed.includes(list)));
   }
 
   function kept(test) {
@@ -178,8 +209,9 @@ Plugin {
 
   function remind() {
     if (!settings.remind || !state.tasks) return;
-    const found = Lib.due(tasks, reminded, now);
-    for (const task of found.remind) exec(settings.remind, task.title, Clock.time(Clock.parse(task.due)));
+    const found = Lib.due(allTasks, reminded, now);
+    // A hidden list's are kept as fired, so showing it again reminds of none past.
+    for (const task of found.remind.filter(task => !hiddenLists.includes(task.list))) exec(settings.remind, task.title, Clock.time(Clock.parse(task.due)));
     if (!reminded || found.fired.join("\n") !== Array.from(reminded).join("\n")) Kept.set(name + ".reminded", found.fired);
   }
 
@@ -191,6 +223,11 @@ Plugin {
   KeptValue {
     id: keptCompleted
     key: root.name + ".completed"
+  }
+
+  KeptValue {
+    id: keptHidden
+    key: root.name + ".hiddenLists"
   }
 
   KeptValue {
@@ -216,13 +253,17 @@ Plugin {
   // In turn; the sync after the last takes them to the server.
   CommandProcess {
     id: toggler
-    // { verb, arg, title, after }: done or reopen with an id and its title, or add with a title, then what runs once added.
+    // { verb, arg, title, after, before }: done or reopen with an id and its title, or add with a title, what runs once added and the ids before it.
     property var job: null
     onExited: code => {
       // Over as its command is, whatever title the file gave it (a command may read a date out of it).
       if (job.verb === "add") root.adding = root.adding.filter(title => title !== job.arg);
       if (code === 0) {
-        if (job.verb === "add") root.refused = "";
+        if (job.verb === "add") {
+          root.refused = "";
+          root.arrivals = job.before;
+          root.showArrived();
+        }
         root.exec(job.after);
         root.landed();
         settle.restart();
