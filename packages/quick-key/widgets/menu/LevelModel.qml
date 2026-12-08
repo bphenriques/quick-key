@@ -220,7 +220,7 @@ Scope {
 
   // An island without the keys shows no cursor.
   function marked(item) {
-    return focused && item === cursorItem ? Object.assign({ current: true }, item) : menu.yields(item) ? Object.assign({ yielded: true }, item) : item;
+    return focused && item === cursorItem ? Object.assign({ current: true }, item) : menu.yields(item, root) ? Object.assign({ yielded: true }, item) : item;
   }
 
   // Actions flow across, so a column is every nth.

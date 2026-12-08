@@ -110,6 +110,21 @@ TestCase {
     compare(to(at(false), "Right"), "body:row");
   }
 
+  // Typing, a letter, a digit or an arrow reaches nothing and yields; Escape and Tab still act. Filtering, its island's digits act and others' yield.
+  function test_yields() {
+    const typing = Keymap.typing({ tab: true, bar: [{ key: "x", desc: "X" }], words: words });
+    verify(Keymap.yields(typing, "a", "body"));
+    verify(Keymap.yields(typing, "2", "t"));
+    verify(Keymap.yields(typing, ["Left", "Right"], "body"));
+    verify(!Keymap.yields(typing, "Escape", "body"));
+    verify(!Keymap.yields(typing, "Tab", "body"));
+    verify(!Keymap.yields(typing, "", "body"));
+    const filtering = Keymap.filtering({ island: "body", rows: [{ id: "a" }], item: null, size: 9, bar: [] });
+    verify(!Keymap.yields(filtering, "1", "body"));
+    verify(Keymap.yields(filtering, "1", "t"));
+    verify(Keymap.yields(filtering, "a", "body"));
+  }
+
   // A pair whose action takes a step steps by 1 on its keys with Ctrl, listed on `?`; a command pair has none, and the check refuses a row on one.
   function test_fine_step() {
     const fineWords = Object.assign({ fine: desc => desc + ", fine" }, words);

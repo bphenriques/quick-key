@@ -124,6 +124,12 @@ function route(bindings, name) {
   return bindings.find(binding => binding.key === name || binding.key === "*") ?? null;
 }
 
+// A key shown on `island` that reaches neither it nor the menu under `bindings`, so its hint dims: a letter while an input has the caret.
+function yields(bindings, key, island) {
+  const all = names(key);
+  return all.length > 0 && !all.some(name => ["", island].includes(route(bindings, name)?.island));
+}
+
 // Each described binding once, in order, keys sharing a description as one (the arrows, a pair).
 function help(bindings) {
   const out = [];

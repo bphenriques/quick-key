@@ -36,7 +36,7 @@ RowLayout {
         visible: key !== ""
         key: entry.hint.key ?? ""
         paired: true
-        tone: entry.hint.dim ? "dim" : "primary"
+        dim: !!entry.hint.dim
       }
 
       Label {

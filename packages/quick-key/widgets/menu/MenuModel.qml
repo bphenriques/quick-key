@@ -326,9 +326,10 @@ Scope {
     return candidates.find(item => MenuKeys.matches(item.key, name));
   }
 
-  // So its key dims.
-  function yields(item) {
-    return cursorOnBar && bar.takes.some(name => MenuKeys.matches(item.key ?? "", name));
+  // So its key dims: a pair the bar's cursor takes, or one reaching nothing on `model`'s island while text has the caret (the input, a filter).
+  function yields(item, model) {
+    return cursorOnBar && bar.takes.some(name => MenuKeys.matches(item.key ?? "", name))
+      || (inputFocused || focused.filtering) && Keymap.yields(bindings, item.key ?? "", model.island);
   }
 
   // A click on a pair runs nothing; an action keeps the menu open unless it `closes`. `from` is the island it acts on; `by`, a fine pair's step.

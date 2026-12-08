@@ -22,6 +22,36 @@ Fixture {
     id: suite
     cases: [
       {
+        name: "while an input has the caret, the keys letters and digits would type dim, on rows, bar actions and the legend; TAB back lights them, and a filter lights its own digits alone",
+        until: () => {
+          const plugin = Plugins.get("keyed");
+          if (!plugin) return false;
+          const was = plugin.items;
+          plugin.items = Array.from({ length: 10 }, (_, i) => ({ id: "i" + i }));
+          menu.hide();
+          menu.show();
+          menu.push(root.keyedLevel);
+          const lit = () => [menu.body.rows[0].yielded ? "1 dim" : "1", menu.bar.actions.find(action => action.item.key === "f")?.item.yielded ? "f dim" : "f",
+            menu.bar.legend.find(hint => hint.key === "?")?.dim ? "? dim" : "?"].join();
+          const rest = lit();
+          menu.focusOn("input");
+          const typing = menu.inputFocused && lit();
+          menu.focusOn("body");
+          const back = lit();
+          const pinned = root.pinning(2);
+          menu.focusIsland("t");
+          pinned.startFilter();
+          const audio = () => menu.body.bodyActions.find(row => row.key === "a")?.yielded === true;
+          const filtering = menu.focused === pinned && pinned.filtering && audio() && menu.bindings.find(binding => binding.key === "1")?.island === "t";
+          menu.hide();
+          Config.menu.entries = root.entries;
+          Config.menu.layout = ["input", "body", "bar"];
+          plugin.items = was;
+          if (!(rest === "1,f,?" && typing === "1 dim,f dim,? dim" && back === rest && filtering)) console.info("# " + [rest, typing, back, filtering].join(" | "));
+          return rest === "1,f,?" && typing === "1 dim,f dim,? dim" && back === rest && filtering;
+        }
+      },
+      {
         name: "an input's key gives it the keys, its text reaches its command, and its after runs, given nothing, once the command succeeds",
         start: () => {
           menu.push({ kind: "entry", entry: { submenu: [], input: { desc: "Add", cmd: "printf '%s\\n' > \"$XDG_RUNTIME_DIR/picked\"", after: "echo \"done $#\" > \"$XDG_RUNTIME_DIR/followed\"" } } });
