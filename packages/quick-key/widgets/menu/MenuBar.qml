@@ -107,7 +107,6 @@ RowLayout {
     }
 
     KeyLegend {
-      id: legend
       visible: bar.menu.bar.legend.length > 0
       keys: bar.menu.bar.legend
       onPicked: key => bar.picked(key)
