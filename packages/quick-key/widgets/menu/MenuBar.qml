@@ -95,7 +95,7 @@ RowLayout {
         readonly property var action: bar.menu.bar.actions[index] ?? ({})
         readonly property var item: action.item ?? ({})
         readonly property var choosing: action.model?.actionOf(item.entry ?? {}) ?? null
-        readonly property var details: Fit.details(item.detail ?? "", choosing?.choices && !choosing.multiple ? choosing.choices() : [])
+        readonly property var details: Fit.details(item.detail ?? "", choosing?.choices ? choosing.choices() : [], choosing?.multiple ? Words.shownOf : null)
         readonly property real widest: Array.from(children).reduce((wide, row) => Math.max(wide, row.heldWidth ?? 0), 0)
 
         Repeater {

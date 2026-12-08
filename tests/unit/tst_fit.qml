@@ -37,4 +37,13 @@ TestCase {
     compare(Fit.details("due", choices), ["due"]);
     compare(Fit.details("", []), [""]);
   }
+
+  function test_multipleDetails() {
+    const shownOf = (count, total) => count < total ? count + "/" + total : "";
+    const lists = Array.from({ length: 10 }, (_, i) => ({ id: "l" + i }));
+    // All shown, it reads nothing, and holds the widest it may read.
+    compare(Fit.details("", lists, shownOf), ["", "9/10"]);
+    compare(Fit.details("9/10", lists, shownOf), ["9/10"]);
+    compare(Fit.details("", [], shownOf), [""]);
+  }
 }

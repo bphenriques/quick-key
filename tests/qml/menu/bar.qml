@@ -150,6 +150,40 @@ Fixture {
         }
       },
       {
+        name: "a bar's action toggling many choices keeps the width of its widest count from the start, so hiding one moves nothing after it",
+        start: () => {
+          const plugin = Plugins.get("keyed");
+          root.acted = { step: 0, was: [plugin.items, plugin.actions] };
+          root.ran = "a";
+          plugin.items = [{ id: "a" }];
+          plugin.actions = { lists: { icon: () => "", detail: () => Words.shownOf(root.ran === "b" ? 2 : 3, 3), available: () => true, multiple: true, choose: () => {},
+              choices: () => ["a", "b", "c"].map(id => ({ id, desc: id.toUpperCase(), active: id !== root.ran })) } };
+          bar.room = 1000;
+          bar.width = 1000;
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "l", desc: "Lists...", action: "lists" }, { key: "m", desc: "Mute", cmd: "true" }] } });
+        },
+        until: () => {
+          const at = root.acted;
+          if (at.passed !== undefined) return at.passed;
+          const place = () => Array.from(bar.parts[0].children).filter(child => child instanceof MenuRow).map(row => Math.round(row.x) + ":" + Math.round(row.width)).join();
+          if (at.step === 1) {
+            at.before = place();
+            root.ran = "b";
+          }
+          if (++at.step <= 2) return false;
+          at.passed = menu.bar.actions[0]?.item.detail === "2/3" && !bar.compact && place() === at.before;
+          if (!at.passed) console.info("# " + [at.before, place(), menu.bar.actions[0]?.item.detail, bar.compact].join(" | "));
+          bar.room = 300;
+          bar.width = Qt.binding(() => bar.implicitWidth);
+          menu.hide();
+          [Plugins.get("keyed").items, Plugins.get("keyed").actions] = at.was;
+          if (at.passed) root.acted = null;
+          return at.passed;
+        }
+      },
+      {
         name: "toggles past nine say their range in the legend, on no key, and nine or fewer none",
         until: () => {
           const plugin = Plugins.get("keyed");
