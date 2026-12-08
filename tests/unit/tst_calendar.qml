@@ -154,6 +154,16 @@ TestCase {
     compare(Calendar.toggled(json, { work: true }, "gone"), { work: true });
   }
 
+  // An event names its calendar only when the file lists it.
+  function test_calendarOf() {
+    const listed = [{ name: "work", color: "#4285f4", hidden: false }];
+    compare(Calendar.calendarOf({ calendar: "work" }, listed), "work");
+    compare(Calendar.calendarOf({ calendar: "other" }, listed), "");
+    compare(Calendar.calendarOf({}, listed), "");
+    compare(Calendar.calendarOf({ calendar: "work" }, []), "");
+    compare(Calendar.calendarOf(null, listed), "");
+  }
+
   // A hidden calendar's events leave the events, every day and every row; one without a calendar always shows.
   function test_shown() {
     const read = Calendar.timeline({ events: [

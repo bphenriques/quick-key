@@ -25,6 +25,11 @@ function toggled(json, kept, name) {
   return now;
 }
 
+// The calendar `event` names, when `calendars` lists it, else "": a name the file's list lacks is none it shows.
+function calendarOf(event, calendars) {
+  return calendars.some(calendar => calendar.name === event?.calendar) ? event.calendar : "";
+}
+
 // `timeline`'s read without the `hidden` calendars' events, so they show nowhere.
 function shown(read, hidden) {
   if (hidden.length === 0) return read;

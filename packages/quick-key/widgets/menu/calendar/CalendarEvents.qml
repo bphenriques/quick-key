@@ -275,21 +275,26 @@ ListView {
           text: root.detailRow?.event?.title ?? ""
         }
 
-        Label {
-          Layout.fillWidth: true
-          wrapMode: Text.Wrap
-          tone: "dim"
+        DetailLine {
           text: root.detailRow ? root.times(root.detailRow.event, root.detailRow.day, true).filter(line => line).join(" ") : ""
         }
 
-        Label {
-          visible: text !== ""
-          Layout.fillWidth: true
-          wrapMode: Text.Wrap
-          tone: "dim"
+        DetailLine {
           text: root.detailRow?.event?.location ?? ""
+        }
+
+        DetailLine {
+          text: Calendar.calendarOf(root.detailRow?.event)
         }
       }
     }
+  }
+
+  // A line under the details' title, none while it has nothing to say.
+  component DetailLine: Label {
+    visible: text !== ""
+    Layout.fillWidth: true
+    wrapMode: Text.Wrap
+    tone: "dim"
   }
 }

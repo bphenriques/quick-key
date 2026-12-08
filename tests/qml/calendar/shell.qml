@@ -19,6 +19,12 @@ ShellRoot {
     return events.times(row.event, row.day).join("|");
   }
 
+  // The visible dim text under `item`, depth first.
+  function dimLines(item) {
+    const own = item.tone === "dim" && item.visible && item.text ? [item.text] : [];
+    return own.concat(...Array.from(item.children ?? []).map(child => root.dimLines(child)));
+  }
+
   // Whole, as a sync does.
   function write(json) {
     Quickshell.execDetached(["sh", "-c", 'printf "%s" "$2" > "$1.tmp" && mv "$1.tmp" "$1"', "sh", Config.calendar.file, JSON.stringify(json)]);
@@ -168,14 +174,14 @@ ShellRoot {
         }
       },
       {
-        name: "an event's details take the place of the rows, which hold still, until they close",
+        name: "an event's details take the place of the rows, which hold still, until they close, a dim line naming its calendar",
         start: () => {
           events.selected = new Date(2026, 10, 12);
           events.focused = Calendar.timeline[1].id;
           events.details = true;
         },
         until: () => events.detailRow?.event.title === "Night shift" && !events.interactive
-          && events.rows.every((_, at) => !events.itemAtIndex(at)?.visible)
+          && events.rows.every((_, at) => !events.itemAtIndex(at)?.visible) && root.dimLines(events).includes("work")
       },
       {
         name: "closing the details shows the rows again",

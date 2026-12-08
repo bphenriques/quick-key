@@ -29,6 +29,11 @@ Singleton {
     Kept.set("calendar.hidden", Lib.toggled(store.json, keptHidden.value, name));
   }
 
+  // Its calendar's name, so its colour is not all that says it; "" while the file names none.
+  function calendarOf(event) {
+    return Lib.calendarOf(event, calendars);
+  }
+
   // All-day first, then by start.
   function eventsOn(day) {
     return store.shown.days[Clock.dayKey(day)] ?? [];
