@@ -69,10 +69,7 @@ Singleton {
 
   // Old path to what to write instead: a config still setting one fails its check saying so. A rename adds its line here.
   // A plugin's name is the user's, so a removed plugin gets no line.
-  readonly property var renamed: ({
-      "glyphs.sorts": "now the tasks plugin's sortIcons",
-      "glyphs.completed": "now the tasks plugin's completedIcons"
-    })
+  readonly property var renamed: Object.create(null)
   // By old name, as `renamed`: any plugin's, under whatever name it is listed.
   readonly property var renamedPluginSettings: Object.create(null)
 
