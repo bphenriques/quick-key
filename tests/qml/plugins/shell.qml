@@ -318,6 +318,22 @@ ShellRoot {
         }
       },
       {
+        // Here, not in the menu's suites, whose config has no power profiles to offer.
+        name: "a top-level action's shortcut opens its choices, and pressed again closes them",
+        until: () => {
+          const entries = Config.menu.entries;
+          Config.menu.entries = [{ key: "p", desc: "Power...", action: "powerProfile", cycle: false }];
+          menu.hide();
+          menu.toggleEntry("p");
+          const opened = menu.open && menu.level?.kind === "choices";
+          menu.toggleEntry("p");
+          const closed = !menu.open;
+          menu.hide();
+          Config.menu.entries = entries;
+          return opened && closed;
+        }
+      },
+      {
         name: "an action whose choices are none dims and opens nothing, as one with nothing to act on",
         until: () => {
           const custom = Plugins.get("custom");
