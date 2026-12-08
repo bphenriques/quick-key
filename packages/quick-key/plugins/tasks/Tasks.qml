@@ -34,8 +34,6 @@ Plugin {
   }
   readonly property var hiddenLists: Array.from(keptHidden.value ?? [])
   readonly property var lists: Lib.lists(Array.from(state.tasks ?? []), hiddenLists)
-  // The tasks' ids as an add started, so its list shows once the file has it (Lib.arrived).
-  property var arrivals: null
   // Shown as a turn, so no row moves under the keys until it is listed; a failed add gives its text back to the input.
   turn: adding.length > 0 ? { question: adding.join(" · "), text: "", phase: "working", activity: words.adding }
     : refused ? { question: refused, text: failure, phase: "error" } : null
@@ -159,13 +157,14 @@ Plugin {
     failure = "";
     refused = "";
     adding = adding.concat([text]);
-    queue = queue.concat([{ verb: "add", arg: text, after: after, before: new Set(Array.from(state.tasks ?? []).map(task => task.id)) }]);
+    queue = queue.concat([{ verb: "add", arg: text, after: after }]);
     next();
   }
 
   function next() {
     if (toggler.running || queue.length === 0) return;
-    toggler.job = queue[0];
+    // An add takes the ids as it starts, so a sync landing while it waits in the queue adds nothing to it (showArrived).
+    toggler.job = queue[0].verb === "add" ? Object.assign({ before: new Set(Array.from(state.tasks ?? []).map(task => task.id)) }, queue[0]) : queue[0];
     queue = queue.slice(1);
     toggler.command = commandLine(settings[toggler.job.verb], toggler.job.arg, ...("title" in toggler.job ? [toggler.job.title] : []));
     toggler.running = true;
@@ -180,17 +179,14 @@ Plugin {
   onStateChanged: {
     landed();
     adding = adding.filter(title => !Array.from(state.tasks ?? []).some(task => task.title === title));
-    showArrived();
     // Once `tasks` has the change: a task the file adds already due reminds without waiting for the minute.
     Qt.callLater(root.remind);
   }
 
-  // An added task's list shows again if hidden, else the task would vanish as it lands.
-  function showArrived() {
-    if (!arrivals) return;
-    const landed = Lib.arrived(Array.from(state.tasks ?? []), arrivals);
-    if (landed.length === 0) return;
-    arrivals = null;
+  // An added task's list shows again if hidden, else the task would vanish as it lands; read once, as the add ends, so no later sync's task counts.
+  function showArrived(before) {
+    reread();
+    const landed = Lib.arrived(Array.from(state.tasks ?? []), before);
     if (hiddenLists.some(list => landed.includes(list))) Kept.set(name + ".hiddenLists", hiddenLists.filter(list => !landed.includes(list)));
   }
 
@@ -261,8 +257,7 @@ Plugin {
       if (code === 0) {
         if (job.verb === "add") {
           root.refused = "";
-          root.arrivals = job.before;
-          root.showArrived();
+          root.showArrived(job.before);
         }
         root.exec(job.after);
         root.landed();

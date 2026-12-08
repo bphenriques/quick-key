@@ -496,6 +496,24 @@ ShellRoot {
         until: () => Plugins.get("tasks").hiddenLists.length === 0 && Plugins.get("tasks").items.some(item => item.desc === "Homed")
       },
       {
+        name: "an add whose command lists nothing new shows no hidden list",
+        start: () => {
+          Kept.set("tasks.hiddenLists", ["work"]);
+          Plugins.get("tasks").submit("Ghost", "");
+        },
+        until: () => Plugins.get("tasks").turn === null && Plugins.get("tasks").queue.length === 0 && Plugins.get("tasks").hiddenLists.join() === "work"
+      },
+      {
+        name: "nor does a task of that list a sync writes later",
+        start: () => root.tasks("phoned"),
+        until: () => {
+          const tasks = Plugins.get("tasks");
+          const held = Array.from(tasks.state.tasks).some(task => task.id === "Phoned") && tasks.hiddenLists.join() === "work";
+          if (held) Kept.set("tasks.hiddenLists", []);
+          return held;
+        }
+      },
+      {
         name: "a timed task reminds as it falls due",
         // Due this minute only for a minute: written again as the case starts, and again should the minute turn before it is read.
         timeout: 5000,

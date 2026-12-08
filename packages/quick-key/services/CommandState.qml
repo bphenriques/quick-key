@@ -22,6 +22,13 @@ Scope {
     reader.refresh();
   }
 
+  // Before it returns, so a command that just wrote the file is seen without waiting for the change's own read.
+  function reread() {
+    if (!root.file) return;
+    fileView.reload();
+    fileView.waitForJob();
+  }
+
   // A line the same as the last changes nothing: watchers repeat themselves, and a new state rebuilds what lists it.
   function apply(line) {
     if (line === internal.line) return;
@@ -67,6 +74,7 @@ Scope {
   }
 
   FileView {
+    id: fileView
     path: !root.file ? "" : root.file.startsWith("/") ? root.file : Quickshell.env("XDG_RUNTIME_DIR") + "/" + root.file
     watchChanges: true
     printErrors: false
