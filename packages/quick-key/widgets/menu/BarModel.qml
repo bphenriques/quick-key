@@ -24,6 +24,13 @@ QtObject {
   // For every island the cursor may be on, so its moving never adds or removes the bar; it shows empty unless at either end (Places.shown).
   readonly property bool empty: keyed.length === 0 && items.length === 0 && menu.shown.every(model => model.barActions.length === 0 && legendOf(model).length === 0)
 
+  // Its actions shown by their glyphs alone, as MenuBar decides from its widths, so `?` names them with their value.
+  property bool folded: false
+
+  function fold(on) {
+    folded = on;
+  }
+
   // Where the cursor crosses onto it (MenuModel.cross).
   readonly property string island: "bar"
   // Left to right: actions but a pair, which a click never runs, then each item a click runs, a disabled one too; one only shown is passed.

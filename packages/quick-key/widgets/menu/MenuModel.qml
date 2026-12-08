@@ -74,8 +74,10 @@ Scope {
   readonly property var bindings: held === "Help" ? Keymap.helping() : focused.filtering ? Keymap.filtering({ island: focused.island, rows: focused.filter.rows, item: focused.filter.item, bar: bar.keyed })
     : inputFocused ? typing : rest
   // Keys no row shows: at rest, then in the input.
-  readonly property var help: Keymap.help(rest.filter(binding => binding.what !== "back").concat(typing))
-  readonly property var hints: held === "Help" ? help : holds[held] ?? []
+  readonly property var unlisted: rest.filter(binding => binding.what !== "back").concat(typing)
+  readonly property var help: Keymap.help(unlisted)
+  // `?` names the bar's actions folded to glyphs too; only here, as a legend's width decides the folding.
+  readonly property var hints: held === "Help" ? Keymap.help(unlisted, bar.folded ? focused.island : "") : holds[held] ?? []
 
   // The island or the menu itself (`?`, ESC, TAB), not another island: a view's RET is its own only while it has the cursor.
   function owns(model, key) {

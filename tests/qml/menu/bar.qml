@@ -243,7 +243,7 @@ Fixture {
         }
       },
       {
-        name: "a folded bar keeps a show-or-hide count beside its glyph, held from the start, so hiding one moves nothing after it",
+        name: "a folded bar keeps a show-or-hide count beside its glyph, held from the start, so hiding one moves nothing after it; ? names it with its count",
         start: () => {
           const plugin = Plugins.get("keyed");
           root.acted = { step: 0, was: [plugin.items, plugin.actions] };
@@ -269,8 +269,11 @@ Fixture {
           }
           if (++at.step <= 2) return false;
           const shown = Array.from(rows()[0]?.content ?? []).find(child => child instanceof MenuStatus)?.detail;
-          at.passed = bar.compact && shown === "2/3" && place() === at.before;
-          if (!at.passed) console.info("# " + [at.before, place(), shown, bar.compact].join(" | "));
+          menu.hold("Help");
+          const named = menu.hints.find(entry => entry.desc === "Lists...")?.detail;
+          menu.hold("");
+          at.passed = bar.compact && shown === "2/3" && named === "2/3" && place() === at.before;
+          if (!at.passed) console.info("# " + [at.before, place(), shown, named, bar.compact].join(" | "));
           bar.room = 300;
           bar.width = Qt.binding(() => bar.implicitWidth);
           menu.hide();

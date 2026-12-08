@@ -1,7 +1,7 @@
 .pragma library
 
 // The menu's one key map, pure: a binding per key on screen, which a key reaches from anywhere, `?` lists and the check refuses twice.
-// A binding: { key, island, what: its handler, desc: on `?`, label: its holder, item: its row, name: a bar or fine key's own, cursor: no key path's }.
+// A binding: { key, island, what: its handler, desc, detail: on `?`, label: its holder, item: its row, name: a bar or fine key's own, cursor: no key path's }.
 // An island (the bar too, while the cursor may stand on it): { name, items, pins: [{ key, desc }], view: [{ key, desc, label }], more: `0`, filters: `/`,
 // focused, barShows: its actions on the bar unfocused, free: the arrows it takes, takes: those before any row (the bar's ←→), content, cursorItem: Return's row }.
 
@@ -33,9 +33,11 @@ function rest(at) {
   if (at.holds?.Ctrl) add("Ctrl+", "", "hold", { desc: words.helpBarKeys });
   if (at.holds?.Super) add("Super+", "", "hold", { desc: words.helpCompositor });
   for (const island of islands) {
-    // A content island's actions sit on the bar only while it has the cursor: `?` lists them otherwise.
-    const unshown = item => !(island.barShows ?? island.focused) && island.content && !item.listed;
-    for (const item of island.items ?? []) for (const key of names(item.key)) add(key, island.name, "row", { item, label: item.desc, desc: unshown(item) ? item.desc : undefined });
+    // A content island's actions sit on the bar (`onBar`) only while it has the cursor: `?` names them otherwise, with their value.
+    const onBar = item => island.content && !item.listed;
+    const unshown = item => onBar(item) && !(island.barShows ?? island.focused);
+    for (const item of island.items ?? [])
+      for (const key of names(item.key)) add(key, island.name, "row", Object.assign({ item, label: item.desc, onBar: onBar(item) }, unshown(item) ? { desc: item.desc, detail: item.detail } : {}));
     for (const item of island.items ?? []) {
       const desc = words.fine ? words.fine(item.desc) : undefined;
       for (const name of fine(item)) add("Ctrl+" + name, island.name, "fine", { item, name, label: desc ?? item.desc, desc });
@@ -132,12 +134,14 @@ function yields(bindings, key, island) {
 }
 
 // Each described binding once, in order, keys sharing a description as one (the arrows, a pair).
-function help(bindings) {
+// `folded`: the island whose actions the bar shows by their glyphs alone, named with their value too.
+function help(bindings, folded) {
   const out = [];
   for (const binding of bindings) {
-    if (!binding.desc) continue;
-    const same = out.find(entry => entry.desc === binding.desc);
-    if (!same) out.push({ key: binding.key, desc: binding.desc, paired: false });
+    const named = binding.onBar && binding.island === folded ? { desc: binding.item.desc, detail: binding.item.detail } : binding;
+    if (!named.desc) continue;
+    const same = out.find(entry => entry.desc === named.desc);
+    if (!same) out.push({ key: binding.key, desc: named.desc, detail: named.detail ?? "", paired: false });
     else if (!names(same.key).includes(binding.key)) Object.assign(same, { key: names(same.key).concat(binding.key), paired: true });
   }
   return out;

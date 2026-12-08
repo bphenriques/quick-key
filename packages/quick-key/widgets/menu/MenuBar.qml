@@ -25,15 +25,14 @@ RowLayout {
   readonly property var legendWidths: Array.from(legends.children).filter(legend => legend.keys !== undefined).map(legend => legend.implicitWidth)
   readonly property bool crowded: Fit.glyphsAlone({ room, actions: heldWidths, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
   // Folded once on a visit, folded until its level, room or opening changes, so its list shrinking or growing never folds or unfolds them.
-  property bool folded: false
-  readonly property bool compact: folded || crowded
+  readonly property bool compact: menu.bar.folded || crowded
   readonly property var visit: [menu.focused.level, room]
-  onCrowdedChanged: if (crowded) folded = true
+  onCrowdedChanged: if (crowded) menu.bar.fold(true)
   // Later, as the new level's widths lay out after it arrives.
   onVisitChanged: Qt.callLater(refold)
 
   function refold() {
-    folded = crowded;
+    menu.bar.fold(crowded);
   }
 
   Connections {
