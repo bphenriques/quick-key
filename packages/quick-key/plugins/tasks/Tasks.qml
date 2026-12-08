@@ -93,7 +93,7 @@ Plugin {
       return {
         id: task.id,
         desc: task.title,
-        icon: task.done ? Glyphs.checkboxChecked : Glyphs.checkbox,
+        icon: Glyphs.checkboxOf(task.done),
         glyphs: (priority ? [Glyphs.priorities[priority]] : []).concat(late ? [Glyphs.late] : []),
         // Showing only the done ones, when each was done.
         detail: completed === "only" && task.done && task.completed ? Clock.recent(Clock.parse(task.completed), day)

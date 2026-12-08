@@ -84,6 +84,10 @@ Singleton {
     return level(brightnessLevels, percentage);
   }
 
+  function checkboxOf(checked) {
+    return checked ? checkboxChecked : checkbox;
+  }
+
   function battery(percentage, pluggedIn) {
     return level(pluggedIn ? batteryChargingLevels : batteryLevels, percentage);
   }

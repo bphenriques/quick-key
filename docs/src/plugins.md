@@ -149,6 +149,18 @@ actions: ({
 })
 ```
 
+With `multiple: true` its choices are toggles, each `active` while on: a digit runs `choose` and stays, so another can flip, and each row shows a checkbox and its `dot`. `cycle` does not apply. Over IPC, `tasks action "lists personal"` flips one.
+
+```qml
+lists: {
+  icon: () => "",
+  available: () => true,
+  multiple: true,
+  choices: () => root.lists.map(list => ({ id: list.name, dot: list.color, active: !root.hidden.includes(list.name) })),
+  choose: id => Kept.set(root.name + ".hidden", root.hidden.includes(id) ? root.hidden.filter(name => name !== id) : root.hidden.concat([id]))
+}
+```
+
 Every plugin answers `<name> activate`, `<name> refresh` and `<name> action <action>` over IPC, the last running one of its `actions` as an entry naming it would, and one with choices given the id after its name in the same argument.
 
 Next: [Kit](kit.md), the pieces a plugin's views are built from.

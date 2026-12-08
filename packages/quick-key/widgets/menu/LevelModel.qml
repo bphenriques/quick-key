@@ -156,22 +156,25 @@ Scope {
       }
     })
 
-  // As an item shows, on its digit, the one in use checked.
+  // As an item shows, on its digit, the one in use checked; a `multiple` action's toggle by a checkbox and stay, so another can flip.
   function choiceOf(action, choice, key) {
     const item = Lists.fields(choice);
+    const multiple = !!action.multiple;
     return Object.assign(item, {
       key: key,
-      glyphs: item.glyphs.concat(item.active ? [Glyphs.check] : []),
+      icon: multiple ? Glyphs.checkboxOf(item.active) : item.icon,
+      active: !multiple && item.active,
+      glyphs: item.glyphs.concat(item.active && !multiple ? [Glyphs.check] : []),
       select: () => {
-        root.menu.back();
+        if (!multiple) root.menu.back();
         action.choose(choice.id);
       }
     });
   }
 
-  // Its entry's label, and the one in use past nine, as beside its entry.
+  // Its entry's label, and the one in use past nine, as beside its entry; toggles have no one in use.
   function choicesTitle(level) {
-    const past = Array.from(level.action.choices()).slice(9).find(choice => choice.active);
+    const past = level.action.multiple ? null : Array.from(level.action.choices()).slice(9).find(choice => choice.active);
     return [level.entry.desc ?? "", past ? past.desc ?? past.id : ""].filter(part => part).join(" ");
   }
 

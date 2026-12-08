@@ -332,10 +332,10 @@ Scope {
   }
 
   // A click on a pair runs nothing; an action keeps the menu open unless it `closes`. `from` is the island it acts on; `by`, a fine pair's step.
-  // One with choices opens them, unless it cycles (the entry's `cycle`, else the action's), running the one after the one in use.
+  // One with choices opens them, unless it cycles (the entry's `cycle`, else the action's; never toggles), running the one after the one in use.
   function run(entry, name, from = focused, by) {
     const action = from.actionOf(entry);
-    const cycles = !!action?.choices && (entry.cycle ?? action.cycle ?? false);
+    const cycles = !!action?.choices && !action.multiple && (entry.cycle ?? action.cycle ?? false);
     if (action?.choices && !cycles) return openChoices(entry, action, from);
     if (action) {
       const second = MenuKeys.names(entry.key).indexOf(name);

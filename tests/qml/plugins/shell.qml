@@ -379,6 +379,26 @@ ShellRoot {
         }
       },
       {
+        name: "a multiple action's choices toggle: a digit flips one and stays, each row a checkbox by whether it is on, with its dot; cycle opens them still, and IPC flips one",
+        until: () => {
+          const custom = Plugins.get("custom");
+          const entries = Config.menu.entries;
+          Config.menu.entries = [{ key: "c", desc: "Custom", list: "custom", submenu: [{ key: "t", desc: "Toggle...", action: "toggle", cycle: true }] }];
+          menu.press("c t");
+          const rows = () => menu.body.bodyActions.map(row => [row.key, row.icon === Glyphs.checkboxChecked ? "on" : row.icon === Glyphs.checkbox ? "off" : "?", row.dot, row.active, row.glyphs.length].join(" ")).join();
+          const opened = menu.level?.kind === "choices" && rows() === "1 on  false 0,2 off #33b679 false 0,3 off  false 0";
+          menu.dispatch("2");
+          const stayed = menu.level?.kind === "choices" && custom.on.join() === "t1,t2" && rows().startsWith("1 on  false 0,2 on ");
+          menu.dispatch("1");
+          const flipped = menu.level?.kind === "choices" && custom.on.join() === "t2";
+          menu.hide();
+          const ipc = custom.callAction("toggle t3") === "" && custom.on.join() === "t2,t3";
+          custom.on = ["t1"];
+          Config.menu.entries = entries;
+          return opened && stayed && flipped && ipc;
+        }
+      },
+      {
         name: "picking an open task ticks it off, then syncs, and it stays to untick",
         start: () => Plugins.get("tasks").select("c"),
         until: () => Plugins.get("tasks").items.find(item => item.id === "c").done && !Plugins.get("tasks").items.find(item => item.id === "c").hidden && Plugins.get("tasks").items.find(item => item.id === "c").verb === "untick" && Plugins.get("synced")?.text === "synced"
