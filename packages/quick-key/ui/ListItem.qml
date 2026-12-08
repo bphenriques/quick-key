@@ -17,8 +17,17 @@ Rectangle {
   property string tip: ""
   // Its text shortened to fit, so the tip shows while current too, as the keys reach it.
   property bool cut: false
+  // Its key cannot run now (KeyHint.dim): it keeps its tip but takes no click, as the key would do nothing.
+  property bool dim: false
 
   readonly property bool hovered: mouse.containsMouse
+
+  function click(button) {
+    if (dim) return;
+    if (button === Qt.RightButton) secondaryActivated();
+    else if (button === Qt.MiddleButton) middleActivated();
+    else activated();
+  }
 
   signal activated
   signal secondaryActivated
@@ -32,7 +41,7 @@ Rectangle {
   radius: Config.theme.itemRadius
   opacity: enabled || !dimsWhenDisabled ? 1 : Config.theme.disabledOpacity
   // Lit on hover only while it takes a click (a disabled item hovers for its tip); no easing, which trails a pointer.
-  color: mouse.pressed ? Tone.wash("primary", 2) : current || hovered && enabled ? Tone.wash("primary") : "transparent"
+  color: mouse.pressed ? Tone.wash("primary", 2) : current || hovered && enabled && !dim ? Tone.wash("primary") : "transparent"
 
   RowLayout {
     id: row
@@ -49,7 +58,7 @@ Rectangle {
     anchors.fill: parent
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-    onClicked: event => event.button === Qt.RightButton ? root.secondaryActivated() : event.button === Qt.MiddleButton ? root.middleActivated() : root.activated()
+    onClicked: event => root.click(event.button)
     onStepped: up => root.scrolled(up)
   }
 

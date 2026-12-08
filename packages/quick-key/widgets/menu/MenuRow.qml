@@ -33,6 +33,7 @@ ListItem {
   onCompactChanged: release()
 
   enabled: row.item.enabled !== false
+  dim: !!row.item.yielded
   current: !!row.item.current
   cut: status.cut
   tip: !status.labelShown ? status.named : status.cut ? status.whole : ""
@@ -44,7 +45,7 @@ ListItem {
   KeyHint {
     key: row.item.key ?? ""
     paired: row.item.paired ?? false
-    dim: !!row.item.yielded
+    dim: row.dim
     chars: MenuKeys.gutter(row.chars)
   }
 

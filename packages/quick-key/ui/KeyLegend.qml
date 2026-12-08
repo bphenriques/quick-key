@@ -26,7 +26,8 @@ RowLayout {
       required property int index
       readonly property var hint: root.keys[index] ?? ({})
 
-      enabled: !!hint.clickable && !hint.dim
+      enabled: !!hint.clickable
+      dim: !!hint.dim
       verticalPadding: root.verticalPadding
       dimsWhenDisabled: false
       onActivated: root.picked(entry.hint.key)
@@ -36,7 +37,7 @@ RowLayout {
         visible: key !== ""
         key: entry.hint.key ?? ""
         paired: true
-        dim: !!entry.hint.dim
+        dim: entry.dim
       }
 
       Label {

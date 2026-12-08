@@ -371,6 +371,33 @@ Fixture {
         }
       },
       {
+        name: "a row whose key is dimmed takes no click, as a dimmed legend entry; lit again, it does",
+        until: () => {
+          const plugin = Plugins.get("keyed");
+          if (!plugin) return false;
+          const was = [plugin.items, plugin.actions, filledRow.item];
+          let mutes = 0;
+          plugin.items = [{ id: "a" }];
+          plugin.actions = { mute: { icon: () => "", available: () => true, run: () => mutes++ } };
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", action: "mute", keepOpen: true }] } });
+          const mute = menu.body.barActions.find(item => item.desc === "Mute");
+          filledRow.item = Object.assign({ yielded: true }, mute);
+          for (const button of [Qt.LeftButton, Qt.RightButton, Qt.MiddleButton]) filledRow.click(button);
+          const dimmed = mutes === 0 && menu.levels.length === 1;
+          filledRow.item = mute;
+          filledRow.click(Qt.LeftButton);
+          const lit = mutes === 1;
+          if (!(mute && dimmed && lit)) console.info("# " + [!!mute, dimmed, lit, mutes].join(" | "));
+          menu.hide();
+          plugin.items = was[0];
+          plugin.actions = was[1];
+          filledRow.item = was[2];
+          return !!mute && dimmed && lit;
+        }
+      },
+      {
         name: "leaving the filter, the cursor stays on the row its arrows moved to, and shows none where they did not move",
         until: () => {
           const plugin = Plugins.get("keyed");

@@ -42,7 +42,7 @@ A `Stack` places its islands against the screen's edge; each `Island` is one sur
 | `Thread` | a conversation's turns, its `delegate` each, built only where they show and laid out from the newest up, so it rests at its end; what scrolled away above fades out; `page` scrolls most of a view up or down; empty, it says `emptyText` in `emptyTone` |
 | `Phase` | work as Rex's Program Status Protocol names it, one vocabulary for every surface: `idle`, `working`, `blocked` on you, `done`, `error`; `of` reads one a source gave, `tone` draws it (blocked warns, error alerts, done is lit) |
 | `Divider` | a line between two parts of one content (the calendar's month and agenda), in the theme's `border`; never between content and its actions |
-| `ListItem` | a row with hover, click, right click and wheel, highlighted while `current` (a selected day, an event in focus); dims itself when disabled; shows its `tip` as `Tip` does, while `current` too when `cut` |
+| `ListItem` | a row with hover, click, right click and wheel, highlighted while `current` (a selected day, an event in focus); dims itself when disabled; takes no click while `dim`, its key unable to run now; shows its `tip` as `Tip` does, while `current` too when `cut` |
 | `WheelSteps` | a pointer area that turns the wheel into one step per notch |
 | `Surface`, `Pill` | a panel outlined in the theme's `border` and `borderWidth`, or in its `tone` for a state; a capsule outlined the same (recording) |
 | `PlacedRegion` | a blur or input region over an item at a place its holder gives, for an item that what holds it moves (a part of a split island); empty while the item hides |
