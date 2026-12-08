@@ -50,8 +50,9 @@ TestCase {
       { id: "d", key: today, event: { title: "Coffee", allDay: false, end: at(14, 0) } },
       { id: "e", key: "2026-11-27", event: { title: "Gym", allDay: false, end: new Date(2026, 10, 27, 10) } }
     ];
-    const ids = rows.filter(row => Calendar.earlier(row, now)).map(row => row.id);
+    const ids = Calendar.earlierIds(rows, now);
     compare(ids, ["b", "d"]);
+    compare(Calendar.earlierIds(rows, new Date(2026, 10, 27, 11)), ["e"]);
     const titles = list => list.map(row => row.earlier ? row.earlier.map(event => event.title).join("+") : row.event ? row.event.title : row.key);
     compare(titles(Calendar.rows(rows, today, ids)), ["Holiday", "Standup+Coffee", "Review", "Gym"]);
     verify(Calendar.rows(rows, today, []) === rows);

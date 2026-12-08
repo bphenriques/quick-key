@@ -77,6 +77,12 @@ function earlier(row, now) {
   return row.key === Dates.dayKey(now) && !!row.event && !row.event.allDay && row.event.end <= now;
 }
 
+// The ids of those `earlier` folds, today's key formatted once rather than per row of a year's.
+function earlierIds(rows, now) {
+  const today = Dates.dayKey(now);
+  return rows.filter(row => row.key === today && earlier(row, now)).map(row => row.id);
+}
+
 // For the list to rest on and Return to focus: today, its first timed event not over yet; else the day's first row.
 function firstOn(rows, key, now) {
   const next = key === Dates.dayKey(now) ? rows.findIndex(row => row.key === key && row.event && !row.event.allDay && row.event.end > now) : -1;

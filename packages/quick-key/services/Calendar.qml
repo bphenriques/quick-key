@@ -54,6 +54,10 @@ Singleton {
     return Lib.earlier(row, Clock.date);
   }
 
+  function earlierIds() {
+    return Lib.earlierIds(timeline, Clock.date);
+  }
+
   function rowsFrom(key, ids) {
     return Lib.rows(timeline, key, ids);
   }

@@ -25,7 +25,7 @@ ListView {
   readonly property var rows: Calendar.rowsFrom(selectedKey, earlierIds ? earlierIds.split("\n") : [])
 
   // A string, so the clock's minute rebuilds the rows only as an event ends.
-  readonly property string earlierIds: unfolded ? "" : Calendar.timeline.filter(row => Calendar.earlier(row)).map(row => row.id).join("\n")
+  readonly property string earlierIds: unfolded ? "" : Calendar.earlierIds().join("\n")
 
   // An array, unlike the kit's count models: sections need roles, and rows change as a day is picked or the file read, not under the pointer.
   model: rows
