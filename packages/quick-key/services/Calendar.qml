@@ -50,6 +50,14 @@ Singleton {
     return Lib.firstOn(rows, key, Clock.date);
   }
 
+  function span(rows, key) {
+    return Lib.span(rows, key);
+  }
+
+  function rowAt(rows, id) {
+    return Lib.rowAt(rows, id);
+  }
+
   function earlier(row) {
     return Lib.earlier(row, Clock.date);
   }

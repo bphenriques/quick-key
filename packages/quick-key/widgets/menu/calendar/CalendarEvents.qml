@@ -37,14 +37,14 @@ ListView {
   // A ListView eases a highlight onto its current row as rows move, drawing for seconds after each open, and makes the first current on a count change.
   onCountChanged: currentIndex = -1
 
-  readonly property var detailRow: details ? rows.find(row => row.id === focused) ?? null : null
+  readonly property var detailRow: details ? rows[Calendar.rowAt(rows, focused)] ?? null : null
 
   // The focused event, else the selected day; today rests on its first timed event not over yet when the day's start leaves it out.
   function follow() {
     // Its height can be set before its rows exist.
     if (!rows) return;
-    const at = rows.findIndex(row => focused ? row.id === focused : row.key === selectedKey);
-    if (at < 0) return;
+    const at = focused ? Calendar.rowAt(rows, focused) : Calendar.span(rows, selectedKey)[0];
+    if (!rows[at]) return;
     positionViewAtIndex(at, focused ? ListView.Contain : ListView.Beginning);
     // Rows for a new size are made as the window next draws: until then itemAtIndex has none to measure.
     forceLayout();
@@ -114,7 +114,7 @@ ListView {
   // The footer lets it scroll to the top as any other day does.
   readonly property real lastDayHeight: {
     const last = rows.length ? rows[rows.length - 1].key : "";
-    return rows.filter(row => row.key === last).reduce((sum, row) => sum + rowHeight(row) + spacing, headingHeight);
+    return rows.slice(Calendar.span(rows, last)[0]).reduce((sum, row) => sum + rowHeight(row) + spacing, headingHeight);
   }
 
   footer: Item {
@@ -130,7 +130,7 @@ ListView {
     id: group
     required property string section
     // Apart from the check below, which reruns on each scroll frame.
-    readonly property real firstHeight: root.rowHeight(root.rows.find(row => row.key === group.section))
+    readonly property real firstHeight: root.rowHeight(root.rows[Calendar.span(root.rows, group.section)[0]])
 
     width: root.width
     implicitHeight: heading.implicitHeight

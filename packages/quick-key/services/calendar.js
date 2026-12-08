@@ -77,24 +77,49 @@ function earlier(row, now) {
   return row.key === Dates.dayKey(now) && !!row.event && !row.event.allDay && row.event.end <= now;
 }
 
-// The ids of those `earlier` folds, today's key formatted once rather than per row of a year's.
+// Of `rows`, sorted by key as each list here is, the first past `key` when `past`, else the first not before it: a search, not a scan.
+function bound(rows, key, past) {
+  let low = 0;
+  let high = rows.length;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (rows[mid].key < key || past && rows[mid].key === key) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+}
+
+// `key`'s rows, as [first, past the last].
+function span(rows, key) {
+  return [bound(rows, key, false), bound(rows, key, true)];
+}
+
+// The row with `id`, which starts with its key (see `timeline`), else -1.
+function rowAt(rows, id) {
+  const [from, to] = span(rows, id.split(" ")[0]);
+  for (let at = from; at < to; at++) if (rows[at].id === id) return at;
+  return -1;
+}
+
+// The ids of those `earlier` folds.
 function earlierIds(rows, now) {
-  const today = Dates.dayKey(now);
-  return rows.filter(row => row.key === today && earlier(row, now)).map(row => row.id);
+  const [from, to] = span(rows, Dates.dayKey(now));
+  return rows.slice(from, to).filter(row => earlier(row, now)).map(row => row.id);
 }
 
 // For the list to rest on and Return to focus: today, its first timed event not over yet; else the day's first row.
 function firstOn(rows, key, now) {
-  const next = key === Dates.dayKey(now) ? rows.findIndex(row => row.key === key && row.event && !row.event.allDay && row.event.end > now) : -1;
-  return next >= 0 ? next : rows.findIndex(row => row.key >= key);
+  const [from, to] = span(rows, key);
+  if (key === Dates.dayKey(now))
+    for (let at = from; at < to; at++) if (rows[at].event && !rows[at].event.allDay && rows[at].event.end > now) return at;
+  return from < rows.length ? from : -1;
 }
 
 // With `key`'s day even without events, and two or more `ids` folded into one line where the first was,
 // so today's heading and what is next stay in view; one alone keeps its row, as the line would cost as much.
 function rows(timeline, key, ids) {
-  const at = timeline.findIndex(row => row.key >= key);
-  const before = at < 0 ? timeline.length : at;
-  const all = at >= 0 && timeline[at].key === key ? timeline : timeline.slice(0, before).concat([{ id: "", key, day: Dates.parse(key), event: null }], timeline.slice(before));
+  const at = bound(timeline, key, false);
+  const all = timeline[at]?.key === key ? timeline : timeline.slice(0, at).concat([{ id: "", key, day: Dates.parse(key), event: null }], timeline.slice(at));
   const over = all.filter(row => ids.includes(row.id));
   if (over.length < 2) return all;
   const first = over[0];

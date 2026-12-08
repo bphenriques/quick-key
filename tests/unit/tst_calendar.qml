@@ -61,6 +61,20 @@ TestCase {
     compare(titles(Calendar.rows(rows, "2026-12-01", [])).slice(-1), ["2026-12-01"]);
   }
 
+  // A day's rows found by search, as [first, past the last], empty where it has none; a row by its id, which starts with its day.
+  function test_span() {
+    const rows = ["2026-11-20", today, today, today, "2026-11-27"].map((key, i) => ({ id: key + " " + i, key }));
+    compare(Calendar.span(rows, today), [1, 4]);
+    compare(Calendar.span(rows, "2026-11-20"), [0, 1]);
+    compare(Calendar.span(rows, "2026-11-26"), [4, 4]);
+    compare(Calendar.span(rows, "2026-12-01"), [5, 5]);
+    compare(Calendar.span([], today), [0, 0]);
+    compare(Calendar.rowAt(rows, today + " 3"), 3);
+    compare(Calendar.rowAt(rows, "2026-11-27 4"), 4);
+    compare(Calendar.rowAt(rows, today + " 9"), -1);
+    compare(Calendar.rowAt(rows, "2026-11-26 1"), -1);
+  }
+
   // Today starts at its first timed event not over yet, another day at its first.
   function test_firstOn() {
     const rows = [
@@ -73,6 +87,8 @@ TestCase {
     compare(Calendar.firstOn(rows, "2000-01-01", now), 0);
     compare(Calendar.firstOn(rows, "1999-01-01", now), 0);
     compare(Calendar.firstOn(rows, today, new Date(2026, 10, 26, 9, 0)), 1);
+    compare(Calendar.firstOn(rows, "2026-11-24", now), 1);
+    compare(Calendar.firstOn(rows, "2026-12-01", now), -1);
   }
 
   // Timed events first, so a daily all-day one does not hold `next`; `more` counts the timed events starting later today besides it.

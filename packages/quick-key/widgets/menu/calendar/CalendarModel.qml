@@ -57,7 +57,7 @@ QtObject {
   // True when it took the key; Escape steps back through MenuModel.stepBack.
   function handleKey(name) {
     const rows = Calendar.timeline;
-    const at = focused ? rows.findIndex(row => row.id === focused) : -1;
+    const at = focused ? Calendar.rowAt(rows, focused) : -1;
     if (name === "Return") {
       const first = Calendar.firstOn(rows, Clock.dayKey(selected));
       if (at >= 0) internal.details = true;
