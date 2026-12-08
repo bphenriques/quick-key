@@ -27,8 +27,8 @@ ListView {
   // A string, so the clock's minute rebuilds the rows only as an event ends.
   readonly property string earlierIds: unfolded ? "" : Calendar.earlierIds().join("\n")
 
-  // An array, unlike the kit's count models: sections need roles, and rows change as a day is picked or the file read, not under the pointer.
-  model: rows
+  // Keys, the role sections need, each delegate reading its row by index: ListView copies an array of objects whole (17 ms for a year's).
+  model: rows.map(row => row.key)
 
   clip: true
   spacing: Config.theme.spacing / 2
@@ -122,7 +122,7 @@ ListView {
     height: Math.max(0, root.height - root.lastDayHeight)
   }
 
-  section.property: "key"
+  section.property: "modelData"
   // Pinned on top, a heading would need a fill of its own over a translucent panel.
   section.labelPositioning: ViewSection.InlineLabels
   // ListView reuses a heading and shows it again itself, so what hides it is inside, not its own `visible`.
@@ -157,28 +157,30 @@ ListView {
 
   delegate: ListItem {
     id: row
-    required property var modelData
-    readonly property var event: modelData.event
+    required property int index
+    readonly property var item: root.rows[index] ?? ({})
+    readonly property var event: item.event
     // This row is the line today's past events fold into.
-    readonly property var earlier: modelData.earlier ?? null
+    readonly property var earlier: item.earlier ?? null
     readonly property string earlierTitles: earlier ? earlier.map(event => event.title).join(", ") : ""
-    readonly property var lines: event ? root.times(event, modelData.day) : ["", ""]
-    readonly property bool twoLines: root.lineCount(modelData) === 2
+    readonly property var lines: event ? root.times(event, item.day) : ["", ""]
+    readonly property bool twoLines: root.lineCount(item) === 2
     // What is over dims, so what is ahead stands out.
     readonly property string textTone: event && event.end > Clock.date ? "normal" : "dim"
 
     width: ListView.view.width
     // By counted height: hidden, its layout never updates, so the height it last laid out could keep it hidden.
-    visible: !root.details && root.fits(y, root.rowHeight(modelData))
+    visible: !root.details && root.fits(y, root.rowHeight(item))
     enabled: !!event
     dimsWhenDisabled: false
-    current: !!event && modelData.id === root.focused
-    onActivated: root.picked(modelData)
+    current: !!event && item.id === root.focused
+    onActivated: root.picked(item)
 
     Label {
       visible: !row.event && !row.earlier
       tone: "dim"
-      text: Calendar.synced(row.modelData.day) ? Words.noEvents : Words.notSynced
+      // Dayless only past a shrunk list's end, until ListView drops the row.
+      text: !row.item.day || Calendar.synced(row.item.day) ? Words.noEvents : Words.notSynced
     }
 
     Swatch {
