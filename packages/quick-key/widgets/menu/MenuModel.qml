@@ -219,10 +219,10 @@ Scope {
   }
 
   // The island with the cursor, whether its input has the keys, whether the cursor stands on its bar.
-  function place(island, focus, onBar) {
+  function place(island, focus, cursorOnBar) {
     internal.island = island;
     internal.focus = focus;
-    internal.cursorOnBar = onBar;
+    internal.cursorOnBar = cursorOnBar;
     input.settle();
   }
 
