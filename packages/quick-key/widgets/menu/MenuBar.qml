@@ -16,13 +16,13 @@ RowLayout {
   // Sides as wide when a centre needs centring and both fit; crowded, each side keeps what it needs, so the text that can give most gives.
   readonly property bool centred: centreSlot.visible && 2 * Math.max(leftSlot.wanted, rightSlot.wanted) + centreSlot.wanted + 2 * spacing <= room
   readonly property real sideMinimum: Math.max(leftSlot.contentMinimum, rightSlot.contentMinimum)
-  // With less than every label needs, the actions show their glyphs alone, wherever the cursor is.
   readonly property var slotWidths: [leftSlot, centreSlot, rightSlot].filter(slot => slot.visible).map(slot => slot.wanted)
   // By index, as the copies never drawn lay each out with every detail it may show; a Repeater is a child too.
   readonly property var heldWidths: Array.from(labelled.children).reduce((all, held) => held.widest === undefined ? all : Object.assign(all, { [held.index]: held.widest }), [])
   // Folded, as wide as each draws a value kept beside its glyph (Fit.keepsValue).
   readonly property var foldedWidths: Array.from(labelled.children).reduce((all, held) => held.folded === undefined ? all : Object.assign(all, { [held.index]: held.folded }), [])
   readonly property var legendWidths: Array.from(legends.children).filter(legend => legend.keys !== undefined).map(legend => legend.implicitWidth)
+  // With less than every label needs, the actions show their glyphs alone, wherever the cursor is.
   readonly property bool crowded: Fit.glyphsAlone({ room, actions: heldWidths, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
   // Folded once on a visit, folded until its level, room or opening changes, so its list shrinking or growing never folds or unfolds them.
   readonly property bool compact: menu.bar.folded || crowded
