@@ -19,7 +19,7 @@ Singleton {
     then(names, names);
   }
 
-  function switchLayout() {
+  function switchLayout(index) {
   }
 
   Connections {

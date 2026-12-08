@@ -11,7 +11,7 @@ Singleton {
   readonly property string name: names[index] ?? ""
   readonly property string label: names.length ? Config.keyboardLayout.labels[index] ?? name.slice(0, 2).toUpperCase() : ""
 
-  function next() {
-    Compositor.nextLayout();
+  function set(layout) {
+    if (names.includes(layout)) Compositor.switchLayout(names.indexOf(layout));
   }
 }

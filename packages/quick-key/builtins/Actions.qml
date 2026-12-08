@@ -10,6 +10,7 @@ Singleton {
   // Each: run(second, list, menu, by), told whether a pair's second key was pressed, given its level's list and the menu; detail(list), a value beside it;
   // available(list); icon(), showing its state where it has one; the state lighting it; pair; fine, a pair whose run takes `by`, the percent its Ctrl
   // form steps (1), else its setting's step; closes, to hide the menu first.
+  // In place of run: choices() and choose(id), as a plugin action's, and cycle, so a press steps to the next rather than opening them.
   readonly property var builtin: Object.assign(Object.create(null), {
     // Turns the default output down, then up, by audio.step, or 1 with Ctrl on its keys.
     sinkVolume: { pair: true, fine: true, icon: () => Glyphs.volume, available: () => Audio.sink !== null, run: (up, list, menu, by) => Audio.adjust(Audio.sink, up, by) },
@@ -39,14 +40,22 @@ Singleton {
     shuffle: { icon: () => Glyphs.shuffle, state: "shuffle", available: () => Music.canShuffle, run: () => Music.toggleShuffle() },
     // Keeps the screen awake, or lets it sleep again.
     keepAwake: { icon: () => Glyphs.keepAwake, state: "keepAwake", available: () => true, run: () => KeepAwake.toggle() },
-    // Steps to the next power profile, the one in use beside it.
+    // Steps to the next power profile, the one in use beside it; with cycle false, opens them as choices.
     powerProfile: {
       icon: () => Glyphs.powerProfiles[Power.profile] ?? Glyphs.powerProfiles.balanced,
       detail: () => Power.profile ? Words.powerProfiles[Power.profile].toLowerCase() : "",
       available: () => Power.profilesPresent,
-      run: () => Power.nextProfile()
+      cycle: true,
+      choices: () => Power.profiles.map(name => ({ id: name, desc: Words.powerProfiles[name], icon: Glyphs.powerProfiles[name], active: name === Power.profile })),
+      choose: name => Power.setProfile(name)
     },
-    // Switches to the next keyboard layout; with one, it dims.
-    keyboardLayout: { icon: () => KeyboardLayout.names.length > 1 ? Glyphs.keyboard : "", available: () => KeyboardLayout.names.length > 1, run: () => KeyboardLayout.next() }
+    // Switches to the next keyboard layout, with cycle false opening them as choices; with one, it dims.
+    keyboardLayout: {
+      icon: () => KeyboardLayout.names.length > 1 ? Glyphs.keyboard : "",
+      available: () => KeyboardLayout.names.length > 1,
+      cycle: true,
+      choices: () => KeyboardLayout.names.map((name, i) => ({ id: name, desc: name, active: i === KeyboardLayout.index })),
+      choose: name => KeyboardLayout.set(name)
+    }
   })
 }

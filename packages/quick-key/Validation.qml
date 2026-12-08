@@ -423,6 +423,8 @@ Singleton {
       cmd: { kind: ["string", "list"] },
       // A built-in action, or one of the plugin its level lists.
       action: { kind: "string" },
+      // For an action with choices: true steps to the one after the one in use, false opens them; unset, as the action does.
+      cycle: { kind: "boolean", needs: ["action"] },
       // Its glyph; an action brings its own.
       icon: { kind: "string" },
       // Its level's width in pixels, over menu.width.
@@ -513,6 +515,7 @@ Singleton {
     // A plugin's actions are its own, known only once it runs: on a level listing one, any name may be one.
     if (entry.action != null && !action && !plugins.includes(list)) found.push("runs action '" + entry.action + "', which is neither built in nor its level's plugin's");
     found.push(...fieldProblems(entry, plugins, inBar, pinned));
+    if (entry.cycle != null && action && !action.choices) found.push("sets cycle, but '" + entry.action + "' has no choices");
     // Its island draws its level alone: no row for a status, no bar.
     if (pinned) found.push(...["bar", "layout", "status", "format"].filter(field => entry[field] != null).map(field => "is pinned, so its " + field + " shows nowhere"));
     else if (level && Config.kind(entry.layout) === "list") found.push(...layoutProblems("sets a layout that", "sets a layout whose", entry.layout, rows, Config.kind(entry.bar) === "map" ? entry.bar : {}, "entry of its level"));

@@ -3,7 +3,7 @@
 The core asks the compositor for three things, through `Compositor`, and nothing more:
 
 - The outputs connected and the outputs on, each by connector name and by make, model and serial (what `brightness.panel` names).
-- The keyboard layouts, the current one, and switching to the next.
+- The keyboard layouts, the current one, and switching to one.
 - The focused output, by connector name, which the menu opens on, and the pop-up unless its status concerns another (brightness, the panel's); when unknown, the first screen.
 
 A backend per compositor answers them, under `services/compositor/`, picked at startup from the environment (`NIRI_SOCKET` today; another compositor would add its own, such as `HYPRLAND_INSTANCE_SIGNATURE`). Without one, the `Wayland` backend answers: the outputs Wayland knows, only those on and by connector name only, no keyboard layouts, and as the focused output the active window's, through the foreign-toplevel protocol (none active: the first screen). A backend ships once it is seen working ([seen working](https://github.com/bphenriques/quick-key/blob/main/ARCHITECTURE.md#rules-the-code-follows)): niri today.
@@ -19,7 +19,7 @@ A backend is a singleton in `services/compositor/` with the members `Compositor`
 
 - `layouts`: the keyboard layouts' names, `[]` when it reports none.
 - `layoutIndex`: the current one's index in `layouts`, `0` without any.
-- `switchLayout()`: switches to the next layout, doing nothing without any.
+- `switchLayout(index)`: switches to the layout at `index` in `layouts`, doing nothing without any.
 - `focusedOutput`: the connector name of the output with keyboard focus, `""` when unknown.
 - `outputs(then)`: reads the outputs and calls `then(connected, enabled)`, `enabled` holding those on. Each is a flat list naming every output twice, by connector name (`eDP-1`) and by make, model and serial joined by spaces, `Unknown` for no serial (`BOE 0x095F Unknown`), as `brightness.panel` may name either. It runs at start, as the menu opens, and on `outputsMoved`.
 - `outputsMoved`: a signal, sent when an output turns on or off.

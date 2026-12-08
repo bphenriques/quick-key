@@ -31,8 +31,8 @@ Singleton {
 
   Component.onCompleted: refresh()
 
-  function nextLayout() {
-    impl.switchLayout();
+  function switchLayout(index) {
+    impl.switchLayout(index);
   }
 
   // No event says which screen, so the outputs are read again.

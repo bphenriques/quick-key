@@ -41,10 +41,6 @@ Singleton {
     if (profiles.includes(name)) PowerProfiles.profile = internal.ids[internal.names.indexOf(name)];
   }
 
-  function nextProfile() {
-    setProfile(profiles[(profiles.indexOf(profile) + 1) % profiles.length]);
-  }
-
   Connections {
     target: UPower.displayDevice
 

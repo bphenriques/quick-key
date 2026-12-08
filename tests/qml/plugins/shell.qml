@@ -283,6 +283,41 @@ ShellRoot {
         }
       },
       {
+        name: "an entry with cycle steps its action's choices on each press, past the last to the first, as a run",
+        until: () => {
+          const tasks = Plugins.get("tasks");
+          const entries = Config.menu.entries;
+          Kept.set("tasks.sort", "due");
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort", action: "sort", cycle: true }] }];
+          menu.show();
+          menu.dispatch("k");
+          menu.dispatch("s");
+          const stepped = tasks.sort === "priority" && menu.level?.entry?.list === "tasks";
+          menu.hide();
+          Kept.set("tasks.sort", "list");
+          menu.press("k s");
+          const wrapped = tasks.sort === "due" && !menu.open;
+          Config.menu.entries = entries;
+          Kept.set("tasks.sort", "due");
+          return stepped && wrapped;
+        }
+      },
+      {
+        name: "power profiles cycle on a press unless the entry sets cycle false, which opens them as choices, the one in use marked",
+        until: () => {
+          const entries = Config.menu.entries;
+          Config.menu.entries = [{ key: "p", desc: "Power...", action: "powerProfile", cycle: false }];
+          menu.show();
+          menu.dispatch("p");
+          const rows = menu.body.bodyActions;
+          const opened = menu.level?.kind === "actions" && menu.level.title === "Power..." && rows.map(row => row.key + " " + row.desc).join() === "1 Power saver,2 Balanced"
+            && !rows[0].active && rows[1].active && rows[1].glyphs.join() === Glyphs.check;
+          menu.hide();
+          Config.menu.entries = entries;
+          return opened && Actions.builtin.powerProfile.cycle === true;
+        }
+      },
+      {
         name: "picking an open task ticks it off, then syncs, and it stays to untick",
         start: () => Plugins.get("tasks").select("c"),
         until: () => Plugins.get("tasks").items.find(item => item.id === "c").done && !Plugins.get("tasks").items.find(item => item.id === "c").hidden && Plugins.get("tasks").items.find(item => item.id === "c").verb === "untick" && Plugins.get("synced")?.text === "synced"

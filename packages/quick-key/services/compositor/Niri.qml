@@ -43,8 +43,8 @@ Singleton {
     requestComponent.createObject(root, { message: JSON.stringify(message), callback: callback ?? null });
   }
 
-  function switchLayout() {
-    request({ Action: { SwitchLayout: { layout: "Next" } } });
+  function switchLayout(index) {
+    request({ Action: { SwitchLayout: { layout: { Index: index } } } });
   }
 
   function outputs(then) {

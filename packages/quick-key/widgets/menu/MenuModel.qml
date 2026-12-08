@@ -332,9 +332,11 @@ Scope {
   }
 
   // A click on a pair runs nothing; an action keeps the menu open unless it `closes`. `from` is the island it acts on; `by`, a fine pair's step.
+  // One with choices opens them, unless it cycles (the entry's `cycle`, else the action's), running the one after the one in use.
   function run(entry, name, from = focused, by) {
     const action = from.actionOf(entry);
-    if (action?.choices) return openChoices(entry, action);
+    const cycles = !!action?.choices && (entry.cycle ?? action.cycle ?? false);
+    if (action?.choices && !cycles) return openChoices(entry, action);
     if (action) {
       const second = MenuKeys.names(entry.key).indexOf(name);
       if (action.pair && second < 0) return;
@@ -342,7 +344,9 @@ Scope {
       const list = from.levelList;
       if (action.closes) hide();
       internal.ran = entry;
-      action.run(second === 1, list, root, by);
+      if (!cycles) return action.run(second === 1, list, root, by);
+      const next = nextChoice(Array.from(action.choices()));
+      if (next !== undefined) action.choose(next);
       return;
     }
     const cmd = MenuKeys.isPair(entry) ? Array.from(entry.cmd)[MenuKeys.names(entry.key).indexOf(name)] : entry.cmd;
@@ -407,6 +411,11 @@ Scope {
     } else {
       run(item.entry, name, from);
     }
+  }
+
+  // The first after the last; none without any.
+  function nextChoice(choices) {
+    return choices[(choices.findIndex(choice => choice.active) + 1) % choices.length]?.id;
   }
 
   // On digits in one column, the current marked; a pick steps back first, so a key path ends where it began.
