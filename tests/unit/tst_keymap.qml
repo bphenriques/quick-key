@@ -85,7 +85,7 @@ TestCase {
 
   // The cursor on the bar: the island whose bar it is keeps its actions there, off `?`; the bar takes the arrows and Return, digits and Ctrl keeping their targets.
   function test_cursor_on_bar() {
-    const onBar = Keymap.rest({
+    const cursorOnBar = Keymap.rest({
       islands: [
         { name: "t", items: tasks, content: true, barShows: true, free: ["Up", "Down"] },
         { name: "body", items: letters, free: ["Up", "Down", "Left", "Right"] },
@@ -94,11 +94,11 @@ TestCase {
       bar: [{ key: "x", desc: "X" }],
       words: words
     });
-    compare(to(onBar, "Right"), "bar:cursor");
-    compare(Keymap.route(onBar, "Return").item.desc, "X");
-    compare(to(onBar, "2"), "t:row");
-    compare(to(onBar, "Ctrl+x"), "bar:bar");
-    verify(!Keymap.help(onBar).some(entry => entry.desc === "Sort"));
+    compare(to(cursorOnBar, "Right"), "bar:cursor");
+    compare(Keymap.route(cursorOnBar, "Return").item.desc, "X");
+    compare(to(cursorOnBar, "2"), "t:row");
+    compare(to(cursorOnBar, "Ctrl+x"), "bar:bar");
+    verify(!Keymap.help(cursorOnBar).some(entry => entry.desc === "Sort"));
   }
 
   // A content island's actions folded to glyphs on the bar, or off it with the cursor elsewhere, are named on `?` with their value.
@@ -115,7 +115,7 @@ TestCase {
   // A row's ←→ pair yields to the bar's cursor while it stands there, and only then.
   function test_bar_takes_arrows_from_a_pair() {
     const pair = [{ key: ["Left", "Right"], desc: "Volume" }];
-    const at = onBar => Keymap.rest({ islands: [{ name: "body", items: pair, focused: !onBar, free: ["Up", "Down"] }, { name: "bar", focused: onBar, free: ["Left", "Right"], takes: ["Left", "Right"] }], words: words });
+    const at = cursorOnBar => Keymap.rest({ islands: [{ name: "body", items: pair, focused: !cursorOnBar, free: ["Up", "Down"] }, { name: "bar", focused: cursorOnBar, free: ["Left", "Right"], takes: ["Left", "Right"] }], words: words });
     compare(to(at(true), "Right"), "bar:cursor");
     compare(Keymap.help(at(true)).find(entry => entry.desc === "Move").key.join(), "Left,Right");
     compare(to(at(false), "Right"), "body:row");

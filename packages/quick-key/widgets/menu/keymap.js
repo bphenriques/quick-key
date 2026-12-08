@@ -33,11 +33,11 @@ function rest(at) {
   if (at.holds?.Ctrl) add("Ctrl+", "", "hold", { desc: words.helpBarKeys });
   if (at.holds?.Super) add("Super+", "", "hold", { desc: words.helpCompositor });
   for (const island of islands) {
-    // A content island's actions sit on the bar (`onBar`) only while it has the cursor: `?` names them otherwise, with their value.
-    const onBar = item => island.content && !item.listed;
-    const unshown = item => onBar(item) && !(island.barShows ?? island.focused);
+    // A content island's actions sit on the bar (`barAction`) only while it has the cursor: `?` names them otherwise, with their value.
+    const barAction = item => island.content && !item.listed;
+    const unshown = item => barAction(item) && !(island.barShows ?? island.focused);
     for (const item of island.items ?? [])
-      for (const key of names(item.key)) add(key, island.name, "row", Object.assign({ item, label: item.desc, onBar: onBar(item) }, unshown(item) ? { desc: item.desc, detail: item.detail } : {}));
+      for (const key of names(item.key)) add(key, island.name, "row", Object.assign({ item, label: item.desc, barAction: barAction(item) }, unshown(item) ? { desc: item.desc, detail: item.detail } : {}));
     for (const item of island.items ?? []) {
       const desc = words.fine ? words.fine(item.desc) : undefined;
       for (const name of fine(item)) add("Ctrl+" + name, island.name, "fine", { item, name, label: desc ?? item.desc, desc });
@@ -138,7 +138,7 @@ function yields(bindings, key, island) {
 function help(bindings, folded) {
   const out = [];
   for (const binding of bindings) {
-    const named = binding.onBar && binding.island === folded ? { desc: binding.item.desc, detail: binding.item.detail } : binding;
+    const named = binding.barAction && binding.island === folded ? { desc: binding.item.desc, detail: binding.item.detail } : binding;
     if (!named.desc) continue;
     const same = out.find(entry => entry.desc === named.desc);
     if (!same) out.push({ key: binding.key, desc: named.desc, detail: named.detail ?? "", paired: false });
