@@ -50,7 +50,7 @@ QtObject {
 
   // A key that reaches nothing now keeps its place, dim (MenuModel.yields); the filter's all act.
   function legendOf(model) {
-    return model.filtering ? model.legend : ownLegend(model).concat(model.cursorLegend).map(key => menu.yields(key, model) ? Object.assign({ dim: true }, key) : key);
+    return model.filtering ? model.legend : ownLegend(model).concat(model.cursorLegend).map(key => menu.yields(key, model) ? Object.assign({}, key, { dim: true }) : key);
   }
 
   function ownLegend(model) {

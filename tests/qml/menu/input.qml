@@ -52,6 +52,21 @@ Fixture {
         }
       },
       {
+        name: "a view's legend key carrying its own dim still dims while the input has the caret: the calendar's RET, lit at rest",
+        until: () => {
+          menu.levels = [];
+          menu.push({ kind: "entry", entry: { view: "calendar", input: { desc: "Add an event", cmd: "true" } } });
+          const ret = () => menu.bar.legend.find(hint => MenuKeys.label(hint.key) === "RET");
+          if (!ret()) return false;
+          const rest = ret().dim === true;
+          menu.focusOn("input");
+          const typing = menu.inputFocused && ret()?.dim === true;
+          menu.focusOn("body");
+          menu.levels = [];
+          return !rest && typing;
+        }
+      },
+      {
         name: "an input's key gives it the keys, its text reaches its command, and its after runs, given nothing, once the command succeeds",
         start: () => {
           menu.push({ kind: "entry", entry: { submenu: [], input: { desc: "Add", cmd: "printf '%s\\n' > \"$XDG_RUNTIME_DIR/picked\"", after: "echo \"done $#\" > \"$XDG_RUNTIME_DIR/followed\"" } } });
