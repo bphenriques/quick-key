@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs
@@ -11,6 +13,10 @@ Rectangle {
   // The item the keys are on (a selected day, an event in focus).
   property bool current: false
   property real verticalPadding: Metrics.itemPaddingY
+  // Above it after a moment under the pointer: an icon alone named, a cut row whole.
+  property string tip: ""
+  // Its text shortened to fit, so the tip shows while current too, as the keys reach it.
+  property bool cut: false
 
   readonly property bool hovered: mouse.containsMouse
 
@@ -45,5 +51,15 @@ Rectangle {
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
     onClicked: event => event.button === Qt.RightButton ? root.secondaryActivated() : event.button === Qt.MiddleButton ? root.middleActivated() : root.activated()
     onStepped: up => root.scrolled(up)
+  }
+
+  // Built only with a tip to show, as most rows have none.
+  Loader {
+    active: root.tip !== ""
+    sourceComponent: Tip {
+      parent: root
+      wanted: root.hovered || root.cut && root.current
+      text: root.tip
+    }
   }
 }

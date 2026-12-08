@@ -126,7 +126,7 @@ ShellRoot {
   }
 
   function tipOf(item) {
-    return Array.from(item.children).find(child => child instanceof Tip)?.text;
+    return Array.from(item.children).find(child => child instanceof Tip)?.text ?? "";
   }
 
   // A bar lays them out only in a window.

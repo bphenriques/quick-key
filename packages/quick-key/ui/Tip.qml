@@ -1,29 +1,29 @@
 import QtQuick
 import qs
 
-// Names what the pointer rests on after a moment: an icon alone (a tray app) says nothing to a mouse.
+// After a moment `wanted`, names what the pointer rests on (an icon alone says nothing to a mouse) or shows a cut row whole.
 Surface {
   id: root
 
-  property bool hovered: false
+  property bool wanted: false
   property string text
 
   Timer {
     id: rest
     property bool done: false
     interval: 500
-    running: root.hovered && !done
+    running: root.wanted && !done
     onTriggered: done = true
   }
 
   Fade {
     id: fade
-    shown: root.hovered && rest.done
+    shown: root.wanted && rest.done
     // Its own visibility follows the fade.
     eases: root.parent?.visible ?? true
   }
 
-  onHoveredChanged: if (!hovered) rest.done = false
+  onWantedChanged: if (!wanted) rest.done = false
 
   visible: fade.loaded && text !== ""
   opacity: fade.value

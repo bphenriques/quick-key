@@ -33,6 +33,8 @@ ListItem {
 
   enabled: row.item.enabled !== false
   current: !!row.item.current
+  cut: status.cut
+  tip: !status.labelShown ? status.named : status.cut ? status.whole : ""
   onActivated: menu.click(row.item, row.level)
   onSecondaryActivated: menu.secondaryClick(row.item, row.level)
   onMiddleActivated: menu.middleClick(row.item, row.level)
@@ -54,11 +56,5 @@ ListItem {
     packed: inLevel && !row.hugs
     // As a bar item's glyph does; a label shown says it in its value.
     busy: (row.item.busy ?? false) || glyphOnly && statusBusy
-  }
-
-  Tip {
-    parent: row
-    hovered: row.hovered
-    text: status.labelShown ? "" : [row.item.desc ?? ""].concat(row.item.status ? [status.value.text, status.value.detail] : [row.item.detail]).filter(part => part).join(", ")
   }
 }

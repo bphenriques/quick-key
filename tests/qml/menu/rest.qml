@@ -187,7 +187,7 @@ Fixture {
       },
       {
         name: "a tip shows once the pointer rests",
-        start: () => tip.hovered = true,
+        start: () => tip.wanted = true,
         until: () => tip.opacity === 1
       },
       {
@@ -195,9 +195,33 @@ Fixture {
         timeout: 0,
         start: () => {
           tipHost.visible = false;
-          tip.hovered = false;
+          tip.wanted = false;
         },
         until: () => tip.opacity === 0
+      },
+      {
+        name: "a row cut to fit shows it whole in its tip while the cursor is on it, over its neighbours, nothing moving",
+        start: () => {
+          filledRow.width = 120;
+          filledRow.item = { key: "1", desc: root.neighbour, icon: Glyphs.search, current: true };
+        },
+        until: () => {
+          const shown = root.findIn(filledRow, child => child instanceof Tip);
+          return filledRow.cut && shown?.text === root.neighbour && shown.opacity === 1 && filledRow.width === 120 && filledRow.implicitHeight === Metrics.row;
+        }
+      },
+      {
+        name: "a cut row the cursor leaves hides its tip",
+        start: () => filledRow.item = { key: "1", desc: root.neighbour, icon: Glyphs.search },
+        until: () => root.findIn(filledRow, child => child instanceof Tip)?.opacity === 0
+      },
+      {
+        name: "a row shown whole has no tip under the cursor",
+        start: () => {
+          filledRow.width = filledRow.implicitWidth;
+          filledRow.item = { key: "1", desc: "x", icon: Glyphs.search, current: true };
+        },
+        until: () => !filledRow.cut && root.tipOf(filledRow) === ""
       },
       {
         name: "a part of a wheel notch is dropped as its surface hides",

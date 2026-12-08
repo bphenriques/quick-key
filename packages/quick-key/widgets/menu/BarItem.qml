@@ -25,6 +25,13 @@ ListItem {
   enabled: item.enabled !== false && (runs || !!menu.toggleOf(item))
   dimsWhenDisabled: runs
   current: menuBar && menu.bar.isCurrent(item.uid)
+  cut: !!item.status && status.cut
+  // Names an icon alone or a glyph-only status, and shows a cut value whole.
+  tip: status.glyphOnly ? status.named
+    : cut ? status.whole
+    : item.status && item.icon ? item.desc ?? ""
+    : item.status ? (status.text === "" && status.detail === "" ? plugin?.title ?? item.desc ?? "" : "")
+    : !item.named && (!!item.image || !!item.icon) ? item.desc : ""
   onActivated: if (clicks) menuBar ? menu.clickBar(root.item) : menu.activate(root.item, root.item.key, menu.body)
   onSecondaryActivated: menu.openMenu(root.item)
   onMiddleActivated: menu.middleClick(root.item, menu.body)
@@ -56,16 +63,5 @@ ListItem {
     visible: !root.item.status && (root.item.named || !root.item.image && !root.item.icon)
     tone: "dim"
     text: root.item.desc ?? ""
-  }
-
-  // Names an icon alone or a glyph-only status, and shows a cut value whole; on the item, as the row would lay it out.
-  Tip {
-    parent: root
-    hovered: root.hovered
-    text: status.glyphOnly ? [root.item.desc ?? "", status.value.text, status.value.detail].filter(part => part).join(", ")
-      : root.item.status && status.cut ? [status.text, status.detail].filter(part => part).join(", ")
-      : root.item.status && root.item.icon ? root.item.desc ?? ""
-      : root.item.status ? (status.text === "" && status.detail === "" ? root.plugin?.title ?? root.item.desc ?? "" : "")
-      : !root.item.named && (!!root.item.image || !!root.item.icon) ? root.item.desc : ""
   }
 }
