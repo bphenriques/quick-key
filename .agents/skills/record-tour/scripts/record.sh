@@ -13,9 +13,17 @@ cfg=${XDG_CONFIG_HOME:-$HOME/.config}/quick-key/config.json
 # Events dated from today, so the month always has something to show.
 jq -f "$here/events.jq" "$here/events.json" > "$work/events.json"
 
-# The live config with those events, minus Wi-Fi, whose status names the network.
-jq --arg file "$work/events.json" '
-  .calendar.file = $file | del(.calendar.remind) | .menu.entries |= map(select(.list != "wifi"))
+today=$(date +%Y-%m-%d)
+printf '{"updated":"%sT09:00","tasks":[%s,%s,%s]}\n' "$today" \
+  "{\"id\":\"Renew the passport\",\"done\":false,\"title\":\"Renew the passport\",\"list\":\"home\",\"due\":\"$(date -d yesterday +%Y-%m-%d)\"}" \
+  "{\"id\":\"Call the plumber\",\"done\":false,\"title\":\"Call the plumber\",\"list\":\"home\",\"due\":\"$today\"}" \
+  "{\"id\":\"Review the budget\",\"done\":false,\"title\":\"Review the budget\",\"list\":\"work\",\"due\":\"$(date -d tomorrow +%Y-%m-%d)\"}" > "$work/tasks.json"
+
+# The live config with those events and made-up tasks, minus Wi-Fi (its status names the network), the agent under a generic name.
+jq --arg file "$work/events.json" --arg tasks "$work/tasks.json" '
+  if .plugins.tasks then .plugins.tasks += { file: $tasks, done: "true", reopen: "true", add: "true", sync: "true" } else . end
+  | .calendar.file = $file | del(.calendar.remind) | .menu.entries |= map(select(.list != "wifi"))
+  | if .plugins.ask then .plugins.ask.title = "Assistant" else . end | if .menu.input then .menu.input.desc = "Ask Assistant..." else . end
 ' "$cfg" > "$work/config.json"
 
 output=$(niri msg --json focused-output)
@@ -46,16 +54,16 @@ sleep 1
 key() { wtype -k "$1"; sleep "$2"; }
 qs -c quick-key ipc call menu toggle; sleep 2.5
 wtype a; sleep 2.5
-key BackSpace 1
-wtype c; sleep 2
+key Escape 1
+wtype -M ctrl c -m ctrl; sleep 2
 key Right 0.7
 key Right 0.7
 key Down 1
 key Return 1.2
 key Down 1
 key Down 1.5
-key BackSpace 0.8
-key BackSpace 1.2
+key Escape 0.8
+key Escape 1.2
 key Escape 1
 
 kill -INT "$recorder"
