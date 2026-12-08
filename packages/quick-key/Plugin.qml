@@ -169,17 +169,6 @@ Scope {
     watch: root.settings.watch
     read: root.settings.read
     file: root.settings.file
-    // The check cannot see a state line, so one naming a field by its old name is told once what to write instead.
-    onStateChanged: {
-      const old = root.renamed(state);
-      if (internal.warned || !old.length) return;
-      internal.warned = true;
-      console.warn("plugin", root.name + ": its state line sets", old.join(" and "));
-    }
-  }
-
-  function renamed(line) {
-    return (line.glyph !== undefined ? ["glyph, now icon"] : []).concat(Array.from(line.items ?? []).some(item => item?.label !== undefined) ? ["an item's label, now desc"] : []);
   }
 
   // Each listed plugin, by its name under `plugins`.
@@ -211,6 +200,5 @@ Scope {
     id: internal
     property bool watched: false
     property bool displayed: false
-    property bool warned: false
   }
 }

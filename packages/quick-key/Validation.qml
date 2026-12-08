@@ -269,12 +269,10 @@ Singleton {
       if (["watch", "read", "file"].filter(source => plugin[source] != null).length > 1) found.push(at + " sets more than one of watch, read and file");
       // As Plugin.compose reads them: a look by value, an item matched by its id as the source's value, a string.
       if (Config.kind(plugin.show) === "map")
-        found.push(...Object.keys(plugin.show).map(value => Config.kind(plugin.show[value]) !== "map" ? at + ".show." + value + " takes a map: icon, text, detail, active, tone"
-          : plugin.show[value].glyph !== undefined ? at + ".show." + value + ".glyph is now icon" : "").filter(problem => problem));
+        found.push(...Object.keys(plugin.show).filter(value => Config.kind(plugin.show[value]) !== "map").map(value => at + ".show." + value + " takes a map: icon, text, detail, active, tone"));
       const items = Config.kind(plugin.items) === "list" ? Array.from(plugin.items) : [];
       items.forEach((item, i) => {
         if (Config.kind(item) !== "map" || typeof item.id !== "string") found.push(at + ".items[" + i + "] takes a map with a string id");
-        else if (item.label !== undefined) found.push(at + ".items[" + i + "].label is now desc");
       });
       // `show` is open to a plugin's own fields, so only its tone is checked: any other draws as normal.
       const looks = Config.kind(plugin.show) === "map" ? Object.keys(plugin.show).map(value => [".show." + value, plugin.show[value]]) : [];
@@ -443,7 +441,6 @@ Singleton {
       list: { kind: "string", names: Lists.builtin },
       // Items kept on their digits, in order, dim while absent: each { match, desc, icon }, a glob on the item's id, what it is called, and an optional icon.
       pins: { kind: "list", needs: ["list"], invalid: pins => pins.length > 9 ? "has more pins than digits"
-        : Array.from(pins).some(pin => Config.kind(pin) === "map" && pin.label !== undefined) ? "sets a pin's label, now desc"
         : Array.from(pins).every(pin => Config.kind(pin) === "map" && typeof pin.match === "string" && typeof pin.desc === "string") ? "" : "takes each pin as { match, desc }, two strings" },
       // Tray items its list leaves out, by their id (blueman's is "blueman"); only with list "tray".
       hide: { kind: "list", needs: ["list"], invalid: ids => Array.from(ids).every(id => typeof id === "string") ? "" : "takes each item's id as a string" },

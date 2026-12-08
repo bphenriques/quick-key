@@ -74,10 +74,7 @@ Singleton {
       "glyphs.completed": "now the tasks plugin's completedIcons"
     })
   // By old name, as `renamed`: any plugin's, under whatever name it is listed.
-  readonly property var renamedPluginSettings: Object.assign(Object.create(null), {
-      glyph: "now icon",
-      promptGlyph: "now promptIcon"
-    })
+  readonly property var renamedPluginSettings: Object.create(null)
 
   // A map over its default map, as the core's groups take part of theirs.
   function over(declared, value) {

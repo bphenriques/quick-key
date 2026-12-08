@@ -609,11 +609,6 @@ ShellRoot {
         until: () => Plugins.get("watcher").icon === "W"
       },
       {
-        name: "a state line naming glyph or an item's label is told their new names, one written as now is not",
-        until: () => Plugins.get("watcher").renamed({ glyph: "g", items: [{ id: "a", label: "A" }] }).join(" and ") === "glyph, now icon and an item's label, now desc"
-          && Plugins.get("watcher").renamed({ icon: "g", items: [{ id: "a", desc: "A" }] }).length === 0
-      },
-      {
         name: "any plugin runs its activate",
         start: () => Plugins.get("lastLine").activate(),
         until: () => Plugins.get("activated")?.text === "on"
