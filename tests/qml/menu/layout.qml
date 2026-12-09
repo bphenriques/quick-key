@@ -624,6 +624,33 @@ Fixture {
         }
       },
       {
+        name: "an action's choices fit their longest label whole, bold and checked as the one in use, short of a third of the menu",
+        start: () => {
+          root.acted = Config.menu.width;
+          menu.hide();
+          Config.menu.width = 1800;
+          menu.show();
+          menu.openChoices({ desc: "Pick..." }, { icon: () => "", available: () => true, choose: () => {},
+            choices: () => [{ id: "a", desc: "A label of thirty characters..", icon: Glyphs.search, active: true }, { id: "b", desc: "Short", icon: Glyphs.search }] }, menu.body);
+          pinView.level = menu.choices;
+          pinView.width = menu.choices.width - 2 * Config.theme.padding;
+          root.ran = "";
+        },
+        until: () => {
+          const row = root.findAll(pinView, child => child instanceof MenuRow && child.visible && child.item.id === "a")[0];
+          root.ran += ".";
+          if (!row || row.width === 0 || root.ran.length < 4) return false;
+          const whole = menu.choosing && menu.choices.width > 30 * Metrics.cell && menu.choices.width < 600 && !row.cut;
+          if (!whole) console.info("# " + [menu.choices.width, pinView.width, row.implicitWidth].join(" | "));
+          pinView.level = menu.body;
+          pinView.width = 300;
+          menu.hide();
+          Config.menu.width = root.acted;
+          root.acted = null;
+          return whole;
+        }
+      },
+      {
         name: "a view beneath an action's choices takes no pointer, so a click or the wheel reaches nothing on it; with them closed it does",
         until: () => {
           menu.hide();

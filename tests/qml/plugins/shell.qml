@@ -502,7 +502,7 @@ ShellRoot {
         }
       },
       {
-        name: "an action's choices hang beside the level they act on, a third of a level wide, which draws on beneath, its digits dimmed and reaching nothing; a pick reorders it and closes them, a toggle shows at once and stays, and ESC gives the cursor back",
+        name: "an action's choices hang beside the level they act on, fitted to their labels, which draws on beneath, its digits dimmed and reaching nothing; a pick reorders it and closes them, a toggle shows at once and stays, and ESC gives the cursor back",
         until: () => {
           const tasks = Plugins.get("tasks");
           const entries = Config.menu.entries;
@@ -513,7 +513,7 @@ ShellRoot {
           const due = ids();
           const over = menu.layout.join() === "input,choices,body,bar" && menu.focused === menu.choices && menu.body.level?.entry?.list === "tasks"
             && menu.body.rows.length > 1 && menu.body.rows.every(menu.body.yielded) && !menu.choices.bodyActions.some(menu.choices.yielded)
-            && menu.choices.width === Math.round(Config.menu.width / 3) && menu.actedOn === "body"
+            && menu.choices.width < Math.round(Config.menu.width / 3) && menu.actedOn === "body"
             && root.besideX(2560) === Math.round((2560 - menu.body.width) / 2) + menu.body.width + Config.theme.spacing / 2 && !menu.dispatch("Tab");
           menu.dispatch("2");
           const picked = tasks.sort === "priority" && !menu.choosing && menu.layout.join() === "input,body,bar" && ids() !== due && !menu.body.rows.some(menu.body.yielded);
@@ -713,29 +713,32 @@ ShellRoot {
         }
       },
       {
-        name: "an action's choices are a third of menu.width but no narrower than twelve characters of label past their icons, nor wider than the level beneath, unless their entry gives a width",
+        name: "an action's choices are as wide as their widest label and its check past their icons, no narrower than twelve characters of label nor wider than a third of menu.width, unless their entry gives a width",
         until: () => {
           const entries = Config.menu.entries;
           const width = Config.menu.width;
           Config.menu.width = 1;
-          const floor = menu.choicesWidth(Infinity, Plugins.get("custom").actions.pick.choices());
-          const open = (level, choice) => {
-            Config.menu.entries = [Object.assign({ key: "c", desc: "Custom", list: "custom", submenu: [Object.assign({ key: "p", desc: "Pick...", action: "pick" }, choice)] }, level)];
+          const floor = menu.choicesWidth({}, Plugins.get("custom").actions.pick.choices());
+          const open = choice => {
+            Config.menu.entries = [{ key: "c", desc: "Custom", list: "custom", submenu: [Object.assign({ key: "p", desc: "Pick...", action: "pick" }, choice)] }];
             menu.press("c p");
             const opened = menu.choosing ? menu.choices.width : -1;
             menu.hide();
             return opened;
           };
           Config.menu.width = 6 * floor;
-          const third = open({}, {});
-          Config.menu.width = 2 * floor;
-          const floored = open({}, {});
-          const capped = open({ width: floor - 10 }, {});
-          const given = open({}, { width: 333 });
-          if (third !== 2 * floor || floored !== floor || capped !== floor - 10 || given !== 333) console.info("# " + [floor, third, floored, capped, given].join(" | "));
+          const short = open({});
+          const given = open({ width: 333 });
+          const label = chars => menu.choicesWidth({}, [{ id: "0".repeat(chars) }]);
+          const grows = Math.abs(label(20) - label(12) - 8 * Metrics.cell) <= 1 && label(12) === label(1);
+          const check = Config.theme.spacing + Math.ceil(Metrics.line);
+          const checked = Math.abs(menu.choicesWidth({}, [{ id: "0".repeat(20), active: true }]) - label(20) - check) <= 1
+            && menu.choicesWidth({ multiple: true }, [{ id: "0".repeat(20), active: true }]) === label(20);
+          const capped = label(500) === 2 * floor;
+          if (short !== floor || given !== 333 || !grows || !checked || !capped) console.info("# " + [floor, short, given, label(1), label(12), label(20), label(500), Metrics.cell].join(" | "));
           Config.menu.width = width;
           Config.menu.entries = entries;
-          return third === 2 * floor && floored === floor && capped === floor - 10 && given === 333;
+          return short === floor && given === 333 && grows && checked && capped;
         }
       },
       {

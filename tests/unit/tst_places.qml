@@ -56,4 +56,12 @@ TestCase {
     // On a laptop's 1645, its right edge at 1382: no room for 300.
     compare(Places.beside(1382, 300, 1645, 35, 4), -1);
   }
+
+  // Past chrome 100: a floor of 96 (12 characters 8 wide), a cap of 373.
+  function test_fitted() {
+    compare(Places.fitted(40, 100, 96, 373), 196);
+    compare(Places.fitted(150.2, 100, 96, 373), 251);
+    compare(Places.fitted(900, 100, 96, 373), 373);
+    compare(Places.fitted(900, 100, 96, 150), 196);
+  }
 }

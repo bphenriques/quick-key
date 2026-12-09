@@ -36,6 +36,11 @@ Singleton {
     return glyphMetrics.height * size * 0.75 / glyphMetrics.font.pointSize;
   }
 
+  // As wide as a Label draws it, strong too: a monospace font's bold takes the same cells.
+  function advance(text) {
+    return fontMetrics.advanceWidth(text);
+  }
+
   // At the icon size, in points as Icon draws a glyph.
   FontMetrics {
     id: glyphMetrics

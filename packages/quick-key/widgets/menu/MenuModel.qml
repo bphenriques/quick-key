@@ -5,6 +5,7 @@ import qs.services
 import qs.ui
 import qs.builtins
 import "keymap.js" as Keymap
+import "../../ui/places.js" as Places
 
 Scope {
   id: root
@@ -456,7 +457,7 @@ Scope {
     return choices[(choices.findIndex(choice => choice.active) + 1) % choices.length]?.id;
   }
 
-  // Over `from`'s island (LevelModel's choices), as wide as the entry says, else a third of a level; others open replace them.
+  // Beside `from`'s island (LevelModel's choices), as wide as the entry says, else fitted to them; others open replace them.
   function openChoices(entry, action, from) {
     const owner = Actions.builtin[entry.action] ? "menu" : "plugin " + (from.level?.entry?.list ?? "");
     warnsChoices(owner, entry.action, Array.from(action.choices()).length);
@@ -464,14 +465,17 @@ Scope {
     // The body holds the rows it had while they show (LevelModel.minRows), replaced ones included, so they never move.
     const heldRows = Math.max(body.rows.length, choosing ? level.heldRows : 0);
     if (choosing) back();
-    push({ kind: "choices", entry: entry, action: action, width: entry.width ?? choicesWidth(from.width, Array.from(action.choices()).slice(0, 9)), over: from.island, heldRows: heldRows });
+    push({ kind: "choices", entry: entry, action: action, width: entry.width ?? choicesWidth(action, Array.from(action.choices()).slice(0, 9)), over: from.island, heldRows: heldRows });
   }
 
-  // A third of a level, but twelve characters of label past a row's key, icon and any dot (MenuRow), never wider than the level beneath.
-  function choicesWidth(beneath, choices) {
+  // The widest label with its glyphs (the one in use's check) past a row's key, icon and any dot (MenuRow): twelve characters to a third of a level.
+  function choicesWidth(action, choices) {
     const columns = choices.some(choice => choice.dot) ? 2 : 1;
-    const row = 2 * Metrics.itemPaddingX + Metrics.cell + columns * (Config.theme.spacing + Config.theme.iconSize) + Config.theme.spacing + 12 * Metrics.cell;
-    return Math.min(beneath, Math.max(Math.round(Config.menu.width / 3), Math.ceil(row + 2 * Config.theme.padding)));
+    const chrome = 2 * Metrics.itemPaddingX + Metrics.cell + columns * (Config.theme.spacing + Config.theme.iconSize) + Config.theme.spacing + 2 * Config.theme.padding;
+    const glyph = Config.theme.spacing + Math.ceil(Metrics.line);
+    const glyphs = choice => Array.from(choice.glyphs ?? []).length + (choice.active && !action.multiple ? 1 : 0);
+    const widest = Math.max(0, ...choices.map(choice => Metrics.advance(String(choice.desc ?? choice.id ?? "")) + glyphs(choice) * glyph));
+    return Places.fitted(widest, chrome, 12 * Metrics.cell, Math.round(Config.menu.width / 3));
   }
 
   // Once per action, as the rest have no digit; whether it warned.

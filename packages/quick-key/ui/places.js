@@ -27,6 +27,11 @@ function beside(right, width, screen, margin, gap) {
   return right + gap + width <= screen - margin ? right + gap : -1;
 }
 
+// A picker's width: its widest label past `chrome` (key, icons, padding), at least `floor` of label, at most `cap`, the floor winning.
+function fitted(widest, chrome, floor, cap) {
+  return Math.ceil(Math.max(chrome + floor, Math.min(chrome + widest, cap)));
+}
+
 // How far an island `height` tall moves its content (`own`, padded) from centre: down to the screen's edge, or up `fromTop`; none when it fits.
 function offset(height, own, fromTop) {
   return (fromTop ? -1 : 1) * Math.max(0, height - own) / 2;

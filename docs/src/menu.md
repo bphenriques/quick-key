@@ -203,7 +203,7 @@ Choices open on an island of their own, beside the island of the level they act 
 - They take the cursor, the digits and the arrows. The keys beneath dim, and nothing beneath, a view included, takes a click or the wheel, so no key reaches two things. `Ctrl` still reaches the bar's keys.
 - The input stays where it was, its key dimmed, and an answer shown above it stays.
 - `ESC` closes them and gives the cursor back to the level beneath, or closes the menu when a compositor shortcut opened them. A key path stays the same (`t s 2` sorts by priority and comes back).
-- They are as wide as their entry's `width`, else a third of `menu.width` but wide enough for twelve characters of label past their icons, never wider than the level beneath. Taller than that level, they run down beside the islands below it, to the screen's margin. The level keeps its height as a toggle leaves it fewer rows.
+- They are as wide as their entry's `width`, else as their longest label past their icons, at least twelve characters of label and at most a third of `menu.width`. Taller than that level, they run down beside the islands below it, to the screen's margin. The level keeps its height as a toggle leaves it fewer rows.
 - Where the screen has no room on that level's right, they stack right above it instead, and the islands above them move up to make room.
 
 ### Levels
