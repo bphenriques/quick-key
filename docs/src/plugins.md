@@ -75,6 +75,40 @@ Each item is `{ id, desc, icon, glyphs, detail, swatch, dot, active, enabled, do
 - `verb` names what choosing it does in the picker's legend (`tick`), and `closes` hides the menu first.
 - `actions`, `[{ key, desc, icon, closes }]`, are its own menu (`M-` and its digit, `M-RET` while filtering). Each runs `run` with the item's id and the action's key.
 
+## Coming from Waybar
+
+A Waybar custom module is a command plugin: its script's output works as the state line.
+
+| Waybar | quick-key |
+|---|---|
+| `exec` with `interval` | `read`, run as the menu opens, as nothing runs while it is closed; `watch` or `file` for a change to show at once |
+| `exec` printing a line per change | `watch` |
+| `format-<state>`, `format-icons` | `show`, keyed by the line's `value` or `alt` |
+| `states` thresholds | the script sets `class` |
+| `tooltip`, `tooltip-format` | the line's `tooltip` |
+| `percentage` | the meter |
+| `on-click` | `activate`, or the entry's `cmd` or `action` |
+| `on-click-right` | an item's own menu (`actions`), which a right click opens |
+| `on-scroll-up`, `on-scroll-down` | a pair (`key = [ "Left" "Right" ]`), which the wheel steps |
+| `signal` | `qs -c quick-key ipc call <name> refresh` |
+| `hide-empty-text` | an empty line clears the state, and a status with nothing to show leaves the bar |
+
+`format-alt`, a click switching the format, has no equivalent on purpose: a label holds still. Pango markup in the text shows as written, as quick-key renders none.
+
+A Waybar weather script, as `read` unchanged:
+
+```nix
+plugins.weather = {
+  type = "command";
+  read = "~/.config/waybar/scripts/weather.sh";   # {"text": "12°", "alt": "rain", "tooltip": "Rain until 15:00"}
+  show = {
+    rain  = { icon = "󰖗"; };
+    sunny = { icon = "󰖙"; };
+  };
+};
+menu.bar.right = [ "weather" ];
+```
+
 ## A pop-up for a command
 
 The pop-up shows a change of state, never a command's run. The shell cannot tell what success means to a command, so a command reports its own success or failure (`notify-send`), and a key path to a plain `cmd` shows nothing.
