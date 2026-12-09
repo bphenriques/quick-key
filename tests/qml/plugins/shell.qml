@@ -547,6 +547,25 @@ ShellRoot {
         }
       },
       {
+        name: "a pinned level's choices opened with the cursor on the body sit right above the pin, and ESC gives the cursor back to the body",
+        until: () => {
+          const entries = Config.menu.entries;
+          Kept.set("tasks.sort", "due");
+          menu.hide();
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }] }, { key: "a", desc: "Audio", submenu: [] }];
+          Config.menu.layout = ["input", { level: "k" }, "body", "bar"];
+          menu.show();
+          const opened = menu.focused === menu.body && menu.dispatch("s") && menu.layout.join() === "input,choices,k,body,bar";
+          menu.dispatch("Escape");
+          const back = !menu.choosing && menu.focused === menu.body;
+          if (!opened || !back) console.info("# " + [opened, back, menu.layout.join(), menu.focused.island].join(" | "));
+          menu.hide();
+          Config.menu.layout = ["input", "body", "bar"];
+          Config.menu.entries = entries;
+          return opened && back;
+        }
+      },
+      {
         name: "an action's choices are a third of menu.width but no narrower than a column of about twelve characters, nor wider than the level beneath, unless their entry gives a width",
         until: () => {
           const entries = Config.menu.entries;

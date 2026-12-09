@@ -37,7 +37,7 @@ Scope {
   // An action's choices sit right above the island they act on, which keeps drawing beneath them; the stack grows upward.
   readonly property var layout: {
     if (!choosing) return levelLayout;
-    const at = Math.max(0, levelLayout.includes(level.island) ? levelLayout.indexOf(level.island) : levelLayout.indexOf("body"));
+    const at = Math.max(0, levelLayout.includes(level.over) ? levelLayout.indexOf(level.over) : levelLayout.indexOf("body"));
     return levelLayout.slice(0, at).concat(["choices"], levelLayout.slice(at));
   }
   // A pinned level never shrinks within it; the input's visit is a level's within it (InputModel.settle).
@@ -338,7 +338,7 @@ Scope {
     place(modelOf(left?.island) ? left.island : "body", left?.inputFocused ? "input" : "body", !!left?.cursorOnBar);
   }
 
-  // Opened from any island, a level shows in the body; choices over the island `next.island` names, the body showing on beneath.
+  // Opened from any island, a level shows in the body; choices over the island `next.over` names, the body showing on beneath.
   function push(next) {
     focused.stopFilter();
     levels = levels.concat([Object.assign({ inputFocused: inputFocused, island: focused.island, cursor: body.cursor.current, cursorOnBar: cursorOnBar, barAt: bar.cursor.current }, next)]);
@@ -457,7 +457,7 @@ Scope {
     warnsChoices(owner, entry.action, Array.from(action.choices()).length);
     warnsCycle(owner, entry, action);
     if (choosing) back();
-    push({ kind: "choices", entry: entry, action: action, width: entry.width ?? choicesWidth(from.width), island: from.island });
+    push({ kind: "choices", entry: entry, action: action, width: entry.width ?? choicesWidth(from.width), over: from.island });
   }
 
   // A third of a level, but a column of about twelve characters (LevelModel.columns), never wider than the level beneath.
