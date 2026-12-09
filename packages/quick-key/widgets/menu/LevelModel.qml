@@ -64,15 +64,13 @@ Scope {
   // Only with something to filter, hidden items included; the legend and `?` both read it.
   readonly property bool slashFilters: levelList.length > 0 && !menu.find(items, "/") && menu.layout.includes("input")
   readonly property int unhidden: levelList.filter(item => !item.hidden).length
-  // An action's, which show nine.
-  readonly property int choiceCount: picks ? Array.from(level.action.choices()).length : 0
   // 0 lists the rest on a level of their own, as a bar's +N does.
   readonly property bool more: island !== "body" && unhidden > limit
   // A thumb draws it when short of all.
   readonly property real shownFraction: more && !filtering ? limit / unhidden : 1
   // Only keys the state changes; fixed ones are listed on `?`, and here as the entry's `legend` names them.
   readonly property var levelLegend: (viewModel ? viewModel.legend : Lists.builtin[level?.entry?.list]?.legend ?? [])
-    .concat(more ? MenuKeys.range("0", 0, limit, unhidden) : slashFilters ? MenuKeys.range("/", 0, 9, unhidden) : picks ? MenuKeys.range("", 0, 9, choiceCount) : [])
+    .concat(more ? MenuKeys.range("0", 0, limit, unhidden) : slashFilters ? MenuKeys.range("/", 0, 9, unhidden) : [])
     // Every surface with such a list shows it so.
     .concat(Config.menu.keysHint ? [{ key: "?", what: Words.help, clickable: true }] : [])
     .concat(MenuKeys.pick(menu.help, level?.entry?.legend))

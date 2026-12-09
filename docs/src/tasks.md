@@ -61,6 +61,7 @@ The `lists` action shows the lists the file names, in its order, each with its c
 - A hidden list's tasks leave the level, the status, its late count and the reminders.
 - While some are hidden, the action says how many show (`Lists... 2/3`), and an empty level says `No tasks in the lists shown`.
 - With one list, shown, the action dims.
+- Only the first nine lists show, with no paging; the log says so once.
 - An add from the input shows the first list again if hidden, so the task does not vanish as it lands, when the file names its lists.
 - A task added elsewhere, an agent's included, stays hidden with its list.
 

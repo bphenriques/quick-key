@@ -283,31 +283,23 @@ Fixture {
         }
       },
       {
-        name: "toggles past nine say their range in the legend, on no key, and nine or fewer none",
+        name: "toggles past nine say no range in the legend, as no key reaches the rest",
         until: () => {
           const plugin = Plugins.get("keyed");
           if (!plugin) return false;
           const was = plugin.actions;
-          const count = { n: 11 };
           plugin.actions = { flip: { icon: () => "", available: () => true, multiple: true, choose: () => {},
-              choices: () => Array.from({ length: count.n }, (_, i) => ({ id: "t" + i, desc: "T" + i, active: true })) } };
-          const ranges = () => menu.bar.legend.filter(hint => / of /.test(hint.what)).map(hint => "[" + hint.key + "]" + hint.what + (hint.clickable ? " click" : "")).join();
-          const level = { kind: "entry", entry: { list: "keyed", submenu: [{ key: "t", desc: "Toggles...", action: "flip" }] } };
+              choices: () => Array.from({ length: 11 }, (_, i) => ({ id: "t" + i, desc: "T" + i, active: true })) } };
           menu.hide();
           menu.show();
-          menu.push(level);
+          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "t", desc: "Toggles...", action: "flip" }] } });
           menu.dispatch("t");
-          const past = ranges();
-          menu.hide();
-          count.n = 9;
-          menu.show();
-          menu.push(level);
-          menu.dispatch("t");
-          const nine = ranges();
+          const ranges = menu.bar.legend.filter(hint => / of /.test(hint.what)).map(hint => hint.what).join();
+          const shown = menu.choosing && menu.choices.bodyActions.length === 9;
           menu.hide();
           plugin.actions = was;
-          if (past !== "[]1-9 of 11" || nine !== "") console.info("# " + [past, nine].join(" | "));
-          return past === "[]1-9 of 11" && nine === "";
+          if (!shown || ranges !== "") console.info("# " + [shown, ranges].join(" | "));
+          return shown && ranges === "";
         }
       },
       {

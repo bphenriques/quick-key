@@ -50,7 +50,7 @@ Singleton {
 
   // A legend's range while `shown` rows from `first` are short of `total` (`/ 1-9 of 14`), on the key that reaches the rest; none without one.
   function range(key, first, shown, total) {
-    return shown < total ? [{ key, what: Words.rangeOf(first, shown, total), clickable: key !== "" }] : [];
+    return shown < total ? [{ key, what: Words.rangeOf(first, shown, total), clickable: true }] : [];
   }
 
   // A pair runs one command per key; config lists are list-like, so Array.isArray cannot tell.
