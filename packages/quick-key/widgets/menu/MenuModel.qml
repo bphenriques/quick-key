@@ -459,12 +459,14 @@ Scope {
     // The body holds the rows it had while they show (LevelModel.minRows), replaced ones included, so they never move.
     const heldRows = Math.max(body.rows.length, choosing ? level.heldRows : 0);
     if (choosing) back();
-    push({ kind: "choices", entry: entry, action: action, width: entry.width ?? choicesWidth(from.width), over: from.island, heldRows: heldRows });
+    push({ kind: "choices", entry: entry, action: action, width: entry.width ?? choicesWidth(from.width, Array.from(action.choices()).slice(0, 9)), over: from.island, heldRows: heldRows });
   }
 
-  // A third of a level, but a column of about twelve characters (LevelModel.columns), never wider than the level beneath.
-  function choicesWidth(beneath) {
-    return Math.min(beneath, Math.max(Math.round(Config.menu.width / 3), Math.ceil(12 * Metrics.cell)));
+  // A third of a level, but twelve characters of label past a row's key, icon and any dot (MenuRow), never wider than the level beneath.
+  function choicesWidth(beneath, choices) {
+    const columns = choices.some(choice => choice.dot) ? 2 : 1;
+    const row = 2 * Metrics.itemPaddingX + Metrics.cell + columns * (Config.theme.spacing + Config.theme.iconSize) + Config.theme.spacing + 12 * Metrics.cell;
+    return Math.min(beneath, Math.max(Math.round(Config.menu.width / 3), Math.ceil(row + 2 * Config.theme.padding)));
   }
 
   // Once per action, as the rest have no digit; whether it warned.

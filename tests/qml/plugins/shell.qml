@@ -683,11 +683,12 @@ ShellRoot {
         }
       },
       {
-        name: "an action's choices are a third of menu.width but no narrower than a column of about twelve characters, nor wider than the level beneath, unless their entry gives a width",
+        name: "an action's choices are a third of menu.width but no narrower than twelve characters of label past their icons, nor wider than the level beneath, unless their entry gives a width",
         until: () => {
           const entries = Config.menu.entries;
           const width = Config.menu.width;
-          const floor = Math.ceil(12 * Metrics.cell);
+          Config.menu.width = 1;
+          const floor = menu.choicesWidth(Infinity, Plugins.get("custom").actions.pick.choices());
           const open = (level, choice) => {
             Config.menu.entries = [Object.assign({ key: "c", desc: "Custom", list: "custom", submenu: [Object.assign({ key: "p", desc: "Pick...", action: "pick" }, choice)] }, level)];
             menu.press("c p");

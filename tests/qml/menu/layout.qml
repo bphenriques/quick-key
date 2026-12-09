@@ -595,6 +595,35 @@ Fixture {
         }
       },
       {
+        name: "on a narrow menu, an action's choices leave a label of twelve characters whole past its key, checkbox and dot, the level beneath wide enough",
+        start: () => {
+          root.acted = Config.menu.width;
+          menu.hide();
+          Config.menu.width = 60;
+          menu.show();
+          menu.push({ kind: "entry", entry: { submenu: [] }, width: 600 });
+          menu.openChoices({ desc: "Pick..." }, { icon: () => "", available: () => true, multiple: true, choose: () => {},
+            choices: () => [{ id: "a", desc: "Twelve chars", dot: "#33b679", active: true }] }, menu.body);
+          pinView.level = menu.choices;
+          pinView.width = menu.choices.width - 2 * Config.theme.padding;
+          root.ran = "";
+        },
+        until: () => {
+          const row = root.findAll(pinView, child => child instanceof MenuRow && child.visible && child.item.desc === "Twelve chars")[0];
+          // A few polls on, once the row is laid out at its width.
+          root.ran += ".";
+          if (!row || row.width === 0 || root.ran.length < 4) return false;
+          const whole = menu.choosing && menu.choices.width < 600 && !row.cut;
+          if (!whole) console.info("# " + [menu.choices.width, pinView.width, row.implicitWidth].join(" | "));
+          pinView.level = menu.body;
+          pinView.width = 300;
+          menu.hide();
+          Config.menu.width = root.acted;
+          root.acted = null;
+          return whole;
+        }
+      },
+      {
         name: "a view beneath an action's choices takes no pointer, so a click or the wheel reaches nothing on it; with them closed it does",
         until: () => {
           menu.hide();
