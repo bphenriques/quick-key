@@ -84,7 +84,7 @@ ColumnLayout {
       }
 
       Repeater {
-        model: body.level.rows.length
+        model: body.level.shownRows
 
         MenuRow {
           required property int index

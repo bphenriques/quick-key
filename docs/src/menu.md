@@ -206,7 +206,7 @@ Choices open on an island of their own, beside the island of the level they act 
 - The input stays where it was, its key dimmed, and an answer shown above it stays.
 - A plugin's choices may preview (the tasks' `sort`): the level beneath shows the one the cursor is on, moved by the arrows or the pointer, before a pick. Closing them without a pick puts back the one in use. A key path picks without previewing.
 - `ESC` closes them and gives the cursor back to the level beneath, or closes the menu when a compositor shortcut opened them. A key path stays the same (`t s 2` sorts by priority and comes back).
-- They are as wide as their entry's `width`, else as their longest label past their icons, at least twelve characters of label and at most a third of `menu.width`. Taller than that level, they run down beside the islands below it, to the screen's margin. The level keeps its height as a toggle leaves it fewer rows.
+- They are as wide as their entry's `width`, else as their longest label past their icons, at least twelve characters of label and at most a third of `menu.width`. Taller than that level, they run down beside the islands below it, to the screen's margin. The body keeps the rows it had as they opened, while others replace them too: a toggle that leaves fewer leaves space, and a preview that shows more (done tasks) keeps the rest out of sight behind a scroll hint until they close.
 - Where the screen has no room on that level's right, they stack right above it instead, and the islands above them move up to make room.
 
 ### Levels

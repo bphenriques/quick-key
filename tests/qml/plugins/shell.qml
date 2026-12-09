@@ -20,6 +20,8 @@ ShellRoot {
   property string rows: ""
   // After a burst of presses; null outside it.
   property var burst: null
+  // The entries and the body's height as an action's choices open over it; null before.
+  property var heldFrom: null
 
   // Where the pop-up (Osd, which needs a session) settles.
   property string brightnessAtReady: ""
@@ -29,6 +31,19 @@ ShellRoot {
   // Its `set` is `true`, so a write is the level asked for.
   MenuModel {
     id: menu
+  }
+
+  // The body as the menu draws it, so a case reads its height.
+  FloatingWindow {
+    implicitWidth: 600
+    implicitHeight: 400
+
+    MenuBody {
+      id: bodyView
+      width: 600
+      menu: menu
+      level: menu.body
+    }
   }
 
   CommandProcess {
@@ -714,6 +729,42 @@ ShellRoot {
           menu.hide();
           Config.menu.entries = entries;
           return held && replaced && released && tasks.hiddenLists.length === 0;
+        }
+      },
+      {
+        name: "the body beneath an action's choices never grows either: previewing done tasks keeps its rows and height, the rest behind a scroll hint, others replacing them holding the same, until they close",
+        start: () => {
+          root.heldFrom = { entries: Config.menu.entries };
+          Kept.set("tasks.completed", "hidden");
+          menu.hide();
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "d", desc: "Done...", action: "completed" }],
+            bar: { left: [{ key: "o", desc: "Sort...", action: "sort" }] } }];
+          menu.show();
+          menu.dispatch("k");
+        },
+        until: () => {
+          const rows = menu.body.rows.length;
+          if (root.heldFrom.height === undefined) {
+            if (rows !== 5 || bodyView.implicitHeight < rows * Metrics.row) return false;
+            root.heldFrom.height = bodyView.implicitHeight;
+            menu.dispatch("d");
+            menu.dispatch("Down");
+            return false;
+          }
+          if (menu.choosing && menu.level.entry.action === "completed") {
+            if (rows !== 6 || menu.body.shownRows !== 5 || menu.body.shownFraction !== 5 / 6 || bodyView.implicitHeight !== root.heldFrom.height) return false;
+            menu.dispatch("Ctrl+o");
+            return false;
+          }
+          if (menu.choosing) {
+            if (menu.level.heldRows !== 5 || bodyView.implicitHeight !== root.heldFrom.height) return false;
+            menu.dispatch("Escape");
+            return false;
+          }
+          const released = rows === 5 && menu.body.shownRows === 5 && menu.body.shownFraction === 1;
+          menu.hide();
+          Config.menu.entries = root.heldFrom.entries;
+          return released;
         }
       },
       {

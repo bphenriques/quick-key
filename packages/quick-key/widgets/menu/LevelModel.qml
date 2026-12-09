@@ -56,6 +56,8 @@ Scope {
   readonly property int width: level?.width ?? Config.menu.width
   // A view fitting; the body beneath open choices, as many as it had (MenuModel.openChoices).
   readonly property int minRows: level?.entry?.view ? 0 : Math.max(level?.entry?.height ?? Config.menu.height ?? 0, root === menu.body && menu.choosing ? menu.level.heldRows ?? 0 : 0)
+  // The body beneath open choices shows the rows it had as they opened, the rest out of sight until they close, so it never grows either.
+  readonly property int shownRows: root === menu.body && menu.choosing && !filtering ? Math.min(rows.length, Math.max(1, menu.level.heldRows ?? 0)) : rows.length
   // As MenuBody lays them out, numbered rows apart from letters by its spacing, so a level of that many is as tall.
   readonly property real minHeight: minRows * Metrics.row + (minRows && rows.length && bodyActions.length ? Config.theme.padding : 0)
   // About twelve characters each.
@@ -67,7 +69,7 @@ Scope {
   // 0 lists the rest on a level of their own, as a bar's +N does.
   readonly property bool more: island !== "body" && unhidden > limit
   // A thumb draws it when short of all.
-  readonly property real shownFraction: more && !filtering ? limit / unhidden : 1
+  readonly property real shownFraction: more && !filtering ? limit / unhidden : rows.length ? shownRows / rows.length : 1
   // Only keys the state changes; fixed ones are listed on `?`, and here as the entry's `legend` names them.
   readonly property var levelLegend: (viewModel ? viewModel.legend : Lists.builtin[level?.entry?.list]?.legend ?? [])
     .concat(more ? MenuKeys.range("0", 0, limit, unhidden) : slashFilters ? MenuKeys.range("/", 0, 9, unhidden) : [])

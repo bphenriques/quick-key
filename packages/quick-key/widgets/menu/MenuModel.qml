@@ -486,7 +486,7 @@ Scope {
     warnsChoices(owner, entry.action, Array.from(action.choices()).length);
     warnsCycle(owner, entry, action);
     // The body holds the rows it had while they show (LevelModel.minRows), replaced ones included, so they never move.
-    const heldRows = Math.max(body.rows.length, choosing ? level.heldRows : 0);
+    const heldRows = choosing ? level.heldRows : body.rows.length;
     if (choosing) back();
     push({ kind: "choices", entry: entry, action: action, width: entry.width ?? choicesWidth(action, Array.from(action.choices()).slice(0, 9)), over: from.island, heldRows: heldRows });
   }
