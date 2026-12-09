@@ -39,6 +39,7 @@ ListItem {
   current: !!row.item.current
   cut: status.cut
   tip: status.tooltip || (!status.labelShown ? status.named : status.cut ? status.whole : "")
+  onHoveredChanged: if (hovered) menu.hover(row.item, row.level)
   onActivated: menu.click(row.item, row.level)
   onSecondaryActivated: menu.secondaryClick(row.item, row.level)
   onMiddleActivated: menu.middleClick(row.item, row.level)

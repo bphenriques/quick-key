@@ -49,6 +49,16 @@ Scope {
   // An action's choices open over the level they act on, which the body keeps showing.
   readonly property bool choosing: level?.kind === "choices"
   readonly property var under: choosing ? levels[levels.length - 2] ?? null : level
+  // A pick-one action's choices with a `preview`, which shows the one under the cursor; leaving them uncommitted tells it null, a pick before its choose.
+  readonly property bool previews: choosing && !!level.action.preview && !level.action.multiple
+  readonly property var previewed: previews && choices.cursorItem ? { action: level.action, id: choices.cursorItem.id } : null
+  onPreviewedChanged: {
+    const shown = internal.previewed;
+    if (shown && previewed && shown.action === previewed.action && shown.id === previewed.id) return;
+    internal.previewed = previewed;
+    if (shown && shown.action !== previewed?.action) shown.action.preview(null);
+    if (previewed) previewed.action.preview(previewed.id);
+  }
   readonly property LevelModel body: LevelModel {
     menu: root
     level: root.under
@@ -287,6 +297,11 @@ Scope {
     activate(item, item.key, body);
   }
 
+  // Over choices that preview, the pointer moves the cursor as the arrows do; not while a held key lists over them.
+  function hover(item, from) {
+    if (from === choices && previews && held === "" && item.enabled !== false) from.cursor.point(from.idOf(item));
+  }
+
   function click(item, from) {
     focusIsland(from.island);
     activate(item, undefined, from);
@@ -347,11 +362,10 @@ Scope {
   // Opened from any island, a level shows in the body; choices over the island `next.over` names, the body showing on beneath.
   function push(next) {
     focused.stopFilter();
+    // Before they show, so none opens under the row the last ones left it on, which a preview would show.
+    if (next.kind === "choices") choices.cursor.point(undefined);
     levels = levels.concat([Object.assign({ inputFocused: inputFocused, island: focused.island, cursor: body.cursor.current, cursorOnBar: cursorOnBar, barAt: bar.cursor.current }, next)]);
-    if (next.kind === "choices") {
-      choices.cursor.point(undefined);
-      return place(choices.island, "body", false);
-    }
+    if (next.kind === "choices") return place(choices.island, "body", false);
     body.stopFilter();
     body.cursor.point(undefined);
     body.clearViews();
@@ -601,5 +615,7 @@ Scope {
     property var ran: null
     // What warnsOnce has warned of, by key.
     property var warned: []
+    // The action and choice last previewed, till it is told null.
+    property var previewed: null
   }
 }

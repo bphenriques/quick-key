@@ -464,6 +464,52 @@ ShellRoot {
         }
       },
       {
+        name: "a pick-one action's preview shows each choice the cursor lands on, by arrow or pointer; ESC or closing tells it null, a pick tells it null then chooses, a key path only chooses",
+        until: () => {
+          const custom = Plugins.get("custom");
+          const entries = Config.menu.entries;
+          Config.menu.entries = [{ key: "c", desc: "Custom", list: "custom", submenu: [{ key: "e", desc: "Peek...", action: "peek" }] }];
+          const told = steps => {
+            custom.peeks = [];
+            menu.press("c e");
+            steps();
+            return custom.peeks.join();
+          };
+          const escaped = told(() => {
+            menu.dispatch("Down");
+            menu.hover(menu.choices.bodyActions[2], menu.choices);
+            menu.dispatch("Escape");
+          });
+          const picked = told(() => menu.dispatch("Down") && menu.dispatch("3"));
+          const closed = told(() => menu.dispatch("Down") && menu.hide());
+          menu.hide();
+          custom.peeks = [];
+          menu.press("c e 2");
+          const path = custom.peeks.join();
+          menu.hide();
+          custom.peeks = [];
+          Config.menu.entries = entries;
+          if (escaped !== "preview p2,preview p3,preview null" || picked !== "preview p2,preview null,choose p3" || closed !== "preview p2,preview null" || path !== "choose p2")
+            console.info("# " + [escaped, picked, closed, path].join(" | "));
+          return escaped === "preview p2,preview p3,preview null" && picked === "preview p2,preview null,choose p3" && closed === "preview p2,preview null" && path === "choose p2";
+        }
+      },
+      {
+        name: "an action without a preview keeps its choices as before: the pointer moves no cursor and the arrows pick nothing",
+        until: () => {
+          const custom = Plugins.get("custom");
+          const entries = Config.menu.entries;
+          Config.menu.entries = [{ key: "c", desc: "Custom", list: "custom", submenu: [{ key: "p", desc: "Pick...", action: "pick" }] }];
+          menu.press("c p");
+          menu.dispatch("Down");
+          menu.hover(menu.choices.bodyActions[2], menu.choices);
+          const kept = menu.choices.cursorItem?.id === "c2" && custom.picked === "c1" && !menu.previewed;
+          menu.hide();
+          Config.menu.entries = entries;
+          return kept;
+        }
+      },
+      {
         name: "the tasks' lists action lists those the file names, in its order with their colours, an empty one too, a digit hiding one everywhere, its status and late count too, the action saying how many show and the empty list that lists are hidden",
         until: () => {
           const tasks = Plugins.get("tasks");
