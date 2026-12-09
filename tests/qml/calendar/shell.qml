@@ -46,9 +46,9 @@ ShellRoot {
           "12 Holiday,12 Night shift,13 Night shift,14 Night shift,20 Trip,21 Trip,25 Call,26 Standup,26 Standup"
       },
       {
-        name: "a day gives its events and their colours, each once, for the month's dots",
+        name: "a day gives its events and their colours, each once in the file's calendar order, for the month's dots",
         until: () => Calendar.eventsOn(new Date(2026, 10, 12)).map(event => event.title).join() === "Holiday,Night shift"
-          && Calendar.colorsOn(new Date(2026, 10, 12)).join() === "#33b679,#4285f4" && Calendar.colorsOn(new Date(2026, 10, 15)).length === 0
+          && Calendar.colorsOn(new Date(2026, 10, 12)).join() === "#4285f4,#33b679" && Calendar.colorsOn(new Date(2026, 10, 15)).length === 0
       },
       {
         name: "the calendars action's choices are the file's calendars in order, on while shown, with their colour; a hidden one's events show nowhere until chosen again, the action and the calendars status counting those shown",

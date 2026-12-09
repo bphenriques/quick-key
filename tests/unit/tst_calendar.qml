@@ -164,6 +164,16 @@ TestCase {
     compare(Calendar.calendarOf(null, listed), "");
   }
 
+  // A day's colours follow the calendars' order whatever its events' order; those of no listed calendar go last, as they come.
+  function test_colors() {
+    const listed = [{ name: "work", color: "#4285f4" }, { name: "home", color: "#33b679" }];
+    const events = [{ color: "#ff0000" }, { color: "#33b679", calendar: "home" }, { color: "#00ff00", calendar: "other" },
+      { color: "#4285f4", calendar: "work" }, { color: "#33b679", calendar: "home" }];
+    compare(Calendar.colors(events, listed), ["#4285f4", "#33b679", "#ff0000", "#00ff00"]);
+    compare(Calendar.colors(events, []), ["#ff0000", "#33b679", "#00ff00", "#4285f4"]);
+    compare(Calendar.colors([], listed), []);
+  }
+
   // A hidden calendar's events leave the events, every day and every row; one without a calendar always shows.
   function test_shown() {
     const read = Calendar.timeline({ events: [

@@ -40,7 +40,7 @@ Singleton {
   }
 
   function colorsOn(day) {
-    return [...new Set(eventsOn(day).map(event => event.color))];
+    return Lib.colors(eventsOn(day), calendars);
   }
 
   // By the range it was synced over; a file that names none covers every day.

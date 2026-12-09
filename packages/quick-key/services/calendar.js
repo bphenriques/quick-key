@@ -30,6 +30,16 @@ function calendarOf(event, calendars) {
   return calendars.some(calendar => calendar.name === event?.calendar) ? event.calendar : "";
 }
 
+// Each colour of `events` once, in their calendars' order, so a calendar's dot keeps its place; those of no listed calendar after, as they come.
+function colors(events, calendars) {
+  const rank = event => {
+    const at = calendars.findIndex(calendar => calendar.name === event.calendar);
+    return at < 0 ? calendars.length : at;
+  };
+  const ranked = events.map((event, at) => ({ color: event.color, rank: rank(event), at }));
+  return [...new Set(ranked.sort((a, b) => a.rank - b.rank || a.at - b.at).map(each => each.color))];
+}
+
 // `timeline`'s read without the `hidden` calendars' events, so they show nowhere.
 function shown(read, hidden) {
   if (hidden.length === 0) return read;

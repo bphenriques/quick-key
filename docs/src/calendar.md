@@ -4,7 +4,7 @@
 
 ![The month on the left, the events from the selected day on the right, and the calendar's keys on the bar](images/calendar.png)
 
-The month and year head the grid, and its keys sit on the bar. A dot under a day marks each colour of its events, up to four. With more, the last is grey. A failed sync says why under the events.
+The month and year head the grid, and its keys sit on the bar. A dot under a day marks each colour of its events, up to four, in the order the file lists their calendars, so a calendar's dot keeps its place from day to day. With more, the last is grey. A failed sync says why under the events.
 
 ## Keys
 
