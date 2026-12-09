@@ -117,6 +117,11 @@ Fixture {
         until: () => !Bluez.present && !Statuses.of("bluetooth").ready
       },
       {
+        name: "the load and memory statuses read /proc: the three averages, and the share of memory in use with its meter",
+        until: () => /^\d+\.\d\d$/.test(Statuses.of("load").fields.fifteen ?? "") && Statuses.of("load").detail === Statuses.of("load").fields.one
+          && Statuses.of("memory").meter > 0 && Statuses.of("memory").meter < 1 && Statuses.of("memory").detail === Math.round(Statuses.of("memory").meter * 100) + "%"
+      },
+      {
         name: "pinned items keep their digits, dimmed while absent; the rest follow",
         until: () => JSON.stringify(menu.body.numbered("devices", [{ match: "b-*", desc: "Bee" }, { match: "z-*", desc: "Zed" }])
           .map(item => [item.key, item.desc, item.enabled !== false])) === '[["1","Bee",true],["2","Zed",false],["3","a-1",true]]'

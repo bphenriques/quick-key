@@ -38,6 +38,8 @@ Singleton {
   readonly property string checkboxChecked: Config.glyphs.checkboxChecked ?? "\u{F0132}" // md-checkbox_marked
   readonly property string tasks: Config.glyphs.tasks ?? "\u{F0756}" // md-format_list_checks
   readonly property string late: Config.glyphs.late ?? "\u{F0020}" // md-alarm
+  readonly property string load: Config.glyphs.load ?? "\u{F029A}" // md-gauge
+  readonly property string memory: Config.glyphs.memory ?? "\u{F035B}" // md-memory
   readonly property var brightnessLevels: Array.isArray(Config.glyphs.brightnessLevels) ? Config.glyphs.brightnessLevels : ["\u{F00DE}", "\u{F00DF}", "\u{F00E0}"] // md-brightness_5, _6, _7
   readonly property string check: Config.glyphs.check ?? "\u{F012C}" // md-check
   readonly property string search: Config.glyphs.search ?? "\u{F0349}" // md-magnify

@@ -19,3 +19,8 @@ function shown(item, shape) {
   const shows = item.format ? value({}, shape.fields, item.format) : shape;
   return !!(item.icon || shape.glyph || shows.text || shows.detail);
 }
+
+// KiB in GiB to a tenth ("15.5 GiB").
+function gib(kib) {
+  return (kib / 1048576).toFixed(1) + " GiB";
+}

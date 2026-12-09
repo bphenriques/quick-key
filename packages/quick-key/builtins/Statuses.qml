@@ -164,6 +164,22 @@ Singleton {
       popup: () => Words.keepAwakeState(KeepAwake.enabled),
       popupWidth: () => Words.keepAwakeState(false).length,
       toggle: "keepAwake"
+    },
+    // From /proc/loadavg as of the menu opening: `one`, `five` and `fifteen`, the load averaged over that many minutes.
+    load: {
+      names: ["one", "five", "fifteen"],
+      glyph: () => Glyphs.load,
+      fields: () => Resources.load,
+      format: "|{one}"
+    },
+    // The memory in use from /proc/meminfo (what MemAvailable leaves of MemTotal) as of the menu opening: `level` its share, `used` and `total` in GiB.
+    memory: {
+      names: ["level", "used", "total"],
+      glyph: () => Glyphs.memory,
+      fields: () => !Resources.memory.total ? {}
+        : { level: Math.round(Resources.memory.used * 100 / Resources.memory.total) + "%", used: Lib.gib(Resources.memory.used), total: Lib.gib(Resources.memory.total) },
+      format: "|{level}",
+      meter: () => Resources.memory.total ? Resources.memory.used / Resources.memory.total : -1
     }
   })
 

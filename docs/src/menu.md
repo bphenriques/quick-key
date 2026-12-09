@@ -372,6 +372,7 @@ What the reference's one line each leaves out:
 - **Network.** The Wi-Fi list scans for networks while it is open, and a network or device shows a spinner as it connects or disconnects. The network's glyph follows the signal. Behind a captive portal or with no internet it warns, `internet` saying so. The `wifi` action dims while a hardware switch blocks the radio.
 - **Music.** It follows `music.player`, else the player playing, else the last that played. A stream that packs song and artist into its title (some radios send an XML document) is split by `music.titleMatch`, since MPRIS leaves no glue to do it in. The starter's Music level shows the song in its bar, `no song playing` while its rows dim with no player.
 - **Power profiles.** Power saver, balanced, and performance where the machine has it, are offered only where their daemon, power-profiles-daemon or tuned-ppd, is on the system bus, which `daemons.list` reads as the menu opens. Without it the action dims, the list says so and the status shows nothing.
+- **Load and memory.** `load` and `memory` are read from `/proc` as the menu opens, so they hold still while it is open and cost nothing while it is closed.
 
 ## Lists
 

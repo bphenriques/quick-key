@@ -13,6 +13,11 @@ TestCase {
     compare(Statuses.value({ format: "{a}|{b}" }, { a: "A", b: "B" }, ""), { text: "A", detail: "B" });
   }
 
+  function test_gib() {
+    compare(Statuses.gib(16252928), "15.5 GiB");
+    compare(Statuses.gib(0), "0.0 GiB");
+  }
+
   function test_shown() {
     // An item showing no status draws: its icon, its label.
     verify(Statuses.shown({ desc: "Tray" }, blank));

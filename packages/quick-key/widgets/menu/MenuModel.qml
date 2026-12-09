@@ -182,6 +182,7 @@ Scope {
     Config.refresh();
     Plugins.refresh();
     Daemons.refresh();
+    Resources.refresh();
     Panels.open(root);
     input.settle();
   }
