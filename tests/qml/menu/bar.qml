@@ -516,6 +516,18 @@ Fixture {
           && Math.abs(iconItem.implicitWidth - glyphInk.tightBoundingRect.width - 2 * Metrics.itemPaddingX) < 0.5
       },
       {
+        name: "a glyph centres its font's line on its square, where Nerd Fonts centre their icons, at the icon size and a line's, never lifted by rounding",
+        until: () => [iconItem, linePrompt].every(owner => {
+          const icon = root.findIn(owner, child => child instanceof Icon);
+          const glyph = Array.from(icon.children).find(child => child instanceof Label);
+          const line = Qt.createQmlObject("import QtQuick; FontMetrics {}", root);
+          line.font = glyph.font;
+          const centre = glyph.y + line.height / 2;
+          line.destroy();
+          return Math.abs(centre - icon.height / 2) < 0.05;
+        })
+      },
+      {
         name: "a bar entry showing only a plugin's status takes a click, which activates the plugin",
         start: () => {
           menu.hide();

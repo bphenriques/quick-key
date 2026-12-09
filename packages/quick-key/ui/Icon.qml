@@ -28,7 +28,8 @@ Item {
   visible: holdsPlace || busy || glyph !== "" || source !== ""
   // Held while the dots turn in its place.
   implicitWidth: square || source !== "" ? size : Metrics.glyphWidth(glyph, size)
-  implicitHeight: size
+  // A glyph's rounded up as a Label's line is, so one sized by the line (Metrics.line) centres where that text does.
+  implicitHeight: source !== "" ? size : Math.ceil(size)
 
   Timer {
     id: turning
@@ -41,12 +42,15 @@ Item {
 
   Label {
     id: glyphLabel
-    anchors.centerIn: parent
+    readonly property real drawnSize: root.size * (root.busy ? 0.7 : 1)
+    anchors.horizontalCenter: parent.horizontalCenter
+    // Its line centred on the square, where Nerd Fonts centre their icons, so a glyph sits level with the text beside it.
+    y: (root.height - Metrics.glyphLine(drawnSize)) / 2
     visible: root.busy || root.source === ""
     tone: root.tone
     // A point is 4/3 of a pixel, so a glyph is as tall as the square (a Mono font's is a cell wide) and the dots clear a pill's border.
     // Bindings can read the size before it is set; Qt rejects a zero point size.
-    font.pointSize: Math.max(1, root.size * (root.busy ? 0.7 : 1) * 0.75)
+    font.pointSize: Math.max(1, drawnSize * 0.75)
     text: root.busy ? "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"[turning.frame] : root.glyph
   }
 

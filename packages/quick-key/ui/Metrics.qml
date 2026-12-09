@@ -31,6 +31,11 @@ Singleton {
     return glyphMetrics.tightBoundingRect(glyph).width * size * 0.75 / glyphMetrics.font.pointSize;
   }
 
+  // Its font's line, unrounded: a Text rounds its height up, which would lift a glyph centred by it.
+  function glyphLine(size) {
+    return glyphMetrics.height * size * 0.75 / glyphMetrics.font.pointSize;
+  }
+
   // At the icon size, in points as Icon draws a glyph.
   FontMetrics {
     id: glyphMetrics
