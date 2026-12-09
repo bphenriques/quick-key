@@ -392,6 +392,7 @@ A level lists up to nine items on fixed digits. A list holding more than it show
 While filtering:
 
 - Digits pick from the rows shown and never type.
+- A `/` typed first types nothing, so the habit of pressing it on a level that opens filtering (`0`) filters nothing out.
 - `↑↓` move the cursor, starting where it was at rest.
 - The rows show a page at a time, the one holding the cursor. `PgDn` shows the next page and `PgUp` the one before, the cursor on its first row.
 - `RET` runs the cursor's item as its digit would, and `M-RET` opens its own menu.

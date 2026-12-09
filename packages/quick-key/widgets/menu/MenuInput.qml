@@ -77,7 +77,10 @@ ColumnLayout {
     onOwnerChanged: if (!filter) set(root.model.draftOf(owner))
     onFilterChanged: set(filter ? "" : root.model.draftOf(owner))
     Component.onCompleted: set(filter ? "" : root.model.draftOf(owner))
-    onTextChanged: filter ? root.menu.focused.filter.search(text) : root.model.keepDraft(text)
+    onTextChanged: {
+      if (!filter) root.model.keepDraft(text);
+      else if (!root.menu.focused.filter.search(text)) clear();
+    }
     sends: !filter
     onSent: background => send(background)
     // Escape clears first; the bar's keys reach the menu only as the text leaves them (c stays copy).

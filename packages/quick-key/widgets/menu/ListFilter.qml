@@ -38,10 +38,13 @@ QtObject {
     return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   }
 
+  // False for a `/` alone typed into it empty, the habit of starting a filter, which it leaves out.
   function search(text) {
+    if (internal.query === "" && text === "/") return false;
     internal.query = text;
     internal.current = "";
     internal.first = 0;
+    return true;
   }
 
   function reset() {

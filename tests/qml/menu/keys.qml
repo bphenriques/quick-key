@@ -277,6 +277,20 @@ Fixture {
         until: () => menu.body.rows.length === 0 && menu.body.emptyText === "Nothing matches \"plumb\""
       },
       {
+        name: "a / typed into an empty filter, as to start one, types nothing; past the first character it is typed",
+        until: () => {
+          const prompt = root.inputPrompt();
+          menu.body.filter.search("");
+          prompt.text = "/";
+          const swallowed = prompt.focused && prompt.text === "" && menu.body.filter.query === "" && menu.body.emptyText === "";
+          prompt.text = "a/";
+          const typed = prompt.text === "a/" && menu.body.filter.query === "a/";
+          prompt.text = "";
+          if (!(swallowed && typed)) console.info("# " + [swallowed, typed, prompt.text, menu.body.filter.query].join(" | "));
+          return swallowed && typed;
+        }
+      },
+      {
         name: "while filtering, the digits label the page of rows holding the cursor, its row lit",
         start: () => {
           menu.body.filter.search("");
