@@ -22,7 +22,7 @@ PluginSettings {
       return null;
     }
   }
-  // Given a title and a text, tells of an answer while the panel is hidden, replacing the last of its tag ({name}, the plugin's); printing `default` shows it.
+  // Given a title and a text, tells of an answer while the panel is hidden, replacing the last tagged {name} (the plugin's, quoted); printing `default` shows it.
   property string notify: "notify-send --app-name=\"$1\" --action=default=Open --hint=string:x-dunst-stack-tag:{name} --"
   // Given the session, opens it in a terminal.
   property string open

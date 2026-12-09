@@ -238,12 +238,12 @@ ShellRoot {
         }
       },
       {
-        name: "notify names the plugin as {name}, which the default tags with, so two agents keep a notification each",
+        name: "notify names the plugin as {name}, quoted for the shell, which the default tags with, so two agents keep a notification each",
         start: () => {
-          Plugins.get("tagged").send("hello");
+          Plugins.get("tagged'$x").send("hello");
           root.defaultNotify = Qt.createComponent("plugins/ask/Settings.qml").createObject(root).notify;
         },
-        until: () => Plugins.get("tag")?.text === "tagged" && root.defaultNotify.includes("x-dunst-stack-tag:{name} ")
+        until: () => Plugins.get("tag")?.text === "tagged'$x" && root.defaultNotify.includes("x-dunst-stack-tag:{name} ")
       },
       {
         name: "stepping back leaves a run going and C-c stops it, which the agent hears; C-r lists nothing meanwhile",

@@ -257,7 +257,8 @@ Plugin {
   function notify(text) {
     if (shown || !settings.notify) return;
     notifier.running = false;
-    notifier.command = commandLine(settings.notify.replace(/\{name\}/g, name), title, text.split("\n")[0]);
+    // Quoted, as a plugin's name may hold anything the shell reads.
+    notifier.command = commandLine(settings.notify.replace(/\{name\}/g, "'" + name.replace(/'/g, "'\\''") + "'"), title, text.split("\n")[0]);
     notifier.running = true;
   }
 
