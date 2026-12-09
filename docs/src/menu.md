@@ -192,11 +192,17 @@ An action brings its icon, which shows its state (Wi-Fi off), and what lights it
 An action with choices does one of two things on its key:
 
 - It steps to the choice after the one in use, past the last to the first. `powerProfile` and `keyboardLayout` do. A step runs as any action does, keeping the menu open.
-- It opens the choices on digits. A digit picks one and steps back. A plugin's do (the tasks' `sort`).
+- It opens the choices on digits. A digit picks one and closes them. A plugin's do (the tasks' `sort`).
 
 `cycle = true` or `cycle = false` on its entry picks the other. The check refuses `cycle` on an action without choices.
 
-Some actions' choices are toggles (the tasks' `lists`). Each row is a checkbox, a digit flips one and the level stays. `cycle` does nothing on one, which the log says once.
+Some actions' choices are toggles (the tasks' `lists`). Each row is a checkbox, a digit flips one and the choices stay open. `cycle` does nothing on one, which the log says once.
+
+Choices open on an island of their own, right above the island of the level they act on. That level keeps drawing beneath, so a pick shows there at once: a sort reorders the tasks, a hidden list's tasks leave.
+
+- They take the cursor, the digits and the arrows. The keys beneath dim and take no click, so no key reaches two things. `Ctrl` still reaches the bar's keys.
+- `ESC` closes them and gives the cursor back to the level beneath. A key path stays the same (`t s 2` sorts by priority and comes back).
+- They are as wide as their entry's `width`, else a third of `menu.width`, centred. The islands above them move up to make room; nothing beneath moves.
 
 ### Levels
 

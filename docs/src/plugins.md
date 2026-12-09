@@ -213,9 +213,9 @@ For an input's text:
 
 An action with three or more states takes `choices`, `[{ id, desc, icon, active, brief }]` as items are, and `choose(id)` in place of `run`.
 
-- Its key opens them as a level, on digits in one column, following them while open. The one in use is marked, and the first arrow moves from it.
-- A digit runs `choose` and steps back, so `k s 2` picks the second every time.
-- The level shows nine at most. Its legend says so (`1-9 of 11`) and the log warns once of the rest. One in use past them shows beside the level's title.
+- Its key opens them right above the plugin's level, on digits in one column, following them while open ([Actions](menu.md#actions)). The level beneath shows each pick at once. The one in use is marked, and the first arrow moves from it.
+- A digit runs `choose` and closes them, so `k s 2` picks the second every time.
+- They show nine at most. Their legend says so (`1-9 of 11`) and the log warns once of the rest. One in use past them shows beside their title.
 - Its entry's label takes an ellipsis, and dims while there are none.
 - A script picks one by id, whatever the keys: `qs -c quick-key ipc call tasks action "sort priority"`. A missing or unknown id is refused, the call answering with the ids there are.
 - A choice's optional `brief` names what the action's `detail` returns while that choice is in use, when that is not its `desc` lowercased. The bar holds the widest from the start.

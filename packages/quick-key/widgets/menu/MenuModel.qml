@@ -29,20 +29,35 @@ Scope {
 
   readonly property var entries: Array.from(Config.menu.entries ?? Config.starterEntries)
   // Null for menu.layout's: a level without one opens in its body.
-  readonly property var home: levels.filter(level => Config.kind(level.entry?.layout) === "list").pop() ?? null
+  readonly property var home: levels.filter(level => level.kind !== "choices" && Config.kind(level.entry?.layout) === "list").pop() ?? null
   readonly property var homeLayout: layoutOf(home)
   // A pinned level shows on its declaring level only, stepping aside on those opened from it.
-  readonly property var layout: level === home ? homeLayout : homeLayout.filter(name => Validation.islands.includes(name))
-  readonly property var pinnedKeys: pinsOf(layout)
+  readonly property var levelLayout: under === home ? homeLayout : homeLayout.filter(name => Validation.islands.includes(name))
+  readonly property var pinnedKeys: pinsOf(levelLayout)
+  // An action's choices sit right above the island they act on, which keeps drawing beneath them; the stack grows upward.
+  readonly property var layout: {
+    if (!choosing) return levelLayout;
+    const at = Math.max(0, levelLayout.includes(level.island) ? levelLayout.indexOf(level.island) : levelLayout.indexOf("body"));
+    return levelLayout.slice(0, at).concat(["choices"], levelLayout.slice(at));
+  }
   // A pinned level never shrinks within it; the input's visit is a level's within it (InputModel.settle).
   readonly property string visit: inStack ? JSON.stringify(homeLayout) : ""
   readonly property var level: levels[levels.length - 1] ?? null
+  // An action's choices open over the level they act on, which the body keeps showing.
+  readonly property bool choosing: level?.kind === "choices"
+  readonly property var under: choosing ? levels[levels.length - 2] ?? null : level
   readonly property LevelModel body: LevelModel {
     menu: root
-    level: root.level
+    level: root.under
   }
-  // The body, or a pinned level; one leaving the layout gives them back to the body.
-  readonly property LevelModel focused: modelOf(internal.island) ?? body
+  readonly property LevelModel choices: LevelModel {
+    menu: root
+    // None while closed, as a null level is the top's.
+    level: root.choosing ? root.level : ({ kind: "choices", entry: {}, action: { choices: () => [] } })
+    island: "choices"
+  }
+  // The body, or a pinned level; one leaving the layout gives them back to the body. Open choices keep it till they close.
+  readonly property LevelModel focused: choosing ? choices : modelOf(internal.island) ?? body
   // An arrow past the island above, a click, or Escape back from a level opened there puts it there; its keys act as ever.
   readonly property bool cursorOnBar: internal.cursorOnBar && bar.stops.length > 0
   readonly property var cursorAt: cursorOnBar ? bar : focused
@@ -60,16 +75,18 @@ Scope {
   // It then shows empty, unless at either end (Places.shown).
   readonly property bool inputEmpty: input.input === null && !focused.filtering
   readonly property var shown: layout.map(name => modelOf(name)).filter(model => model)
-  readonly property var inputs: layout.includes("input") ? shown.filter(model => model.input).map(model => model.island) : []
+  // Whose keys act: open choices alone, those beneath dimmed (yields), so no key reaches two.
+  readonly property var live: choosing ? [choices] : shown
+  readonly property var inputs: layout.includes("input") ? live.filter(model => model.input).map(model => model.island) : []
   // What holding Ctrl or Super lists: the bar's keys and each fine step (keymap.js), and the bar's compositor shortcuts.
   readonly property var holds: ({
       Ctrl: bar.keyed.filter(item => item.key).map(item => bar.hint(item, MenuKeys.names(item.key).map(name => "Ctrl+" + name)))
-        .concat([].concat(...shown.map(model => model.items)).filter(item => Keymap.fine(item).length)
+        .concat([].concat(...live.map(model => model.items)).filter(item => Keymap.fine(item).length)
           .map(item => Object.assign(bar.hint(item, Keymap.fine(item).map(name => "Ctrl+" + name)), { desc: Words.fine(item.desc) }))),
       Super: bar.keyed.filter(item => bar.shortcutOf(item)).map(item => bar.hint(item, bar.shortcutOf(item)))
     })
   // Every island's at rest, the input's while typing, the filter's while filtering, any key closing `?`'s list.
-  readonly property var rest: Keymap.rest({ islands: shown.map(islandOf).concat([{ name: bar.island, focused: cursorOnBar, free: bar.cursor.free, takes: bar.takes, cursorItem: bar.cursorItem }]), bar: bar.keyed, holds: { Ctrl: holds.Ctrl.length > 0, Super: holds.Super.length > 0 }, tab: inputs.length > 0, words: Words })
+  readonly property var rest: Keymap.rest({ islands: live.map(islandOf).concat([{ name: bar.island, focused: cursorOnBar, free: bar.cursor.free, takes: bar.takes, cursorItem: bar.cursorItem }]), bar: bar.keyed, holds: { Ctrl: holds.Ctrl.length > 0, Super: holds.Super.length > 0 }, tab: inputs.length > 0, words: Words })
   readonly property var typing: Keymap.typing({ tab: input.input !== null, recalls: !!input.plugin?.recalls, keys: input.keys.map(entry => entry.key), bar: bar.keyed, clears: inputFocused && input.draft !== "" || focused.filtering && focused.filter.query !== "", words: Words })
   readonly property var bindings: held === "Help" ? Keymap.helping() : focused.filtering ? Keymap.filtering({ island: focused.island, rows: focused.filter.rows, item: focused.filter.item, bar: bar.keyed })
     : inputFocused ? typing : rest
@@ -154,7 +171,7 @@ Scope {
   }
 
   function modelOf(name) {
-    return name === "body" ? body : pinnedLevels.find(model => model.island === name) ?? null;
+    return name === "body" ? body : name === choices.island ? (choosing ? choices : null) : pinnedLevels.find(model => model.island === name) ?? null;
   }
 
   // Kept by key while its declaring level is open, so it comes back as it was; a reload, or another layout pinning that key, makes it anew.
@@ -227,8 +244,9 @@ Scope {
     input.settle();
   }
 
-  // ↑↓ past the first or last row cross to the nearest row beyond, or the bar's nearest stop if it leaves that arrow free; never an input or view.
+  // ↑↓ past the first or last row cross to the nearest row beyond, or the bar's nearest stop if it leaves that arrow free; never an input, view or out of choices.
   function cross(name) {
+    if (choosing) return false;
     const places = layout.map(island => island === bar.island ? bar : modelOf(island)).filter(place => place);
     const next = places[places.indexOf(cursorAt) + (name === "Down" ? 1 : -1)];
     if (!next?.cursor.free.includes(name) || !cursorAt.cursor.atEdge(name)) return false;
@@ -309,17 +327,25 @@ Scope {
   function back() {
     const left = level;
     levels = levels.slice(0, -1);
-    body.stopFilter();
+    base = Math.min(base, levels.length);
     bar.cursor.point(left?.barAt);
-    body.cursor.point(left?.cursor);
-    body.clearViews();
+    // Choices leave the body as it was.
+    if (left?.kind !== "choices") {
+      body.stopFilter();
+      body.cursor.point(left?.cursor);
+      body.clearViews();
+    }
     place(modelOf(left?.island) ? left.island : "body", left?.inputFocused ? "input" : "body", !!left?.cursorOnBar);
   }
 
-  // Opened from any island, a level shows in the body.
+  // Opened from any island, a level shows in the body; choices over the island `next.island` names, the body showing on beneath.
   function push(next) {
-    levels = levels.concat([Object.assign({}, next, { inputFocused: inputFocused, island: focused.island, cursor: body.cursor.current, cursorOnBar: cursorOnBar, barAt: bar.cursor.current })]);
     focused.stopFilter();
+    levels = levels.concat([Object.assign({ inputFocused: inputFocused, island: focused.island, cursor: body.cursor.current, cursorOnBar: cursorOnBar, barAt: bar.cursor.current }, next)]);
+    if (next.kind === "choices") {
+      choices.cursor.point(undefined);
+      return place(choices.island, "body", false);
+    }
     body.stopFilter();
     body.cursor.point(undefined);
     body.clearViews();
@@ -330,10 +356,10 @@ Scope {
     return candidates.find(item => MenuKeys.matches(item.key, name));
   }
 
-  // So its key dims: a pair the bar's cursor takes, or one reaching nothing on `model`'s island while text has the caret (the input, a filter).
+  // So its key dims: a pair the bar's cursor takes, or one reaching nothing on `model`'s island while text has the caret (the input, a filter) or choices are open.
   function yields(item, model) {
     return cursorOnBar && bar.takes.some(name => MenuKeys.matches(item.key ?? "", name))
-      || (inputFocused || focused.filtering) && Keymap.yields(bindings, item.key ?? "", model.island);
+      || (inputFocused || focused.filtering || choosing) && Keymap.yields(bindings, item.key ?? "", model.island);
   }
 
   // A click on a pair runs nothing; an action keeps the menu open unless it `closes`. `from` is the island it acts on; `by`, a fine pair's step.
@@ -381,6 +407,8 @@ Scope {
     if (focused.filtering && !focused.level.picking) return focused.stopFilter();
     if (inputFocused) return focusOn("body");
     if (cursorOnBar) return focusIsland(focused.island);
+    // As a pin gives the keys back, never closing the menu.
+    if (choosing) return back();
     if (focused.viewModel && focused.viewModel.stepBack()) return;
     if (focused !== body) return focusIsland("body");
     if (levels.length <= base) Panels.back();
@@ -425,12 +453,13 @@ Scope {
     return choices[(choices.findIndex(choice => choice.active) + 1) % choices.length]?.id;
   }
 
-  // A level of its own (LevelModel's choices), as wide as the one it opens from.
+  // Over `from`'s island (LevelModel's choices), as wide as the entry says, else a third of a level; others open replace them.
   function openChoices(entry, action, from) {
     const owner = Actions.builtin[entry.action] ? "menu" : "plugin " + (from.level?.entry?.list ?? "");
     warnsChoices(owner, entry.action, Array.from(action.choices()).length);
     warnsCycle(owner, entry, action);
-    push({ kind: "choices", entry: entry, action: action, width: body.width });
+    if (choosing) back();
+    push({ kind: "choices", entry: entry, action: action, width: entry.width ?? Math.round(Config.menu.width / 3), island: from.island });
   }
 
   // Once per action, as the rest have no digit; whether it warned.

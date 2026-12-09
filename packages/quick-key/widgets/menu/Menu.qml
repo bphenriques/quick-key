@@ -12,7 +12,7 @@ Scope {
   id: root
 
   readonly property MenuModel menu: MenuModel {}
-  readonly property var islands: menu.layout.map(name => ({ input: inputIsland, body: bodyIsland, bar: barIsland })[name] ?? Array.from(pinnedIslands.instances).find(island => island.name === name)).filter(island => island)
+  readonly property var islands: menu.layout.map(name => ({ input: inputIsland, body: bodyIsland, bar: barIsland, [menu.choices.island]: choicesIsland })[name] ?? Array.from(pinnedIslands.instances).find(island => island.name === name)).filter(island => island)
 
   function modifier(event) {
     if (event.key === Qt.Key_Control) return "Ctrl";
@@ -151,6 +151,18 @@ Scope {
         menu: root.menu
         level: pin.modelData
       }
+    }
+  }
+
+  // Its own width, centred over the island it acts on.
+  Island {
+    id: choicesIsland
+    name: root.menu.choices.island
+    width: root.menu.choices.width
+    tone: root.menu.outlined === root.menu.choices ? "primary" : ""
+    content: MenuBody {
+      menu: root.menu
+      level: root.menu.choices
     }
   }
 

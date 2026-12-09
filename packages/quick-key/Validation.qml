@@ -430,7 +430,7 @@ Singleton {
       cycle: { kind: "boolean", needs: ["action"] },
       // Its glyph; an action brings its own.
       icon: { kind: "string" },
-      // Its level's width in pixels, over menu.width.
+      // Its level's width in pixels, over menu.width; its action's choices', over a third of it.
       width: { kind: "number", range: [1] },
       // The rows its level's body holds at least, over menu.height: unset, it fits what it shows.
       height: { kind: "number", needs: ["submenu", "list"], excludes: ["view", "limit"], range: [1], whole: true },
