@@ -18,9 +18,9 @@ RowLayout {
   readonly property real sideMinimum: Math.max(leftSlot.contentMinimum, rightSlot.contentMinimum)
   readonly property var slotWidths: [leftSlot, centreSlot, rightSlot].filter(slot => slot.visible).map(slot => slot.wanted)
   // By index, as the copies never drawn lay each out with every detail it may show; a Repeater is a child too.
-  readonly property var heldWidths: Array.from(labelled.children).reduce((all, held) => held.widest === undefined ? all : Object.assign(all, { [held.index]: held.widest }), [])
+  readonly property var heldWidths: widths(false)
   // Folded, as wide as each draws a value kept beside its glyph (Fit.keepsValue).
-  readonly property var foldedWidths: Array.from(labelled.children).reduce((all, held) => held.folded === undefined ? all : Object.assign(all, { [held.index]: held.folded }), [])
+  readonly property var foldedWidths: widths(true)
   readonly property var legendWidths: Array.from(legends.children).filter(legend => legend.keys !== undefined).map(legend => legend.implicitWidth)
   // With less than every label needs, the actions show their glyphs alone, wherever the cursor is.
   readonly property bool crowded: Fit.glyphsAlone({ room, actions: heldWidths, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
@@ -30,6 +30,10 @@ RowLayout {
   onCrowdedChanged: if (crowded) menu.bar.fold(true)
   // Later, as the new level's widths lay out after it arrives.
   onVisitChanged: Qt.callLater(refold)
+
+  function widths(compact) {
+    return Array.from(labelled.children).reduce((all, held) => held.widest === undefined ? all : Object.assign(all, { [held.index]: held.widest(compact) }), []);
+  }
 
   function refold() {
     menu.bar.fold(crowded);
@@ -93,8 +97,7 @@ RowLayout {
         level: bar.menu.bar.actions[index]?.model ?? bar.menu.body
         hugs: true
         compact: bar.compact
-        holds: true
-        readonly property real kept: compact ? Math.max(heldWidth, bar.foldedWidths[index] ?? 0) : bar.heldWidths[index] ?? heldWidth
+        readonly property real kept: (compact ? bar.foldedWidths : bar.heldWidths)[index] ?? own
         readonly property real own: Math.ceil(implicitWidth)
         Layout.fillWidth: true
         Layout.preferredWidth: own
@@ -128,8 +131,10 @@ RowLayout {
         readonly property var item: action.item ?? ({})
         readonly property var choosing: action.model?.actionOf(item.entry ?? {}) ?? null
         readonly property var details: Fit.details(item.detail ?? "", choosing?.choices ? choosing.choices() : [], choosing?.multiple ? Words.shownOf : null)
-        readonly property real widest: Array.from(children).reduce((wide, row) => row.compact === false ? Math.max(wide, row.heldWidth) : wide, 0)
-        readonly property real folded: Array.from(children).reduce((wide, row) => row.compact === true ? Math.max(wide, row.heldWidth) : wide, 0)
+
+        function widest(compact) {
+          return Array.from(children).reduce((wide, row) => row.compact === compact ? Math.max(wide, row.heldWidth) : wide, 0);
+        }
 
         Repeater {
           model: 2 * held.details.length
