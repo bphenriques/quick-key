@@ -107,6 +107,14 @@ List one by name to use it: `plugins.niriMinimap = { };`.
 - **`niriMinimap`:** a minimap of niri's workspaces as you move between them.
 - **`tasks`:** tasks to tick off, from a tasks file (see [Tasks](tasks.md)).
 - **`ask`:** a panel for quick turns with an agent (see [Ask](ask.md)).
+- **`colorScheme`:** light or dark, as GNOME's `color-scheme` setting says, which GTK and the desktop portal pass on to apps. A moon, lit, while dark, else a sun. A click, or an entry showing it with no `cmd`, switches it. Needs `gsettings` on `PATH` (with Nix, add glib to `extraPackages`).
+
+`colorScheme` in the bar, `C-d` switching it:
+
+```nix
+plugins.colorScheme = { };
+menu.bar.right = [ { key = "d"; desc = "Dark style"; status = "colorScheme"; } ];
+```
 
 ## Writing one in QML
 

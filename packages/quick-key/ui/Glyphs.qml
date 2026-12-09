@@ -32,6 +32,8 @@ Singleton {
   readonly property string notificationsPaused: Config.glyphs.notificationsPaused ?? "\u{F009B}" // md-bell_off
   readonly property string window: Config.glyphs.window ?? "\u{F0614}" // md-application_outline
   readonly property string record: Config.glyphs.record ?? "\u{F044B}" // md-record_rec
+  readonly property string darkScheme: Config.glyphs.darkScheme ?? "\u{F0F65}" // md-moon_waning_crescent
+  readonly property string lightScheme: Config.glyphs.lightScheme ?? "\u{F0599}" // md-weather_sunny
   readonly property string calendar: Config.glyphs.calendar ?? "\u{F00ED}" // md-calendar
   readonly property string clock: Config.glyphs.clock ?? "\u{F0150}" // md-clock_outline
   readonly property string checkbox: Config.glyphs.checkbox ?? "\u{F0131}" // md-checkbox_blank_outline

@@ -118,6 +118,23 @@ ShellRoot {
           && Statuses.of("lastLine").meter === -1
       },
       {
+        name: "colorScheme takes the scheme as gsettings gets it, quoted: light, unlit, its glyph alone",
+        timeout: 5000,
+        until: () => suite.waited >= 500 && Plugins.get("colorScheme")?.scheme === "default" && !Plugins.get("colorScheme").active
+          && Statuses.of("colorScheme").glyph === Glyphs.lightScheme && Statuses.of("colorScheme").popup === ""
+      },
+      {
+        name: "a click sets it dark, which the watch reports as gsettings monitor does, lighting it",
+        start: () => Plugins.get("colorScheme").activate(),
+        until: () => Plugins.get("colorScheme").scheme === "prefer-dark" && Statuses.of("colorScheme").active
+          && Statuses.of("colorScheme").glyph === Glyphs.darkScheme && Statuses.of("colorScheme").fields.scheme === "prefer-dark"
+      },
+      {
+        name: "and again sets it back to the default",
+        start: () => Plugins.get("colorScheme").activate(),
+        until: () => Plugins.get("colorScheme").scheme === "default" && !Statuses.of("colorScheme").active
+      },
+      {
         name: "a watch's state clears when it exits",
         until: () => root.watched.slice(0, 2).join() === "up,"
       },
