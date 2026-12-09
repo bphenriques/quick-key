@@ -417,24 +417,27 @@ menu.bar.center = [ "weather" ];
 
 ### An external monitor's brightness
 
-An external monitor's brightness on `←→`, its level beside the label.
+An external monitor's brightness on `←→` in a level of its own, its level and meter beside the label and in a pop-up, as the built-in brightness's.
 
-![The monitor's brightness beside its row](images/monitor-brightness.png)
+![The monitor's brightness and its meter beside its row](images/monitor-brightness.png)
 
 ```nix
 plugins.monitor = {
   type = "command";
-  read = ''ddcutil getvcp 10 --brief | awk '{ printf "{\"text\": \"%s%%\"}\n", $4 }' '';
+  read = ''ddcutil getvcp 10 --brief | awk '{ p = int($4 * 100 / $5); printf "{\"text\": \"%d%%\", \"percentage\": %d}\n", p, p }' '';
 };
+popups.show = [ "sink" "source" "brightness" "keyboardLayout" "keepAwake" "monitor" ];
 menu.entries = [
-  { key = [ "Left" "Right" ]; desc = "Monitor brightness"; icon = "<glyph>"; status = "monitor"; keepOpen = true;
-    cmd = [ "ddcutil setvcp 10 - 10; qs -c quick-key ipc call monitor refresh" "ddcutil setvcp 10 + 10; qs -c quick-key ipc call monitor refresh" ]; }
+  { key = "d"; desc = "Monitor"; icon = "<glyph>"; status = "monitor"; submenu = [
+    { key = [ "Left" "Right" ]; desc = "Brightness"; icon = "<glyph>"; status = "monitor"; keepOpen = true;
+      cmd = [ "ddcutil setvcp 10 - 10; qs -c quick-key ipc call monitor refresh" "ddcutil setvcp 10 + 10; qs -c quick-key ipc call monitor refresh" ]; }
+  ]; }
 ];
 ```
 
 **Needs:** `ddcutil`, with access to the monitor's I2C bus.
 
-DDC takes a second or so a step, and each step asks for another read once done.
+DDC takes a second or so a step, each asking for another read once done, whose change pops up while the menu is closed (the same commands bound in your compositor).
 
 ### A focus timer
 

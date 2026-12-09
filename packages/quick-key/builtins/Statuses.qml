@@ -198,7 +198,7 @@ Singleton {
     if (plugin) return Object.assign({}, none, {
       glyph: plugin.icon, text: plugin.text, detail: plugin.detail, glyphs: Array.from(plugin.glyphs), fieldTones: plugin.fieldTones,
       fields: Object.assign({ text: plugin.text, detail: plugin.detail }, plugin.fields), tone: plugin.tone, phase: plugin.phase, active: plugin.active,
-      popup: [plugin.text, plugin.detail].filter(part => part).join(" "),
+      meter: plugin.meter, popup: [plugin.text, plugin.detail].filter(part => part).join(" "),
       ready: plugin.ready
     });
     if (!status) return none;

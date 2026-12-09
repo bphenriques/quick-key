@@ -158,6 +158,14 @@
           "id": "b"
         }
       ]
+    },
+    "dimmer": {
+      "type": "command",
+      "read": "echo '{\"percentage\":45,\"text\":\"45%\"}'"
+    },
+    "overfull": {
+      "type": "command",
+      "read": "echo '{\"percentage\":150}'"
     }
   },
   "daemons": {

@@ -113,6 +113,11 @@ ShellRoot {
         until: () => Plugins.get("lastLine")?.text === "second"
       },
       {
+        name: "a line's percentage is the meter a row and the pop-up draw, as brightness's, held to 100; without one, none",
+        until: () => Statuses.of("dimmer").meter === 0.45 && Statuses.of("dimmer").popup === "45%" && Statuses.of("overfull").meter === 1
+          && Statuses.of("lastLine").meter === -1
+      },
+      {
         name: "a watch's state clears when it exits",
         until: () => root.watched.slice(0, 2).join() === "up,"
       },

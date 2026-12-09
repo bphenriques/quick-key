@@ -32,6 +32,8 @@ Scope {
   property var glyphs: state.glyphs ?? []
   property var fields: state.fields ?? ({})
   property var fieldTones: state.fieldTones ?? ({})
+  // 0 to 1 from the line's `percentage` (0 to 100), drawn as a meter; below 0, none.
+  property real meter: typeof state.percentage === "number" && isFinite(state.percentage) ? Math.min(Math.max(state.percentage, 0), 100) / 100 : -1
   property string shortcut: settings.shortcut
   // From startVisit (InputModel) to endVisit.
   readonly property bool watched: internal.watched

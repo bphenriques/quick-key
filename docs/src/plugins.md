@@ -50,6 +50,7 @@ An object's fields, each optional:
 
 - `value`: what `show` and `items` look up. A plain line is its value.
 - `icon`, `text`, `detail`, `active`, `tone`: the look, over what `show` gives the value. A tone is `primary`, `warning`, `alert` or `dim`. Unset, normal.
+- `percentage`: 0 to 100, drawn as a meter as brightness's is: beside its value on a level's row, and in its pop-up once `popups.show` lists it.
 - `phase`: its work, as Rex's [Program Status Protocol](https://www.superlogical.com/rex/docs/build/program-status) names it. A word it does not know is `idle`. A `watch` that ends takes `working` and `blocked` with it and leaves `done` and `error` to be seen.
   - `idle`.
   - `working`: its icon spins, where a bar entry shows one.
@@ -137,6 +138,7 @@ As a status:
 
 - `icon`, `text`, `detail`, `glyphs` (before the detail, in its tone), `active` and `tone`, shown wherever its name is a `status`, and `fields` by name for an entry's `format`.
 - `fieldTones`: a tone per field, kept when a `format` shows it (`{ updated: "warning" }` on an old sync).
+- `meter`: 0 to 1, below 0 for none. By default its state's `percentage` over 100.
 - `error`: why its source or its last action failed, by default its state's own `error`. A level listing it shows it beside its keys, in `alert`.
 - `activate()` for a click on it in a bar, and `refresh()`, called as the menu opens.
 - `shortcut`, its compositor key.
