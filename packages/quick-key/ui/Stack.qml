@@ -157,6 +157,7 @@ Scope {
           anchors.fill: parent
           visible: !island.modelData.split
           tone: island.modelData.tone
+          depth: island.modelData.depth
         }
 
         // By the island it sits on, so it follows the island.
@@ -188,6 +189,7 @@ Scope {
             width: modelData.width + 2 * island.side
             height: island.height
             tone: island.modelData.tone
+            depth: island.modelData.depth
           }
         }
 

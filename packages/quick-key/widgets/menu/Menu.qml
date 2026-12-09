@@ -145,6 +145,7 @@ Scope {
       width: modelData?.width ?? -1
       holdKey: root.menu.visit
       fromTop: true
+      depth: 1
       tone: root.menu.outlined === modelData ? "primary" : ""
       onClicked: root.menu.focusIsland(modelData.island)
       content: MenuBody {
@@ -160,6 +161,7 @@ Scope {
     name: root.menu.choices.island
     width: root.menu.choices.width
     beside: root.menu.actedOn
+    depth: 2
     tone: root.menu.outlined === root.menu.choices ? "primary" : ""
     content: MenuBody {
       menu: root.menu

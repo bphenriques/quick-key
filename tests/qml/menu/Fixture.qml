@@ -30,6 +30,8 @@ ShellRoot {
   property alias iconItem: iconItem
   property alias inputView: inputView
   property alias easedLabel: easedLabel
+  property alias flatSurface: flatSurface
+  property alias pinSurface: pinSurface
   property alias wheel: wheel
   property alias tipHost: tipHost
   property alias tip: tip
@@ -236,6 +238,16 @@ ShellRoot {
 
     Label {
       id: easedLabel
+    }
+
+    // A body's and a pinned level's, as the menu draws them.
+    Surface {
+      id: flatSurface
+    }
+
+    Surface {
+      id: pinSurface
+      depth: 1
     }
 
     WheelSteps {

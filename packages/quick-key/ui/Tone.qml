@@ -16,9 +16,9 @@ Singleton {
     }
   }
 
-  // At the theme's opacity unless given.
-  function surface(opacity = Config.theme.surfaceOpacity) {
-    return Qt.alpha(Config.colors.background, opacity);
+  // At the theme's opacity unless given; `depth` mixes in that many theme.depthStep of the foreground.
+  function surface(opacity = Config.theme.surfaceOpacity, depth = 0) {
+    return Qt.alpha(Qt.tint(Config.colors.background, Qt.alpha(Config.colors.foreground, depth * Config.theme.depthStep)), opacity);
   }
 
   // Behind something (a highlight, a meter's track); `strength` multiplies theme.highlightOpacity.

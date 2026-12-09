@@ -47,6 +47,8 @@ Without a display, as in CI or over SSH, run the check with `QT_QPA_PLATFORM=off
 
 `catppuccin-latte` is the one light preset. Nothing follows the desktop's light or dark preference. To switch, change `theme.name`, or have a script rewrite a theme file, which applies on save.
 
+`theme.depthStep` sets the islands over the body apart: a pinned level's background mixes in that much of the foreground, an action's choices twice that. It is 0, off, by default; 0.06 is a good start. Only the background changes, so the outline stays the one sign of the cursor.
+
 `glyphs` overrides any icon by its name in the kit's `Glyphs`, in the shape of its default: one glyph, a list (`batteryLevels`, one per 10%), or a map (`{ "audioDevices": { "headset": "󰋎" } }`).
 
 ### stylix

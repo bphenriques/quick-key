@@ -191,6 +191,18 @@ Fixture {
         until: () => Qt.colorEqual(easedLabel.color, Tone.color("alert"))
       },
       {
+        name: "theme.depthStep mixes the foreground into a pinned level's surface, its outline unchanged; at 0 it draws as the body's",
+        timeout: 0,
+        until: () => {
+          const flat = Qt.colorEqual(pinSurface.color, flatSurface.color) && Qt.colorEqual(flatSurface.color, Qt.alpha(Config.colors.background, Config.theme.surfaceOpacity));
+          Config.theme.depthStep = 0.06;
+          const lifted = !Qt.colorEqual(pinSurface.color, flatSurface.color) && pinSurface.color.a === flatSurface.color.a
+            && Qt.colorEqual(pinSurface.border.color, flatSurface.border.color) && pinSurface.radius === flatSurface.radius;
+          Config.theme.depthStep = 0;
+          return flat && lifted;
+        }
+      },
+      {
         name: "a tip shows once the pointer rests",
         start: () => tip.wanted = true,
         until: () => tip.opacity === 1
