@@ -14,7 +14,7 @@ python=$(nix build --no-link --print-out-paths --impure --expr '(builtins.getFla
 
 jq -f "$here/../../record-tour/scripts/events.jq" "$here/../../record-tour/scripts/events.json" > "$work/events.json"
 
-# The live config with those events and made-up tasks, minus Wi-Fi (its status names the network), the agent under a generic name, sized for the frames below.
+# The live config with those events and made-up tasks, minus Wi-Fi and the tray (they name your network and apps), the agent renamed, sized for the frames below.
 mkdir -p "$work/config/quick-key"
 ln -s "${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig" "$work/config/fontconfig"
 today=$(date +%Y-%m-%d)
@@ -28,6 +28,7 @@ jq --arg file "$work/events.json" --arg tasks "$work/tasks.json" --arg agent "$p
   .menu.width = 960 | .theme.edgeMargin = 35
   | if .plugins.tasks then .plugins.tasks += { file: $tasks, done: "true", reopen: "true", add: "true", sync: "true" } else . end
   | .calendar.file = $file | del(.calendar.remind) | .menu.entries |= map(select(.list != "wifi"))
+  | .menu.bar.right |= map(select(. != "tray" and (type != "object" or .list != "tray")))
   | .plugins.ask = { ask: $agent, title: "Assistant" } | if .menu.input then .menu.input.desc = "Ask Assistant..." else . end
 ' "${XDG_CONFIG_HOME:-$HOME/.config}/quick-key/config.json" > "$work/config/quick-key/config.json"
 
