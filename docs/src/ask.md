@@ -62,8 +62,6 @@ A level's `input` may hand Ask its text (see [Input](menu.md#input)).
 - The input takes `C-r` too, and `C-l` while it shows an answer. The next question then starts afresh, on an island back to one line, without closing the menu.
 - To ask from a key, bind `menu press Tab`: the menu opens with its input focused.
 
-Two agents are two plugins with `type = "ask"`.
-
 Ask's status shows its glyph only while it has something to report: a run, an unread answer, an approval waiting on you.
 
 ## History
@@ -73,5 +71,23 @@ History is the agent's own list of conversations (ACP's `session/list`, in `cwd`
 - `RET` resumes one, its history replayed (`session/load`).
 - Its own menu (`M-RET`) has `o`, which opens it in a terminal.
 - An agent that cannot load them dims them, and one that cannot list them says so.
+
+## Several agents
+
+Two agents are two plugins with `type = "ask"`, each with its own `title`, icons, `cwd` (an absolute path), conversation and history. Each answers whether its panel shows or not, and an input names the one it asks in `plugin`.
+
+```nix
+plugins.ask = { title = "Claude"; ask = "claude-agent-acp"; cwd = "/home/me"; shortcut = "Mod+A"; };
+plugins.codex = {
+  type = "ask"; title = "Codex"; ask = "codex-acp"; cwd = "/home/me/src"; shortcut = "Mod+X";
+  icon = "<glyph>"; promptIcon = "<glyph>";
+  notify = "notify-send --app-name=\"$1\" --action=default=Open --hint=string:x-dunst-stack-tag:codex --";
+};
+menu.bar.right = [ { key = "x"; desc = "Codex"; status = "codex"; } ];
+```
+
+Each is opened by name, never cycled to. A compositor key bound to `qs -c quick-key ipc call codex activate` opens it from anywhere, over the other's panel, which `ESC` goes back to. The bar entry opens it from the menu, on `C-x`, and from the other's panel on a click on its glyph, shown while it has something to report. The panel's keys are its own, so `C-x` there does nothing.
+
+The default `notify` tags every answer `ask`, so under dunst one agent's notification replaces the other's: give the second its own tag, as above. Its panel is the layer `quick-key-codex` ([Surfaces](compositor.md#surfaces)).
 
 Next: [Compositor](compositor.md) and [niri](niri.md), what the shell asks of the compositor and what to add to it.
