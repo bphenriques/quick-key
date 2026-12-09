@@ -6,7 +6,7 @@ let
   blocks = lib.filter lib.isList (
     builtins.split "```nix\n(([^`]|`[^`])*)```" (builtins.readFile "${self}/docs/src/recipes.md")
   );
-  # A bare entry joins the entries and one naming the starter sets them; a module (Extend the starter) is no recipe.
+  # A bare entry joins the entries and one naming the starter sets them; a module (Extend the starter, a timer) is no recipe.
   recipe =
     text:
     let
@@ -16,7 +16,9 @@ let
       menu.entries = lib.optionals (!lib.hasInfix "starter" text) starter.entries ++ s.menu.entries or [ ];
       menu.bar.right = starter.bar.right ++ s.menu.bar.right or [ ];
     };
-  recipes = map recipe (lib.filter (text: !lib.hasPrefix "{ inputs" text) (map lib.head blocks));
+  recipes = map recipe (
+    lib.filter (text: !lib.hasSuffix "}:" (lib.head (lib.splitString "\n" text))) (map lib.head blocks)
+  );
 in
 pkgs.runCommand "quick-key-recipes" { nativeBuildInputs = [ pkgs.quickshell ]; } ''
   export HOME=$TMPDIR XDG_CONFIG_HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR QT_QPA_PLATFORM=offscreen LC_ALL=C.UTF-8

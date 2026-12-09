@@ -305,6 +305,46 @@ menu.bar.right = [ "backup" ];
 
 The script writes `running` to the file as it starts, then empties it or writes `failed`, and the shell reads each change with nothing running in between ([The state line](plugins.md#the-state-line)).
 
+### Pending updates
+
+The count of pending updates in the bar, in warning past 50, the upgrade on `C-u` or a click.
+
+![63 pending updates in the bar, in warning](images/updates.png)
+
+```nix
+{ pkgs, ... }:
+{
+  # Counted on a timer, so opening never waits on the network; the file is empty at none.
+  systemd.user.services.updates.Service = {
+    Type = "oneshot";
+    ExecStart = toString (pkgs.writeShellScript "updates" ''
+      n=$(checkupdates | wc -l)
+      if [ "$n" -gt 50 ]; then echo "{\"value\": \"pending\", \"text\": \"$n\", \"tone\": \"warning\"}"
+      elif [ "$n" -gt 0 ]; then echo "{\"value\": \"pending\", \"text\": \"$n\"}"
+      fi > "$XDG_RUNTIME_DIR/updates"
+    '');
+  };
+  systemd.user.timers.updates = {
+    Timer = { OnStartupSec = "1min"; OnUnitActiveSec = "1h"; };
+    Install.WantedBy = [ "timers.target" ];
+  };
+}
+```
+
+```nix
+plugins.updates = {
+  type = "command";
+  file = "updates";
+  show.pending.icon = "<glyph>";
+  activate = ''foot sh -c "sudo pacman -Syu; systemctl --user start updates"'';
+};
+menu.bar.right = [ { key = "u"; desc = "Updates"; status = "updates"; } ];
+```
+
+**Needs:** `foot`.
+
+`checkupdates` and `pacman` are Arch's, an example: any command that prints a line per update, and your system's upgrade, take their place.
+
 ### A VPN
 
 Tailscale in the bar, a click turning it on or off.
