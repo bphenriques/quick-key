@@ -12,13 +12,13 @@
 - [Calendar](calendar.md)
 - [Tasks](tasks.md)
 - [Ask](ask.md)
-- [Compositor](compositor.md)
 - [niri](niri.md)
 
 # Extending
 
 - [Plugins](plugins.md)
 - [Kit](kit.md)
+- [Compositor](compositor.md)
 
 # Help
 
