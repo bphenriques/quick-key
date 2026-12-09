@@ -2,21 +2,45 @@
 
 `view = "calendar"` gives a level a month and, beside it, the events from the selected day on.
 
+![The month on the left, the events from the selected day on the right, and the calendar's keys on the bar](images/calendar.png)
+
+The month and year head the grid, and its keys sit on the bar. A dot under a day marks each colour of its events, up to four. With more, the last is grey. A failed sync says why under the events.
+
 ## Keys
 
-- Arrows move the selected day by a day or a week, `Ctrl+↑↓` by a year. `?` lists these rather than the bar, as the grid shows the arrows.
-- `Ctrl+←→` moves a month, `t` goes back to today.
-- `Return` steps into the events, dimmed in the bar while there are none from the selected day on: `↑↓` then move through them, the month following, as the bar says, so `?` leaves out the week's and lists `Ctrl+←→` and `t`, which still move the day and leave the events; `ESC` returns. On an event, `Return` shows it whole in the events' place, its title and place unshortened, its end to the minute and the name of its calendar when the file lists it, until `ESC`; it dims while shown.
+On the month:
 
-A dot under a day marks each colour of its events, up to four; with more, the last is grey. The month and year head the grid, its keys sit on the bar, and a failed sync says why under the events.
+- The arrows move the selected day by a day or a week, and `C-↑↓` by a year. `?` lists these rather than the bar, as the grid shows the arrows.
+- `C-←→` moves a month, and `t` goes back to today.
+- `RET` steps into the events. It is dimmed in the bar while there are none from the selected day on.
 
-The `calendar` status shows when the next event is, timed ones first, so a daily all-day event does not hold it; one under way says when it ends (`to 12:00`). Its fields are `title`, `when`, `more`: how many timed events start later today besides it (`+2`, empty with none), and `updated`: how old the events are, or `running...` while a sync runs. A Sync button in the level's bar shows only its icon, spinning while the sync runs, `updated` on hover; past `calendar.staleAfter` it turns warning with `updated` beside it:
+In the events:
 
-```nix
-bar.right = [ { key = "s"; desc = "Sync"; icon = "󰓦"; status = "calendar"; format = "{updated}"; cmd = config.programs.quick-key.calendarSync.exec.sync; } ];
-```
+- `↑↓` move through them, the month following, as the bar says.
+- `C-←→` and `t` still move the day, and leave the events. `?` lists them, and leaves out the week's arrows.
+- `RET` on an event shows it whole in the events' place until `ESC`: its title and place unshortened, its end to the minute, and the name of its calendar when the file lists it. `RET` dims while the event shows.
+- `ESC` returns to the month.
 
-Once something writes `calendar.file`, put `"calendar"` in the top bar beside the clock, so the next event shows without opening the month; a format names what it shows, shortened when the bar is crowded and whole on hover, what follows its `|` staying whole. Setting `menu.bar.left` replaces the starter's clock, so it names that too:
+## Events
+
+Each day heads its events, with its year when not this one.
+
+- A timed event takes one line, `09:00–09:15`, and its place a second.
+- An event running past its day says when it ends (`to Sat 18:00`), or only the date a week or more on (`to 3 Dec`). The days it fills are all day.
+- What is over dims. Two or more of today's timed events that are over fold into one line (`3 earlier`) until the arrows reach one.
+- Today opens under its heading, or at its first timed event not over yet when the day's start would leave that event out of view. Any day, the last included, scrolls to the top.
+- A row that does not fit whole is not drawn.
+- On a level too narrow for titles beside the times, the times fold into each title's second line.
+
+## The next event in a bar
+
+The `calendar` status shows when the next event is. Timed events come first, so a daily all-day event does not hold it. One under way says when it ends (`to 12:00`). Its fields:
+
+- `title` and `when`.
+- `more`: how many timed events start later today besides it (`+2`, empty with none).
+- `updated`: how old the events are, or `running...` while a sync runs.
+
+Once something writes `calendar.file`, put the status in the top bar beside the clock, so the next event shows without opening the month. Setting `menu.bar.left` replaces the starter's clock, so name the clock too:
 
 ```nix
 menu.bar.left = [
@@ -25,19 +49,27 @@ menu.bar.left = [
 ];
 ```
 
-## Events
+The `format` names what shows. It shortens when the bar is crowded and shows whole on hover, what follows its `|` staying whole ([Bars](menu.md#bars)).
 
-Each day heads its events, with its year when not this one. A timed event takes one line, `09:00–09:15`, and its place a second. One running past its day says when it ends (`to Sat 18:00`), or only the date a week or more on (`to 3 Dec`), and the days it fills are all day. What is over dims, and two or more of today's timed events that are over fold into one line (`3 earlier`) until the arrows reach one. Today opens under its heading, or at its first timed event not over yet when the day's start would still leave it out of view, and any day, the last included, scrolls to the top. A row that does not fit whole is not drawn. On a level too narrow for titles beside the times, the times fold into each title's second line.
+A Sync button in the level's bar shows only its icon, spinning while the sync runs, with `updated` on hover. Past `calendar.staleAfter` it turns warning, with `updated` beside it:
+
+```nix
+bar.right = [ { key = "s"; desc = "Sync"; icon = "󰓦"; status = "calendar"; format = "{updated}"; cmd = config.programs.quick-key.calendarSync.exec.sync; } ];
+```
 
 ## Calendars
 
-The `calendars` list holds the calendars the events file names, in its order, each with a box ticked while it shows and its colour as a dot; a digit hides or shows one. A hidden calendar shows nowhere: not on the month, among the events, in the `calendar` status or in reminders. What you hide is kept over a restart; a calendar never toggled follows the file's `hidden`. The `calendars` status says how many show while some are hidden (`2/3`), so the entry opening the list shows that a calendar is hidden.
+The `calendars` list holds the calendars the events file names, in its order. Each has a box ticked while it shows, and its colour as a dot. A digit hides or shows one.
 
-It fits above the month, opened from the calendar's bar until `ESC`: an entry showing the calendar again, with a layout that pins the list, keeps the month on its day, so each toggle shows at once ([Show and hide calendars](recipes.md#show-and-hide-calendars)).
+- A hidden calendar shows nowhere: not on the month, among the events, in the `calendar` status or in reminders.
+- What you hide is kept over a restart. A calendar never toggled follows the file's `hidden`.
+- The `calendars` status says how many show while some are hidden (`2/3`), so the entry opening the list shows that a calendar is hidden.
+
+The list fits above the month. An entry on the calendar's bar shows the calendar again, with a `layout` that pins the list, until `ESC`. The month stays on its day, so each toggle shows at once ([Show and hide calendars](recipes.md#show-and-hide-calendars)).
 
 ## The events file
 
-The shell only reads `calendar.file`, watching it for changes; until it exists, the month shows alone. `calendarSync` writes it from a list of calendars (vdirsyncer, khal), but anything that writes this works:
+The shell only reads `calendar.file`, watching it for changes. Until the file exists, the month shows alone. `calendarSync` writes it from a list of calendars (vdirsyncer, khal), but anything that writes this works:
 
 ```json
 {
@@ -57,15 +89,20 @@ The shell only reads `calendar.file`, watching it for changes; until it exists, 
 
 - Times are local, without an offset. An all-day event's `end` is its last day.
 - A repeating event is one entry per occurrence.
-- `synced` is the first and last day the events cover: a day past them says `Not synced`, not `No events`. Without it, events show only within a year of today.
+- `synced` is the first and last day the events cover. A day past them says `Not synced`, not `No events`. Without it, events show only within a year of today.
 - `uid` tells apart two events alike in title, time and colour, so the keys reach each.
-- `calendars` are the calendars, in the order the `calendars` list numbers them, `hidden` for one that starts hidden; an event's `calendar` names its own.
+- `calendars` names the calendars, in the order the `calendars` list numbers them, with `hidden` for one that starts hidden. An event's `calendar` names its own.
 - `uid`, `location`, `synced`, `error`, `syncing: true`, `calendars` and `calendar` are optional.
 
-`calendar.remind` reminds of each timed event once, `calendar.remindBefore` minutes before it starts, a restart of the shell repeating none.
+`calendar.remind` reminds of each timed event once, `calendar.remindBefore` minutes before it starts. A restart of the shell repeats none.
 
 ## calendarSync
 
-`calendarSync.enable` syncs 62 days back and a year ahead, from the calendars listed in `calendarSync.calendars`, and writes that range as `synced`, the calendars in their order and each event's calendar. One listed with `hidden: true` starts hidden. Cancelled events are left out. A sync that fails retries a minute later, then ever less often, up to every half hour.
+`calendarSync.enable` syncs the calendars listed in `calendarSync.calendars`, 62 days back and a year ahead.
+
+- It writes that range as `synced`, the calendars in their order, and each event's calendar.
+- A calendar listed with `hidden: true` starts hidden.
+- Cancelled events are left out.
+- A sync that fails retries a minute later, then ever less often, up to every half hour.
 
 Next: [Tasks](tasks.md), which calendarSync syncs with the events.
