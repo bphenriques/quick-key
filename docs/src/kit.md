@@ -125,7 +125,7 @@ Tone goes to what reports, never to a label beside it. Outlines stay calm in `bo
   - Its `content` is as wide as its `width` (else the `Stack`'s), with `padding` above and below and the theme's padding plus `inset` on its sides (a row's, so key columns line up).
   - It is at least `minimumHeight` tall. While `holdKey` stays set it is the tallest it has been, its content against the screen's edge when shorter, or at its top with `fromTop`.
   - When `split`, a surface sits behind each item its content lists in `parts` instead (a bar as islands).
-  - Its outline is in its `tone`, for a state (the island with the cursor). Its `depth` follows what it is, never the cursor: the menu gives a pinned level 1 and choices 2.
+  - Its outline is in its `tone`, for a state (the island with the cursor). Its `depth` follows what it is, never the cursor: the menu gives choices 1, the body and pinned levels 0.
   - With `beside` naming another island, it hangs on that island's right, top edges level, outside the stack, so nothing else moves, and runs down to the screen's margin. Where the screen has no room there, it stacks in its place in the list (pure, in `places.js`).
   - A click on it reaches `clicked`, a right click `secondaryClicked`.
 - **`Panels`:** the surfaces the keyboard opens, as one stack of their owners. The top one shows, `open` covers or brings one back, `back` shows what it covered, and `close` hides them all. It also holds the top level's right slot, which a plugin's panel's bar repeats.

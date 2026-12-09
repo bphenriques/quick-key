@@ -275,7 +275,7 @@ Singleton {
         property int padding: 14
         // The distance from the screen's edge to the menu, its panels, pop-ups and cards, in pixels.
         property int edgeMargin: 35
-        // How much of the foreground an island over the body mixes into its background per step, a pinned level one and choices two; 0 for none.
+        // How much of the foreground an action's choices mix into their background, setting them over the body and pinned levels; 0 for none.
         property real depthStep: 0
       }
 

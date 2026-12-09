@@ -32,6 +32,7 @@ ShellRoot {
   property alias easedLabel: easedLabel
   property alias flatSurface: flatSurface
   property alias pinSurface: pinSurface
+  property alias choicesSurface: choicesSurface
   property alias wheel: wheel
   property alias tipHost: tipHost
   property alias tip: tip
@@ -240,14 +241,20 @@ ShellRoot {
       id: easedLabel
     }
 
-    // A body's and a pinned level's, as the menu draws them.
+    // A body's, a pinned level's and choices', each at its level's depth as the menu draws them.
     Surface {
       id: flatSurface
+      depth: menu.body.depth
     }
 
     Surface {
       id: pinSurface
-      depth: 1
+      depth: menu.pinnedLevels[0]?.depth ?? 0
+    }
+
+    Surface {
+      id: choicesSurface
+      depth: menu.choices.depth
     }
 
     WheelSteps {

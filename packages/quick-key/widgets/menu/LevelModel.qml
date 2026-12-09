@@ -40,6 +40,8 @@ Scope {
   readonly property bool content: level !== null && kinds[level.kind].content(level)
   // One column, the first arrow from the one in use: an action's choices.
   readonly property bool picks: level !== null && !!kinds[level.kind].picks
+  // How far over the body its island draws, in theme.depthStep's steps: choices pop over it, a pinned level sits level with it.
+  readonly property int depth: picks ? 1 : 0
   readonly property var bodyActions: content ? [] : actions.map(marked)
   readonly property var barActions: content && !filtering ? actions : []
   readonly property var rows: filtering ? filter.rows : items.filter(item => item.listed).map(marked)
