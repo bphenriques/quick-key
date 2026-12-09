@@ -547,6 +547,31 @@ ShellRoot {
         }
       },
       {
+        name: "an action's choices are a third of menu.width but no narrower than a column of about twelve characters, nor wider than the level beneath, unless their entry gives a width",
+        until: () => {
+          const entries = Config.menu.entries;
+          const width = Config.menu.width;
+          const floor = Math.ceil(12 * Metrics.cell);
+          const open = (level, choice) => {
+            Config.menu.entries = [Object.assign({ key: "c", desc: "Custom", list: "custom", submenu: [Object.assign({ key: "p", desc: "Pick...", action: "pick" }, choice)] }, level)];
+            menu.press("c p");
+            const opened = menu.choosing ? menu.choices.width : -1;
+            menu.hide();
+            return opened;
+          };
+          Config.menu.width = 6 * floor;
+          const third = open({}, {});
+          Config.menu.width = 2 * floor;
+          const floored = open({}, {});
+          const capped = open({ width: floor - 10 }, {});
+          const given = open({}, { width: 333 });
+          if (third !== 2 * floor || floored !== floor || capped !== floor - 10 || given !== 333) console.info("# " + [floor, third, floored, capped, given].join(" | "));
+          Config.menu.width = width;
+          Config.menu.entries = entries;
+          return third === 2 * floor && floored === floor && capped === floor - 10 && given === 333;
+        }
+      },
+      {
         name: "picking an open task ticks it off, then syncs, and it stays to untick",
         start: () => Plugins.get("tasks").select("c"),
         until: () => Plugins.get("tasks").items.find(item => item.id === "c").done && !Plugins.get("tasks").items.find(item => item.id === "c").hidden && Plugins.get("tasks").items.find(item => item.id === "c").verb === "untick" && Plugins.get("synced")?.text === "synced"

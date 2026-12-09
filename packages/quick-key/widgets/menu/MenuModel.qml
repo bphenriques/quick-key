@@ -457,7 +457,12 @@ Scope {
     warnsChoices(owner, entry.action, Array.from(action.choices()).length);
     warnsCycle(owner, entry, action);
     if (choosing) back();
-    push({ kind: "choices", entry: entry, action: action, width: entry.width ?? Math.round(Config.menu.width / 3), island: from.island });
+    push({ kind: "choices", entry: entry, action: action, width: entry.width ?? choicesWidth(from.width), island: from.island });
+  }
+
+  // A third of a level, but a column of about twelve characters (LevelModel.columns), never wider than the level beneath.
+  function choicesWidth(beneath) {
+    return Math.min(beneath, Math.max(Math.round(Config.menu.width / 3), Math.ceil(12 * Metrics.cell)));
   }
 
   // Once per action, as the rest have no digit; whether it warned.

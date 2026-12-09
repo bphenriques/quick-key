@@ -202,7 +202,7 @@ Choices open on an island of their own, right above the island of the level they
 
 - They take the cursor, the digits and the arrows. The keys beneath dim and take no click, so no key reaches two things. `Ctrl` still reaches the bar's keys.
 - `ESC` closes them and gives the cursor back to the level beneath. A key path stays the same (`t s 2` sorts by priority and comes back).
-- They are as wide as their entry's `width`, else a third of `menu.width`, centred. The islands above them move up to make room; nothing beneath moves.
+- They are as wide as their entry's `width`, else a third of `menu.width` but at least about twelve characters wide, never wider than the level beneath, centred. The islands above them move up to make room; nothing beneath moves.
 
 ### Levels
 
