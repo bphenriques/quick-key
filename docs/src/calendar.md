@@ -64,6 +64,7 @@ The `calendars` action's choices are the calendars the events file names, in its
 - A hidden calendar shows nowhere: not on the month, among the events, in the `calendar` status or in reminders.
 - What you hide is kept over a restart. A calendar never toggled follows the file's `hidden`.
 - While some are hidden, the action says how many show (`Calendars... 2/3`), as the `calendars` status does in a bar.
+- Only the first nine calendars are listed, with no paging; the log says so once. The file's `hidden` still hides those past nine.
 
 ## The events file
 
