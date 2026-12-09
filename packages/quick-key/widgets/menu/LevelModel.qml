@@ -175,10 +175,12 @@ Scope {
     });
   }
 
-  // Its entry's label, and the one in use past nine, as beside its entry; toggles have no one in use.
+  // Its entry's label, then what its entry shows beside it: toggles' value (`Lists... 2/3`), as they have no one in use, else the one in use past nine.
   function choicesTitle(level) {
-    const past = level.action.multiple ? null : Array.from(level.action.choices()).slice(9).find(choice => choice.active);
-    return [level.entry.desc ?? "", past ? past.desc ?? past.id : ""].filter(part => part).join(" ");
+    const action = level.action;
+    const past = action.multiple ? null : Array.from(action.choices()).slice(9).find(choice => choice.active);
+    const value = action.multiple ? action.detail ? action.detail(menu.modelOf(level.over)?.levelList ?? []) : "" : past ? past.desc ?? past.id : "";
+    return [level.entry.desc ?? "", value].filter(part => part).join(" ");
   }
 
   // A pinned entry's row leaves the level declaring the layout for its island.

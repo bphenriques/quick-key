@@ -59,7 +59,7 @@ The one in use shows beside the action (`Sort... by due date`, `Done... hidden`)
 The `lists` action shows the lists the file names, in its order, each with its colour, so a list keeps its digit with no tasks. A digit hides a list or shows it again, its tasks leaving the level beneath or coming back at once. The choices stay open to flip another, and the choice is kept over a restart. `qs -c quick-key ipc call tasks action "lists personal"` flips one too.
 
 - A hidden list's tasks leave the level, the status, its late count and the reminders.
-- While some are hidden, the action says how many show (`Lists... 2/3`), and an empty level says `No tasks in the lists shown`.
+- While some are hidden, the action says how many show (`Lists... 2/3`), on the bar too while its choices are open, and an empty level says `No tasks in the lists shown`.
 - With one list, shown, the action dims.
 - Only the first nine lists show, with no paging; the log says so once.
 - An add from the input shows the first list again if hidden, so the task does not vanish as it lands, when the file names its lists.

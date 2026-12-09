@@ -473,7 +473,7 @@ ShellRoot {
           menu.dispatch("2");
           const hidden = menu.level?.kind === "choices" && tasks.hiddenLists.join() === "work" && menu.choices.bodyActions[1].icon === Glyphs.checkbox
             && !tasks.items.some(item => item.id === "a" || item.id === "c") && tasks.late.length === 0 && tasks.tone === "" && tasks.fields.title !== "Late"
-            && tasks.actions.lists.detail() === "2/3";
+            && tasks.actions.lists.detail() === "2/3" && menu.bar.slots.left[0]?.desc === "Lists... 2/3";
           menu.dispatch("1");
           menu.dispatch("3");
           const none = tasks.items.length === 0 && tasks.empty === "No tasks in the lists shown";

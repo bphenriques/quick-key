@@ -215,7 +215,7 @@ An action with three or more states takes `choices`, `[{ id, desc, icon, active,
 
 - Its key opens them right above the plugin's level, on digits in one column, following them while open ([Actions](menu.md#actions)). The level beneath shows each pick at once. The one in use is marked, and the first arrow moves from it.
 - A digit runs `choose` and closes them, so `k s 2` picks the second every time.
-- They show nine at most, with no paging; the log warns once of the rest. One in use past them shows beside their title.
+- They show nine at most, with no paging; the log warns once of the rest. One in use past them shows beside their title, as toggles' value does (`Lists... 2/3`).
 - Its entry's label takes an ellipsis, and dims while there are none.
 - A script picks one by id, whatever the keys: `qs -c quick-key ipc call tasks action "sort priority"`. A missing or unknown id is refused, the call answering with the ids there are.
 - A choice's optional `brief` names what the action's `detail` returns while that choice is in use, when that is not its `desc` lowercased. The bar holds the widest from the start.
