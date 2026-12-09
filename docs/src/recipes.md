@@ -202,23 +202,23 @@ The month stays on its day, so a toggle shows at once. While any is hidden, the 
 
 ### A value beside a label
 
-A row with a value on its right, here the load.
+A row with a value on its right, here the share of the disk in use.
 
-![The load beside Processes...](images/load.png)
+![The disk in use beside Disk usage...](images/disk.png)
 
 ```nix
-plugins.load = {
+plugins.disk = {
   type = "command";
-  read = ''printf '{"detail": "%s"}' "$(cut -d' ' -f1 /proc/loadavg)"'';
+  read = ''printf '{"detail": "%s"}' "$(df --output=pcent / | tail -1 | tr -d ' ')"'';
 };
 menu.entries = [
-  { key = "p"; desc = "Processes..."; icon = "<glyph>"; status = "load"; cmd = "foot btop"; }
+  { key = "d"; desc = "Disk usage..."; icon = "<glyph>"; status = "disk"; cmd = "foot ncdu /"; }
 ];
 ```
 
-**Needs:** `foot`, `btop`.
+**Needs:** `foot`, `ncdu`.
 
-A plain line (`0.42`) would take the label's place instead of `detail`.
+A plain line (`42%`) would take the label's place instead of `detail`.
 
 ### A night light
 

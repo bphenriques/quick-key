@@ -1,3 +1,3 @@
 ipc menu toggle
-shot load 1.5
+shot disk 1.5
 ipc menu toggle
