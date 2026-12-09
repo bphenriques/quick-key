@@ -12,8 +12,6 @@ Singleton {
   readonly property real line: fontMetrics.height
   readonly property int itemPaddingX: 8
   readonly property int itemPaddingY: 5
-  // Between two items' content in a row of them, each padded: a bar's spacer unless it sets its own.
-  readonly property int itemGap: 2 * itemPaddingX
   // With its icon and label (a Label rounds its line up): what a level's height counts in.
   readonly property real row: Math.max(Math.ceil(line), Config.theme.iconSize) + 2 * itemPaddingY
   // A row's, less its island's padding past a bar's (half the theme's), so an input island is as tall as the bar.

@@ -653,7 +653,7 @@ Fixture {
           if (at.step > 0) {
             const [a, b] = [shown("A"), shown("B")];
             const spacer = items.find(child => child.item?.spacer)?.item.spacer ?? 0;
-            if (!a || !b || spacer !== [0, 0, Metrics.itemGap, 24][at.step] || b.x <= a.x) return false;
+            if (!a || !b || spacer !== [0, 0, 2 * Metrics.itemPaddingX, 24][at.step] || b.x <= a.x) return false;
             at.apart.push(b.x - a.x);
             at.wanted.push(bar.slotWidths[0]);
           }
@@ -662,7 +662,7 @@ Fixture {
             const wider = at.wanted.slice(1).map(wanted => wanted - at.wanted[0]);
             const stops = menu.bar.stops.map(stop => stop.item.desc).join() === "A,B";
             const passes = menu.dispatch("Down") && menu.dispatch("Down") && menu.bar.cursorItem?.desc === "A" && menu.dispatch("Right") && menu.bar.cursorItem?.desc === "B";
-            const passed = gaps.join() === Metrics.itemGap + ",24" && wider.join() === gaps.join() && stops && passes;
+            const passed = gaps.join() === 2 * Metrics.itemPaddingX + ",24" && wider.join() === gaps.join() && stops && passes;
             if (!passed) console.info("# " + [gaps, wider, stops, passes].join(" | "));
             menu.hide();
             root.acted = null;
