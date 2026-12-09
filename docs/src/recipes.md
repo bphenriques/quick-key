@@ -287,6 +287,34 @@ menu.entries = [
 
 The state line carries the items when the settings list none.
 
+### Failed systemd units
+
+Your failed user units, a digit restarting one and `M-` with the digit opening its journal, their count in the bar while any has failed.
+
+![Failed units in the menu, two failed in the bar](images/failed-units.png)
+
+```nix
+plugins.failedUnits = {
+  type = "command";
+  read = ''
+    systemctl --user --failed --output=json | jq -c '
+      {items: map({id: .unit, desc: .unit, icon: "<glyph>", detail: .description,
+        actions: [{key: "j", desc: "Journal", icon: "<glyph>", closes: true}]}), empty: "No failed units"}
+      + if length > 0 then {value: "failed", text: "\(length) failed"} else {} end' '';
+  show.failed = { icon = "<glyph>"; tone = "alert"; };
+  select = "systemctl --user restart";
+  run = ''journal() { foot journalctl --user -e -u "$1"; }; journal'';
+};
+menu.entries = [
+  { key = "f"; desc = "Failed units"; icon = "<glyph>"; list = "failedUnits"; }
+];
+menu.bar.right = [ "failedUnits" ];
+```
+
+**Needs:** `jq`, `foot`.
+
+For system units, drop each `--user`, and the restart asks polkit.
+
 ### State a script writes
 
 A script's state in the bar while it has one, alert when it fails.
