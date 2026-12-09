@@ -1,8 +1,8 @@
 # Menu
 
-![The menu as four islands: an input on top, a pinned tasks level, the body with a key column and a status column, and the bar with actions and legend on its left and statuses on its right](images/anatomy.png)
+![The menu as four islands, top to bottom: an input, a pinned tasks level, the body and the bar](images/anatomy.png)
 
-This menu stacks an input, a pinned level, the body and the bar, as `menu.layout = [ "input" { level = "t"; } "body" "bar" ]` lists them.
+From the top: the input, a pinned level (the tasks), the body and the bar, as `menu.layout = [ "input" { level = "t"; } "body" "bar" ]` lists them. In the body, each row has its key on its left and its status on its right. The bar has its legend on its left and statuses on its right.
 
 ## The parts
 
