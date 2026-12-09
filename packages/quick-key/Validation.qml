@@ -497,13 +497,13 @@ Singleton {
 
   // In a bar an entry needs no key and may only show its status; past what `fields` says, what spans fields.
   function entryProblems(entry, plugins, inBar, list, noInput, pinned) {
-    const found = [];
-    const unknown = Object.keys(entry).filter(key => !(key in fields) && !(key in renamedFields));
-    const keys = [].concat(entry.key ?? []);
     if (entry.spacer != null) {
       const others = Object.keys(entry).filter(key => key !== "spacer");
       return fieldProblems({ spacer: entry.spacer }, plugins, inBar, pinned).concat(others.length ? ["sets " + others.join(", ") + " beside spacer, which draws nothing"] : []);
     }
+    const found = [];
+    const unknown = Object.keys(entry).filter(key => !(key in fields) && !(key in renamedFields));
+    const keys = [].concat(entry.key ?? []);
     const rows = Config.kind(entry.submenu) === "list" ? Array.from(entry.submenu).filter(row => Config.kind(row) === "map") : [];
     if (Config.kind(entry.key) === "list" && !keys.every(key => typeof key === "string")) found.push("sets key to no key names");
     const action = Actions.builtin[entry.action];
