@@ -587,6 +587,62 @@ ShellRoot {
         }
       },
       {
+        name: "a pick in choices a compositor shortcut opened steps back past where ESC would close, so ESC from a level opened next returns to the top level",
+        until: () => {
+          const entries = Config.menu.entries;
+          menu.hide();
+          Config.menu.entries = [{ key: "p", desc: "Power...", action: "powerProfile", cycle: false }, { key: "k", desc: "Tasks", list: "tasks" }];
+          menu.toggleEntry("p");
+          const opened = menu.choosing && menu.base === 1;
+          menu.dispatch("2");
+          menu.dispatch("k");
+          const tasks = menu.level?.entry?.list === "tasks";
+          menu.dispatch("Escape");
+          const top = menu.open && menu.level === null;
+          if (!opened || !tasks || !top) console.info("# " + [opened, tasks, top, menu.base].join(" | "));
+          menu.hide();
+          Config.menu.entries = entries;
+          return opened && tasks && top;
+        }
+      },
+      {
+        name: "another action's choices opened meanwhile, by the bar's Ctrl key, replace the open ones, so ESC returns to the level",
+        until: () => {
+          const entries = Config.menu.entries;
+          menu.hide();
+          Config.menu.entries = [{ key: "c", desc: "Custom", list: "custom", submenu: [{ key: "p", desc: "Pick...", action: "pick" }], bar: { left: [{ key: "t", desc: "Toggle...", action: "toggle" }] } }];
+          menu.show();
+          menu.dispatch("c");
+          menu.dispatch("p");
+          const replaced = menu.dispatch("Ctrl+t") && menu.choosing && menu.levels.length === 2 && menu.level.entry.action === "toggle";
+          menu.dispatch("Escape");
+          const back = menu.open && !menu.choosing && menu.level?.entry?.list === "custom";
+          if (!replaced || !back) console.info("# " + [replaced, back, menu.levels.map(level => level.kind).join()].join(" | "));
+          menu.hide();
+          Config.menu.entries = entries;
+          return replaced && back;
+        }
+      },
+      {
+        name: "the arrows never leave an action's choices, past their last row the level beneath keeping its cursor",
+        until: () => {
+          const entries = Config.menu.entries;
+          Kept.set("tasks.sort", "due");
+          menu.hide();
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }] }];
+          menu.show();
+          menu.dispatch("k");
+          const before = menu.body.cursor.current;
+          menu.dispatch("s");
+          for (let i = 0; i < 4; i++) menu.dispatch("Down");
+          const kept = menu.choosing && menu.focused === menu.choices && menu.choices.cursorItem?.desc === "By list" && menu.body.cursor.current === before;
+          if (!kept) console.info("# " + [menu.choices.cursorItem?.desc, before, menu.body.cursor.current].join(" | "));
+          menu.hide();
+          Config.menu.entries = entries;
+          return kept;
+        }
+      },
+      {
         name: "an action's choices are a third of menu.width but no narrower than a column of about twelve characters, nor wider than the level beneath, unless their entry gives a width",
         until: () => {
           const entries = Config.menu.entries;

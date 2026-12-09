@@ -614,6 +614,29 @@ Fixture {
           root.unpinning();
           return open && opened && closed;
         }
+      },
+      {
+        name: "an action's choices leave the view beneath as it was: ESC from them keeps the event in focus and its details open",
+        until: () => {
+          if (Calendar.calendars.length === 0) return false;
+          menu.hide();
+          if (!root.entries) root.entries = Config.menu.entries;
+          Config.menu.entries = [{ key: "c", desc: "Calendar", view: "calendar", submenu: [{ key: "l", desc: "Calendars...", action: "calendars" }] }];
+          menu.show();
+          menu.dispatch("c");
+          const month = menu.body.viewModel;
+          month.select(new Date(2099, 0, 1));
+          menu.dispatch("Return");
+          menu.dispatch("Return");
+          const focused = month.focused;
+          const before = focused !== "" && month.details;
+          menu.dispatch("l");
+          menu.dispatch("Escape");
+          const kept = !menu.choosing && month.focused === focused && month.details;
+          if (!before || !kept) console.info("# " + [before, kept, focused, month.focused, month.details].join(" | "));
+          root.unpinning();
+          return before && kept;
+        }
       }
     ]
   }
