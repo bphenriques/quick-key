@@ -1,10 +1,16 @@
 # Getting started
 
-Needs [Quickshell](https://quickshell.org) 0.3 or later, PipeWire, and a [Nerd Font](https://www.nerdfonts.com) for the icons: `theme.monospaceFont` names it, and without one the icons show as boxes. niri adds the keyboard layout and output details; elsewhere the rest works (see [Compositor](compositor.md)).
+quick-key needs:
+
+- [Quickshell](https://quickshell.org) 0.3 or later.
+- PipeWire.
+- A [Nerd Font](https://www.nerdfonts.com) for the icons, named in `theme.monospaceFont`. Without one the icons show as boxes.
+
+niri adds the keyboard layout and output details. On another compositor the rest works (see [Compositor](compositor.md)).
 
 ## Install with Nix
 
-Add the flake, pinned to a [release](https://github.com/bphenriques/quick-key/releases), whose notes list what changed in the options:
+Add the flake, pinned to a [release](https://github.com/bphenriques/quick-key/releases). Its notes list what changed in the options.
 
 ```nix
 {
@@ -28,13 +34,13 @@ Leave the tag off to follow `main`. Import the module in home-manager and enable
 }
 ```
 
-The module runs it as its own user service, `quick-key`, bound to the Wayland session target and restarted when the configuration changes. A Quickshell config of your own (a bar) runs beside it.
+The module runs the shell as a user service, `quick-key`, bound to the Wayland session target and restarted when the configuration changes. A Quickshell config of your own (a bar) runs beside it.
 
 Commands run on the service's `PATH`: `extraPackages` first, then the standard tools the defaults use, then the session's. Put in `extraPackages` what your commands and plugins call by name (`config.services.dunst.package` for the `dunst` plugin).
 
 ## Install without Nix
 
-Clone the repository, link the shell into Quickshell's configs and start it with the session:
+Clone the repository, link the shell into Quickshell's configs, and start it with the session:
 
 ```sh
 git clone https://github.com/bphenriques/quick-key ~/.local/share/quick-key
@@ -57,31 +63,52 @@ binds {
 }
 ```
 
-With Nix, bind it through `exec.send`, the socket's client (below): `Mod+Space { spawn "${config.programs.quick-key.exec.send}" "menu" "toggle"; }`.
+A key path binds the same way, so a binding never drifts from what the menu shows. This one picks the second audio output, as typing `a 2` would ([Keys](menu.md#keys)):
 
-Any key path binds the same way, so a binding never drifts from what the menu shows: `Mod+F2 { spawn "qs" "-c" "quick-key" "ipc" "call" "menu" "press" "a 2"; }` picks the second audio output as typing `a 2` would ([Keys](menu.md#keys)). The reference lists every [IPC call](options.md#ipc-calls).
+```kdl
+Mod+F2 { spawn "qs" "-c" "quick-key" "ipc" "call" "menu" "press" "a 2"; }
+```
 
-`qs ipc` starts a process of Quickshell's own, about 50 ms before the menu hears it. The shell also listens on a socket, `$XDG_RUNTIME_DIR/quick-key-$WAYLAND_DISPLAY.sock`, for the same `menu` calls a line each, the argument the rest of the line (`menu press a 2`), answering each with what the call returns (`menu keys` takes many lines), or `error: …`, then closing. One shell per display listens; a second answers only `qs ipc`. The flake's `quick-key-send` (the module's `exec.send`) writes its arguments as that line and prints the answer, exiting 1 with a message when no shell listens: `Mod+F2 { spawn "quick-key-send" "menu" "press" "a 2"; }`.
+The reference lists every [IPC call](options.md#ipc-calls).
+
+### A faster client
+
+`qs ipc` starts a Quickshell process of its own, about 50 ms before the menu hears the call. The flake's `quick-key-send` skips that process. It writes its arguments to the shell's socket and prints the answer, and exits 1 with a message when no shell listens:
+
+```kdl
+Mod+Space { spawn "quick-key-send" "menu" "toggle"; }
+Mod+F2 { spawn "quick-key-send" "menu" "press" "a 2"; }
+```
+
+With Nix, its path is the module's `exec.send`: `spawn "${config.programs.quick-key.exec.send}" "menu" "toggle"`.
+
+Any client can write to the socket, `$XDG_RUNTIME_DIR/quick-key-$WAYLAND_DISPLAY.sock`:
+
+- It takes the same `menu` calls, one line each, the argument being the rest of the line (`menu press a 2`).
+- It answers with what the call returns (`menu keys` takes many lines) or `error: …`, then closes.
+- One shell per display listens. A second answers only `qs ipc`.
 
 ## First run
 
-It runs without a config. The starter menu holds audio, network, Bluetooth and music, with the calendar on the clock and the tray and the session in its bar. Press its key: each row's letter runs it, `ESC` goes back, and `?` lists the keys no row shows (see [Menu](menu.md)).
+The shell runs without a config. The starter menu holds audio, network, Bluetooth and music. Its bar holds the clock, which opens the calendar, then the tray and the session.
+
+Press the menu's key. A row's letter runs it, `ESC` goes back, and `?` lists the keys no row shows (see [Menu](menu.md)).
 
 ## Check and logs
 
-`qs -p <the shell's folder>/check.qml` checks `config.json`, printing what is wrong and exiting 1 (see [Configuration](configuration.md#checking)). With Nix it runs as the configuration builds, so a mistake fails the build, not the session.
+`qs -p <the shell's folder>/check.qml` checks `config.json`. It prints what is wrong and exits 1 (see [Checking](configuration.md#checking)). With Nix it runs as the configuration builds, so a mistake fails the build and never reaches the session.
 
-The shell logs the same as it starts, and every warning after: `journalctl --user -u quick-key` with the module, else Quickshell's own log (`qs log -c quick-key`).
+The shell logs the same findings as it starts, and every warning after. Read them with `journalctl --user -u quick-key` under the module, else in Quickshell's own log (`qs log -c quick-key`).
 
 ## First change
 
-Add a row of your own. Start from the starter's entries in `~/.config/quick-key/config.json` ([Extend the starter](recipes.md#extend-the-starter)), then append one to `menu.entries`:
+Add a row of your own. Setting `menu.entries` replaces the starter's entries, so copy them into `~/.config/quick-key/config.json` first ([Extend the starter](recipes.md#extend-the-starter)). Then append one:
 
 ```json
 { "key": "s", "desc": "Screenshot", "icon": "󰹑", "cmd": "grim" }
 ```
 
-With Nix, the config that owns a tool adds its entries next to it (`lib.mkOrder` keeps the top level in order), so the menu grows with the desktop rather than in one file.
+With Nix, the module that configures a tool can add that tool's entries beside it. `lib.mkOrder` keeps the top level in order.
 
 ## Next
 
