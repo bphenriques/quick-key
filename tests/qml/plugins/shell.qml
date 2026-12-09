@@ -189,6 +189,11 @@ ShellRoot {
         until: () => Plugins.get("paused")?.icon === "B" && Plugins.get("paused").tone === "alert" && Plugins.get("paused").active
       },
       {
+        name: "a line's alt, as Waybar's, is its value for show and items, and the state's; value wins over it",
+        until: () => Plugins.get("alternate")?.icon === "M" && Plugins.get("alternate").detail === "d" && Plugins.get("alternate").text === "t"
+          && Plugins.get("alternate").state.value === "muted" && (Plugins.get("valued")?.items ?? []).map(item => item.active).join() === "true,false"
+      },
+      {
         name: "a line's and an item's class, as Waybar's, a word or a list, its first known word their tone, critical in alert; unknown words draw normal",
         until: () => Plugins.get("classed")?.tone === "warning" && Lists.items("classed").map(item => item.tone).join() === "alert,"
       },

@@ -14,6 +14,12 @@ function tone(line) {
   return known ? tones[known] : oldTones.includes(line?.tone) ? line.tone : "";
 }
 
+// What `show` and `items` look up: its value, else its alt, as Waybar names it; unset, undefined.
+function value(line) {
+  const value = line?.value ?? line?.alt;
+  return value == null ? undefined : String(value);
+}
+
 // Whether a line or one of its items still sends `tone`.
 function renamed(line, items) {
   return line?.tone !== undefined || Array.from(items ?? []).some(item => item?.tone !== undefined);

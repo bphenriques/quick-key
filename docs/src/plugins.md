@@ -48,7 +48,7 @@ A line is a plain value (`true`, `45`, `/walls/sunset.jpg`) or a JSON object. An
 
 An object's fields, each optional:
 
-- `value`: what `show` and `items` look up. A plain line is its value.
+- `value`: what `show` and `items` look up. A plain line is its value, and `alt`, as Waybar names it, stands in while `value` is unset.
 - `icon`, `text`, `detail`, `active`, `class`: the look, over what `show` gives the value. A class is `warning`, `critical`, `primary` or `dim`. A list, as Waybar allows, takes the first of those it holds, and other words are ignored. Unset, normal.
 - `percentage`: 0 to 100, drawn as a meter as brightness's is: beside its value on a level's row, and in its pop-up once `popups.show` lists it.
 - `phase`: its work, as Rex's [Program Status Protocol](https://www.superlogical.com/rex/docs/build/program-status) names it. A word it does not know is `idle`. A `watch` that ends takes `working` and `blocked` with it and leaves `done` and `error` to be seen.

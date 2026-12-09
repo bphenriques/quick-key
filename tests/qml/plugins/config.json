@@ -171,6 +171,28 @@
       "type": "command",
       "read": "echo '{\"text\":\"x\",\"class\":[\"charging\",\"warning\"],\"items\":[{\"id\":\"a\",\"class\":\"critical\"},{\"id\":\"b\",\"class\":\"full\"}]}'"
     },
+    "alternate": {
+      "type": "command",
+      "read": "echo '{\"text\":\"t\",\"alt\":\"muted\"}'",
+      "show": {
+        "muted": {
+          "icon": "M",
+          "detail": "d"
+        }
+      }
+    },
+    "valued": {
+      "type": "command",
+      "read": "echo '{\"value\":\"a\",\"alt\":\"b\"}'",
+      "items": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        }
+      ]
+    },
     "toned": {
       "type": "command",
       "read": "echo '{\"text\":\"x\",\"tone\":\"alert\",\"items\":[{\"id\":\"a\",\"tone\":\"warning\"}]}'"

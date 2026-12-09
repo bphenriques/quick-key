@@ -116,15 +116,15 @@ Scope {
     return "";
   }
 
-  // The line's own fields win over the look; static items light by `value` and dim unless in `enabled`.
+  // The line's own fields win over the look; static items light by `value` (else `alt`) and dim unless in `enabled`.
   function compose(line) {
-    const value = line.value == null ? undefined : String(line.value);
+    const value = Line.value(line);
     const fixed = Array.from(settings.items);
     const item = fixed.find(item => item.id === value);
     const look = value === undefined ? {} : settings.show[value] ?? (item ? { icon: item.icon ?? "", text: item.desc ?? item.id } : { text: value });
     const enabled = line.enabled ? Array.from(line.enabled) : null;
     const items = fixed.length ? fixed.map(item => Object.assign({}, item, { active: item.id === value, enabled: !enabled || enabled.includes(item.id) })) : line.items;
-    return Object.assign({}, look, line, items ? { items } : {});
+    return Object.assign({}, look, line, value !== undefined ? { value } : {}, items ? { items } : {});
   }
 
   // So the shell parses none.

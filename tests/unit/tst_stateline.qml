@@ -24,6 +24,16 @@ TestCase {
     compare(Line.tone({ tone: "critical" }), "");
   }
 
+  // Waybar's alt stands in for value, which wins when both are there.
+  function test_value() {
+    compare(Line.value({ value: 45 }), "45");
+    compare(Line.value({ alt: "muted" }), "muted");
+    compare(Line.value({ value: "on", alt: "muted" }), "on");
+    compare(Line.value({ value: false, alt: "muted" }), "false");
+    compare(Line.value({ alt: "" }), "");
+    compare(Line.value({ text: "x" }), undefined);
+  }
+
   function test_renamed() {
     verify(Line.renamed({ tone: "alert" }, []));
     verify(Line.renamed({}, [{ id: "a", tone: "warning" }]));
