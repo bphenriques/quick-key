@@ -32,8 +32,6 @@ PluginSettings {
   property string placeholder: "Ask {title}..."
   // The conversation's height, in lines, declared so the panel holds still.
   property int lines: 14
-  // With two or more ask plugins, C-t in its panel steps to the next, past the last to the first; false lists them on digits.
-  property bool cycle: false
   // Keys its panel lists on `?` to show in its bar too, after the bar's own: ["Page_Up", "Page_Down"].
   property var legend: []
 

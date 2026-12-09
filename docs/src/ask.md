@@ -88,7 +88,7 @@ menu.bar.right = [ { key = "x"; desc = "Codex"; status = "codex"; } ];
 
 Each is opened by name, or from another's panel with `C-t`. A compositor key bound to `qs -c quick-key ipc call codex activate` opens it from anywhere, over the other's panel, which `ESC` goes back to. The bar entry opens it from the menu, on `C-x`, and from the other's panel on a click on its glyph, shown while it has something to report. The panel's keys are its own, so `C-x` there does nothing.
 
-`C-t` in a panel lists the agents on digits, the current one marked, in the order of `plugins` (by name, as Nix writes them), so `C-t 2` always opens the same one. A digit opens that agent's panel in this one's place, the unsent prompt carried into its own, and `ESC` goes back. With `cycle = true` on the panel's agent, `C-t` steps to the next instead, past the last to the first, and the bar names it (`C-t Codex`). With one agent, `C-t` does nothing.
+`C-t` in a panel opens the next agent in this one's place, in the order of `plugins` (by name, as Nix writes them), past the last to the first, the unsent prompt carried into its own. The bar names the one it opens (`C-t Codex`). With one agent, `C-t` does nothing.
 
 Each tags its notifications with its name, so under dunst one agent's never replaces the other's. Codex's panel is the layer `quick-key-codex` ([Surfaces](compositor.md#surfaces)).
 

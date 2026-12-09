@@ -29,7 +29,6 @@ Plugin {
     stop: "stop",
     newChat: "new",
     terminal: "terminal" + Words.ellipsis,
-    agents: "agents",
     helpBreak: "Break the line",
     helpScrollUp: "Scroll up",
     helpScrollDown: "Scroll down"
@@ -44,8 +43,8 @@ Plugin {
     { key: "Ctrl+l", what: words.newChat, shows: () => exchanges.length > 0, input: true, run: () => reset() },
     { key: "Ctrl+o", what: words.terminal, shows: () => canMove, run: () => moveToTerminal(), when: settings.open !== "" },
     { key: "Ctrl+r", what: Words.history, shows: () => recalls, run: () => recall() },
-    // Cycling, it names the agent it steps to.
-    { key: "Ctrl+t", what: settings.cycle ? (nextAgent?.title ?? "") : words.agents, shows: () => true, run: () => switchAgent(), when: agents.length > 1 },
+    // It names the agent it steps to.
+    { key: "Ctrl+t", what: nextAgent?.title ?? "", shows: () => true, run: () => switchAgent(), when: agents.length > 1 },
     // `?` with Ctrl, as the prompt has the keys throughout.
     { key: "Ctrl+?", what: Words.help, shows: () => true, hidden: !Config.menu.keysHint, run: () => helping = true }
   ].filter(entry => entry.when !== false)
@@ -64,10 +63,7 @@ Plugin {
   property alias session: agent.session
   property string draft: ""
   readonly property bool shown: Panels.top === root
-  onShownChanged: {
-    helping = false;
-    if (shown) pickingAgent = false;
-  }
+  onShownChanged: helping = false
   property bool unread: false
   // "working" on a turn, "resuming" a conversation it replays, else "idle", as the agent's end sets it.
   property string stage: "idle"
@@ -89,11 +85,9 @@ Plugin {
   property int now: 0
   readonly property int waited: Math.max(0, now - sentAt)
   readonly property bool canMove: !busy && exchanges.length > 0 && settings.open !== ""
-  // The ask plugins by name in the config's order, this one among them, so `C-t 2` is always the same one.
+  // The ask plugins by name in the config's order, this one among them, so C-t steps through them in that order.
   readonly property var agents: Object.keys(Config.plugins).filter(each => Plugins.get(each)?.folder === folder)
   readonly property var nextAgent: Plugins.get(agents[(agents.indexOf(name) + 1) % agents.length]) ?? null
-  // Its items are C-t's list of agents rather than its conversations, until the picker showing them goes.
-  property bool pickingAgent: false
 
   phase: stage !== "idle" ? (approval ? "blocked" : "working") : unread ? (exchanges[exchanges.length - 1]?.error ? "error" : "done") : "idle"
   icon: phase !== "idle" ? settings.icon : ""
@@ -101,12 +95,7 @@ Plugin {
   views: ["AskPanel.qml"]
   // Assumed until the agent has said, at its start, that it keeps no list.
   recalls: settings.ask !== "" && !busy && (!agent.started || agent.canList)
-  items: pickingAgent ? agents.map(each => Plugins.get(each)).map(other => ({
-    id: other.name,
-    desc: other.title,
-    icon: other.settings.icon,
-    active: other === root
-  })) : conversations.map(conversation => ({
+  items: conversations.map(conversation => ({
     id: conversation.sessionId,
     desc: conversation.title || conversation.sessionId,
     icon: Glyphs.conversation,
@@ -120,7 +109,6 @@ Plugin {
 
   function recall() {
     if (!recalls) return false;
-    pickingAgent = false;
     listing = true;
     failure = "";
     agent.list((sessions, why) => {
@@ -136,19 +124,13 @@ Plugin {
     if (key === "o") exec(settings.open, id);
   }
 
-  // Cycling, the next at once; else listed in the picker, as C-r lists conversations.
   function switchAgent() {
-    if (settings.cycle) return moveTo(nextAgent.name);
-    pickingAgent = true;
-    Picker.pick(name);
+    moveTo(nextAgent.name);
   }
 
   // In this panel's place, the unsent prompt carried into the other's.
   function moveTo(other) {
-    pickingAgent = false;
     const next = Plugins.get(other);
-    // On top again first, which closes the picker over it.
-    show();
     if (!next || next === root) return;
     if (draft) {
       next.draft = draft;
@@ -160,7 +142,6 @@ Plugin {
 
   // The open one just shows; another loads, its history replayed (Acp.load).
   function select(id) {
-    if (pickingAgent) return moveTo(id);
     if (busy) return;
     if (id !== session || exchanges.length === 0) {
       reset();
@@ -366,15 +347,6 @@ Plugin {
   }
   // An answer missed while another input or panel showed is read once its input shows it.
   onDisplayedChanged: if (displayed && visited && seen(exchanges[exchanges.length - 1])) unread = false
-
-  // The picker of agents closed by a click beside it, so a list of its conversations lists them again.
-  Connections {
-    target: Panels
-
-    function onTopChanged() {
-      if (Panels.top === null) root.pickingAgent = false;
-    }
-  }
 
   Timer {
     interval: 1000

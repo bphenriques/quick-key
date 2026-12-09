@@ -765,7 +765,7 @@ ShellRoot {
         name: "the only Ask agent offers no C-t, which then does nothing, so the prompt keeps it",
         until: () => {
           const ask = Plugins.get("lone");
-          return ask?.agents.length === 1 && !ask.keys.some(key => key.key === "Ctrl+t") && !ask.act("Ctrl+t") && !ask.pickingAgent;
+          return ask?.agents.length === 1 && !ask.keys.some(key => key.key === "Ctrl+t") && !ask.act("Ctrl+t");
         }
       }
     ]

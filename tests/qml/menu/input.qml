@@ -439,35 +439,16 @@ Fixture {
         }
       },
       {
-        name: "C-t in an Ask panel lists the ask agents in the config's order, the current one marked; a digit opens that one in its place, the draft carried",
-        until: () => {
-          const agent = Plugins.get("agent");
-          const other = Plugins.get("other");
-          Panels.close();
-          agent.show();
-          agent.draft = "carried";
-          const named = agent.keys.find(key => key.key === "Ctrl+t")?.what === agent.words.agents;
-          const listed = agent.act("Ctrl+t") && menu.open && menu.level?.picking && menu.body.rows.map(row => row.desc + (row.active ? "*" : "")).join() === "agent*,other";
-          const picked = menu.dispatch("2") && other.shown && !menu.open && !Panels.owners.includes(agent);
-          const carried = other.draft === "carried" && agent.draft === "" && agent.items.every(item => item.verb === "resume");
-          other.draft = "";
-          Panels.close();
-          return named && listed && picked && carried;
-        }
-      },
-      {
-        name: "with cycle, C-t steps to the next agent at once, past the last to the first, the draft carried, and the legend names the one it steps to",
+        name: "C-t steps to the next agent at once, past the last to the first, the draft carried, and the legend names the one it steps to",
         until: () => {
           const agent = Plugins.get("agent");
           const other = Plugins.get("other");
           const what = plugin => plugin.keys.find(key => key.key === "Ctrl+t")?.what;
-          agent.settings.cycle = other.settings.cycle = true;
           const named = what(agent) === "other" && what(other) === "agent";
           agent.show();
           agent.draft = "carried";
           const stepped = agent.act("Ctrl+t") && other.shown && !menu.open && other.draft === "carried" && agent.draft === "";
           const wrapped = other.act("Ctrl+t") && agent.shown && agent.draft === "carried" && Panels.owners.length === 1;
-          agent.settings.cycle = other.settings.cycle = false;
           agent.draft = "";
           Panels.close();
           return named && stepped && wrapped;
