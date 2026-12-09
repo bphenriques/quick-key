@@ -88,8 +88,9 @@ Scope {
   // Every island's at rest, the input's while typing, the filter's while filtering, any key closing `?`'s list.
   readonly property var rest: Keymap.rest({ islands: live.map(islandOf).concat([{ name: bar.island, focused: cursorOnBar, free: bar.cursor.free, takes: bar.takes, cursorItem: bar.cursorItem }]), bar: bar.keyed, holds: { Ctrl: holds.Ctrl.length > 0, Super: holds.Super.length > 0 }, tab: inputs.length > 0, words: Words })
   readonly property var typing: Keymap.typing({ tab: input.input !== null, recalls: !!input.plugin?.recalls, keys: input.keys.map(entry => entry.key), bar: bar.keyed, clears: inputFocused && input.draft !== "" || focused.filtering && focused.filter.query !== "", words: Words })
-  readonly property var bindings: held === "Help" ? Keymap.helping() : focused.filtering ? Keymap.filtering({ island: focused.island, rows: focused.filter.rows, item: focused.filter.item, bar: bar.keyed })
-    : inputFocused ? typing : rest
+  // What acts beneath `?`'s list, which any key closes; what dims follows it, so rows under open choices stay dim while it shows.
+  readonly property var acting: focused.filtering ? Keymap.filtering({ island: focused.island, rows: focused.filter.rows, item: focused.filter.item, bar: bar.keyed }) : inputFocused ? typing : rest
+  readonly property var bindings: held === "Help" ? Keymap.helping() : acting
   // Keys no row shows: at rest, then in the input while Tab reaches one (not under open choices).
   readonly property var unlisted: inputs.length ? rest.filter(binding => binding.what !== "back").concat(typing) : rest
   readonly property var help: Keymap.help(unlisted)
@@ -361,7 +362,7 @@ Scope {
   // So its key dims: a pair the bar's cursor takes, or one reaching nothing on `model`'s island while text has the caret (the input, a filter) or choices are open.
   function yields(item, model) {
     return cursorOnBar && bar.takes.some(name => MenuKeys.matches(item.key ?? "", name))
-      || (inputFocused || focused.filtering || choosing) && Keymap.yields(bindings, item.key ?? "", model.island);
+      || (inputFocused || focused.filtering || choosing) && Keymap.yields(acting, item.key ?? "", model.island);
   }
 
   // A click on a pair runs nothing; an action keeps the menu open unless it `closes`. `from` is the island it acts on; `by`, a fine pair's step.

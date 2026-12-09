@@ -478,7 +478,7 @@ Fixture {
         }
       },
       {
-        name: "? over an action's choices lists only keys that act there, on their island, the level beneath staying in sight",
+        name: "? over an action's choices lists only keys that act there, on their island, the level beneath staying in sight and dim",
         until: () => {
           if (Calendar.calendars.length === 0) return false;
           menu.hide();
@@ -493,7 +493,8 @@ Fixture {
           menu.dispatch("x");
           menu.dispatch("l");
           menu.dispatch("?");
-          const over = menu.choosing && menu.held === "Help" && !keys().some(key => typing.includes(key)) && keys().includes("Escape") && menu.hinted === menu.choices;
+          const over = menu.choosing && menu.held === "Help" && !keys().some(key => typing.includes(key)) && keys().includes("Escape") && menu.hinted === menu.choices
+            && menu.body.bodyActions.length > 0 && menu.body.bodyActions.every(row => menu.body.yielded(row));
           if (!atRest || !over) console.info("# " + [atRest, over, keys().join()].join(" | "));
           menu.hide();
           Config.menu.input = null;
