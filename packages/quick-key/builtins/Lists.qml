@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import qs.services
 import qs.ui
+import "../services/stateline.js" as Line
 
 // Built-in lists by name; no prototype, as in Statuses.qml.
 Singleton {
@@ -79,7 +80,7 @@ Singleton {
   })
 
   // A plugin's item's fields that take a default, each when it sets none (docs/src/plugins.md).
-  readonly property var itemDefaults: ({ icon: "", detail: "", active: false, enabled: true, done: false, hidden: false, busy: false, swatch: "", dot: "", tone: "", verb: "", closes: false })
+  readonly property var itemDefaults: ({ icon: "", detail: "", active: false, enabled: true, done: false, hidden: false, busy: false, swatch: "", dot: "", verb: "", closes: false })
 
   // `id` is what pins match, `select` what its digit runs, `actions` its own menu; `hide`, the ids its entry leaves out (the tray's).
   function items(list, hide) {
@@ -97,7 +98,7 @@ Singleton {
   // A plugin's item, or an action's choice, with what it shows, each field it leaves unset at its default.
   function fields(item) {
     return Object.keys(itemDefaults).reduce((found, key) => Object.assign(found, { [key]: item[key] ?? itemDefaults[key] }), {
-      id: item.id, desc: item.desc ?? item.id, meter: item.meter, glyphs: Array.from(item.glyphs ?? [])
+      id: item.id, desc: item.desc ?? item.id, meter: item.meter, glyphs: Array.from(item.glyphs ?? []), tone: Line.tone(item)
     });
   }
 

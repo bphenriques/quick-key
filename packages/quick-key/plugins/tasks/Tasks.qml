@@ -120,7 +120,7 @@ Plugin {
         swatch: manyLists ? task.color ?? "" : "",
         done: !!task.done,
         hidden: completed === "hidden" ? !!task.done && settled.has(task.id) : completed === "only" && !task.done && !settled.has(task.id),
-        tone: late ? "warning" : "",
+        class: late ? "warning" : "",
         verb: task.done ? "untick" : "tick"
       };
     });

@@ -301,7 +301,7 @@ plugins.failedUnits = {
       {items: map({id: .unit, desc: .unit, icon: "<glyph>", detail: .description,
         actions: [{key: "j", desc: "Journal", icon: "<glyph>", closes: true}]}), empty: "No failed units"}
       + if length > 0 then {value: "failed", text: "\(length) failed"} else {} end' '';
-  show.failed = { icon = "<glyph>"; tone = "alert"; };
+  show.failed = { icon = "<glyph>"; class = "critical"; };
   select = "systemctl --user restart";
   run = ''journal() { foot journalctl --user -e -u "$1"; }; journal'';
 };
@@ -347,7 +347,7 @@ The count of pending updates in the bar, in warning past 50, the upgrade on `C-u
     Type = "oneshot";
     ExecStart = toString (pkgs.writeShellScript "updates" ''
       n=$(checkupdates | wc -l)
-      if [ "$n" -gt 50 ]; then echo "{\"value\": \"pending\", \"text\": \"$n\", \"tone\": \"warning\"}"
+      if [ "$n" -gt 50 ]; then echo "{\"value\": \"pending\", \"text\": \"$n\", \"class\": \"warning\"}"
       elif [ "$n" -gt 0 ]; then echo "{\"value\": \"pending\", \"text\": \"$n\"}"
       fi > "$XDG_RUNTIME_DIR/updates"
     '');

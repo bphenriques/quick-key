@@ -6,7 +6,7 @@ QtObject {
   property string watch
   property string read
   property string file
-  // Each source value's look, by value: any state line field (icon, text, detail, active, tone, phase, a plugin's own), the line's own winning; else shown as text.
+  // Each source value's look, by value: any state line field (icon, text, detail, active, class, phase, a plugin's own), the line's own winning; else shown as text.
   property var show: ({})
   // Its items when they never change, each { id, desc, icon, detail }; the source's `value` names the one in use.
   property var items: []

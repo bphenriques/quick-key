@@ -141,8 +141,10 @@ ShellRoot {
     ["a bar slot holding a number", { menu: { bar: { left: ["clock", 5] } } }, "menu: the top level's bar.left's 2nd entry is not one"],
     ["a clock format with codes the clock does not take", { clock: { format: "%a %e %b %R:%S %%S" } }, "clock.format takes %e, %R, %S, which the clock does not"],
     ["a clock format as Waybar writes it", { clock: { format: "{:%H:%M}" } }, "clock.format: '{:%H:%M}' is written as Waybar's: write %H:%M"],
-    ["a tone that does not exist, on a look and an item", { plugins: { x: { type: "command", show: { up: { tone: "red" } }, items: [{ id: "a", tone: "Warning" }] } } },
-      ["plugins.x.show.up.tone is 'red', not one of normal, primary, warning, alert, dim", "plugins.x.items[0].tone is 'Warning', not one of"]],
+    ["a class that does not exist, on a look and in an item's list", { plugins: { x: { type: "command", show: { up: { class: "red" } }, items: [{ id: "a", class: ["warning", "Warning"] }] } } },
+      ["plugins.x.show.up.class is 'red', not one of warning, critical, primary, dim", "plugins.x.items[0].class is 'Warning', not one of"]],
+    ["a look's and an item's tone, as before class", { plugins: { x: { type: "command", show: { up: { tone: "alert" } }, items: [{ id: "a", tone: "warning" }] } } },
+      ["plugins.x.show.up.tone is now class, alert now critical", "plugins.x.items[0].tone is now class"]],
     ["a bar key the body binds with Ctrl", { menu: { bar: { left: [{ key: "x", desc: "X", icon: "x", cmd: "true" }] }, entries: [{ key: "Ctrl+x", desc: "Y", icon: "x", cmd: "true" }] } }, "menu: the top level puts two things on Ctrl+x: 'Y' and 'X' on the bar"],
     ["two lists without a key in one bar, across its slots", { menu: { bar: { left: [{ desc: "Wi-Fi", list: "wifi" }], right: [{ desc: "Tray", list: "tray" }] } } },
       "menu: the top level's bar shows 'Wi-Fi' and 'Tray' as lists without a key, whose items would share its digits"],
@@ -286,9 +288,9 @@ ShellRoot {
         until: () => root.names({ plugins: { t: { type: "tasks", add: "true", sync: "true" }, a: { type: "ask", ask: "true", legend: ["Page_Up", "Page_Down"] } } }, [])
       },
       {
-        name: "a plugin's icon and tones on its looks and items have nothing wrong",
+        name: "a plugin's icon and classes on its looks and items have nothing wrong",
         timeout: 0,
-        until: () => root.names({ plugins: { x: { type: "command", icon: "g", show: { up: { icon: "u", tone: "alert" }, down: { tone: "dim", own: "x" } }, items: [{ id: "a", desc: "A", tone: "warning" }, { id: "b" }] } } }, [])
+        until: () => root.names({ plugins: { x: { type: "command", icon: "g", show: { up: { icon: "u", class: "critical" }, down: { class: ["dim"], own: "x" } }, items: [{ id: "a", desc: "A", class: "warning" }, { id: "b", class: "" }] } } }, [])
       },
       {
         name: "a clock format of the codes the clock takes has nothing wrong",

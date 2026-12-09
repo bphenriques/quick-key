@@ -12,7 +12,7 @@ plugins.doNotDisturb = {
   watch = "dnd-status --follow";             # prints true or false on every change
   activate = "dnd-toggle";                   # a click on it in a bar
   show = {
-    "true"  = { icon = "󰂛"; tone = "alert"; active = true; };
+    "true"  = { icon = "󰂛"; class = "critical"; active = true; };
     "false" = { icon = "󰂚"; };
   };
 };
@@ -49,7 +49,7 @@ A line is a plain value (`true`, `45`, `/walls/sunset.jpg`) or a JSON object. An
 An object's fields, each optional:
 
 - `value`: what `show` and `items` look up. A plain line is its value.
-- `icon`, `text`, `detail`, `active`, `tone`: the look, over what `show` gives the value. A tone is `primary`, `warning`, `alert` or `dim`. Unset, normal.
+- `icon`, `text`, `detail`, `active`, `class`: the look, over what `show` gives the value. A class is `warning`, `critical`, `primary` or `dim`. A list, as Waybar allows, takes the first of those it holds, and other words are ignored. Unset, normal.
 - `percentage`: 0 to 100, drawn as a meter as brightness's is: beside its value on a level's row, and in its pop-up once `popups.show` lists it.
 - `phase`: its work, as Rex's [Program Status Protocol](https://www.superlogical.com/rex/docs/build/program-status) names it. A word it does not know is `idle`. A `watch` that ends takes `working` and `blocked` with it and leaves `done` and `error` to be seen.
   - `idle`.
@@ -63,11 +63,11 @@ An object's fields, each optional:
 
 ### An item's fields
 
-Each item is `{ id, desc, icon, glyphs, detail, swatch, dot, active, enabled, done, hidden, busy, tone, verb, closes, actions }`:
+Each item is `{ id, desc, icon, glyphs, detail, swatch, dot, active, enabled, done, hidden, busy, class, verb, closes, actions }`:
 
 - `done` dims it, struck through. It can still be picked.
 - `hidden` leaves the rows. Filtering (`/`) finds it.
-- `tone` (`warning`) marks one that needs attention, with `glyphs` before its detail so colour is not all that says so.
+- `class` (`warning`) marks one that needs attention, with `glyphs` before its detail so colour is not all that says so.
 - `busy` shows a spinner for its icon while it is being made.
 - `swatch`, a colour that is data (`#ff8c00`, a task's list, written as a theme colour is), is a dot at the end of its row.
 - `dot`, a colour that names the item (a calendar's), is a dot before its label, in a column an icon wide.

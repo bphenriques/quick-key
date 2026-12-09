@@ -27,7 +27,7 @@ Under `packages/quick-key/`:
 
 ## The schema and its check
 
-`Config.qml` is the schema of `config.json`: each key, its kind and its default. What a schema cannot say (an entry's fields, a name that must exist) is a check in `Validation.qml`, which the shell logs as it starts and `check.qml` fails on; an entry's fields are a table there (`fields`), only what spans fields written out. A check is for a conflict or an error, never taste. A renamed key adds its line to `Config.renamed`, a renamed plugin setting to `Config.renamedPluginSettings`, a renamed entry field to `Validation.renamedFields`, so a config from before says what to write instead, until the next release that is not a beta. A hint those tables cannot hold (a field inside a list, a state line's) goes with them. Nothing else lists the settings or the built-in names.
+`Config.qml` is the schema of `config.json`: each key, its kind and its default. What a schema cannot say (an entry's fields, a name that must exist) is a check in `Validation.qml`, which the shell logs as it starts and `check.qml` fails on; an entry's fields are a table there (`fields`), only what spans fields written out. A check is for a conflict or an error, never taste. A renamed key adds its line to `Config.renamed`, a renamed plugin setting to `Config.renamedPluginSettings`, a renamed entry field to `Validation.renamedFields`, so a config from before says what to write instead, until the next release that is not a beta. A hint those tables cannot hold (a field inside a list, a state line's, logged once per plugin as `Plugin.warnRenamed` does) goes with them. Nothing else lists the settings or the built-in names.
 
 ## The rest
 

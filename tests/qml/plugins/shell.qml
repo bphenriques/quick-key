@@ -189,6 +189,15 @@ ShellRoot {
         until: () => Plugins.get("paused")?.icon === "B" && Plugins.get("paused").tone === "alert" && Plugins.get("paused").active
       },
       {
+        name: "a line's and an item's class, as Waybar's, a word or a list, its first known word their tone, critical in alert; unknown words draw normal",
+        until: () => Plugins.get("classed")?.tone === "warning" && Lists.items("classed").map(item => item.tone).join() === "alert,"
+      },
+      {
+        name: "a line and an item still sending tone draw in it, told once that it is now class",
+        until: () => Plugins.get("toned")?.tone === "alert" && Lists.items("toned").map(item => item.tone).join() === "warning"
+          && !Plugins.get("toned").warnRenamed() && !Plugins.get("classed").warnRenamed()
+      },
+      {
         name: "a line's own fields win over the look show gives its value",
         until: () => Plugins.get("override")?.text === "live" && Plugins.get("override").detail === "d"
       },
@@ -214,7 +223,7 @@ ShellRoot {
           }
           return tasks.items.map(item => item.id).join() === "a,e,f,b,c,d" && tasks.text === "" && tasks.fields.title === "Late" && tasks.detail === "1"
             && tasks.tone === "warning" && item("e").done && item("e").icon === Glyphs.checkboxChecked
-            && ["a", "e", "f", "c", "d"].map(id => item(id).tone).join() === "warning,,,," && item("e").glyphs.length === 0
+            && ["a", "e", "f", "c", "d"].map(id => item(id).class).join() === "warning,,,," && item("e").glyphs.length === 0
             && JSON.stringify(item("a").glyphs) === JSON.stringify([Glyphs.late]) && item("b").glyphs[0] === Glyphs.priorities.high
             && item("a").swatch === "#4285f4" && item("d").swatch === "" && tasks.busy === false;
         }

@@ -10,7 +10,7 @@ Scope {
   property string read
   // A relative one is under $XDG_RUNTIME_DIR.
   property string file
-  // The last good one: icon, text, detail, active, tone and items, each optional.
+  // The last good one: icon, text, detail, active, class and items, each optional.
   property var state: ({})
 
   QtObject {
