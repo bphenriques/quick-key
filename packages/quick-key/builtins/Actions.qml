@@ -9,7 +9,7 @@ import qs.ui
 Singleton {
   // Each: run(second, list, menu, by), told whether a pair's second key was pressed, given its level's list and the menu; detail(list), a value beside it;
   // available(list); icon(), showing its state where it has one; the state lighting it; pair; fine, a pair whose run takes `by`, the percent its Ctrl
-  // form steps (1), else its setting's step; closes, to hide the menu first.
+  // form steps (1), else its setting's step.
   // In place of run: choices() and choose(id), as a plugin action's, multiple, so each toggles, and cycle, so a press steps to the next rather than opening them.
   readonly property var builtin: Object.assign(Object.create(null), {
     // Turns the default output down, then up, by audio.step, or 1 with Ctrl on its keys.

@@ -568,20 +568,29 @@ Fixture {
         }
       },
       {
-        name: "an action keeps the menu open, keepOpen = false as unset",
+        name: "a lone command closes the menu; a pair, a toggle, an action and a plugin's activate keep it open; closes says otherwise",
         until: () => {
           const plugin = Plugins.get("devices");
           if (!plugin) return false;
           let ran = 0;
           plugin.actions = { flip: { icon: () => Glyphs.search, available: () => true, run: () => ran++ } };
-          menu.hide();
-          menu.show();
-          menu.push({ kind: "entry", entry: { list: "devices", submenu: [{ key: "f", desc: "Flip", action: "flip", keepOpen: false }] } });
-          menu.dispatch("f");
-          const open = menu.open && menu.levels.length === 1;
+          const entries = [
+            { key: "c", desc: "Cmd", cmd: "true" }, { key: ["Left", "Right"], desc: "Pair", cmd: ["true", "true"] },
+            { key: "w", desc: "Toggle", cmd: "true", activeWhen: "wifi" }, { key: "f", desc: "Flip", action: "flip" }, { key: "p", desc: "Plugin", status: "clicked" },
+            { key: "C", desc: "Cmd kept", cmd: "true", closes: false }, { key: "F", desc: "Flip closing", action: "flip", closes: true },
+            { key: "P", desc: "Plugin closing", status: "clicked", closes: true }
+          ];
+          const stays = ["c", "Right", "w", "f", "p", "C", "F", "P"].map(name => {
+            menu.hide();
+            menu.show();
+            menu.push({ kind: "entry", entry: { list: "devices", submenu: entries } });
+            menu.dispatch(name);
+            return menu.open;
+          });
           menu.hide();
           plugin.actions = {};
-          return ran === 1 && open;
+          if (stays.join() !== "false,true,true,true,true,true,false,false") console.info("# " + stays.join());
+          return ran === 2 && stays.join() === "false,true,true,true,true,true,false,false";
         }
       },
       {

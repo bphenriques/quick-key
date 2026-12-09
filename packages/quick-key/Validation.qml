@@ -422,7 +422,7 @@ Singleton {
       key: { kind: ["string", "list"] },
       // Its label, which never changes.
       desc: { kind: "string" },
-      // A shell command, which closes the menu; a list pairs one with each key.
+      // A shell command; a list pairs one with each key.
       cmd: { kind: ["string", "list"] },
       // A built-in action, or one of the plugin its level lists.
       action: { kind: "string" },
@@ -436,8 +436,8 @@ Singleton {
       height: { kind: "number", needs: ["submenu", "list"], excludes: ["view", "limit"], range: [1], whole: true },
       // Its level's entries.
       submenu: { kind: "list" },
-      // Keeps the menu open once its cmd runs, or its action at the end of a key path that opened the menu.
-      keepOpen: { kind: "boolean", needs: ["cmd", "action"] },
+      // Whether running it closes the menu; unset, only a lone cmd without activeWhen does. false keeps open a key path that opened it.
+      closes: { kind: "boolean", needs: ["cmd", "action", "status"] },
       // Lights it while the state it names is on.
       activeWhen: { kind: "string", names: States.builtin },
       // The columns its level lays its actions out in, over menu.columns.
@@ -472,7 +472,7 @@ Singleton {
     })
 
   // As Config.renamed names settings: an entry still setting one is told what to write instead.
-  readonly property var renamedFields: Object.create(null)
+  readonly property var renamedFields: Object.assign(Object.create(null), { keepOpen: "now closes = false" })
   // As renamedFields, a built-in name gone, by the field naming it.
   readonly property var renamedNames: ({ list: Object.assign(Object.create(null), { calendars: "now an action: write { action = \"calendars\"; } on the calendar's level" }) })
 

@@ -54,8 +54,10 @@ The `format` names what shows. It shortens when the bar is crowded and shows who
 A Sync button in the level's bar shows only its icon, spinning while the sync runs, with `updated` on hover. Past `calendar.staleAfter` it turns warning, with `updated` beside it:
 
 ```nix
-bar.right = [ { key = "s"; desc = "Sync"; icon = "󰓦"; status = "calendar"; format = "{updated}"; cmd = config.programs.quick-key.calendarSync.exec.sync; } ];
+bar.right = [ { key = "s"; desc = "Sync"; icon = "󰓦"; status = "calendar"; format = "{updated}"; closes = false; cmd = config.programs.quick-key.calendarSync.exec.sync; } ];
 ```
+
+`closes = false` keeps the menu open, as the sync changes what it shows.
 
 ## Calendars
 

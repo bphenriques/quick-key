@@ -110,7 +110,7 @@
             "key": "k",
             "desc": "Kept",
             "action": "flip",
-            "keepOpen": true
+            "closes": false
           }
         ]
       }
@@ -131,8 +131,7 @@
           "cmd": [
             "true",
             "true"
-          ],
-          "keepOpen": true
+          ]
         },
         {
           "key": "k",

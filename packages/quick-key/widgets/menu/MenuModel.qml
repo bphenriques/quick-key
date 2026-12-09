@@ -382,7 +382,12 @@ Scope {
       || (inputFocused || focused.filtering || choosing) && Keymap.yields(acting, item.key ?? "", model.island);
   }
 
-  // A click on a pair runs nothing; an action keeps the menu open unless it `closes`. `from` is the island it acts on; `by`, a fine pair's step.
+  // What acts elsewhere closes the menu: a lone cmd. A pair, a toggle, an action and a plugin's activate change what it shows. `closes` overrides.
+  function closes(entry) {
+    return entry.closes ?? (typeof entry.cmd === "string" && entry.activeWhen == null);
+  }
+
+  // A click on a pair runs nothing. `from` is the island it acts on; `by`, a fine pair's step.
   // One with choices opens them, unless it cycles (the entry's `cycle`, else the action's; never toggles), running the one after the one in use.
   function run(entry, name, from = focused, by) {
     const action = from.actionOf(entry);
@@ -393,8 +398,8 @@ Scope {
       if (action.pair && second < 0) return;
       // Read before hide(), which leaves the level.
       const list = from.levelList;
-      if (action.closes) hide();
-      internal.ran = entry;
+      if (closes(entry)) hide();
+      ranEntry(entry);
       if (!cycles) return action.run(second === 1, list, root, by);
       const next = nextChoice(Array.from(action.choices()));
       if (next !== undefined) action.choose(next);
@@ -402,12 +407,16 @@ Scope {
     }
     const cmd = MenuKeys.isPair(entry) ? Array.from(entry.cmd)[MenuKeys.names(entry.key).indexOf(name)] : entry.cmd;
     // No command: an entry showing a plugin activates it, as a click on it in a bar does.
-    if (!cmd) {
-      internal.ran = entry;
-      return Plugins.get(entry.status ?? "")?.activate();
-    }
-    if (!entry.keepOpen) hide();
+    if (closes(entry)) hide();
+    ranEntry(entry);
+    if (!cmd) return Plugins.get(entry.status ?? "")?.activate();
     Commands.run(cmd);
+  }
+
+  // A key path that opened the menu closes it at its end, unless the entry it ends on sets `closes = false`.
+  function ranEntry(entry) {
+    internal.ran = entry;
+    internal.stays = entry.closes === false;
   }
 
   // Over a plugin panel it is the only level, so Escape shows the panel again.
@@ -548,11 +557,12 @@ Scope {
       // So none past it opens a level on the closed menu.
       if (i > 0 && !inStack) return false;
       internal.ran = null;
+      internal.stays = false;
       if (!dispatch(name, false)) return false;
     }
     base = levels.length;
     // Opened for the path, the menu closes after the action it ends on, unless that opened a picker or another surface.
-    if (closed && internal.ran && !internal.ran.keepOpen && open && !focused.filtering) hide();
+    if (closed && internal.ran && !internal.stays && open && !focused.filtering) hide();
     return true;
   }
 
@@ -613,6 +623,8 @@ Scope {
     property string tabFrom: "body"
     // The entry or item whose action the last key ran.
     property var ran: null
+    // Whether it set `closes = false`.
+    property bool stays: false
     // What warnsOnce has warned of, by key.
     property var warned: []
     // The action and choice last previewed, till it is told null.

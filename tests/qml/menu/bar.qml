@@ -85,7 +85,7 @@ Fixture {
           menu.hide();
           menu.show();
           menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", cmd: "true" }, { key: "s", desc: "Speakers and headphones", cmd: "true" }],
-            bar: { left: [{ key: "v", desc: "Vee", cmd: "true", keepOpen: true }] } } });
+            bar: { left: [{ key: "v", desc: "Vee", cmd: "true", closes: false }] } } });
         },
         // A step a poll, as the bar lays itself out between them: room for every label and no more, then ↓ onto each row and the bar.
         until: () => {
@@ -347,7 +347,7 @@ Fixture {
           menu.hide();
           menu.show();
           menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: ["Left", "Right"], desc: "Step", action: "step" }, { key: "m", desc: "Mute", action: "mute" }],
-            bar: { left: [{ key: "v", desc: "Vee", cmd: "true", keepOpen: true }] } } });
+            bar: { left: [{ key: "v", desc: "Vee", cmd: "true", closes: false }] } } });
           const on = menu.dispatch("Down") && menu.dispatch("Down") && menu.cursorOnBar && menu.bar.cursorItem?.desc === "Mute";
           const moves = () => menu.help.filter(key => key.desc === Words.helpMove).map(key => [].concat(key.key).join()).join();
           const dimmed = () => menu.bar.actions.some(action => action.item.desc === "Step" && action.model.yielded(action.item));
@@ -373,7 +373,7 @@ Fixture {
           plugin.actions = { mute: { icon: () => "", available: () => true, run: () => mutes++ } };
           menu.hide();
           menu.show();
-          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", action: "mute", keepOpen: true }] } });
+          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", action: "mute" }] } });
           const mute = menu.body.barActions.find(item => item.desc === "Mute");
           filledRow.item = mute;
           filledRow.yielded = true;

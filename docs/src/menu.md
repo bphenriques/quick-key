@@ -167,7 +167,7 @@ The menu's IPC calls reach the same keys ([Bind a key](getting-started.md#bind-a
 `menu press "<path>"` runs a key path as typing it would (`"a 2"`, `"Ctrl+x"`, keys named as entries declare them). It starts from the top level at rest, whatever the open menu shows, so a binding reaches anything the menu does.
 
 - A key that closes the menu ends the path.
-- A path that opened the menu closes it after the action it ends on, unless that entry sets `keepOpen = true`.
+- A path that opened the menu closes it after the action it ends on, unless that entry sets `closes = false`.
 - A digit is the same item only while it is in `pins`.
 - A path runs the same through a pinned level (`t 2`), and its keys need no path through it (`2`).
 
@@ -181,13 +181,15 @@ The menu's IPC calls reach the same keys ([Bind a key](getting-started.md#bind-a
 
 One of:
 
-- `cmd`: a shell command. The menu closes, unless `keepOpen = true`.
+- `cmd`: a shell command.
 - `action`: a built-in action ([Built-in names](#built-in-names)), or one of the plugin its level lists (the tasks' `sort`).
 - `submenu`, `list` or `view`: a level.
 
+A command closes the menu, as it acts elsewhere; a pair, a toggle (`activeWhen`), every action and a plugin's `activate` keep it open, as they change what it shows. `closes` says otherwise.
+
 ### Actions
 
-An action brings its icon, which shows its state (Wi-Fi off), and what lights it. It keeps the menu open, and dims while it has nothing to act on (no player, no adapter). What can never run on this machine is not declared.
+An action brings its icon, which shows its state (Wi-Fi off), and what lights it. It dims while it has nothing to act on (no player, no adapter). What can never run on this machine is not declared.
 
 An action with choices does one of two things on its key:
 

@@ -35,7 +35,7 @@ menu.entries = [
 ];
 ```
 
-The menu closes as it runs; `keepOpen = true` keeps it open, for a command you repeat.
+The menu closes as it runs; `closes = false` keeps it open, for a command you repeat.
 
 ### A level of commands
 
@@ -101,7 +101,7 @@ Ten seconds back or forward on the Music level's `C-←→`, for any MPRIS playe
 ```nix
 menu.entries = map (entry: if entry.key == "m" then entry // {
   submenu = entry.submenu ++ [
-    { key = [ "Ctrl+Left" "Ctrl+Right" ]; desc = "Seek"; icon = "<glyph>"; keepOpen = true;
+    { key = [ "Ctrl+Left" "Ctrl+Right" ]; desc = "Seek"; icon = "<glyph>";
       cmd = [ "playerctl position 10-" "playerctl position 10+" ]; }
   ];
 } else entry) starter.entries;
@@ -232,7 +232,7 @@ plugins.nightLight = {
   show.active.active = true;
 };
 menu.entries = [
-  { key = "N"; desc = "Night light"; icon = "<glyph>"; activeWhen = "nightLight"; keepOpen = true;
+  { key = "N"; desc = "Night light"; icon = "<glyph>"; activeWhen = "nightLight";
     cmd = "systemctl --user is-active -q wlsunset && systemctl --user stop wlsunset || systemctl --user start wlsunset; qs -c quick-key ipc call nightLight refresh"; }
 ];
 ```
@@ -365,8 +365,10 @@ plugins.updates = {
   show.pending.icon = "<glyph>";
   activate = ''foot sh -c "sudo pacman -Syu; systemctl --user start updates"'';
 };
-menu.bar.right = [ { key = "u"; desc = "Updates"; status = "updates"; } ];
+menu.bar.right = [ { key = "u"; desc = "Updates"; status = "updates"; closes = true; } ];
 ```
+
+The upgrade runs in a terminal, so `closes = true` hides the menu first.
 
 **Needs:** `foot`.
 
@@ -428,7 +430,7 @@ plugins.monitor = {
 popups.show = [ "sink" "source" "brightness" "keyboardLayout" "keepAwake" "monitor" ];
 menu.entries = [
   { key = "d"; desc = "Monitor"; icon = "<glyph>"; status = "monitor"; submenu = [
-    { key = [ "Left" "Right" ]; desc = "Brightness"; icon = "<glyph>"; status = "monitor"; keepOpen = true;
+    { key = [ "Left" "Right" ]; desc = "Brightness"; icon = "<glyph>"; status = "monitor";
       cmd = [ "ddcutil setvcp 10 - 10; qs -c quick-key ipc call monitor refresh" "ddcutil setvcp 10 + 10; qs -c quick-key ipc call monitor refresh" ]; }
   ]; }
 ];
