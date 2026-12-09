@@ -90,6 +90,11 @@ ShellRoot {
       width: 300
     }
 
+    Prompt {
+      id: named
+      width: 300
+    }
+
     Thread {
       id: unstarted
       width: 300
@@ -302,6 +307,18 @@ ShellRoot {
             root.visitStep = ask.turn === null && ask.submit("three", "") ? root.visitStep + 1 : -1;
           }
           return root.visitStep === 4 && !ask.busy && ask.exchanges.length === 1 && ask.unread;
+        }
+      },
+      {
+        name: "the panel's prompt keeps room for the widest agent's title, so stepping between them never moves the text",
+        start: () => {
+          named.keys = [{ key: "", what: "a" }];
+          named.keysWidth = 120;
+        },
+        until: () => {
+          const ask = Plugins.get("keyed");
+          const legend = root.within(named, child => child instanceof KeyLegend);
+          return !!ask && legend?.width === 120 && ask.agents.length > 1 && ask.titleChars === Math.max(...ask.agents.map(name => Plugins.get(name)?.title.length ?? 0));
         }
       },
       {

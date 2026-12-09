@@ -88,6 +88,8 @@ Plugin {
   // The ask plugins by name in the config's order, this one among them, so C-t steps through them in that order.
   readonly property var agents: Object.keys(Config.plugins).filter(each => Plugins.get(each)?.folder === folder)
   readonly property var nextAgent: Plugins.get(agents[(agents.indexOf(name) + 1) % agents.length]) ?? null
+  // Characters of the widest of their titles, which its prompt keeps room for, so stepping between them never moves the text.
+  readonly property int titleChars: Math.max(0, ...agents.map(each => (Plugins.get(each)?.title ?? "").length))
 
   phase: stage !== "idle" ? (approval ? "blocked" : "working") : unread ? (exchanges[exchanges.length - 1]?.error ? "error" : "done") : "idle"
   icon: phase !== "idle" ? settings.icon : ""

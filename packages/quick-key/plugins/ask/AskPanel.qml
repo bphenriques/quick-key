@@ -149,6 +149,9 @@ Scope {
           // Until a turn says what Return does next, as the menu's input does.
           readonly property string own: panel.plugin.settings.placeholder.replace(/\{title\}/g, panel.plugin.title)
           placeholder: panel.last ? Words.next(panel.last.phase, own) : own
+          // The agent it asks, named while a draft or a turn hides the placeholder too.
+          keys: [{ key: "", what: panel.plugin.title }]
+          keysWidth: panel.plugin.titleChars * Metrics.cell + 2 * Metrics.itemPaddingX
           onBack: Panels.back()
           onTextChanged: panel.plugin.keepDraft(text)
           Component.onCompleted: set(panel.plugin.draft)

@@ -86,7 +86,7 @@ plugins.codex = {
 menu.bar.right = [ { key = "x"; desc = "Codex"; status = "codex"; } ];
 ```
 
-Each is opened by name, or from another's panel with `C-t`. A compositor key bound to `qs -c quick-key ipc call codex activate` opens it from anywhere, over the other's panel, which `ESC` goes back to. The bar entry opens it from the menu, on `C-x`, and from the other's panel on a click on its glyph, shown while it has something to report. The panel's keys are its own, so `C-x` there does nothing.
+Each is opened by name, or from another's panel with `C-t`. The prompt names the agent it asks on its right, whatever it holds, with room for the longest title, so `C-t` moves no text. A compositor key bound to `qs -c quick-key ipc call codex activate` opens it from anywhere, over the other's panel, which `ESC` goes back to. The bar entry opens it from the menu, on `C-x`, and from the other's panel on a click on its glyph, shown while it has something to report. The panel's keys are its own, so `C-x` there does nothing.
 
 `C-t` in a panel opens the next agent in this one's place, in the order of `plugins` (by name, as Nix writes them), past the last to the first, the unsent prompt carried into its own. The bar names the one it opens (`C-t Codex`). With one agent, `C-t` does nothing.
 
