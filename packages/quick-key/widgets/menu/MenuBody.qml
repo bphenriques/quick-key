@@ -111,6 +111,15 @@ ColumnLayout {
     visible: !body.hinting && item !== null
     onViewChanged: setSource(view ? view.source : "", { model: body.level.viewModel })
     Component.onCompleted: if (view) setSource(view.source, { model: body.level.viewModel })
+
+    // Over the view while choices act, as its keys reach nothing then; disabling the view instead would dim it.
+    MouseArea {
+      anchors.fill: parent
+      z: 1
+      visible: body.menu.choosing && body.level !== body.menu.choices
+      hoverEnabled: true
+      acceptedButtons: Qt.AllButtons
+    }
   }
 
   // An empty GridLayout keeps its last height.

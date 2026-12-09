@@ -593,6 +593,27 @@ Fixture {
           root.unpinning();
           return over && hidden && closed;
         }
+      },
+      {
+        name: "a view beneath an action's choices takes no pointer, so a click or the wheel reaches nothing on it; with them closed it does",
+        until: () => {
+          menu.hide();
+          if (!root.entries) root.entries = Config.menu.entries;
+          Config.menu.entries = [{ key: "c", desc: "Calendar", view: "calendar", submenu: [{ key: "l", desc: "Calendars...", action: "calendars" }] }];
+          menu.show();
+          menu.dispatch("c");
+          const loader = root.findIn(bodyView, child => child instanceof Loader && child.item !== null);
+          // childAt ignores z, which the pointer follows.
+          const covered = () => Array.from(loader?.children ?? []).some(child => child instanceof MouseArea && child.visible && child.z > loader.item.z
+            && child.width === loader.width && child.height === loader.height && loader.height > 0);
+          const open = !!loader && !covered();
+          const opened = menu.dispatch("l") && menu.choosing && covered();
+          menu.dispatch("Escape");
+          const closed = !menu.choosing && !covered();
+          if (!open || !opened || !closed) console.info("# " + [open, opened, closed].join(" | "));
+          root.unpinning();
+          return open && opened && closed;
+        }
       }
     ]
   }

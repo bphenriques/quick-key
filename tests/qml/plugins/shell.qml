@@ -566,6 +566,27 @@ ShellRoot {
         }
       },
       {
+        name: "a row dimmed beneath an action's choices takes no wheel, as it takes no click; with them closed it does",
+        until: () => {
+          const entries = Config.menu.entries;
+          let steps = 0;
+          const wheel = () => menu.act(Object.assign({}, menu.body.rows[0], { adjust: () => steps++ }), true, menu.body);
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }] }];
+          menu.show();
+          menu.dispatch("k");
+          menu.dispatch("s");
+          const dimmed = menu.choosing && menu.body.rows[0]?.yielded === true;
+          wheel();
+          const beneath = steps;
+          menu.dispatch("Escape");
+          wheel();
+          if (!dimmed || beneath !== 0 || steps !== 1) console.info("# " + [dimmed, beneath, steps].join(" | "));
+          menu.hide();
+          Config.menu.entries = entries;
+          return dimmed && beneath === 0 && steps === 1;
+        }
+      },
+      {
         name: "an action's choices are a third of menu.width but no narrower than a column of about twelve characters, nor wider than the level beneath, unless their entry gives a width",
         until: () => {
           const entries = Config.menu.entries;
