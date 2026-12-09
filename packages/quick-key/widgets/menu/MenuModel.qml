@@ -456,8 +456,10 @@ Scope {
     const owner = Actions.builtin[entry.action] ? "menu" : "plugin " + (from.level?.entry?.list ?? "");
     warnsChoices(owner, entry.action, Array.from(action.choices()).length);
     warnsCycle(owner, entry, action);
+    // The body holds the rows it had while they show (LevelModel.minRows), replaced ones included, so they never move.
+    const heldRows = Math.max(body.rows.length, choosing ? level.heldRows : 0);
     if (choosing) back();
-    push({ kind: "choices", entry: entry, action: action, width: entry.width ?? choicesWidth(from.width), over: from.island });
+    push({ kind: "choices", entry: entry, action: action, width: entry.width ?? choicesWidth(from.width), over: from.island, heldRows: heldRows });
   }
 
   // A third of a level, but a column of about twelve characters (LevelModel.columns), never wider than the level beneath.

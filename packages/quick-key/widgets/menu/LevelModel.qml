@@ -54,8 +54,8 @@ Scope {
   }
   readonly property var cursorItem: filtering ? filter.rows.find(row => row.current) ?? null : cursorRows.find(row => idOf(row) === cursor.current) ?? null
   readonly property int width: level?.width ?? Config.menu.width
-  // A view fitting.
-  readonly property int minRows: level?.entry?.view ? 0 : level?.entry?.height ?? Config.menu.height ?? 0
+  // A view fitting; the body beneath open choices, as many as it had (MenuModel.openChoices).
+  readonly property int minRows: level?.entry?.view ? 0 : Math.max(level?.entry?.height ?? Config.menu.height ?? 0, root === menu.body && menu.choosing ? menu.level.heldRows ?? 0 : 0)
   // As MenuBody lays them out, numbered rows apart from letters by its spacing, so a level of that many is as tall.
   readonly property real minHeight: minRows * Metrics.row + (minRows && rows.length && bodyActions.length ? Config.theme.padding : 0)
   // About twelve characters each.

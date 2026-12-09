@@ -587,6 +587,30 @@ ShellRoot {
         }
       },
       {
+        name: "the level beneath an action's choices holds its height while they show, others replacing them included, as hiding a list leaves fewer rows",
+        until: () => {
+          const tasks = Plugins.get("tasks");
+          const entries = Config.menu.entries;
+          const rest = Config.menu.height ?? 0;
+          menu.hide();
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "l", desc: "Lists...", action: "lists" }], bar: { left: [{ key: "o", desc: "Sort...", action: "sort" }] } }];
+          menu.show();
+          menu.dispatch("k");
+          const rows = menu.body.rows.length;
+          menu.dispatch("l");
+          menu.dispatch("2");
+          const held = menu.choosing && rows > rest && menu.body.rows.length < rows && menu.body.minRows === rows && menu.body.minHeight === rows * Metrics.row;
+          const replaced = menu.dispatch("Ctrl+o") && menu.choosing && menu.level.entry.action === "sort" && menu.body.minRows === rows;
+          menu.dispatch("Escape");
+          const released = !menu.choosing && menu.body.minRows === rest;
+          if (!held || !replaced || !released) console.info("# " + [held, replaced, released, rows, menu.body.rows.length, menu.body.minRows].join(" | "));
+          if (tasks.hiddenLists.includes("work")) tasks.actions.lists.choose("work");
+          menu.hide();
+          Config.menu.entries = entries;
+          return held && replaced && released && tasks.hiddenLists.length === 0;
+        }
+      },
+      {
         name: "ESC from an action's choices a compositor shortcut opened closes the menu, as from any level it opens",
         until: () => {
           const entries = Config.menu.entries;
