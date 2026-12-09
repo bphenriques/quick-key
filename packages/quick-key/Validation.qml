@@ -252,8 +252,8 @@ Singleton {
   }
 
   function pluginProblems(plugins) {
-    // The names the shell takes itself: Menu's IPC target, the inputs' kept drafts.
-    const builtin = [Statuses, Lists, States].reduce((names, table) => names.concat(Object.keys(table.builtin)), ["menu", "drafts"]);
+    // The names the shell takes itself: Menu's IPC target, the inputs' kept drafts, a bar's spacer.
+    const builtin = [Statuses, Lists, States].reduce((names, table) => names.concat(Object.keys(table.builtin)), ["menu", "drafts", "spacer"]);
     const found = [];
     for (const [name, plugin] of Object.entries(plugins)) {
       const at = "plugins." + name;
@@ -362,7 +362,7 @@ Singleton {
     const lists = barEntries.filter(entry => entry.list != null && !entry.key).map(called);
     if (lists.length > 1) found.push("menu: " + path + "'s bar shows " + lists.join(" and ") + " as lists without a key, whose items would share its digits: give all but one a key");
     for (const name of parts.filter(part => typeof part === "string"))
-      if (!(name in Statuses.builtin) && !plugins.includes(name)) found.push("menu: '" + name + "' in " + path + "'s bar " + noStatus()
+      if (!(name in Statuses.builtin) && !plugins.includes(name) && name !== "spacer") found.push("menu: '" + name + "' in " + path + "'s bar " + noStatus()
         + (name in Lists.builtin ? ": it is a list, so write { desc = \"" + name[0].toUpperCase() + name.slice(1) + "\"; list = \"" + name + "\"; }" : ""));
     for (const [entry, inBar] of entries.map(entry => [entry, false]).concat(barEntries.map(entry => [entry, true]))) {
       // Its level shows in its own layout, else in the one it opens from.
@@ -379,6 +379,7 @@ Singleton {
     const key = [].concat(entry.key ?? []).filter(key => typeof key === "string").join(", ");
     if (typeof entry.desc === "string") return "'" + entry.desc + "'" + (key ? " (" + key + ")" : "");
     if (key) return "the entry on '" + key + "'";
+    if (entry.spacer != null) return "a spacer";
     const shows = [entry.status, entry.list, entry.action].find(name => typeof name === "string");
     return shows ? "the " + shows + " entry" : "an entry";
   }
@@ -452,6 +453,8 @@ Singleton {
       format: { kind: "string", needs: ["status"] },
       // Its level's bar: left, center and right, as menu.bar.
       bar: { kind: "map", level: true },
+      // A gap of this many pixels in a bar, drawing nothing and taking nothing else; "spacer" by name is the gap between two items.
+      spacer: { kind: "number", bar: true, range: [1] },
       // Its compositor key (Mod+N), only a label: shown while Super is held.
       shortcut: { kind: "string", bar: true },
       // The most items of its list a bar shows (without a key) or its pinned level; past it, the rest on 0.
@@ -497,6 +500,10 @@ Singleton {
     const found = [];
     const unknown = Object.keys(entry).filter(key => !(key in fields) && !(key in renamedFields));
     const keys = [].concat(entry.key ?? []);
+    if (entry.spacer != null) {
+      const others = Object.keys(entry).filter(key => key !== "spacer");
+      return fieldProblems({ spacer: entry.spacer }, plugins, inBar, pinned).concat(others.length ? ["sets " + others.join(", ") + " beside spacer, which draws nothing"] : []);
+    }
     const rows = Config.kind(entry.submenu) === "list" ? Array.from(entry.submenu).filter(row => Config.kind(row) === "map") : [];
     if (Config.kind(entry.key) === "list" && !keys.every(key => typeof key === "string")) found.push("sets key to no key names");
     const action = Actions.builtin[entry.action];

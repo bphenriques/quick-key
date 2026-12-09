@@ -13,6 +13,7 @@ Rectangle {
   // The item the keys are on (a selected day, an event in focus).
   property bool current: false
   property real verticalPadding: Metrics.itemPaddingY
+  property real horizontalPadding: Metrics.itemPaddingX
   // Above it after a moment under the pointer: an icon alone named, a cut row whole.
   property string tip: ""
   // Its text shortened to fit, so the tip shows while current too, as the keys reach it.
@@ -34,9 +35,9 @@ Rectangle {
   signal middleActivated
   signal scrolled(bool up)
 
-  implicitWidth: row.implicitWidth + 2 * Metrics.itemPaddingX
+  implicitWidth: row.implicitWidth + 2 * horizontalPadding
   // Squeezed, its text shortens, never its icons.
-  Layout.minimumWidth: row.Layout.minimumWidth + 2 * Metrics.itemPaddingX
+  Layout.minimumWidth: row.Layout.minimumWidth + 2 * horizontalPadding
   implicitHeight: row.implicitHeight + 2 * verticalPadding
   radius: Config.theme.itemRadius
   opacity: enabled || !dimsWhenDisabled ? 1 : Config.theme.disabledOpacity
@@ -48,8 +49,8 @@ Rectangle {
     anchors.verticalCenter: parent.verticalCenter
     anchors.left: parent.left
     anchors.right: parent.right
-    anchors.leftMargin: Metrics.itemPaddingX
-    anchors.rightMargin: Metrics.itemPaddingX
+    anchors.leftMargin: root.horizontalPadding
+    anchors.rightMargin: root.horizontalPadding
     spacing: Config.theme.spacing
   }
 

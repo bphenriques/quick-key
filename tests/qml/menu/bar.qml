@@ -638,6 +638,43 @@ Fixture {
         }
       },
       {
+        name: "a spacer puts two bar items a gap further apart, or the width it sets, counted in the slot's width, and the cursor passes it",
+        start: () => {
+          menu.hide();
+          menu.show();
+          root.acted = { step: 0, apart: [], wanted: [] };
+        },
+        // A step a poll, as the bar lays out each level's slots between them: none, one by name, one of 24 px.
+        until: () => {
+          const at = root.acted;
+          const spacers = [[], ["spacer"], [{ spacer: 24 }]];
+          const items = Array.from(bar.parts[1].children).filter(child => child instanceof BarItem);
+          const shown = name => items.find(child => child.item?.desc === name);
+          if (at.step > 0) {
+            const [a, b] = [shown("A"), shown("B")];
+            const spacer = items.find(child => child.item?.spacer)?.item.spacer ?? 0;
+            if (!a || !b || spacer !== [0, 0, Metrics.itemGap, 24][at.step] || b.x <= a.x) return false;
+            at.apart.push(b.x - a.x);
+            at.wanted.push(bar.slotWidths[0]);
+          }
+          if (at.step === 3) {
+            const gaps = at.apart.slice(1).map(apart => apart - at.apart[0]);
+            const wider = at.wanted.slice(1).map(wanted => wanted - at.wanted[0]);
+            const stops = menu.bar.stops.map(stop => stop.item.desc).join() === "A,B";
+            const passes = menu.dispatch("Down") && menu.dispatch("Down") && menu.bar.cursorItem?.desc === "A" && menu.dispatch("Right") && menu.bar.cursorItem?.desc === "B";
+            const passed = gaps.join() === Metrics.itemGap + ",24" && wider.join() === gaps.join() && stops && passes;
+            if (!passed) console.info("# " + [gaps, wider, stops, passes].join(" | "));
+            menu.hide();
+            root.acted = null;
+            return passed;
+          }
+          menu.push({ kind: "entry", entry: { submenu: [{ key: "x", desc: "X", cmd: "true" }],
+            bar: { left: [{ key: "a", desc: "A", icon: Glyphs.search, cmd: "true" }].concat(spacers[at.step], [{ key: "b", desc: "B", icon: Glyphs.search, cmd: "true" }]) } } });
+          at.step++;
+          return false;
+        }
+      },
+      {
         name: "a bar of keys alone is a row tall, as one with the slots' items is",
         start: () => {
           menu.show();

@@ -132,6 +132,11 @@ ShellRoot {
     ["an entry without a desc, named by its key", menu([{ key: "z", icon: "x", cmd: "true" }]), "menu: the entry on 'z' in the top level needs a desc"],
     ["two entries of one desc, told apart by their keys", menu([{ key: "v", desc: "Volume", icon: "x", cmd: "true" }, { key: "w", desc: "Volume", icon: "x", cmd: "true", keepOpen: 1 }]),
       "menu: 'Volume' (w) in the top level sets keepOpen to a number"],
+    ["a spacer of no width", { menu: { bar: { left: [{ spacer: 0 }] } } }, "menu: a spacer in the top level's bar sets spacer to 0, not "],
+    ["a spacer's width as text", { menu: { bar: { left: [{ spacer: "8" }] } } }, "menu: a spacer in the top level's bar sets spacer to a string, not a number"],
+    ["a spacer that also runs", { menu: { bar: { left: [{ spacer: 8, desc: "Gap", cmd: "true" }] } } }, "menu: 'Gap' in the top level's bar sets desc, cmd beside spacer, which draws nothing"],
+    ["a spacer among a level's rows", menu([{ spacer: 8 }]), "menu: a spacer in the top level can only set spacer in a bar"],
+    ["a plugin named after the bar's spacer", { plugins: { spacer: { type: "command" } } }, "plugins.spacer takes a built-in name"],
     ["a bar slot holding a number", { menu: { bar: { left: ["clock", 5] } } }, "menu: the top level's bar.left's 2nd entry is not one"],
     ["a clock format with codes the clock does not take", { clock: { format: "%a %e %b %R:%S %%S" } }, "clock.format takes %e, %R, %S, which the clock does not"],
     ["a clock format as Waybar writes it", { clock: { format: "{:%H:%M}" } }, "clock.format: '{:%H:%M}' is written as Waybar's: write %H:%M"],
@@ -252,6 +257,12 @@ ShellRoot {
         timeout: 0,
         until: () => root.names({ menu: { height: 4, entries: [{ key: "a", desc: "A", icon: "x", submenu: [], height: 5 }, { key: "b", desc: "B", icon: "x", list: "tray", height: 2 }],
           bar: { left: [{ key: "s", desc: "S", icon: "x", submenu: [], height: 3 }, { key: "l", desc: "L", icon: "x", list: "tray", hide: ["blueman"], height: 3 }] } } }, [])
+      },
+      {
+        name: "a spacer by name or with its width, in the top level's bar and a level's, has nothing wrong",
+        timeout: 0,
+        until: () => root.names({ menu: { bar: { left: ["spacer", { spacer: 24 }], right: ["clock", "spacer", "battery"] },
+          entries: [{ key: "a", desc: "A", icon: "x", submenu: [], bar: { center: [{ spacer: 4.5 }, "spacer"] } }] } }, [])
       },
       {
         name: "the tray hiding items, in a bar and on a level, has nothing wrong",

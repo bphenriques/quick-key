@@ -80,9 +80,11 @@ In a bar, an entry shows its status, else its icon, else its `desc`, dimmed, and
 
 An entry with a `list` shows each item: the tray shows each app's icon, up to its `limit` (nine at most), and past that `+N` on `C-0` shows them all on a level of their own. With a `key` it shows as one entry instead, opening its level (`{ key = "b"; desc = "Bluetooth"; status = "bluetooth"; list = "bluetooth"; }` on `C-b`). Its `hide` leaves out the apps it names by their tray id (`[ "blueman" ]`), for one whose state the bar already shows. An app's own menu has a bar of its own: the app's icon and name, and the submenus opened since (`blueman › Plugins`). Its rows show the icons the app gives its entries.
 
+`"spacer"` in a slot leaves the gap between two items empty, and `{ spacer = 24; }` that many pixels. It draws nothing, takes no key and no cursor, never changes width, and counts in the width the bar needs.
+
 ```nix
 menu.bar.left = [ { key = "c"; desc = "Calendar"; status = "clock"; view = "calendar"; } ];
-menu.bar.right = [ "battery" { desc = "Tray"; list = "tray"; limit = 5; } ];
+menu.bar.right = [ "battery" "spacer" { desc = "Tray"; list = "tray"; limit = 5; } ];
 ```
 
 Dates and times are said one way everywhere, in `clock.locale`: a time as the locale writes it (14:30, 2:30 PM), a day as yesterday, today or tomorrow, its weekday within the coming week, else its date (3 Nov), with its year when not this one. Short names are cut to three letters where that still tells them apart (Sep, not Sept). Only dates and times follow it: the shell's own words, today and tomorrow among them, stay English.

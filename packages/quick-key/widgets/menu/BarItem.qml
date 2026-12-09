@@ -25,6 +25,8 @@ ListItem {
   Layout.fillWidth: true
   Layout.maximumWidth: implicitWidth
   visible: Statuses.shown(item)
+  // A spacer is its padding alone.
+  horizontalPadding: item.spacer ? item.spacer / 2 : Metrics.itemPaddingX
   // A status that only shows still takes a middle click where it names a toggle.
   enabled: item.enabled !== false && (runs || !!menu.toggleOf(item))
   dimsWhenDisabled: runs
@@ -65,7 +67,7 @@ ListItem {
 
   // An app's name (its menu's bar), an app without an icon, or how many more there are.
   Label {
-    visible: !root.item.status && (root.item.named || !root.item.image && !root.item.icon)
+    visible: !root.item.status && !root.item.spacer && (root.item.named || !root.item.image && !root.item.icon)
     tone: "dim"
     text: root.item.desc ?? ""
   }
