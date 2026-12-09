@@ -476,6 +476,29 @@ Fixture {
           Config.menu.input = null;
           return over && back && root.unpinning();
         }
+      },
+      {
+        name: "? over an action's choices lists only keys that act there, on their island, the level beneath staying in sight",
+        until: () => {
+          if (Calendar.calendars.length === 0) return false;
+          menu.hide();
+          if (!root.entries) root.entries = Config.menu.entries;
+          Config.menu.entries = [{ key: "l", desc: "Calendars...", action: "calendars" }];
+          Config.menu.input = { desc: "Run", cmd: "true" };
+          menu.show();
+          const keys = () => menu.hints.reduce((all, hint) => all.concat(MenuKeys.names(hint.key)), []);
+          const typing = ["Tab", "Ctrl+Shift+Return"];
+          menu.dispatch("?");
+          const atRest = typing.every(key => keys().includes(key)) && menu.hinted === menu.body;
+          menu.dispatch("x");
+          menu.dispatch("l");
+          menu.dispatch("?");
+          const over = menu.choosing && menu.held === "Help" && !keys().some(key => typing.includes(key)) && keys().includes("Escape") && menu.hinted === menu.choices;
+          if (!atRest || !over) console.info("# " + [atRest, over, keys().join()].join(" | "));
+          menu.hide();
+          Config.menu.input = null;
+          return atRest && over && root.unpinning();
+        }
       }
     ]
   }

@@ -90,11 +90,13 @@ Scope {
   readonly property var typing: Keymap.typing({ tab: input.input !== null, recalls: !!input.plugin?.recalls, keys: input.keys.map(entry => entry.key), bar: bar.keyed, clears: inputFocused && input.draft !== "" || focused.filtering && focused.filter.query !== "", words: Words })
   readonly property var bindings: held === "Help" ? Keymap.helping() : focused.filtering ? Keymap.filtering({ island: focused.island, rows: focused.filter.rows, item: focused.filter.item, bar: bar.keyed })
     : inputFocused ? typing : rest
-  // Keys no row shows: at rest, then in the input.
-  readonly property var unlisted: rest.filter(binding => binding.what !== "back").concat(typing)
+  // Keys no row shows: at rest, then in the input while Tab reaches one (not under open choices).
+  readonly property var unlisted: inputs.length ? rest.filter(binding => binding.what !== "back").concat(typing) : rest
   readonly property var help: Keymap.help(unlisted)
   // `?` names the bar's actions folded to glyphs too; only here, as a legend's width decides the folding.
   readonly property var hints: held === "Help" ? Keymap.help(unlisted, bar.folded ? focused.island : "") : holds[held] ?? []
+  // Where they list: over open choices, so the level beneath stays in sight.
+  readonly property LevelModel hinted: choosing ? choices : body
 
   // The island or the menu itself (`?`, ESC, TAB), not another island: a view's RET is its own only while it has the cursor.
   function owns(model, key) {

@@ -5,13 +5,13 @@ import QtQuick.Layouts
 import qs
 import qs.ui
 
-// An island's level: rows, view, actions and error; the body's also lists a held modifier's keys.
+// An island's level: rows, view, actions and error; the body's, or open choices', also lists a held modifier's keys.
 ColumnLayout {
   id: body
 
   required property MenuModel menu
   required property LevelModel level
-  readonly property bool hinting: level === menu.body && menu.hints.length > 0
+  readonly property bool hinting: level === menu.hinted && menu.hints.length > 0
   // Kept while a held modifier's keys show, so the panel holds still.
   property real restHeight: 0
   onImplicitHeightChanged: if (!hinting) restHeight = implicitHeight
