@@ -487,6 +487,20 @@ ShellRoot {
         }
       },
       {
+        name: "open choices dim the rows beneath without replacing them, so no row's bindings rebuild",
+        until: () => {
+          const entries = Config.menu.entries;
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }] }];
+          menu.press("k");
+          const rows = menu.body.rows.filter(row => !row.current);
+          menu.dispatch("s");
+          const kept = menu.choosing && rows.length > 1 && rows.every(row => menu.body.rows.find(each => each.id === row.id) === row && menu.body.yielded(row));
+          menu.hide();
+          Config.menu.entries = entries;
+          return kept;
+        }
+      },
+      {
         name: "an action's choices open right above the level they act on, a third of a level wide, which draws on beneath, its digits dimmed and reaching nothing; a pick reorders it and closes them, a toggle shows at once and stays, and ESC gives the cursor back",
         until: () => {
           const tasks = Plugins.get("tasks");
@@ -497,10 +511,10 @@ ShellRoot {
           const ids = () => menu.body.rows.map(row => row.id).join();
           const due = ids();
           const over = menu.layout.join() === "input,choices,body,bar" && menu.focused === menu.choices && menu.body.level?.entry?.list === "tasks"
-            && menu.body.rows.length > 1 && menu.body.rows.every(row => row.yielded) && !menu.choices.bodyActions.some(row => row.yielded)
+            && menu.body.rows.length > 1 && menu.body.rows.every(menu.body.yielded) && !menu.choices.bodyActions.some(menu.choices.yielded)
             && menu.choices.width === Math.round(Config.menu.width / 3) && !menu.dispatch("Tab");
           menu.dispatch("2");
-          const picked = tasks.sort === "priority" && !menu.choosing && menu.layout.join() === "input,body,bar" && ids() !== due && !menu.body.rows.some(row => row.yielded);
+          const picked = tasks.sort === "priority" && !menu.choosing && menu.layout.join() === "input,body,bar" && ids() !== due && !menu.body.rows.some(menu.body.yielded);
           menu.dispatch("l");
           menu.dispatch("2");
           const live = menu.choosing && menu.body.rows.length > 0 && !menu.body.rows.some(row => row.id === "a" || row.id === "c");
@@ -527,10 +541,10 @@ ShellRoot {
           menu.dispatch("k");
           menu.dispatch("s");
           const pin = menu.modelOf("k");
-          const over = menu.layout.join() === "input,choices,k,body,bar" && menu.focused === menu.choices && pin?.rows.length === 3 && pin.rows.every(row => row.yielded)
-            && menu.body.bodyActions.find(row => row.key === "a")?.yielded === true && !menu.dispatch("a") && menu.choosing;
+          const over = menu.layout.join() === "input,choices,k,body,bar" && menu.focused === menu.choices && pin?.rows.length === 3 && pin.rows.every(pin.yielded)
+            && menu.body.bodyActions.some(row => row.key === "a" && menu.body.yielded(row)) && !menu.dispatch("a") && menu.choosing;
           menu.dispatch("Escape");
-          const back = !menu.choosing && menu.focused === pin && menu.layout.join() === "input,k,body,bar" && !pin.rows.some(row => row.yielded);
+          const back = !menu.choosing && menu.focused === pin && menu.layout.join() === "input,k,body,bar" && !pin.rows.some(pin.yielded);
           menu.hide();
           const paths = [];
           for (let i = 0; i < 2; i++) {
@@ -575,7 +589,7 @@ ShellRoot {
           menu.show();
           menu.dispatch("k");
           menu.dispatch("s");
-          const dimmed = menu.choosing && menu.body.rows[0]?.yielded === true;
+          const dimmed = menu.choosing && !!menu.body.rows[0] && menu.body.yielded(menu.body.rows[0]);
           wheel();
           const beneath = steps;
           menu.dispatch("Escape");

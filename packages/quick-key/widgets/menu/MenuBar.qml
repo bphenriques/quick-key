@@ -88,6 +88,7 @@ RowLayout {
         item: bar.menu.bar.actions[index]?.item ?? ({})
         menu: bar.menu
         level: bar.menu.bar.actions[index]?.model ?? bar.menu.body
+        yielded: level.yielded(item)
         hugs: true
         compact: bar.compact
         // Folded, as wide as it draws a value kept beside its glyph (Fit.keepsValue).

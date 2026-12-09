@@ -350,7 +350,7 @@ Fixture {
             bar: { left: [{ key: "v", desc: "Vee", cmd: "true", keepOpen: true }] } } });
           const on = menu.dispatch("Down") && menu.dispatch("Down") && menu.cursorOnBar && menu.bar.cursorItem?.desc === "Mute";
           const moves = () => menu.help.filter(key => key.desc === Words.helpMove).map(key => [].concat(key.key).join()).join();
-          const dimmed = () => menu.bar.actions.find(action => action.item.desc === "Step")?.item.yielded === true;
+          const dimmed = () => menu.bar.actions.some(action => action.item.desc === "Step" && action.model.yielded(action.item));
           const onBar = moves() === "Left,Right,Up,Down" && dimmed();
           const moved = menu.dispatch("Right") && steps === 0 && menu.bar.cursorItem?.desc === "Vee" && menu.dispatch("Left") && menu.bar.cursorItem?.desc === "Mute";
           const runs = menu.dispatch("Return") && mutes === 1 && menu.cursorOnBar;
@@ -375,10 +375,11 @@ Fixture {
           menu.show();
           menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", action: "mute", keepOpen: true }] } });
           const mute = menu.body.barActions.find(item => item.desc === "Mute");
-          filledRow.item = Object.assign({ yielded: true }, mute);
+          filledRow.item = mute;
+          filledRow.yielded = true;
           for (const button of [Qt.LeftButton, Qt.RightButton, Qt.MiddleButton]) filledRow.click(button);
           const dimmed = mutes === 0 && menu.levels.length === 1;
-          filledRow.item = mute;
+          filledRow.yielded = false;
           filledRow.click(Qt.LeftButton);
           const lit = mutes === 1;
           if (!(mute && dimmed && lit)) console.info("# " + [!!mute, dimmed, lit, mutes].join(" | "));

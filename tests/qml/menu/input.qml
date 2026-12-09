@@ -31,7 +31,7 @@ Fixture {
           menu.hide();
           menu.show();
           menu.push(root.keyedLevel);
-          const lit = () => [menu.body.rows[0].yielded ? "1 dim" : "1", menu.bar.actions.find(action => action.item.key === "f")?.item.yielded ? "f dim" : "f",
+          const lit = () => [menu.body.yielded(menu.body.rows[0]) ? "1 dim" : "1", menu.bar.actions.some(action => action.item.key === "f" && action.model.yielded(action.item)) ? "f dim" : "f",
             menu.bar.legend.find(hint => hint.key === "?")?.dim ? "? dim" : "?"].join();
           const rest = lit();
           menu.focusOn("input");
@@ -41,7 +41,7 @@ Fixture {
           const pinned = root.pinning(2);
           menu.focusIsland("t");
           pinned.startFilter();
-          const audio = () => menu.body.bodyActions.find(row => row.key === "a")?.yielded === true;
+          const audio = () => menu.body.bodyActions.some(row => row.key === "a" && menu.body.yielded(row));
           const filtering = menu.focused === pinned && pinned.filtering && audio() && menu.bindings.find(binding => binding.key === "1")?.island === "t";
           menu.hide();
           Config.menu.entries = root.entries;

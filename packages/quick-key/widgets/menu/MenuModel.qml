@@ -497,7 +497,7 @@ Scope {
   // Up as a pair's second key (more): a listed item adjusts itself, a pair steps, a row opening a level steps the pair its status adjusts.
   function act(item, up, from = focused) {
     // Dimmed beneath open choices, as it takes no click.
-    if (choosing && item.yielded) return;
+    if (choosing && from.yielded(item)) return;
     if (item.adjust) return item.adjust(up);
     const adjust = Statuses.of(item.status ?? "").adjust;
     const pair = item.entry?.submenu ? Array.from(item.entry.submenu).find(entry => adjust && entry.action === adjust) : item.paired ? item.entry : null;

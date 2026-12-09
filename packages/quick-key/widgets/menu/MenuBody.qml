@@ -89,6 +89,7 @@ ColumnLayout {
         MenuRow {
           required property int index
           item: body.level.rows[index] ?? ({})
+          yielded: body.level.yielded(item)
           menu: body.menu
           level: body.level
           Layout.fillWidth: true
@@ -138,6 +139,7 @@ ColumnLayout {
       MenuRow {
         required property int index
         item: body.level.bodyActions[index] ?? ({})
+        yielded: body.level.yielded(item)
         hugs: body.level.level !== null && index % actionsGrid.columns === actionsGrid.columns - 1
         menu: body.menu
         level: body.level

@@ -17,7 +17,7 @@ QtObject {
   readonly property var slots: slotsAt(menu.focused)
   readonly property var items: itemsOf(slots)
   // Other islands' keys act unlisted (`?` lists them); filtering, the filter's keys alone.
-  readonly property var actions: menu.focused.barActions.map(item => ({ item: isCurrent(actionId(item)) ? Object.assign({ current: true }, item) : menu.yields(item, menu.focused) ? Object.assign({ yielded: true }, item) : item, model: menu.focused }))
+  readonly property var actions: menu.focused.barActions.map(item => ({ item: isCurrent(actionId(item)) ? Object.assign({ current: true }, item) : item, model: menu.focused }))
   readonly property var legend: legendOf(menu.focused)
   // Every legend the cursor may show: the actions' room keeps the widest whether it shows or not, so moving the cursor never folds their labels.
   readonly property var legends: menu.focused.filtering ? [legend] : menu.focused.cursorLegends.map(keys => ownLegend(menu.focused).concat(keys))

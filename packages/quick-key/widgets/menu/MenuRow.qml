@@ -18,6 +18,8 @@ ListItem {
   // A bar's action: its widest yet for its key on its level, so a value that changes width (running...) never moves what follows.
   property bool holds: false
   property real widest: 0
+  // Its key reaches nothing now (LevelModel.yielded): dimmed, it takes no click.
+  property bool yielded: false
   readonly property real heldWidth: holds ? Math.max(implicitWidth, widest) : implicitWidth
   readonly property string heldKey: row.item.key ?? ""
   readonly property var heldLevel: row.level?.level ?? null
@@ -33,7 +35,7 @@ ListItem {
   onCompactChanged: release()
 
   enabled: row.item.enabled !== false
-  dim: !!row.item.yielded
+  dim: row.yielded
   current: !!row.item.current
   cut: status.cut
   tip: status.tooltip || (!status.labelShown ? status.named : status.cut ? status.whole : "")
