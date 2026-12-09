@@ -52,7 +52,7 @@ Tone goes to what reports, never to a label beside it. Outlines stay calm in `bo
 
 - **`StatusLine`:** a row's content, left to right.
   - An icon, an optional title that never changes, then text (bold when `strong`).
-  - A detail on the right. Glyphs before it are drawn as icons (a mode, a submenu). A `swatch` dot follows it, and a `dot` one sits before the label, in a column an icon wide. An optional `meter` comes last.
+  - A detail on the right. Glyphs before it are drawn as icons (a mode, a submenu). A `swatch` dot follows it, and a `dot` one sits between icon and label, close to both. An optional `meter` comes last.
   - With a title the text is a value, right-aligned unless `packed` beside the title, and `valueTone` colours what reports.
   - Squeezed, value and detail keep at least `keeps` (a crowded bar's share for each).
   - Its text names a state (`off`, `muted`) only when there is no value.

@@ -595,7 +595,7 @@ Fixture {
         }
       },
       {
-        name: "on a narrow menu, an action's choices leave a label of twelve characters whole past its key, checkbox and dot, the level beneath wide enough",
+        name: "on a narrow menu, an action's choices leave a label of twelve characters whole past its key, checkbox and dot, the dot close to both, the level beneath wide enough",
         start: () => {
           root.acted = Config.menu.width;
           menu.hide();
@@ -613,8 +613,14 @@ Fixture {
           // A few polls on, once the row is laid out at its width.
           root.ran += ".";
           if (!row || row.width === 0 || root.ran.length < 4) return false;
-          const whole = menu.choosing && menu.choices.width < 600 && !row.cut;
-          if (!whole) console.info("# " + [menu.choices.width, pinView.width, row.implicitWidth].join(" | "));
+          // The dot a row's spacing from its checkbox and its label, in no wider column.
+          const dot = root.findAll(row, child => child instanceof Swatch && child.visible)[0];
+          const icon = root.findAll(row, child => child instanceof Icon && child.visible)[0];
+          const label = root.findAll(row, child => child instanceof Label && child.visible && child.text === "Twelve chars")[0];
+          const gap = Config.theme.spacing;
+          const hugs = !!dot && !!icon && !!label && Math.abs(dot.x - icon.x - icon.width - gap) < 1 && Math.abs(label.x - dot.x - dot.width - gap) < 1;
+          const whole = menu.choosing && menu.choices.width < 600 && !row.cut && hugs;
+          if (!whole) console.info("# " + [menu.choices.width, pinView.width, row.implicitWidth, hugs].join(" | "));
           pinView.level = menu.body;
           pinView.width = 300;
           menu.hide();

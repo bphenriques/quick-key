@@ -40,7 +40,7 @@ RowLayout {
   property string meterTone: "primary"
   // A colour that is data (a task's list), as a dot after the detail.
   property string swatch: ""
-  // One that names the row (a calendar's), as a dot before the label, in a column an icon wide.
+  // One that names the row (a calendar's), as a dot between icon and label, a row's spacing from each.
   property string dot: ""
   property bool struck: false
   // The one to find first (the clock).
@@ -67,17 +67,11 @@ RowLayout {
     tone: root.tone
   }
 
-  Item {
+  Swatch {
     visible: root.dot !== ""
-    implicitWidth: Config.theme.iconSize
-    implicitHeight: Config.theme.iconSize
-
-    Swatch {
-      anchors.centerIn: parent
-      size: Metrics.cell
-      fill: root.dot || "transparent"
-      tone: root.tone
-    }
+    size: Metrics.cell
+    fill: root.dot || "transparent"
+    tone: root.tone
   }
 
   Label {

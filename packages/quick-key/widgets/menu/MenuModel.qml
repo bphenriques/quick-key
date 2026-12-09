@@ -484,8 +484,8 @@ Scope {
 
   // The widest label with its glyphs (the one in use's check) past a row's key, icon and any dot (MenuRow): twelve characters to a third of a level.
   function choicesWidth(action, choices) {
-    const columns = choices.some(choice => choice.dot) ? 2 : 1;
-    const chrome = 2 * Metrics.itemPaddingX + Metrics.cell + columns * (Config.theme.spacing + Config.theme.iconSize) + Config.theme.spacing + 2 * Config.theme.padding;
+    const dot = choices.some(choice => choice.dot) ? Config.theme.spacing + Metrics.cell : 0;
+    const chrome = 2 * Metrics.itemPaddingX + Metrics.cell + Config.theme.spacing + Config.theme.iconSize + dot + Config.theme.spacing + 2 * Config.theme.padding;
     const glyph = Config.theme.spacing + Math.ceil(Metrics.line);
     const glyphs = choice => Array.from(choice.glyphs ?? []).length + (choice.active && !action.multiple ? 1 : 0);
     const widest = Math.max(0, ...choices.map(choice => Metrics.advance(String(choice.desc ?? choice.id ?? "")) + glyphs(choice) * glyph));
