@@ -22,8 +22,8 @@ PluginSettings {
       return null;
     }
   }
-  // Given a title and a text, tells of an answer while the panel is hidden, each replacing the last by its tag; printing `default` (a click) shows the panel.
-  property string notify: "notify-send --app-name=\"$1\" --action=default=Open --hint=string:x-dunst-stack-tag:ask --"
+  // Given a title and a text, tells of an answer while the panel is hidden, replacing the last of its tag ({name}, the plugin's); printing `default` shows it.
+  property string notify: "notify-send --app-name=\"$1\" --action=default=Open --hint=string:x-dunst-stack-tag:{name} --"
   // Given the session, opens it in a terminal.
   property string open
   // The prompt's icon, its own (the agent's face) over the one every input shares (glyphs.prompt).

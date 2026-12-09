@@ -236,7 +236,7 @@ Plugin {
   function notify(text) {
     if (shown || !settings.notify) return;
     notifier.running = false;
-    notifier.command = commandLine(settings.notify, title, text.split("\n")[0]);
+    notifier.command = commandLine(settings.notify.replace(/\{name\}/g, name), title, text.split("\n")[0]);
     notifier.running = true;
   }
 

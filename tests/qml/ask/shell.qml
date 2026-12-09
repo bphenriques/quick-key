@@ -35,6 +35,7 @@ ShellRoot {
   property var lateStep: ({})
   property real resumerAt: 0
   property bool resumed: false
+  property string defaultNotify: ""
 
   // Once the plugin has loaded; then whether `done` holds for it.
   function asked(name, done) {
@@ -235,6 +236,14 @@ ShellRoot {
           if (!ask.exchanges.length) ask.send("## **Bold** and `code`\n\nmore");
           return Plugins.get("notified")?.text === "Helper|Bold and code";
         }
+      },
+      {
+        name: "notify names the plugin as {name}, which the default tags with, so two agents keep a notification each",
+        start: () => {
+          Plugins.get("tagged").send("hello");
+          root.defaultNotify = Qt.createComponent("plugins/ask/Settings.qml").createObject(root).notify;
+        },
+        until: () => Plugins.get("tag")?.text === "tagged" && root.defaultNotify.includes("x-dunst-stack-tag:{name} ")
       },
       {
         name: "stepping back leaves a run going and C-c stops it, which the agent hears; C-r lists nothing meanwhile",

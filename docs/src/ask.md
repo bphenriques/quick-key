@@ -81,13 +81,12 @@ plugins.ask = { title = "Claude"; ask = "claude-agent-acp"; cwd = "/home/me"; sh
 plugins.codex = {
   type = "ask"; title = "Codex"; ask = "codex-acp"; cwd = "/home/me/src"; shortcut = "Mod+X";
   icon = "<glyph>"; promptIcon = "<glyph>";
-  notify = "notify-send --app-name=\"$1\" --action=default=Open --hint=string:x-dunst-stack-tag:codex --";
 };
 menu.bar.right = [ { key = "x"; desc = "Codex"; status = "codex"; } ];
 ```
 
 Each is opened by name, never cycled to. A compositor key bound to `qs -c quick-key ipc call codex activate` opens it from anywhere, over the other's panel, which `ESC` goes back to. The bar entry opens it from the menu, on `C-x`, and from the other's panel on a click on its glyph, shown while it has something to report. The panel's keys are its own, so `C-x` there does nothing.
 
-The default `notify` tags every answer `ask`, so under dunst one agent's notification replaces the other's: give the second its own tag, as above. Its panel is the layer `quick-key-codex` ([Surfaces](compositor.md#surfaces)).
+Each tags its notifications with its name, so under dunst one agent's never replaces the other's. Codex's panel is the layer `quick-key-codex` ([Surfaces](compositor.md#surfaces)).
 
 Next: [Compositor](compositor.md) and [niri](niri.md), what the shell asks of the compositor and what to add to it.

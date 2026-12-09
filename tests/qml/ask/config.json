@@ -159,6 +159,15 @@
     "notified": {
       "type": "command",
       "file": "notified"
+    },
+    "tagged": {
+      "type": "ask",
+      "ask": "python3 \"$XDG_CONFIG_HOME/quick-key/agent.py\" s2",
+      "notify": "echo {name} > \"$XDG_RUNTIME_DIR/tag\"; :"
+    },
+    "tag": {
+      "type": "command",
+      "file": "tag"
     }
   }
 }
