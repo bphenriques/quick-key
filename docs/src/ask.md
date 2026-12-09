@@ -44,6 +44,7 @@ Other ACP agents (Claude through `claude-agent-acp`, Codex through `codex-acp`, 
 - `C-c` stops the run, cancelling what it waits to be allowed, and keeps what it had answered so far. Leaving never stops it.
 - `C-y` allows an approval once and `C-n` denies it, the run going on. Neither answers for good: an agent offering only that hears the request cancelled. Each stays in the conversation as a dim line.
 - `C-l` starts a new conversation, `C-o` moves it to a terminal, and `C-r`, between turns, lists past conversations.
+- `C-t`, with two agents or more, opens another in this one's place ([Several agents](#several-agents)).
 - `C-C` (Shift with `C-c`, as terminals copy) copies the last answer.
 - `PgUp` and `PgDn` scroll the conversation.
 - `C-?` lists the rest in the conversation's place: `?` with Ctrl, since the prompt has the keys. Any key closes the list.
@@ -85,7 +86,9 @@ plugins.codex = {
 menu.bar.right = [ { key = "x"; desc = "Codex"; status = "codex"; } ];
 ```
 
-Each is opened by name, never cycled to. A compositor key bound to `qs -c quick-key ipc call codex activate` opens it from anywhere, over the other's panel, which `ESC` goes back to. The bar entry opens it from the menu, on `C-x`, and from the other's panel on a click on its glyph, shown while it has something to report. The panel's keys are its own, so `C-x` there does nothing.
+Each is opened by name, or from another's panel with `C-t`. A compositor key bound to `qs -c quick-key ipc call codex activate` opens it from anywhere, over the other's panel, which `ESC` goes back to. The bar entry opens it from the menu, on `C-x`, and from the other's panel on a click on its glyph, shown while it has something to report. The panel's keys are its own, so `C-x` there does nothing.
+
+`C-t` in a panel lists the agents on digits, the current one marked, in the order of `plugins` (by name, as Nix writes them), so `C-t 2` always opens the same one. A digit opens that agent's panel in this one's place, the unsent prompt carried into its own, and `ESC` goes back. With `cycle = true` on the panel's agent, `C-t` steps to the next instead, past the last to the first, and the bar names it (`C-t Codex`). With one agent, `C-t` does nothing.
 
 Each tags its notifications with its name, so under dunst one agent's never replaces the other's. Codex's panel is the layer `quick-key-codex` ([Surfaces](compositor.md#surfaces)).
 
