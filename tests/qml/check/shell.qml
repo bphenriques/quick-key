@@ -133,6 +133,7 @@ ShellRoot {
     ["two entries of one desc, told apart by their keys", menu([{ key: "v", desc: "Volume", icon: "x", cmd: "true" }, { key: "w", desc: "Volume", icon: "x", cmd: "true", keepOpen: 1 }]),
       "menu: 'Volume' (w) in the top level sets keepOpen to a number"],
     ["a spacer of no width", { menu: { bar: { left: [{ spacer: 0 }] } } }, "menu: a spacer in the top level's bar sets spacer to 0, not "],
+    ["a spacer of no whole pixels", { menu: { bar: { left: [{ spacer: 4.5 }] } } }, "menu: a spacer in the top level's bar sets spacer to 4.5, not a whole number"],
     ["a spacer's width as text", { menu: { bar: { left: [{ spacer: "8" }] } } }, "menu: a spacer in the top level's bar sets spacer to a string, not a number"],
     ["a spacer that also runs", { menu: { bar: { left: [{ spacer: 8, desc: "Gap", cmd: "true" }] } } }, "menu: 'Gap' in the top level's bar sets desc, cmd beside spacer, which draws nothing"],
     ["a spacer among a level's rows", menu([{ spacer: 8 }]), "menu: a spacer in the top level can only set spacer in a bar"],
@@ -262,7 +263,7 @@ ShellRoot {
         name: "a spacer by name or with its width, in the top level's bar and a level's, has nothing wrong",
         timeout: 0,
         until: () => root.names({ menu: { bar: { left: ["spacer", { spacer: 24 }], right: ["clock", "spacer", "battery"] },
-          entries: [{ key: "a", desc: "A", icon: "x", submenu: [], bar: { center: [{ spacer: 4.5 }, "spacer"] } }] } }, [])
+          entries: [{ key: "a", desc: "A", icon: "x", submenu: [], bar: { center: [{ spacer: 4 }, "spacer"] } }] } }, [])
       },
       {
         name: "the tray hiding items, in a bar and on a level, has nothing wrong",
