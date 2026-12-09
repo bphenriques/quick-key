@@ -45,6 +45,30 @@
         }
       );
 
+      # Needs a display, so it runs by hand before a release rather than in the checks.
+      apps = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        {
+          recipe-shots = {
+            type = "app";
+            program = lib.getExe (
+              pkgs.writeShellApplication {
+                name = "recipe-shots";
+                runtimeInputs = [
+                  pkgs.git
+                  pkgs.imagemagick
+                ];
+                text = builtins.readFile ./.agents/skills/recipes/scripts/all.sh;
+              }
+            );
+            meta.description = "Retake every recipe's image in the preview and report which changed";
+          };
+        }
+      );
+
       homeModules.default = import ./modules/home-manager/quick-key self;
 
       formatter = forAllSystems (system: treefmtEval.${system}.config.build.wrapper);
