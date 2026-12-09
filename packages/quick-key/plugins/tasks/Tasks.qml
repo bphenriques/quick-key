@@ -32,7 +32,7 @@ Plugin {
   }
   // Those of hidden lists left out everywhere, the status too; done ones last: a tick in the visit keeps its digit, so the same key unticks it.
   readonly property var tasks: {
-    const [hidden, sort, settled] = [root.hiddenLists, root.sort, root.settled];
+    const [hidden, sort, settled] = [root.hiddenLists, root.sortShown, root.settled];
     return allTasks.filter(task => !hidden.includes(task.list)).sort((a, b) => Lib.compare(a, b, sort, settled));
   }
   readonly property var hiddenLists: Array.from(keptHidden.value ?? [])
@@ -43,6 +43,10 @@ Plugin {
   // Kept over a reload or a restart once the level's actions step it.
   readonly property string sort: keptSort.value ?? settings.sort
   readonly property string completed: keptCompleted.value ?? settings.completed
+  // The choice under the menu's cursor ({ sort } or { completed }), which the tasks show until it is picked or put back; never kept.
+  property var previewing: ({})
+  readonly property string sortShown: previewing.sort ?? sort
+  readonly property string completedShown: previewing.completed ?? completed
   // Not in the file yet; their commands run one at a time.
   property var pending: ({})
   property var adding: []
@@ -66,13 +70,14 @@ Plugin {
   readonly property bool manyLists: new Set(tasks.map(task => task.list)).size > 1
 
   text: ""
-  empty: completed === "only" ? words.noneDone : lists.some(list => !list.active) ? words.noneShown : words.none
+  empty: completedShown === "only" ? words.noneDone : lists.some(list => !list.active) ? words.noneShown : words.none
   actions: ({
     sort: {
       icon: () => root.settings.sortIcons[root.sort] ?? "",
       detail: () => root.words.sort[root.sort].toLowerCase(),
       available: () => true,
       choices: () => root.choicesOf("sort", root.settings.sortIcons),
+      preview: id => root.previewing = id === null ? {} : { sort: id },
       choose: id => Kept.set(root.name + ".sort", id)
     },
     completed: {
@@ -80,6 +85,7 @@ Plugin {
       detail: () => root.words.briefs.completed[root.completed],
       available: () => true,
       choices: () => root.choicesOf("completed", root.settings.completedIcons),
+      preview: id => root.previewing = id === null ? {} : { completed: id },
       choose: id => Kept.set(root.name + ".completed", id)
     },
     lists: {
@@ -104,7 +110,7 @@ Plugin {
   fields: ({ title: (late.length > 0 ? late : due).slice().sort((a, b) => Lib.order(a.due, b.due))[0]?.title ?? "", count: detail, updated: updated ? Words.updated(Clock.when(updated, true)) : "" })
   fieldTones: ({ updated: Clock.stale(updated, settings.staleAfter) ? "warning" : "" })
   items: {
-    const [day, completed, settled, manyLists] = [root.day, root.completed, root.settled, root.manyLists];
+    const [day, completed, settled, manyLists] = [root.day, root.completedShown, root.settled, root.manyLists];
     const lateIds = new Set(JSON.parse(root.lateIds));
     return tasks.map(task => {
       const late = lateIds.has(task.id);

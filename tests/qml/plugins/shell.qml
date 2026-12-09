@@ -314,6 +314,36 @@ ShellRoot {
         }
       },
       {
+        name: "the tasks show the sort or done choice under the cursor at once, never kept; ESC or closing the menu puts back the one in use, a digit saves it",
+        until: () => {
+          const tasks = Plugins.get("tasks");
+          const entries = Config.menu.entries;
+          Kept.set("tasks.sort", "due");
+          Kept.set("tasks.completed", "hidden");
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }, { key: "d", desc: "Done...", action: "completed" }] }];
+          const shown = () => tasks.items.filter(item => !item.hidden).map(item => item.id).join();
+          const saved = () => Kept.value("tasks.sort") + " " + Kept.value("tasks.completed");
+          menu.press("k s");
+          menu.dispatch("Down");
+          const previewed = shown() === "b,a,f,c,d" && saved() === "due hidden" && menu.choices.bodyActions[0].active;
+          menu.dispatch("Escape");
+          const escaped = shown() === "a,f,b,c,d" && saved() === "due hidden";
+          menu.press("k s");
+          menu.dispatch("Down");
+          menu.dispatch("2");
+          const picked = shown() === "b,a,f,c,d" && saved() === "priority hidden" && menu.open;
+          menu.dispatch("d");
+          menu.dispatch("Down");
+          const done = shown() === "b,a,f,c,d,e" && saved() === "priority hidden";
+          menu.hide();
+          const closed = shown() === "b,a,f,c,d" && saved() === "priority hidden";
+          if (!previewed || !escaped || !picked || !done || !closed) console.info("# " + [previewed, escaped, picked, done, closed, shown(), saved()].join(" | "));
+          Config.menu.entries = entries;
+          Kept.set("tasks.sort", "due");
+          return previewed && escaped && picked && done && closed;
+        }
+      },
+      {
         name: "in an action's choices, the first arrow moves from the one in use",
         until: () => {
           const entries = Config.menu.entries;

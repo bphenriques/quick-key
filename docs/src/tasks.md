@@ -50,7 +50,7 @@ The status counts the late tasks beside an alarm, in the warning tone, when ther
 - `shown` shows them.
 - `only` shows only them, each with when it was done in place of its due date.
 
-The plugin's `sort` and `completed` actions open these as choices on digits (`By due date`, `Hide done`), the one in use marked, beside the tasks ([Actions](menu.md#actions)). A digit picks one, kept over a restart, and the tasks beneath reorder: `k s 2` always sorts by priority. With `cycle = true` on its entry, `k s` steps to the next one instead, past the last to the first.
+The plugin's `sort` and `completed` actions open these as choices on digits (`By due date`, `Hide done`), the one in use marked, beside the tasks ([Actions](menu.md#actions)). A digit picks one, kept over a restart, and the tasks beneath reorder: `k s 2` always sorts by priority. The arrows or the pointer on one show it in the tasks beneath without keeping it, and `ESC` puts back the one in use. With `cycle = true` on its entry, `k s` steps to the next one instead, past the last to the first.
 
 The one in use shows beside the action (`Sort... by due date`, `Done... hidden`) and as its icon (`sortIcons` and `completedIcons`, by value).
 
