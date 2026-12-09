@@ -63,14 +63,6 @@ Singleton {
       empty: () => Words.emptyInputs,
       items: () => root.audio(Audio.sources, Audio.source?.name)
     },
-    // The calendars the events file lists, each with its colour; a digit shows or hides its events everywhere, reminders included.
-    calendars: {
-      icon: Glyphs.calendar,
-      empty: () => Words.emptyCalendars,
-      items: () => Calendar.calendars.map(calendar => ({
-        id: calendar.name, desc: calendar.name, icon: Glyphs.checkboxOf(!calendar.hidden), dot: calendar.color, select: () => Calendar.toggle(calendar.name)
-      }))
-    },
     // What apps play: a digit picks the one the stream actions change.
     streams: {
       icon: Glyphs.volume,

@@ -59,13 +59,11 @@ bar.right = [ { key = "s"; desc = "Sync"; icon = "󰓦"; status = "calendar"; fo
 
 ## Calendars
 
-The `calendars` list holds the calendars the events file names, in its order. Each has a box ticked while it shows, and its colour as a dot. A digit hides or shows one.
+The `calendars` action's choices are the calendars the events file names, in its order. Each has a box ticked while it shows, and its colour as a dot. A digit hides or shows one. On the calendar's level they open right above the month, which stays on its day, so each toggle shows at once ([Show and hide calendars](recipes.md#show-and-hide-calendars)).
 
 - A hidden calendar shows nowhere: not on the month, among the events, in the `calendar` status or in reminders.
 - What you hide is kept over a restart. A calendar never toggled follows the file's `hidden`.
-- The `calendars` status says how many show while some are hidden (`2/3`), so the entry opening the list shows that a calendar is hidden.
-
-The list fits above the month. An entry on the calendar's bar shows the calendar again, with a `layout` that pins the list, until `ESC`. The month stays on its day, so each toggle shows at once ([Show and hide calendars](recipes.md#show-and-hide-calendars)).
+- While some are hidden, the action says how many show (`Calendars... 2/3`), as the `calendars` status does in a bar.
 
 ## The events file
 
@@ -91,7 +89,7 @@ The shell only reads `calendar.file`, watching it for changes. Until the file ex
 - A repeating event is one entry per occurrence.
 - `synced` is the first and last day the events cover. A day past them says `Not synced`, not `No events`. Without it, events show only within a year of today.
 - `uid` tells apart two events alike in title, time and colour, so the keys reach each.
-- `calendars` names the calendars, in the order the `calendars` list numbers them, with `hidden` for one that starts hidden. An event's `calendar` names its own.
+- `calendars` names the calendars, in the order the `calendars` action numbers them, with `hidden` for one that starts hidden. An event's `calendar` names its own.
 - `uid`, `location`, `synced`, `error`, `syncing: true`, `calendars` and `calendar` are optional.
 
 `calendar.remind` reminds of each timed event once, `calendar.remindBefore` minutes before it starts. A restart of the shell repeats none.

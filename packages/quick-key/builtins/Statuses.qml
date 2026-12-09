@@ -109,7 +109,7 @@ Singleton {
       fieldTones: () => ({ updated: !Calendar.syncing && Clock.stale(Calendar.updated, Config.calendar.staleAfter) ? "warning" : "" }),
       format: "|{when}"
     },
-    // How many of the events file's calendars show, only while some are hidden (`2/3`): for the entry opening the calendars list.
+    // How many of the events file's calendars show, only while some are hidden (`2/3`), as the calendars action says beside it.
     calendars: {
       names: ["shown"],
       glyph: () => Glyphs.calendar,

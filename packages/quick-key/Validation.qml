@@ -473,6 +473,8 @@ Singleton {
 
   // As Config.renamed names settings: an entry still setting one is told what to write instead.
   readonly property var renamedFields: Object.create(null)
+  // As renamedFields, a built-in name gone, by the field naming it.
+  readonly property var renamedNames: ({ list: Object.assign(Object.create(null), { calendars: "now an action: write { action = \"calendars\"; } on the calendar's level" }) })
 
   // As `fields` says.
   function fieldProblems(entry, plugins, inBar, pinned) {
@@ -491,7 +493,7 @@ Singleton {
         const where = rule.level ? " on a level with submenu, list or view" : rule.bar ? (needs ? " on a " + needs : "") + " in a bar" + (rule.pinned ? " or pinned" : "") : " with " + needs;
         found.push("can only set " + field + where);
       }
-      if (rule.names && !(value in rule.names) && !plugins.includes(value)) found.push("names " + field + " '" + value + "', neither built in nor a plugin");
+      if (rule.names && !(value in rule.names) && !plugins.includes(value)) found.push("names " + field + " '" + value + "', " + (renamedNames[field]?.[value] ?? "neither built in nor a plugin"));
       for (const other of rule.excludes ?? []) if (entry[other] != null) found.push("cannot combine " + field + " with " + other);
       found.push(...valueProblems("sets " + field + " to ", value, rule));
       if (rule.invalid && rule.invalid(value)) found.push(rule.invalid(value));

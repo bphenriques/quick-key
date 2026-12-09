@@ -187,16 +187,15 @@ The cast keys set what a screencast of niri's dynamic target shows: the focused 
 
 Your calendars above the month on the calendar's `l`, a digit hiding or showing one's events everywhere, until `ESC`.
 
-![The calendars pinned above the month, one hidden](images/calendars.png)
+![The calendars above the month, one hidden](images/calendars.png)
 
 ```nix
 menu.bar.left = [ { key = "c"; desc = "Calendar"; status = "clock"; view = "calendar"; submenu = [
-  { key = "l"; desc = "Calendars..."; icon = "<glyph>"; status = "calendars"; view = "calendar"; layout = [ { level = "l"; } "body" "bar" ];
-    submenu = [ { key = "l"; desc = "Calendars"; list = "calendars"; width = 320; } ]; }
+  { key = "l"; desc = "Calendars..."; action = "calendars"; }
 ]; } ];
 ```
 
-The month stays on its day, so a toggle shows at once. While any is hidden, the entry says how many show (`2/3`). The events file names the calendars ([Calendars](calendar.md#calendars)).
+The month stays on its day beneath, so a toggle shows at once. While any is hidden, the entry says how many show (`2/3`). The events file names the calendars ([Calendars](calendar.md#calendars)).
 
 ## Status and toggles
 

@@ -10,7 +10,7 @@ Singleton {
   // Each: run(second, list, menu, by), told whether a pair's second key was pressed, given its level's list and the menu; detail(list), a value beside it;
   // available(list); icon(), showing its state where it has one; the state lighting it; pair; fine, a pair whose run takes `by`, the percent its Ctrl
   // form steps (1), else its setting's step; closes, to hide the menu first.
-  // In place of run: choices() and choose(id), as a plugin action's, and cycle, so a press steps to the next rather than opening them.
+  // In place of run: choices() and choose(id), as a plugin action's, multiple, so each toggles, and cycle, so a press steps to the next rather than opening them.
   readonly property var builtin: Object.assign(Object.create(null), {
     // Turns the default output down, then up, by audio.step, or 1 with Ctrl on its keys.
     sinkVolume: { pair: true, fine: true, icon: () => Glyphs.volume, available: () => Audio.sink !== null, run: (up, list, menu, by) => Audio.adjust(Audio.sink, up, by) },
@@ -48,6 +48,15 @@ Singleton {
       cycle: true,
       choices: () => Power.profiles.map(name => ({ id: name, desc: Words.powerProfiles[name], icon: Glyphs.powerProfiles[name], active: name === Power.profile })),
       choose: name => Power.setProfile(name)
+    },
+    // Shows or hides each calendar the events file names, with its colour, everywhere, reminders included; beside it how many show while some are hidden.
+    calendars: {
+      icon: () => Glyphs.calendar,
+      detail: () => Words.shownOf(Calendar.calendars.filter(calendar => !calendar.hidden).length, Calendar.calendars.length),
+      available: () => true,
+      multiple: true,
+      choices: () => Calendar.calendars.map(calendar => ({ id: calendar.name, desc: calendar.name, dot: calendar.color, active: !calendar.hidden })),
+      choose: name => Calendar.toggle(name)
     },
     // Switches to the next keyboard layout, with cycle false opening them as choices; with one, it dims.
     keyboardLayout: {

@@ -157,6 +157,7 @@ ShellRoot {
     ["an entry in the body that only shows a status", menu([{ key: "x", desc: "X", status: "battery" }]), "needs one of cmd, action, submenu, list or view"],
     ["a field misspelt, which is why the entry does nothing", menu([{ key: "l", desc: "Lock", icon: "x", command: "true" }]), "sets command, which no entry takes"],
     ["a list neither built in nor a plugin's", menu([{ key: "x", desc: "X", icon: "x", list: "nope" }]), "names list 'nope'"],
+    ["the calendars list, now an action", menu([{ key: "l", desc: "Calendars", icon: "x", list: "calendars" }]), "names list 'calendars', now an action: write { action = \"calendars\"; }"],
     ["an action that is not built in", menu([{ key: "x", desc: "X", action: "nope" }]), "runs action 'nope', which is neither built in nor"],
     ["a pair action with one key", menu([{ key: "v", desc: "Volume", action: "sinkVolume" }]), "needs two keys"],
     ["a cycle on an action without choices", menu([{ key: "m", desc: "Mute", action: "sinkMute", cycle: true }]), "sets cycle, but 'sinkMute' has no choices"],

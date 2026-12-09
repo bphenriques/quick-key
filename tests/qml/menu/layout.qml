@@ -568,27 +568,30 @@ Fixture {
         }
       },
       {
-        name: "a calendar's filter shows the month again on the day it was on, the calendars list pinned above; its digit hides a calendar's events at once, and Escape closes it",
+        name: "the calendars action opens its choices right above the month, which stays on its day beneath, its keys yielding; a digit hides a calendar's events at once and stays, and Escape gives the month the cursor back",
         until: () => {
-          if (Lists.items("calendars").length === 0) return false;
+          if (Calendar.calendars.length === 0) return false;
           menu.hide();
           if (!root.entries) root.entries = Config.menu.entries;
-          Config.menu.entries = [{ key: "c", desc: "Calendar", view: "calendar", submenu: [{ key: "l", desc: "Calendars...", view: "calendar",
-            layout: [{ level: "l" }, "body", "bar"], submenu: [{ key: "l", desc: "Calendars", list: "calendars", width: 320 }] }] }];
+          Config.menu.entries = [{ key: "c", desc: "Calendar", view: "calendar", submenu: [{ key: "l", desc: "Calendars...", action: "calendars" }] }];
           const day = new Date(2099, 0, 1);
           menu.press("c");
           const month = menu.body.viewModel;
           month.select(day);
           menu.dispatch("l");
-          const pinned = menu.layout.join() === "l,body,bar" && menu.body.viewModel === month && Clock.dayKey(month.selected) === "2099-01-01"
-            && menu.modelOf("l")?.width === 320 && menu.modelOf("l").rows.map(row => row.key + " " + row.desc).join() === "1 far";
+          const over = menu.layout.join() === "input,choices,body,bar" && menu.body.viewModel === month && menu.focused === menu.choices
+            && menu.choices.bodyActions.map(row => row.key + " " + row.desc + " " + row.dot).join() === "1 far #33b679" && menu.dispatch("Right") && !menu.dispatch("t")
+            && Clock.dayKey(month.selected) === "2099-01-01";
           menu.dispatch("1");
-          const hidden = Calendar.eventsOn(day).length === 0 && menu.layout.join() === "l,body,bar";
+          const hidden = Calendar.eventsOn(day).length === 0 && menu.choosing && menu.choices.bodyActions[0].icon === Glyphs.checkbox
+            && menu.body.items.find(item => item.key === "l")?.detail === "0/1";
           menu.dispatch("1");
           menu.dispatch("Escape");
-          const closed = menu.layout.join() === "input,body,bar" && menu.level?.entry?.desc === "Calendar" && Calendar.eventsOn(day).length === 1;
+          const closed = !menu.choosing && menu.layout.join() === "input,body,bar" && menu.focused === menu.body && Calendar.eventsOn(day).length === 1
+            && Clock.dayKey(month.selected) === "2099-01-01";
+          if (!over || !hidden || !closed) console.info("# " + [over, hidden, closed, menu.layout.join(), Clock.dayKey(month.selected)].join(" | "));
           root.unpinning();
-          return pinned && hidden && closed;
+          return over && hidden && closed;
         }
       }
     ]

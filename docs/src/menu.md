@@ -208,7 +208,7 @@ Choices open on an island of their own, right above the island of the level they
 
 `list` adds items found at runtime, on digits. `pins` keeps chosen ones on their digits, dim while absent, their `desc` naming them wherever the menu shows them. The rest follow by name, internal audio first, never by signal or recency.
 
-`view = "calendar"` shows the [calendar](calendar.md). Opened from a level showing the same view, it stays where it was (a calendar's filter keeps its day).
+`view = "calendar"` shows the [calendar](calendar.md).
 
 ### Label, icon and status
 

@@ -51,21 +51,22 @@ ShellRoot {
           && Calendar.colorsOn(new Date(2026, 10, 12)).join() === "#33b679,#4285f4" && Calendar.colorsOn(new Date(2026, 10, 15)).length === 0
       },
       {
-        name: "the calendars list holds the file's calendars in order, a box ticked while shown and its colour as a dot; a hidden one's events show nowhere until a digit shows it, the calendars status counting those shown",
+        name: "the calendars action's choices are the file's calendars in order, on while shown, with their colour; a hidden one's events show nowhere until chosen again, the action and the calendars status counting those shown",
         until: () => {
           const titles = () => Calendar.timeline.map(row => row.event.title);
-          const rows = () => Lists.items("calendars");
-          const listed = rows().map(row => [row.desc, row.icon === Glyphs.checkboxChecked ? "shown" : "hidden", row.dot].join(" ")).join()
+          const action = Actions.builtin.calendars;
+          const rows = () => action.choices();
+          const listed = action.multiple && rows().map(row => [row.desc, row.active ? "shown" : "hidden", row.dot].join(" ")).join()
             === "work shown #4285f4,home shown #33b679,birthdays hidden #f6bf26";
-          const count = () => Statuses.of("calendars").detail;
+          const count = () => Statuses.of("calendars").detail === action.detail() ? action.detail() : "differ";
           const byFile = !titles().includes("Birthday") && count() === "2/3";
-          rows()[0].select();
+          action.choose(rows()[0].id);
           const hidden = !titles().some(title => ["Night shift", "Call", "Standup"].includes(title)) && Calendar.colorsOn(new Date(2026, 10, 12)).join() === "#33b679"
-            && rows()[0].icon === Glyphs.checkbox && Kept.value("calendar.hidden").work === true && count() === "1/3";
-          rows()[0].select();
-          rows()[2].select();
+            && !rows()[0].active && Kept.value("calendar.hidden").work === true && count() === "1/3";
+          action.choose(rows()[0].id);
+          action.choose(rows()[2].id);
           const shown = titles().includes("Birthday") && titles().includes("Night shift") && count() === "";
-          rows()[2].select();
+          action.choose(rows()[2].id);
           return listed && byFile && hidden && shown && JSON.stringify(Kept.value("calendar.hidden")) === "{}";
         }
       },

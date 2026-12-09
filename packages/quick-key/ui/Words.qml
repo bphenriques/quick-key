@@ -67,7 +67,6 @@ Singleton {
   readonly property string emptyOutputs: "No outputs"
   readonly property string emptyInputs: "No inputs"
   readonly property string emptyStreams: "No app playing sound"
-  readonly property string emptyCalendars: "No calendars in the events file"
   readonly property string noEvents: "No events"
   // A day past the range the events file was synced over.
   readonly property string notSynced: "Not synced"
