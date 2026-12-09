@@ -17,10 +17,7 @@ RowLayout {
   readonly property bool centred: centreSlot.visible && 2 * Math.max(leftSlot.wanted, rightSlot.wanted) + centreSlot.wanted + 2 * spacing <= room
   readonly property real sideMinimum: Math.max(leftSlot.contentMinimum, rightSlot.contentMinimum)
   readonly property var slotWidths: [leftSlot, centreSlot, rightSlot].filter(slot => slot.visible).map(slot => slot.wanted)
-  // By index, as the copies never drawn lay each out with every detail it may show; a Repeater is a child too.
-  readonly property var heldWidths: widths(false)
-  // Folded, as wide as each draws a value kept beside its glyph (Fit.keepsValue).
-  readonly property var foldedWidths: widths(true)
+  readonly property alias heldWidths: measured.labelled
   readonly property var legendWidths: Array.from(legends.children).filter(legend => legend.keys !== undefined).map(legend => legend.implicitWidth)
   // With less than every label needs, the actions show their glyphs alone, wherever the cursor is.
   readonly property bool crowded: Fit.glyphsAlone({ room, actions: heldWidths, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
@@ -30,10 +27,6 @@ RowLayout {
   onCrowdedChanged: if (crowded) menu.bar.fold(true)
   // Later, as the new level's widths lay out after it arrives.
   onVisitChanged: Qt.callLater(refold)
-
-  function widths(compact) {
-    return Array.from(labelled.children).reduce((all, held) => held.widest === undefined ? all : Object.assign(all, { [held.index]: held.widest(compact) }), []);
-  }
 
   function refold() {
     menu.bar.fold(crowded);
@@ -97,7 +90,8 @@ RowLayout {
         level: bar.menu.bar.actions[index]?.model ?? bar.menu.body
         hugs: true
         compact: bar.compact
-        readonly property real kept: (compact ? bar.foldedWidths : bar.heldWidths)[index] ?? own
+        // Folded, as wide as it draws a value kept beside its glyph (Fit.keepsValue).
+        readonly property real kept: (compact ? measured.folded : measured.labelled)[index] ?? own
         readonly property real own: Math.ceil(implicitWidth)
         Layout.fillWidth: true
         Layout.preferredWidth: own
@@ -116,43 +110,10 @@ RowLayout {
     }
   }
 
-  // Never drawn, so whether they fit never depends on how they are drawn: each action once per detail it may show (Fit.details), labelled and folded.
-  Item {
-    id: labelled
-    visible: false
-
-    Repeater {
-      model: bar.menu.bar.actions.length
-
-      Item {
-        id: held
-        required property int index
-        readonly property var action: bar.menu.bar.actions[index] ?? ({})
-        readonly property var item: action.item ?? ({})
-        readonly property var choosing: action.model?.actionOf(item.entry ?? {}) ?? null
-        readonly property var details: Fit.details(item.detail ?? "", choosing?.choices ? choosing.choices() : [], choosing?.multiple ? Words.shownOf : null)
-
-        function widest(compact) {
-          return Array.from(children).reduce((wide, row) => row.compact === compact ? Math.max(wide, row.heldWidth) : wide, 0);
-        }
-
-        Repeater {
-          model: 2 * held.details.length
-
-          MenuRow {
-            required property int index
-            readonly property int which: index % held.details.length
-            item: which === 0 ? held.item : Object.assign({}, held.item, { detail: held.details[which] })
-            menu: bar.menu
-            level: held.action.model ?? bar.menu.body
-            hugs: true
-            compact: index >= held.details.length
-            holds: true
-            chars: MenuKeys.label(item.key ?? "", item.paired ?? false).length
-          }
-        }
-      }
-    }
+  ActionWidths {
+    id: measured
+    menu: bar.menu
+    actions: bar.menu.bar.actions
   }
 
   // Never drawn, each legend the cursor may show: an Item hides them, as a hidden layout never sizes itself.
