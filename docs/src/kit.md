@@ -87,7 +87,7 @@ Tone goes to what reports, never to a label beside it. Outlines stay calm in `bo
 - **`Prompt`:** a line of text to send.
   - A column as wide as its `key`'s name holds the key, dim, while it waits (`TAB` for a level's input), else a glyph on the column's left edge. A spinner takes their place while `busy` (what it sends to takes no text).
   - Then a `TextArea`, one line `Metrics.prompt` tall, more growing by lines.
-  - Return sends its text (`sent`), in the background with Ctrl+Shift, unless `sends` is off (a filter).
+  - `RET` sends its text (`sent`), in the background with `C-S-RET`, unless `sends` is off (a filter).
   - A click while waiting reaches `tapped`.
   - `keys` is a legend on its right (`picked`), a filter's range among them.
 

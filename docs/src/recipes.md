@@ -1,6 +1,6 @@
 # Recipes
 
-Short configs for the common shapes, each to adapt. They are written for `programs.quick-key.settings`; a plain `config.json` takes the same keys. `<glyph>` stands for a Nerd Font glyph. What a recipe **needs** goes in `extraPackages`, or on `PATH` without Nix.
+Short configs for the common shapes, each to adapt. They are written for `programs.quick-key.settings`. A plain `config.json` takes the same keys. `<glyph>` stands for a Nerd Font glyph. What a recipe **needs** goes in `extraPackages`, or on `PATH` without Nix.
 
 ## Extend the starter
 
@@ -430,7 +430,7 @@ Each of the bar's slots on an island of its own.
 menu.splitBar = true;
 ```
 
-It is still the menu, shown on a key and hidden on `ESC`, so keep waybar for a bar that is always there, with `theme.besideBars = true` so the menu keeps clear of it.
+It is still the menu, shown on a key and hidden on `ESC`, so keep Waybar for a bar that is always there, with `theme.besideBars = true` so the menu keeps clear of it.
 
 ## The look
 
