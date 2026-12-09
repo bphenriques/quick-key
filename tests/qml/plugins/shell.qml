@@ -587,6 +587,22 @@ ShellRoot {
         }
       },
       {
+        name: "ESC from an action's choices a compositor shortcut opened closes the menu, as from any level it opens",
+        until: () => {
+          const entries = Config.menu.entries;
+          menu.hide();
+          Config.menu.entries = [{ key: "p", desc: "Power...", action: "powerProfile", cycle: false }];
+          menu.toggleEntry("p");
+          const opened = menu.open && menu.choosing;
+          menu.dispatch("Escape");
+          const closed = !menu.open && !menu.choosing;
+          if (!opened || !closed) console.info("# " + [opened, closed].join(" | "));
+          menu.hide();
+          Config.menu.entries = entries;
+          return opened && closed;
+        }
+      },
+      {
         name: "a pick in choices a compositor shortcut opened steps back past where ESC would close, so ESC from a level opened next returns to the top level",
         until: () => {
           const entries = Config.menu.entries;

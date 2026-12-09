@@ -173,7 +173,7 @@ The menu's IPC calls reach the same keys ([Bind a key](getting-started.md#bind-a
 
 `menu keys` prints every path as Markdown.
 
-`menu toggleEntry <key>` opens a top-level entry, in the body or the bar, for a compositor shortcut. It closes the menu while what it opened shows (its level, an action's choices). A pinned level it gives the cursor, closing the menu if the level has it.
+`menu toggleEntry <key>` opens a top-level entry, in the body or the bar, for a compositor shortcut. It closes the menu while what it opened shows (its level, an action's choices), as `ESC` there does. A pinned level it gives the cursor, closing the menu if the level has it.
 
 `keepAwake toggle` switches keep awake without the menu, and `keepAwake enable` turns it on, for a script.
 
@@ -201,7 +201,7 @@ Some actions' choices are toggles (the tasks' `lists`). Each row is a checkbox, 
 Choices open on an island of their own, right above the island of the level they act on. That level keeps drawing beneath, so a pick shows there at once: a sort reorders the tasks, a hidden list's tasks leave.
 
 - They take the cursor, the digits and the arrows. The keys beneath dim, and nothing beneath, a view included, takes a click or the wheel, so no key reaches two things. `Ctrl` still reaches the bar's keys.
-- `ESC` closes them and gives the cursor back to the level beneath. A key path stays the same (`t s 2` sorts by priority and comes back).
+- `ESC` closes them and gives the cursor back to the level beneath, or closes the menu when a compositor shortcut opened them. A key path stays the same (`t s 2` sorts by priority and comes back).
 - They are as wide as their entry's `width`, else a third of `menu.width` but at least about twelve characters wide, never wider than the level beneath, centred. The islands above them move up to make room; nothing beneath moves.
 
 ### Levels

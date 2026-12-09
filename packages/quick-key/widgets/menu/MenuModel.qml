@@ -407,8 +407,8 @@ Scope {
     if (focused.filtering && !focused.level.picking) return focused.stopFilter();
     if (inputFocused) return focusOn("body");
     if (cursorOnBar) return focusIsland(focused.island);
-    // As a pin gives the keys back, never closing the menu.
-    if (choosing) return back();
+    // As a pin gives the keys back, closing the menu only where a shortcut or path opened them.
+    if (choosing) return levels.length > base ? back() : Panels.back();
     if (focused.viewModel && focused.viewModel.stepBack()) return;
     if (focused !== body) return focusIsland("body");
     if (levels.length <= base) Panels.back();
