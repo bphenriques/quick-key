@@ -7,6 +7,8 @@ images=$root/docs/src/images
 preview=$(nix build --no-link --print-out-paths "$root#quick-key-preview")/bin/quick-key-preview
 PATH=$(nix build --no-link --print-out-paths nixpkgs#imagemagick nixpkgs#jq | sed 's|$|/bin|' | paste -sd:):$PATH
 export WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-1}
+# The shell's clock, pinned to a day the preview's events surround, so a retake differs only where the shell does.
+export PREVIEW_TIME="2026-11-08 10:00:00"
 
 for name in "$@"; do
   work=$(mktemp -d)

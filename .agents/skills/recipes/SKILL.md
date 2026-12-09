@@ -31,7 +31,7 @@ The config keeps to DESIGN.md as the shell does:
 
 The image proves it runs. Each recipe is a fixture pair in `.agents/skills/recipes/recipes/`: `<name>.jq`, its settings over `scripts/base.jq` (the starter without audio devices, network, Bluetooth or battery, English dates, the preview's events), and `<name>.sh`, the steps that drive the preview (`ipc`, `key`, `shot <image>`, see `packages/preview/script.sh`). The preview runs on its own session bus, so no tray app or player of the user's shows.
 
-1. Write the fixture: the recipe's settings as JSON, each `<glyph>` a real Nerd Font glyph. Fixture data only: a command of the real system stands in as `true`, or `echo`/`printf` of made-up output, and a place is pinned rather than guessed from the address.
+1. Write the fixture: the recipe's settings as JSON, each `<glyph>` a real Nerd Font glyph. Fixture data only: a command of the real system stands in as `true`, or `echo`/`printf` of made-up output, never a reading of the network or the machine (weather, uptime). `shot.sh` starts the shell's clock at Sunday 8 November 2026, 10:00 (`PREVIEW_TIME`), amid the preview's events; date a fixture from that day.
 2. Take it from the repo's root; the nested niri opens as a window and only draws while it is visible, so keep its workspace on screen:
    ```bash
    bash .agents/skills/recipes/scripts/shot.sh <name>...
@@ -39,6 +39,6 @@ The image proves it runs. Each recipe is a fixture pair in `.agents/skills/recip
    Each `shot` lands in `docs/src/images/<image>.png`, cropped to what differs from the empty output. Any warning the shell logs (a setting the check rejects) is printed.
 3. Look at each image: nothing personal shows, and the recipe's part is there. Reference it from the recipe: `![What it shows](images/<image>.png)`. A recipe this machine cannot show truthfully (power profiles without their daemon) goes without one rather than faked.
 
-`nix run .#recipe-shots` (`scripts/all.sh`) retakes them all, before a release or after a visible change: every fixture through `shot.sh`, then each image compared with the committed one (5% fuzz), restored when the same, named when changed or new. It exits 1 on any warning the shell logs. The bar's clock, the calendar's today and the weather are live, so an image showing them always differs there: look at what else did.
+`nix run .#recipe-shots` (`scripts/all.sh`) retakes them all, before a release or after a visible change: every fixture through `shot.sh`, then each image compared with the committed one (5% fuzz), restored when the same, named when changed or new. It exits 1 on any warning the shell logs. With the clock pinned and the data made up, a changed image is a real change.
 
 The steps run commands for real: never press a session action, change volume or brightness, and undo what a recipe starts (`focus.sh` stops its timer and removes its file). Never write outside the preview's folder (`$work`); it copies your config folder's entries, so writing there stays in the preview (`matugen.sh`). Stop a process by a pattern anchored to its command's start (`pkill -f '^[^ ]*sh -c for m'`, as sh runs by its full path), as a loose one matches the shell that runs the script.
