@@ -201,6 +201,7 @@ Some actions' choices are toggles (the tasks' `lists`). Each row is a checkbox, 
 Choices open on an island of their own, right above the island of the level they act on. That level keeps drawing beneath, so a pick shows there at once: a sort reorders the tasks, a hidden list's tasks leave.
 
 - They take the cursor, the digits and the arrows. The keys beneath dim, and nothing beneath, a view included, takes a click or the wheel, so no key reaches two things. `Ctrl` still reaches the bar's keys.
+- The input stays where it was, its key dimmed, and an answer shown above it stays.
 - `ESC` closes them and gives the cursor back to the level beneath, or closes the menu when a compositor shortcut opened them. A key path stays the same (`t s 2` sorts by priority and comes back).
 - They are as wide as their entry's `width`, else a third of `menu.width` but at least about twelve characters wide, never wider than the level beneath, centred. The islands above them move up to make room; nothing beneath moves.
 

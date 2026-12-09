@@ -8,6 +8,8 @@ RowLayout {
 
   // A click asks for the keys through `tapped`.
   property bool focused: true
+  // Its key reaches nothing now (KeyHint.dim), nor does a click.
+  property bool dim: false
   property bool busy: false
   property var key: ""
   property string glyph: Glyphs.prompt
@@ -57,6 +59,7 @@ RowLayout {
       anchors.verticalCenter: parent.verticalCenter
       visible: !root.busy && !root.focused && root.key !== ""
       key: root.key
+      dim: root.dim
     }
 
     Icon {
@@ -96,7 +99,7 @@ RowLayout {
     MouseArea {
       anchors.fill: parent
       enabled: !root.focused
-      onClicked: root.tapped()
+      onClicked: if (!root.dim) root.tapped()
     }
   }
 

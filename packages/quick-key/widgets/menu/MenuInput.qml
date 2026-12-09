@@ -28,6 +28,7 @@ ColumnLayout {
     Layout.rightMargin: -Metrics.itemPaddingX
     onExpandsChanged: if (expands) settle.restart()
     verticalPadding: Metrics.itemPaddingY / 2
+    dim: root.model.yielded
     onActivated: root.model.expand()
 
     // Once laid out, so a line cut only for a moment opens nothing, and outside the binding that noticed it.
@@ -56,6 +57,7 @@ ColumnLayout {
     Layout.fillWidth: true
     readonly property bool filter: root.menu.focused.filtering
     focused: root.menu.inputFocused || filter
+    dim: root.model.yielded
     // A turn shows its own spinner; without one (a chat in the plugin's panel), the prompt does.
     busy: root.model.busy && root.model.turn === null && !filter
     key: filter || !root.model.input ? "" : "Tab"

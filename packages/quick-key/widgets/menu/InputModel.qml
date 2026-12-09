@@ -8,10 +8,16 @@ QtObject {
 
   required property MenuModel menu
 
-  // { desc, cmd, plugin, context, after }: the focused island's; none where the layout shows no input.
-  readonly property var input: menu.layout.includes("input") ? menu.focused.input : null
+  // The focused island; under open choices, the one they give the cursor back to, its input staying with its keys yielded.
+  readonly property var owner: menu.choosing ? menu.modelOf(menu.level.island) ?? menu.body : menu.focused
+  readonly property bool yielded: menu.choosing
+  // Open choices leave its draft and visit as they were.
+  readonly property var levels: menu.choosing ? menu.levels.slice(0, -1) : menu.levels
+
+  // { desc, cmd, plugin, context, after }: the owner's; none where the layout shows no input.
+  readonly property var input: menu.layout.includes("input") ? owner.input : null
   // Without a `cmd`: its own plugin, else the one its level lists.
-  readonly property var plugin: input && !input.cmd ? Plugins.get(input.plugin ?? menu.focused.level?.entry?.list ?? "") : null
+  readonly property var plugin: input && !input.cmd ? Plugins.get(input.plugin ?? owner.level?.entry?.list ?? "") : null
   readonly property bool busy: plugin?.busy ?? false
   readonly property var turn: plugin?.turn ?? null
   // Its plugin's `input` keys that act now, while a turn shows here, but those the bar holds (Plugin.keys).
@@ -25,8 +31,8 @@ QtObject {
     key: "drafts"
   }
   // The keys of the levels down to its own, a pinned level's as its level's, so a change to the input's label leaves it be.
-  readonly property string draftKey: !input ? "" : JSON.stringify(menu.focused === menu.body ? menu.levels.map(level => level.entry?.key ?? "")
-    : menu.levels.slice(0, menu.levels.indexOf(menu.home) + 1).map(level => level.entry?.key ?? "").concat(menu.focused.island))
+  readonly property string draftKey: !input ? "" : JSON.stringify(owner === menu.body ? levels.map(level => level.entry?.key ?? "")
+    : menu.levels.slice(0, menu.levels.indexOf(menu.home) + 1).map(level => level.entry?.key ?? "").concat(owner.island))
   readonly property string draft: draftOf(draftKey)
 
   // By island; leaving these levels or closing the menu ends them all (Plugin.endVisit), moving between islands none.
@@ -39,16 +45,16 @@ QtObject {
 
   // Called last by each of the menu's transitions, so it reads them settled; only the input on screen is displayed (Plugin.displayed).
   function settle() {
-    const key = menu.inStack ? JSON.stringify(menu.levels.map(level => level.entry?.key ?? level.kind)) : "";
+    const key = menu.inStack ? JSON.stringify(levels.map(level => level.entry?.key ?? level.kind)) : "";
     if (key !== lastVisit) {
       for (const each of new Set(Object.values(visiting).filter(Boolean))) each.endVisit();
       visiting = ({});
       lastVisit = key;
     }
     const shown = key ? plugin : null;
-    const left = visiting[menu.focused.island];
+    const left = visiting[owner.island];
     const before = Object.values(visiting);
-    visiting = Object.assign({}, visiting, { [menu.focused.island]: shown });
+    visiting = Object.assign({}, visiting, { [owner.island]: shown });
     const now = Object.values(visiting).filter(Boolean);
     if (left && !now.includes(left)) left.endVisit();
     if (shown && !before.includes(shown)) shown.startVisit();
