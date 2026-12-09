@@ -42,8 +42,11 @@ if [ -n "${3:-}" ]; then
   cp -r --no-preserve=mode "$dir" "$work/shell"
   dir=$work/shell
 fi
+# Given PREVIEW_TIME, the shell and what it runs start their clock there, so shots keep the same date and time; niri keeps the real one.
+clock=()
+if [ -n "${PREVIEW_TIME:-}" ]; then clock=(env LD_PRELOAD="$PREVIEW_CLOCK" PREVIEW_EPOCH="$(date -d "$PREVIEW_TIME" +%s)"); fi
 # No PipeWire: the preview's shell must never reach the real speakers or microphone.
-PIPEWIRE_REMOTE=$work/no-pipewire XDG_CONFIG_HOME=$work/config XDG_STATE_HOME=$work/state quickshell -p "$dir" > "$work/quickshell.log" 2>&1 &
+PIPEWIRE_REMOTE=$work/no-pipewire XDG_CONFIG_HOME=$work/config XDG_STATE_HOME=$work/state "${clock[@]}" quickshell -p "$dir" > "$work/quickshell.log" 2>&1 &
 shell_pid=$!
 
 # shellcheck disable=SC2329 # a steps file calls these, then the preview ends; shots land in the working directory

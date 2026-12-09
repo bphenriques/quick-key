@@ -1,6 +1,7 @@
 {
   lib,
   writeShellApplication,
+  runCommandCC,
   coreutils,
   niri,
   quickshell,
@@ -8,6 +9,12 @@
   wlrctl,
   grim,
 }:
+let
+  clock = runCommandCC "quick-key-preview-clock" { } ''
+    mkdir -p $out/lib
+    $CC -shared -fPIC -O2 -Wall -Werror -o $out/lib/clock.so ${./clock.c}
+  '';
+in
 writeShellApplication {
   name = "quick-key-preview";
   runtimeInputs = [
@@ -18,7 +25,10 @@ writeShellApplication {
     wlrctl
     grim
   ];
-  runtimeEnv.PREVIEW_NIRI_CONFIG = ./niri.kdl;
+  runtimeEnv = {
+    PREVIEW_NIRI_CONFIG = ./niri.kdl;
+    PREVIEW_CLOCK = "${clock}/lib/clock.so";
+  };
   text = builtins.readFile ./script.sh;
   meta.platforms = lib.platforms.linux;
 }
