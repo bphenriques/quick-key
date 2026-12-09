@@ -59,7 +59,7 @@ bar.right = [ { key = "s"; desc = "Sync"; icon = "󰓦"; status = "calendar"; fo
 
 ## Calendars
 
-The `calendars` action's choices are the calendars the events file names, in its order. Each has a box ticked while it shows, and its colour as a dot. A digit hides or shows one. On the calendar's level they open right above the month, which stays on its day, so each toggle shows at once ([Show and hide calendars](recipes.md#show-and-hide-calendars)).
+The `calendars` action's choices are the calendars the events file names, in its order. Each has a box ticked while it shows, and its colour as a dot. A digit hides or shows one. On the calendar's level they open beside the month, which stays on its day, so each toggle shows at once ([Show and hide calendars](recipes.md#show-and-hide-calendars)).
 
 - A hidden calendar shows nowhere: not on the month, among the events, in the `calendar` status or in reminders.
 - What you hide is kept over a restart. A calendar never toggled follows the file's `hidden`.

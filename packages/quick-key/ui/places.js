@@ -22,6 +22,11 @@ function of(heights, shown, cut, screen, margin, gap) {
   return places;
 }
 
+// The x of an island `width` wide `gap` past one ending at `right`; -1 when it would come within `margin` of the screen's right edge.
+function beside(right, width, screen, margin, gap) {
+  return right + gap + width <= screen - margin ? right + gap : -1;
+}
+
 // How far an island `height` tall moves its content (`own`, padded) from centre: down to the screen's edge, or up `fromTop`; none when it fits.
 function offset(height, own, fromTop) {
   return (fromTop ? -1 : 1) * Math.max(0, height - own) / 2;

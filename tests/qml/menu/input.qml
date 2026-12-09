@@ -455,7 +455,7 @@ Fixture {
         }
       },
       {
-        name: "an action's choices leave the input showing, its key dimmed and taking nothing, and the answer above it and its visit going on",
+        name: "an action's choices hang beside the body, leaving the input showing, its key dimmed and taking nothing, and the answer above it and its visit going on",
         start: () => {
           menu.hide();
           if (!root.entries) root.entries = Config.menu.entries;
@@ -469,7 +469,7 @@ Fixture {
           if (!root.acted || agent.busy || agent.turn?.question !== "chosen" || Calendar.calendars.length === 0) return false;
           root.visitLog = [];
           const kept = () => menu.input.plugin === agent && !menu.inputEmpty && agent.watched && agent.displayed && agent.turn?.question === "chosen";
-          const over = menu.dispatch("l") && menu.choosing && menu.layout.join() === "input,choices,body,bar" && kept() && menu.input.yielded && !menu.dispatch("Tab") && !menu.inputFocused;
+          const over = menu.dispatch("l") && menu.choosing && menu.layout.join() === "input,choices,body,bar" && menu.actedOn === "body" && root.besideX(2560) > 0 && kept() && menu.input.yielded && !menu.dispatch("Tab") && !menu.inputFocused;
           menu.dispatch("Escape");
           const back = !menu.choosing && kept() && !menu.input.yielded && root.visitLog.length === 0;
           if (!over || !back) console.info("# " + [over, back, root.visitLog.join(), menu.input.plugin === agent, menu.inputEmpty, agent.watched, agent.displayed].join(" | "));

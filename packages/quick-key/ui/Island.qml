@@ -24,6 +24,8 @@ QtObject {
   property bool cut: false
   // For a state (the island with the cursor); unset, the theme's border.
   property string tone: ""
+  // Another island, by name, it hangs beside on the right, top edges level, outside the stack; stacked where the screen lacks the room.
+  property string beside: ""
 
   signal clicked
   signal secondaryClicked

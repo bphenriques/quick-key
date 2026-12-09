@@ -34,10 +34,12 @@ Scope {
   // A pinned level shows on its declaring level only, stepping aside on those opened from it.
   readonly property var levelLayout: under === home ? homeLayout : homeLayout.filter(name => Validation.islands.includes(name))
   readonly property var pinnedKeys: pinsOf(levelLayout)
-  // An action's choices sit right above the island they act on, which keeps drawing beneath them; the stack grows upward.
+  // The island open choices act on, theirs while it shows, else the body; they hang beside it (Island.beside), none while closed.
+  readonly property string actedOn: !choosing ? "" : levelLayout.includes(level.over) ? level.over : "body"
+  // Listed right above it, where they stack on a screen without the room beside it.
   readonly property var layout: {
     if (!choosing) return levelLayout;
-    const at = Math.max(0, levelLayout.includes(level.over) ? levelLayout.indexOf(level.over) : levelLayout.indexOf("body"));
+    const at = Math.max(0, levelLayout.indexOf(actedOn));
     return levelLayout.slice(0, at).concat(["choices"], levelLayout.slice(at));
   }
   // A pinned level never shrinks within it; the input's visit is a level's within it (InputModel.settle).

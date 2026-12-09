@@ -213,7 +213,7 @@ For an input's text:
 
 An action with three or more states takes `choices`, `[{ id, desc, icon, active, brief }]` as items are, and `choose(id)` in place of `run`.
 
-- Its key opens them right above the plugin's level, on digits in one column, following them while open ([Actions](menu.md#actions)). The level beneath shows each pick at once. The one in use is marked, and the first arrow moves from it.
+- Its key opens them beside the plugin's level, on digits in one column, following them while open ([Actions](menu.md#actions)). The level beneath shows each pick at once. The one in use is marked, and the first arrow moves from it.
 - A digit runs `choose` and closes them, so `k s 2` picks the second every time.
 - They show nine at most, with no paging; the log warns once of the rest. One in use past them shows beside their title, as toggles' value does (`Lists... 2/3`).
 - Its entry's label takes an ellipsis, and dims while there are none.

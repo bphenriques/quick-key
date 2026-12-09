@@ -47,4 +47,13 @@ TestCase {
     compare(Places.offset(100, 60, true), -20);
     compare(Places.offset(50, 60, true), 0);
   }
+
+  // Beside a body 1120 wide centred on a screen 2560 wide, its right edge at 1840, 35 from the edge: 681 left past a gap of 4.
+  function test_beside() {
+    compare(Places.beside(1840, 300, 2560, 35, 4), 1844);
+    compare(Places.beside(1840, 681, 2560, 35, 4), 1844);
+    compare(Places.beside(1840, 682, 2560, 35, 4), -1);
+    // On a laptop's 1645, its right edge at 1382: no room for 300.
+    compare(Places.beside(1382, 300, 1645, 35, 4), -1);
+  }
 }

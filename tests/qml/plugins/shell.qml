@@ -6,6 +6,7 @@ import qs.services
 import qs.ui
 import qs.widgets.menu
 import "widgets/menu/fit.js" as Fit
+import "ui/places.js" as Places
 
 // qs.ui is imported for the shipped plugins.
 ShellRoot {
@@ -501,7 +502,7 @@ ShellRoot {
         }
       },
       {
-        name: "an action's choices open right above the level they act on, a third of a level wide, which draws on beneath, its digits dimmed and reaching nothing; a pick reorders it and closes them, a toggle shows at once and stays, and ESC gives the cursor back",
+        name: "an action's choices hang beside the level they act on, a third of a level wide, which draws on beneath, its digits dimmed and reaching nothing; a pick reorders it and closes them, a toggle shows at once and stays, and ESC gives the cursor back",
         until: () => {
           const tasks = Plugins.get("tasks");
           const entries = Config.menu.entries;
@@ -512,7 +513,8 @@ ShellRoot {
           const due = ids();
           const over = menu.layout.join() === "input,choices,body,bar" && menu.focused === menu.choices && menu.body.level?.entry?.list === "tasks"
             && menu.body.rows.length > 1 && menu.body.rows.every(menu.body.yielded) && !menu.choices.bodyActions.some(menu.choices.yielded)
-            && menu.choices.width === Math.round(Config.menu.width / 3) && !menu.dispatch("Tab");
+            && menu.choices.width === Math.round(Config.menu.width / 3) && menu.actedOn === "body"
+            && root.besideX(2560) === Math.round((2560 - menu.body.width) / 2) + menu.body.width + Config.theme.spacing / 2 && !menu.dispatch("Tab");
           menu.dispatch("2");
           const picked = tasks.sort === "priority" && !menu.choosing && menu.layout.join() === "input,body,bar" && ids() !== due && !menu.body.rows.some(menu.body.yielded);
           menu.dispatch("l");
@@ -529,7 +531,7 @@ ShellRoot {
         }
       },
       {
-        name: "over a pinned level, an action's choices sit right above it, the pin and the body beneath keeping their keys dimmed; ESC gives the pin the cursor back, and a key path through it picks the same each time",
+        name: "over a pinned level, an action's choices hang beside it, the pin and the body beneath keeping their keys dimmed; ESC gives the pin the cursor back, and a key path through it picks the same each time",
         until: () => {
           const tasks = Plugins.get("tasks");
           const entries = Config.menu.entries;
@@ -541,7 +543,8 @@ ShellRoot {
           menu.dispatch("k");
           menu.dispatch("s");
           const pin = menu.modelOf("k");
-          const over = menu.layout.join() === "input,choices,k,body,bar" && menu.focused === menu.choices && pin?.rows.length === 3 && pin.rows.every(pin.yielded)
+          const over = menu.layout.join() === "input,choices,k,body,bar" && menu.actedOn === "k" && root.besideX(2560) > 0
+            && menu.focused === menu.choices && pin?.rows.length === 3 && pin.rows.every(pin.yielded)
             && menu.body.bodyActions.some(row => row.key === "a" && menu.body.yielded(row)) && !menu.dispatch("a") && menu.choosing;
           menu.dispatch("Escape");
           const back = !menu.choosing && menu.focused === pin && menu.layout.join() === "input,k,body,bar" && !pin.rows.some(pin.yielded);
@@ -561,7 +564,7 @@ ShellRoot {
         }
       },
       {
-        name: "a pinned level's choices opened with the cursor on the body sit right above the pin, and ESC gives the cursor back to the body",
+        name: "a pinned level's choices opened with the cursor on the body hang beside the pin, and ESC gives the cursor back to the body",
         until: () => {
           const entries = Config.menu.entries;
           Kept.set("tasks.sort", "due");
@@ -569,7 +572,7 @@ ShellRoot {
           Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }] }, { key: "a", desc: "Audio", submenu: [] }];
           Config.menu.layout = ["input", { level: "k" }, "body", "bar"];
           menu.show();
-          const opened = menu.focused === menu.body && menu.dispatch("s") && menu.layout.join() === "input,choices,k,body,bar";
+          const opened = menu.focused === menu.body && menu.dispatch("s") && menu.layout.join() === "input,choices,k,body,bar" && menu.actedOn === "k" && root.besideX(2560) > 0;
           menu.dispatch("Escape");
           const back = !menu.choosing && menu.focused === menu.body;
           if (!opened || !back) console.info("# " + [opened, back, menu.layout.join(), menu.focused.island].join(" | "));
@@ -577,6 +580,19 @@ ShellRoot {
           Config.menu.layout = ["input", "body", "bar"];
           Config.menu.entries = entries;
           return opened && back;
+        }
+      },
+      {
+        name: "on a screen without the room beside the level, an action's choices stack right above it",
+        until: () => {
+          const entries = Config.menu.entries;
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }] }];
+          menu.press("k s");
+          const narrow = menu.body.width + 2 * Config.theme.edgeMargin;
+          const above = menu.choosing && menu.actedOn === "body" && root.besideX(narrow) === -1 && root.besideX(2560) > 0 && menu.layout.join() === "input,choices,body,bar";
+          menu.hide();
+          Config.menu.entries = entries;
+          return above;
         }
       },
       {
@@ -945,6 +961,12 @@ ShellRoot {
         }
       }
     ]
+  }
+
+  // As the Stack places open choices on a screen `screen` wide: x past the centred island they act on, -1 stacking right above it.
+  function besideX(screen) {
+    const anchor = menu.actedOn ? menu.modelOf(menu.actedOn).width : 0;
+    return anchor ? Places.beside(Math.round((screen - anchor) / 2) + anchor, menu.choices.width, screen, Config.theme.edgeMargin, Config.theme.spacing / 2) : -1;
   }
 
   function tasks(...args) {

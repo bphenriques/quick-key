@@ -568,7 +568,7 @@ Fixture {
         }
       },
       {
-        name: "the calendars action opens its choices right above the month, which stays on its day beneath, its keys yielding; a digit hides a calendar's events at once and stays, and Escape gives the month the cursor back",
+        name: "the calendars action opens its choices beside the month, which stays on its day, its keys yielding; a digit hides a calendar's events at once and stays, and Escape gives the month the cursor back",
         until: () => {
           if (Calendar.calendars.length === 0) return false;
           menu.hide();
@@ -579,7 +579,7 @@ Fixture {
           const month = menu.body.viewModel;
           month.select(day);
           menu.dispatch("l");
-          const over = menu.layout.join() === "input,choices,body,bar" && menu.body.viewModel === month && menu.focused === menu.choices
+          const over = menu.layout.join() === "input,choices,body,bar" && menu.actedOn === "body" && root.besideX(2560) > 0 && menu.body.viewModel === month && menu.focused === menu.choices
             && menu.choices.bodyActions.map(row => row.key + " " + row.desc + " " + row.dot).join() === "1 far #33b679" && menu.dispatch("Right") && !menu.dispatch("t")
             && Clock.dayKey(month.selected) === "2099-01-01";
           menu.dispatch("1");

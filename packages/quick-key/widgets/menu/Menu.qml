@@ -154,11 +154,12 @@ Scope {
     }
   }
 
-  // Its own width, centred over the island it acts on.
+  // Its own width, beside the island it acts on.
   Island {
     id: choicesIsland
     name: root.menu.choices.island
     width: root.menu.choices.width
+    beside: root.menu.actedOn
     tone: root.menu.outlined === root.menu.choices ? "primary" : ""
     content: MenuBody {
       menu: root.menu

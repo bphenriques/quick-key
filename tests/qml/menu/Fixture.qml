@@ -6,6 +6,7 @@ import qs.builtins
 import qs.services
 import qs.ui
 import qs.widgets.menu
+import "ui/places.js" as Places
 
 // The menu suites' shared config, views and helpers.
 ShellRoot {
@@ -78,6 +79,12 @@ ShellRoot {
     Config.menu.entries = [Object.assign({}, Config.menu.entries[0], { submenu: [Object.assign({}, calendar, { key: "o" })] }), Config.menu.entries[1], calendar];
     menu.show();
     return menu.modelOf("t");
+  }
+
+  // As the Stack places open choices on a screen `screen` wide: x past the centred island they act on, -1 stacking right above it.
+  function besideX(screen) {
+    const anchor = menu.actedOn ? menu.modelOf(menu.actedOn).width : 0;
+    return anchor ? Places.beside(Math.round((screen - anchor) / 2) + anchor, menu.choices.width, screen, Config.theme.edgeMargin, Config.theme.spacing / 2) : -1;
   }
 
   function unpinning() {

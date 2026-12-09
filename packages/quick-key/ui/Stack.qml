@@ -100,7 +100,8 @@ Scope {
       return Array.from(root.islands).map(given => items.find(island => island?.modelData.name === given.name) ?? null);
     }
     readonly property var shown: Places.shown(surfaces.map(island => island?.modelData.empty ?? true))
-    readonly property var places: Places.of(surfaces.map(island => island?.natural ?? 0), shown,
+    // One hanging beside another takes no room in the stack.
+    readonly property var places: Places.of(surfaces.map(island => island?.natural ?? 0), shown.map((each, i) => each && !(surfaces[i]?.hangs ?? false)),
       surfaces.findIndex(island => island?.modelData.cut ?? false), height, root.home?.edgeMargin ?? 0, Config.theme.spacing / 2)
 
     Repeater {
@@ -135,6 +136,9 @@ Scope {
           onTriggered: island.held = island.modelData.holdKey ? Math.max(island.held, island.fit) : 0
         }
         readonly property var place: frame.places[frame.surfaces.indexOf(island)] ?? ({ y: 0, height: 0 })
+        readonly property Item anchor: modelData.beside ? frame.surfaces.find(each => each?.modelData.name === modelData.beside) ?? null : null
+        readonly property real besideX: anchor ? Places.beside(anchor.x + anchor.width, width, frame.width, root.home?.edgeMargin ?? 0, Config.theme.spacing / 2) : -1
+        readonly property bool hangs: besideX >= 0
         readonly property Region blur: Region {
           item: island.visible && !island.modelData.split ? island : null
           radius: Config.theme.radius
@@ -142,10 +146,11 @@ Scope {
         }
         visible: frame.shown[frame.surfaces.indexOf(island)] ?? false
         // On whole pixels, so a layer inside (a faded conversation) is not resampled.
-        x: Math.round((frame.width - width) / 2)
-        y: Math.round(place.y)
+        x: hangs ? besideX : Math.round((frame.width - width) / 2)
+        y: hangs ? anchor.y : Math.round(place.y)
         width: modelData.width < 0 ? root.room : Math.min(modelData.width, frame.width - 2 * (root.home?.edgeMargin ?? 0))
-        height: place.height
+        // Hanging, it runs down past its anchor as far as the screen's margin.
+        height: hangs ? Math.min(natural, frame.height - (root.home?.edgeMargin ?? 0) - y) : place.height
         clip: own > height
 
         Surface {

@@ -126,6 +126,7 @@ Tone goes to what reports, never to a label beside it. Outlines stay calm in `bo
   - It is at least `minimumHeight` tall. While `holdKey` stays set it is the tallest it has been, its content against the screen's edge when shorter, or at its top with `fromTop`.
   - When `split`, a surface sits behind each item its content lists in `parts` instead (a bar as islands).
   - Its outline is in its `tone`, for a state (the island with the cursor).
+  - With `beside` naming another island, it hangs on that island's right, top edges level, outside the stack, so nothing else moves, and runs down to the screen's margin. Where the screen has no room there, it stacks in its place in the list (pure, in `places.js`).
   - A click on it reaches `clicked`, a right click `secondaryClicked`.
 - **`Panels`:** the surfaces the keyboard opens, as one stack of their owners. The top one shows, `open` covers or brings one back, `back` shows what it covered, and `close` hides them all. It also holds the top level's right slot, which a plugin's panel's bar repeats.
 - **`PlacedRegion`:** a blur or input region over an item at a place its holder gives, for an item that what holds it moves (a part of a split island). Empty while the item hides.

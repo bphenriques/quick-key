@@ -198,12 +198,13 @@ An action with choices does one of two things on its key:
 
 Some actions' choices are toggles (the tasks' `lists`). Each row is a checkbox, a digit flips one and the choices stay open. `cycle` does nothing on one, which the log says once.
 
-Choices open on an island of their own, right above the island of the level they act on. That level keeps drawing beneath, so a pick shows there at once: a sort reorders the tasks, a hidden list's tasks leave.
+Choices open on an island of their own, beside the island of the level they act on, on its right, top edges level. They hang outside the stack, so opening them moves nothing. That level keeps drawing, so a pick shows there at once: a sort reorders the tasks, a hidden list's tasks leave.
 
 - They take the cursor, the digits and the arrows. The keys beneath dim, and nothing beneath, a view included, takes a click or the wheel, so no key reaches two things. `Ctrl` still reaches the bar's keys.
 - The input stays where it was, its key dimmed, and an answer shown above it stays.
 - `ESC` closes them and gives the cursor back to the level beneath, or closes the menu when a compositor shortcut opened them. A key path stays the same (`t s 2` sorts by priority and comes back).
-- They are as wide as their entry's `width`, else a third of `menu.width` but wide enough for twelve characters of label past their icons, never wider than the level beneath, centred. The islands above them move up to make room; nothing beneath moves, the level beneath keeping its height as a toggle leaves it fewer rows.
+- They are as wide as their entry's `width`, else a third of `menu.width` but wide enough for twelve characters of label past their icons, never wider than the level beneath. Taller than that level, they run down beside the islands below it, to the screen's margin. The level keeps its height as a toggle leaves it fewer rows.
+- Where the screen has no room on that level's right, they stack right above it instead, and the islands above them move up to make room.
 
 ### Levels
 
