@@ -4,7 +4,7 @@ A plugin adds a status, a list or a surface. List it by name under `plugins`, wi
 
 ## Without QML
 
-Most plugins need no QML: `type = "command"`, under any name the shell does not take: a built-in status, list or state, `menu`, `drafts`. A source gives a value, and `show` says how each value looks.
+Most plugins need no QML: `type = "command"`, under any name the shell does not take itself (a built-in status, list or state, `menu`, `drafts`, `spacer`). A source gives a value, and `show` says how each value looks.
 
 ```nix
 plugins.doNotDisturb = {
@@ -18,7 +18,7 @@ plugins.doNotDisturb = {
 };
 ```
 
-For a fixed set of choices, `items` lists them, for an entry whose `list` is the plugin's name. The source's value names the one in use, `select` runs with the chosen `id`, and `run` with an item's `id` and the key of an action from its own menu.
+For a fixed set of choices, `items` lists them, for an entry whose `list` is the plugin's name. The source's value names the one in use. `select` runs with the chosen `id`, and `run` with an item's `id` and the key of an action from its own menu.
 
 ```nix
 plugins.displayLayout = {
@@ -32,6 +32,8 @@ plugins.displayLayout = {
 };
 ```
 
+[Recipes](recipes.md#status-and-toggles) has more of both shapes.
+
 ## Sources
 
 A plugin's state comes from one source:
@@ -42,28 +44,40 @@ A plugin's state comes from one source:
 
 ## The state line
 
-A line is a plain value (`true`, `45`, `/walls/sunset.jpg`) or a JSON object, an empty one clearing the state. An object's fields, each optional:
+A line is a plain value (`true`, `45`, `/walls/sunset.jpg`) or a JSON object. An empty line clears the state. A line that starts as an object and is not one is logged and skipped. The shell ignores fields it does not know, and a plugin may read its own (`recording`'s `since`).
 
-- `value`: what `show` and `items` look up; a plain line is its value.
-- `icon`, `text`, `detail`, `active`, `tone`: the look, over what `show` gives the value. A tone is `primary`, `warning`, `alert` or `dim`; unset, normal.
-- `phase`: its work, as Rex's [Program Status Protocol](https://www.superlogical.com/rex/docs/build/program-status) names it. `idle`; `working`, its icon spinning where a bar entry shows one; `blocked` on you, in warning; `done`, lit, a result not seen yet; `error`, in alert. A word it does not know is `idle`. A `watch` that ends takes `working` and `blocked` with it and leaves `done` and `error` to be seen.
-- `enabled`: the ids of `items` that can be picked; unset, all.
-- `items`: items that change, when the settings list none, each `{ id, desc, icon, glyphs, detail, swatch, dot, active, enabled, done, hidden, busy, tone, verb, closes, actions }`:
-  - `done` dims it, struck through; it can still be picked.
-  - `hidden` leaves the rows; filtering (`/`) finds it.
-  - `tone` (`warning`) marks one that needs attention, with `glyphs` before its detail so colour is not all that says so.
-  - `busy` shows a spinner for its icon while it is being made.
-  - `swatch`, a colour that is data (`#ff8c00`, a task's list, written as a theme colour is), is a dot at the end of its row.
-  - `dot`, a colour that names the item (a calendar's), is a dot before its label, in a column an icon wide.
-  - `verb` names what choosing it does in the picker's legend (`tick`), and `closes` hides the menu first.
-  - `actions`, `[{ key, desc, icon, closes }]`, are its own menu (`M-` and its digit, `M-RET` while filtering), each running `run` with the item's id and the action's key.
-- `empty`: why `items` is empty, shown in its place (`No devices paired`); without it, `No items`.
+An object's fields, each optional:
 
-A line that is not a JSON object is logged and skipped. The shell ignores fields it does not know, logging once a line that names `glyph` or an item's `label`, the old names of `icon` and `desc`, and a plugin may read its own (`recording`'s `since`).
+- `value`: what `show` and `items` look up. A plain line is its value.
+- `icon`, `text`, `detail`, `active`, `tone`: the look, over what `show` gives the value. A tone is `primary`, `warning`, `alert` or `dim`. Unset, normal.
+- `phase`: its work, as Rex's [Program Status Protocol](https://www.superlogical.com/rex/docs/build/program-status) names it. A word it does not know is `idle`. A `watch` that ends takes `working` and `blocked` with it and leaves `done` and `error` to be seen.
+  - `idle`.
+  - `working`: its icon spins, where a bar entry shows one.
+  - `blocked`: on you, in warning.
+  - `done`: lit, a result not seen yet.
+  - `error`: in alert.
+- `enabled`: the ids of `items` that can be picked. Unset, all.
+- `items`: items that change, when the settings list none ([below](#an-items-fields)).
+- `empty`: why `items` is empty, shown in its place (`No devices paired`). Without it, `No items`.
+
+### An item's fields
+
+Each item is `{ id, desc, icon, glyphs, detail, swatch, dot, active, enabled, done, hidden, busy, tone, verb, closes, actions }`:
+
+- `done` dims it, struck through. It can still be picked.
+- `hidden` leaves the rows. Filtering (`/`) finds it.
+- `tone` (`warning`) marks one that needs attention, with `glyphs` before its detail so colour is not all that says so.
+- `busy` shows a spinner for its icon while it is being made.
+- `swatch`, a colour that is data (`#ff8c00`, a task's list, written as a theme colour is), is a dot at the end of its row.
+- `dot`, a colour that names the item (a calendar's), is a dot before its label, in a column an icon wide.
+- `verb` names what choosing it does in the picker's legend (`tick`), and `closes` hides the menu first.
+- `actions`, `[{ key, desc, icon, closes }]`, are its own menu (`M-` and its digit, `M-RET` while filtering). Each runs `run` with the item's id and the action's key.
 
 ## A pop-up for a command
 
-The pop-up shows a change of state, never a command's run: the shell cannot tell what success means to a command, so a command reports its own success or failure (`notify-send`), and a key path to a plain `cmd` shows nothing. For a confirmation, give a plugin the state the command changes and list it in `popups.show`. Each change of its text then pops up as the volume's does, from the menu or a binding (`menu press "s"`).
+The pop-up shows a change of state, never a command's run. The shell cannot tell what success means to a command, so a command reports its own success or failure (`notify-send`), and a key path to a plain `cmd` shows nothing.
+
+For a confirmation, give a plugin the state the command changes and list it in `popups.show`. Each change of its text then pops up as the volume's does, from the menu or a binding (`menu press "s"`).
 
 ```nix
 plugins.screenshot = {
@@ -85,7 +99,7 @@ The newest file is the state, so each screenshot is a change and a failed one ch
 List one by name to use it: `plugins.niriMinimap = { };`.
 
 - **`command`:** the state its source gives, as above, under any name.
-- **`dunst`:** do-not-disturb for those who keep dunst as their notification daemon. A bell, struck and lit while dunst is paused; a click pauses or resumes it. Needs `dunstctl` and `dbus-monitor` on `PATH` (with Nix, add dunst to `extraPackages`).
+- **`dunst`:** do-not-disturb for those who keep dunst as their notification daemon. A bell, struck and lit while dunst is paused. A click pauses or resumes it. Needs `dunstctl` and `dbus-monitor` on `PATH` (with Nix, add dunst to `extraPackages`).
 - **`mako`:** the same for mako, through a mode named `do-not-disturb` that your mako config hides notifications in (`[mode=do-not-disturb]` with `invisible=1`). Needs `makoctl` and `dbus-monitor` on `PATH` (with Nix, add mako to `extraPackages`).
 - **`recording`:** a pill on every screen while recording, and the elapsed time as a status. Its source gives `{"active": true, "since": <epoch seconds>}` while recording.
 - **`dictation`:** a pill while dictating, a spinner while transcribing. Its source gives `recording`, `transcribing` or anything else for idle, as its value or as the `stage` its `show` gives (`show.streaming.stage = "recording"`).
@@ -98,44 +112,69 @@ List one by name to use it: `plugins.niriMinimap = { };`.
 A plugin that needs behaviour (a timer, a surface, a protocol) is a folder, found in `$XDG_CONFIG_HOME/quick-key/plugins/` and then among the shipped ones. `type` names it, by default the plugin's own name, or gives a path to its file.
 
 - `<Name>.qml`, rooted at `Plugin`: its state and actions. It never draws.
-- `Settings.qml`, rooted at `PluginSettings`: every setting it takes, with its default and a one-line comment, which is its entry in the reference. It is read as the configuration builds, so it must stay declarative; the shell creates it once to check the config and once to run the plugin.
+- `Settings.qml`, rooted at `PluginSettings`: every setting it takes, with its default and a one-line comment, which is its entry in the reference. It is read as the configuration builds, so it must stay declarative. The shell creates it once to check the config and once to run the plugin.
 - One file per view it draws, listed in `views` (`["Minimap.qml"]`). Each is given the plugin as `plugin` and only reads it.
 - A type of its own it uses by name (Ask's `Acp`), listed in a `qmldir` beside it (`Acp 1.0 Acp.qml`), since the shipped folders resolve no type without one.
 
 `import qs` brings `Plugin`, `PluginSettings` and `Config`, `qs.ui` the kit and `qs.services` the services. The smallest to start from is [`plugins/dunst/`](https://github.com/bphenriques/quick-key/tree/main/packages/quick-key/plugins/dunst), all of it settings.
 
-What it gets:
+### What a plugin gets
 
 - `name`, `settings` (its part of the config), and `state` (the state line, with `show` and `items` applied).
-- `exec(setting, ...args)` runs a command setting, its arguments as `$1`, `$2` after its text, which the check fails when it ends in `;`, `&` or `|`. `call(setting, args, then)` runs one and always answers `then(code, output)` once done (127 when unset), so a second call never drops one still running; one that exits non-zero is logged with its last line on stderr. `commandLine(setting, ...args)` builds one for a `Process`.
-- The theme (`Config.theme`) and the menu's settings (`Config.menu`), the [kit](kit.md), and the services: `Audio`, `Network`, `Bluez`, `Power`, `Brightness`, `Music`, `Tray`, `Compositor`, `Niri` for niri's own events, read only while `Compositor.backend === "niri"`, and:
-  - `Picker`: `pick(list)` shows a list by name, filtered, on a menu level of its own over the plugin's panel, which Escape shows again.
-  - `Panels`, the stack of surfaces: `top` is the one showing, `open(owner)` shows a plugin's panel on top, `back()` closes it to show what it covered, and `close()` hides them all.
-  - `Kept`, what is kept by key over a reload or a restart: `set(key, value)` writes one, and a `KeptValue { key }` binds to its `value`.
+- Commands, each named by a setting. The check fails a command setting that ends in `;`, `&` or `|`.
+  - `exec(setting, ...args)` runs one, its arguments as `$1`, `$2` after its text.
+  - `call(setting, args, then)` runs one and always answers `then(code, output)` once done (127 when unset), so a second call never drops one still running. One that exits non-zero is logged with its last line on stderr.
+  - `commandLine(setting, ...args)` builds one for a `Process`.
+- The theme (`Config.theme`), the menu's settings (`Config.menu`) and the [kit](kit.md).
+- The services: `Audio`, `Network`, `Bluez`, `Power`, `Brightness`, `Music`, `Tray`, `Compositor`, and `Niri` for niri's own events, read only while `Compositor.backend === "niri"`.
+- `Picker`: `pick(list)` shows a list by name, filtered, on a menu level of its own over the plugin's panel, which `ESC` shows again.
+- `Panels`, the stack of surfaces: `top` is the one showing, `open(owner)` shows a plugin's panel on top, `back()` closes it to show what it covered, and `close()` hides them all.
+- `Kept`, what is kept by key over a reload or a restart: `set(key, value)` writes one, and a `KeptValue { key }` binds to its `value`.
 
-What it gives:
+### What a plugin gives
+
+As a status:
 
 - `icon`, `text`, `detail`, `glyphs` (before the detail, in its tone), `active` and `tone`, shown wherever its name is a `status`, and `fields` by name for an entry's `format`.
 - `fieldTones`: a tone per field, kept when a `format` shows it (`{ updated: "warning" }` on an old sync).
 - `error`: why its source or its last action failed, by default its state's own `error`. A level listing it shows it beside its keys, in `alert`.
 - `activate()` for a click on it in a bar, and `refresh()`, called as the menu opens.
-- `press(path)` for a key path on a surface of its own (`<name> press "2 x"`), run as typing it would; false if it takes none.
-- `items`, `select(id)` and `run(id, key)` (an action from an item's own menu) for an entry whose `list` is its name. An item may bring a `meter` (0 to 1).
-- `actions`: actions by name, as the built-in ones (`{ icon, detail, available, run }`), which an entry of a level listing it names in its `action` (the tasks' `sort`). Two states are a toggle that lights, and three or more are `choices` (below).
-- `words`: what only it says (its empty list, its failures). The words the surfaces share are `Words`'s, which a plugin never adds to.
-- `submit(text, after, context)` for an input's text when it sets no `cmd`, running `after` once done; `context` is the input's, for an agent to be told beside the text. It answers false when it does not take the text, which the input then keeps. `busy` while it takes no text shows a spinner in the input; a plugin sets its `phase` to working or blocked rather than `busy`.
-- `watched` while the menu shows an input giving it text, set as a visit starts, and `visitEnded` (through `endVisit()`) as it ends: the menu leaves the level or closes. The keys moving between islands end none.
-- `displayed` while watched and its input is the one on screen: false while the keys are on a pinned level, whose input shows instead, or a panel covers the menu. Ask notifies an answer that comes then, and marks it read once its input shows it.
-- `turn`, the conversation's turn as the menu draws it while watched, null before the first: `{ question, text, phase, kind, activity, table, steps }`. `phase` is a state line's: `working` (with `activity`), `done`, `blocked` (`kind` `permission`), `error` (the input getting the text back), or `idle` once stopped. `steps` are what you answered on the way (an approval).
-- `recall()` to show its past conversations filtered in the menu, for `C-r` in an input giving it text, while `recalls`: the picker opens over what asked for it.
-- `keys`: its own surfaces' keys, each `{ key, what, shows, run }`. An input giving it text offers one marked `input` in its legend and on its key while it shows a turn and `shows()` holds, unless the bar holds that key.
-- `expand()` to show the conversation in its own panel over the menu, when the answer over the input cannot fit it; stepping back shows the menu again where it was, the visit going on. It answers false without a panel.
-- `empty`: why its list is empty, shown in its place; by default its state's own `empty`.
 - `shortcut`, its compositor key.
+- `words`: what only it says (its empty list, its failures). The words the surfaces share are `Words`'s, which a plugin never adds to.
 
-One with three or more states takes `choices`, `[{ id, desc, icon, active, brief }]` as items are, and `choose(id)` in place of `run`. Its key opens them as a level, on digits in one column, following them while open, the one in use marked and the first arrow moving from it; a digit runs `choose` and steps back, so `k s 2` picks the second every time. It shows nine at most, its legend saying so (`1-9 of 11`) and the log warning once of the rest; one in use past them shows beside the level's title. Its entry's label takes an ellipsis, and dims while there are none. A script picks one by id, whatever the keys: `qs -c quick-key ipc call tasks action "sort priority"`. A missing or unknown id is refused, the call answering with the ids there are. A choice's optional `brief` names what the action's `detail` returns while that choice is in use, when that is not its `desc` lowercased; the bar holds the widest from the start.
+As a list:
 
-With `cycle: true` its key steps to the one after the one in use instead, as the built-in `powerProfile` does; an entry's `cycle` overrides either way.
+- `items`, `select(id)` and `run(id, key)` (an action from an item's own menu) for an entry whose `list` is its name. An item may bring a `meter` (0 to 1).
+- `empty`: why its list is empty, shown in its place. By default its state's own `empty`.
+- `actions`: actions by name, as the built-in ones (`{ icon, detail, available, run }`), which an entry of a level listing it names in its `action` (the tasks' `sort`). Two states are a toggle that lights, and three or more are `choices` ([below](#choices)).
+
+On a surface of its own:
+
+- `press(path)` for a key path there (`<name> press "2 x"`), run as typing it would. False if it takes none.
+- `keys`: its own surfaces' keys, each `{ key, what, shows, run }`. An input giving it text offers one marked `input` in its legend and on its key while it shows a turn and `shows()` holds, unless the bar holds that key.
+
+For an input's text:
+
+- `submit(text, after, context)` takes the text when the input sets no `cmd`, and runs `after` once done. `context` is the input's, for an agent to be told beside the text. It answers false when it does not take the text, which the input then keeps.
+- `busy`, while it takes no text, shows a spinner in the input. A plugin sets its `phase` to working or blocked rather than `busy`.
+- `watched` is set while the menu shows an input giving it text, as a visit starts. `visitEnded` (through `endVisit()`) is sent as the visit ends: the menu leaves the level or closes. The keys moving between islands end none.
+- `displayed` is set while it is watched and its input is the one on screen. It is false while the keys are on a pinned level, whose input shows instead, or a panel covers the menu. Ask notifies an answer that comes then, and marks it read once its input shows it.
+- `turn` is the conversation's turn as the menu draws it while watched, null before the first: `{ question, text, phase, kind, activity, table, steps }`. `phase` is a state line's: `working` (with `activity`), `done`, `blocked` (`kind` `permission`), `error` (the input getting the text back), or `idle` once stopped. `steps` are what you answered on the way (an approval).
+- `recall()` shows its past conversations filtered in the menu, for `C-r` in an input giving it text, while `recalls`. The picker opens over what asked for it.
+- `expand()` shows the conversation in its own panel over the menu, when the answer over the input cannot fit it. Stepping back shows the menu again where it was, the visit going on. It answers false without a panel.
+
+### Choices
+
+An action with three or more states takes `choices`, `[{ id, desc, icon, active, brief }]` as items are, and `choose(id)` in place of `run`.
+
+- Its key opens them as a level, on digits in one column, following them while open. The one in use is marked, and the first arrow moves from it.
+- A digit runs `choose` and steps back, so `k s 2` picks the second every time.
+- The level shows nine at most. Its legend says so (`1-9 of 11`) and the log warns once of the rest. One in use past them shows beside the level's title.
+- Its entry's label takes an ellipsis, and dims while there are none.
+- A script picks one by id, whatever the keys: `qs -c quick-key ipc call tasks action "sort priority"`. A missing or unknown id is refused, the call answering with the ids there are.
+- A choice's optional `brief` names what the action's `detail` returns while that choice is in use, when that is not its `desc` lowercased. The bar holds the widest from the start.
+
+With `cycle: true` its key steps to the one after the one in use instead, as the built-in `powerProfile` does. An entry's `cycle` overrides either way.
 
 ```qml
 readonly property var sorts: ({ due: "By due date", title: "By title" })
@@ -150,7 +189,7 @@ actions: ({
 })
 ```
 
-With `multiple: true` its choices are toggles, each `active` while on: a digit runs `choose` and stays, so another can flip, and each row shows a checkbox and its `dot`. `cycle` does not apply. Over IPC, `tasks action "lists personal"` flips one.
+With `multiple: true` its choices are toggles, each `active` while on. A digit runs `choose` and stays, so another can flip, and each row shows a checkbox and its `dot`. `cycle` does not apply. Over IPC, `tasks action "lists personal"` flips one.
 
 ```qml
 lists: {
@@ -162,6 +201,8 @@ lists: {
 }
 ```
 
-Every plugin answers `<name> activate`, `<name> refresh` and `<name> action <action>` over IPC, the last running one of its `actions` as an entry naming it would, and one with choices given the id after its name in the same argument.
+### Over IPC
+
+Every plugin answers `<name> activate`, `<name> refresh` and `<name> action <action>`. The last runs one of its `actions` as an entry naming it would. One with choices is given the id after its name, in the same argument.
 
 Next: [Kit](kit.md), the pieces a plugin's views are built from.
