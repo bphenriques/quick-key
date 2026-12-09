@@ -94,7 +94,7 @@ Fixture {
           const rows = () => Array.from(bar.parts[0].children).filter(child => child instanceof MenuRow);
           const keys = () => rows().map(row => Math.round(row.x) + ":" + Math.round(row.width + row.slack)).join();
           if (at.step === 1) {
-            const labelled = bar.heldWidths.reduce((sum, width) => sum + width, 0) + (bar.heldWidths.length - 1) * bar.parts[0].spacing;
+            const labelled = bar.labelledWidths.reduce((sum, width) => sum + width, 0) + (bar.labelledWidths.length - 1) * bar.parts[0].spacing;
             bar.room = labelled + Math.max(...bar.legendWidths) + bar.parts[0].spacing + bar.slotWidths.reduce((sum, width) => sum + width + bar.spacing, 0);
             bar.width = bar.room;
           }
@@ -103,7 +103,7 @@ Fixture {
           if (at.step === 5) bar.room -= 1;
           if (++at.step <= 6) return false;
           const still = at.seen.length === 4 && at.seen.every(seen => seen === at.seen[0]) && !at.seen[0].includes(" ") && menu.cursorOnBar;
-          at.passed = still && bar.compact && bar.heldWidths.length === 2;
+          at.passed = still && bar.compact && bar.labelledWidths.length === 2;
           if (!at.passed) console.info("# " + [at.seen, menu.cursorOnBar, bar.compact].join(" | "));
           bar.room = 300;
           bar.width = Qt.binding(() => bar.implicitWidth);
@@ -145,7 +145,7 @@ Fixture {
           const at = root.acted;
           if (at.passed !== undefined) return at.passed;
           if (at.step === 1) {
-            const labelled = bar.heldWidths.reduce((sum, width) => sum + width, 0) + (bar.heldWidths.length - 1) * bar.parts[0].spacing;
+            const labelled = bar.labelledWidths.reduce((sum, width) => sum + width, 0) + (bar.labelledWidths.length - 1) * bar.parts[0].spacing;
             bar.room = labelled + Math.max(...bar.legendWidths) + bar.parts[0].spacing + bar.slotWidths.reduce((sum, width) => sum + width + bar.spacing, 0) - 1;
             bar.width = bar.room;
           }
@@ -192,7 +192,7 @@ Fixture {
           const place = () => Array.from(bar.parts[0].children).filter(child => child instanceof MenuRow).map(row => Math.round(row.x) + ":" + Math.round(row.width + row.slack)).join();
           const pick = () => Array.from(bar.parts[0].children).find(child => child instanceof MenuRow);
           if (at.step === 1) {
-            at.packed = pick().width <= pick().own + 0.5 && bar.heldWidths[0] > pick().own + 1;
+            at.packed = pick().width <= pick().own + 0.5 && bar.labelledWidths[0] > pick().own + 1;
             at.before = place();
             menu.dispatch("p");
             menu.dispatch("2");

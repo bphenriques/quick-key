@@ -17,10 +17,10 @@ RowLayout {
   readonly property bool centred: centreSlot.visible && 2 * Math.max(leftSlot.wanted, rightSlot.wanted) + centreSlot.wanted + 2 * spacing <= room
   readonly property real sideMinimum: Math.max(leftSlot.contentMinimum, rightSlot.contentMinimum)
   readonly property var slotWidths: [leftSlot, centreSlot, rightSlot].filter(slot => slot.visible).map(slot => slot.wanted)
-  readonly property alias heldWidths: measured.labelled
+  readonly property alias labelledWidths: measured.labelled
   readonly property var legendWidths: Array.from(legends.children).filter(legend => legend.keys !== undefined).map(legend => legend.implicitWidth)
   // With less than every label needs, the actions show their glyphs alone, wherever the cursor is.
-  readonly property bool crowded: Fit.glyphsAlone({ room, actions: heldWidths, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
+  readonly property bool crowded: Fit.glyphsAlone({ room, actions: labelledWidths, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
   // Folded once on a visit, folded until its level, room or opening changes, so its list shrinking or growing never folds or unfolds them.
   readonly property bool compact: menu.bar.folded || crowded
   readonly property var visit: [menu.focused.level, room]
@@ -91,7 +91,7 @@ RowLayout {
         hugs: true
         compact: bar.compact
         // Folded, as wide as it draws a value kept beside its glyph (Fit.keepsValue).
-        readonly property real kept: (compact ? measured.folded : measured.labelled)[index] ?? own
+        readonly property real kept: (compact ? measured.folded : bar.labelledWidths)[index] ?? own
         readonly property real own: Math.ceil(implicitWidth)
         Layout.fillWidth: true
         Layout.preferredWidth: own
