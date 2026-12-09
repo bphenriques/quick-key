@@ -59,4 +59,6 @@ StatusLine {
   // For a tip: what it shows, whole; and its label with its value, which its glyph alone leaves out.
   readonly property string whole: [title, text, detail].filter(part => part).join(", ")
   readonly property string named: [item.desc ?? ""].concat(status ? [value.text, value.detail] : [item.detail ?? ""]).filter(part => part).join(", ")
+  // A plugin's own, which replaces either.
+  readonly property string tooltip: shape.tooltip
 }

@@ -25,6 +25,8 @@ Scope {
   property string text: state.text ?? ""
   property string detail: state.detail ?? ""
   property bool active: state.active ?? false
+  // Its status's hover text, in place of the one a bar or a row gives it.
+  property string tooltip: state.tooltip ?? ""
   // From the line's `class`; unset, its phase's, else lit by active.
   property string tone: Line.tone(state)
   property string phase: Phase.of(state.phase)

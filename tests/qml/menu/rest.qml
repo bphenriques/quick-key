@@ -229,6 +229,14 @@ Fixture {
         until: () => !filledRow.cut && root.tipOf(filledRow) === ""
       },
       {
+        name: "a plugin's tooltip is its status's hover text on a bar and a row, over the one either gives, on several lines",
+        start: () => {
+          barItem.item = { desc: "T", icon: Glyphs.search, status: "tooltipped" };
+          pinRow.item = { key: "t", desc: "T", status: "tooltipped" };
+        },
+        until: () => root.tipOf(barItem) === "one\ntwo" && root.tipOf(pinRow) === "one\ntwo"
+      },
+      {
         name: "a part of a wheel notch is dropped as its surface hides",
         start: () => {
           wheel.delta = 60;

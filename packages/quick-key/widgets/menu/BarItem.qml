@@ -32,8 +32,9 @@ ListItem {
   dimsWhenDisabled: runs
   current: menuBar && menu.bar.isCurrent(item.uid)
   cut: !!item.status && status.cut
-  // Names an icon alone or a glyph-only status, and shows a cut value whole.
-  tip: status.glyphOnly ? status.named
+  // A plugin's tooltip, else names an icon alone or a glyph-only status, and shows a cut value whole.
+  tip: status.tooltip ? status.tooltip
+    : status.glyphOnly ? status.named
     : cut ? status.whole
     : item.status && item.icon ? item.desc ?? ""
     : item.status ? (status.text === "" && status.detail === "" ? plugin?.title ?? item.desc ?? "" : "")

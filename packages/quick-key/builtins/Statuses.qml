@@ -185,7 +185,7 @@ Singleton {
 
   // What a name neither built in nor a plugin's shows: nothing; change, when set, is all a pop-up watches.
   readonly property var none: ({ glyph: "", text: "", detail: "", glyphs: [], fields: {}, fieldTones: {}, tone: "", phase: "idle", active: false,
-    strong: false, brief: false, barFormat: "", meter: -1, muted: false, popup: "", popupWidth: 0, change: null, ready: false, adjust: "", toggle: "", output: "" })
+    strong: false, brief: false, barFormat: "", meter: -1, muted: false, popup: "", popupWidth: 0, change: null, ready: false, adjust: "", toggle: "", output: "", tooltip: "" })
 
   function formatted(format, fields) {
     return Lib.formatted(format, fields);
@@ -199,7 +199,7 @@ Singleton {
       glyph: plugin.icon, text: plugin.text, detail: plugin.detail, glyphs: Array.from(plugin.glyphs), fieldTones: plugin.fieldTones,
       fields: Object.assign({ text: plugin.text, detail: plugin.detail }, plugin.fields), tone: plugin.tone, phase: plugin.phase, active: plugin.active,
       meter: plugin.meter, popup: [plugin.text, plugin.detail].filter(part => part).join(" "),
-      ready: plugin.ready
+      ready: plugin.ready, tooltip: plugin.tooltip
     });
     if (!status) return none;
     const fields = status.fields(pinned);

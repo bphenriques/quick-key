@@ -41,6 +41,10 @@
       "title": "Notices",
       "file": "notified"
     },
+    "tooltipped": {
+      "type": "command",
+      "read": "printf '%s\\n' '{\"text\":\"x\",\"tooltip\":\"one\\ntwo\"}'"
+    },
     "nothing": {
       "type": "command",
       "read": "echo '{\"items\": [], \"empty\": \"Nothing found\"}'"
