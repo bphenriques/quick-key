@@ -273,12 +273,13 @@ Fixture {
           const next = () => root.inputPrompt().keys.find(key => key.key === "Ctrl+t")?.what;
           const asks = () => root.inputPrompt().keys[root.inputPrompt().keys.length - 1]?.what;
           menu.hide();
-          Config.menu.input = { desc: "Ask", plugin: "agent" };
+          Config.menu.input = { desc: "Ask {title}...", plugin: "agent" };
           menu.show();
           menu.focusOn("input");
           root.inputPrompt().text = "draft";
-          const first = menu.input.plugin === agent && next() === other.title && asks() === agent.title;
-          const stepped = step() && menu.input.plugin === other && root.inputPrompt().text === "draft" && next() === agent.title && asks() === other.title && other.watched && !agent.watched;
+          const says = () => root.inputPrompt().placeholder;
+          const first = menu.input.plugin === agent && next() === other.title && asks() === agent.title && says() === "Ask " + agent.title + "...";
+          const stepped = step() && menu.input.plugin === other && root.inputPrompt().text === "draft" && next() === agent.title && asks() === other.title && says() === "Ask " + other.title + "..." && other.watched && !agent.watched;
           menu.hide();
           menu.show();
           menu.focusOn("input");

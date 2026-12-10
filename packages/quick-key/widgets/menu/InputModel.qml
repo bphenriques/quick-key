@@ -24,6 +24,8 @@ QtObject {
     key: "menu.agent"
   }
   readonly property var plugin: agents.includes(keptAgent.value) ? Plugins.get(keptAgent.value) : named
+  // Its desc, {title} naming the plugin it gives the text to, so a C-t shows there.
+  readonly property string desc: (input?.desc ?? "").replace(/\{title\}/g, plugin?.title ?? "")
   readonly property bool busy: plugin?.busy ?? false
   readonly property var turn: plugin?.turn ?? null
   // Its plugin's `input` keys that act now, while a turn shows here, and the top input's C-t, but those the bar holds (Plugin.keys).

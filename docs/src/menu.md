@@ -329,7 +329,7 @@ An entry's `input` gives its level a line of text on the input island. A bar ent
 { key = "k"; desc = "Tasks"; status = "tasks"; list = "tasks"; input = { desc = "Add a task..."; }; }
 ```
 
-The island shows the input of the island with the cursor. With none, it shows its prompt's glyph dimmed. Empty, an input shows its `desc`, which ends in `...`, as what waits on you does.
+The island shows the input of the island with the cursor. With none, it shows its prompt's glyph dimmed. Empty, an input shows its `desc`, which ends in `...`, as what waits on you does; `{title}` there names the plugin it gives the text to.
 
 ### Its keys
 

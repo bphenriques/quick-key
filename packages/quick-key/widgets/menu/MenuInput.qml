@@ -64,7 +64,7 @@ ColumnLayout {
     busy: root.model.busy && root.model.turn === null && !filter
     key: filter || !root.model.input ? "" : "Tab"
     glyph: filter ? Glyphs.search : Glyphs.prompt
-    placeholder: filter ? Words.filterPrompt : root.model.turn ? Words.next(root.model.turn.phase, root.model.input?.desc ?? "") : root.model.input?.desc ?? ""
+    placeholder: filter ? Words.filterPrompt : root.model.turn ? Words.next(root.model.turn.phase, root.model.desc) : root.model.desc
     // Filtering, its range; else Escape while it clears, its plugin's keys that act here, past conversations while it can list them and the text is empty,
     // then the agent it asks, with two or more, as a panel's prompt names it.
     keys: filter ? root.menu.focused.filter.range : !root.menu.inputFocused ? []
