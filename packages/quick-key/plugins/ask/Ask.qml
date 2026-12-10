@@ -70,7 +70,7 @@ Plugin {
     { key: "Page_Up", desc: words.helpScrollUp },
     { key: "Page_Down", desc: words.helpScrollDown },
     { key: "Ctrl+Shift+Return", desc: Words.helpSendLeave },
-    { key: "Escape", desc: draft || attached ? Words.helpClear : Words.helpBack }
+    { key: "Escape", desc: draft || attached !== "" ? Words.helpClear : Words.helpBack }
   ]
   property bool helping: false
   // The exchange just copied, its glyph a check until the next key or turn.
@@ -344,9 +344,9 @@ Plugin {
     reading = false;
   }
 
-  // Once its images are written, but a stopped turn, or one stopped while it waits (`now`), at once.
-  function close(outcome, now = false) {
-    if (writing && !now && !(outcome.stopped && stage === "working")) {
+  // Once its images are written, but a stopped turn, or one stopped while it waits (`atOnce`), at once.
+  function close(outcome, atOnce = false) {
+    if (writing && !atOnce && !(outcome.stopped && stage === "working")) {
       closing = outcome;
       return;
     }
@@ -375,8 +375,8 @@ Plugin {
     stage = "idle";
     approval = "";
     report();
-    const made = Exchanges.shownOf(last).find(image => image.agent);
-    if (missed(last)) notify(last.error || Markup.plain(last.reply), made ? store + Exchanges.fileOf(made) : "");
+    const drawn = Exchanges.shownOf(last).find(image => image.agent);
+    if (missed(last)) notify(last.error || Markup.plain(last.reply), drawn ? store + Exchanges.fileOf(drawn) : "");
     if (last.reply && !last.stopped) exec(last.after);
     if (touched) exec(settings.toolRun);
     if (missed(last)) unread = true;
@@ -454,7 +454,7 @@ Plugin {
     // Tab would type a tab.
     if (key === "Tab" || key === "Backtab") return true;
     // Escape drops the images with the draft, stepping back only once both are gone.
-    if (key === "Escape" && attached) {
+    if (key === "Escape" && attached !== "") {
       dropImages();
       return !draft;
     }
