@@ -505,12 +505,14 @@ Scope {
   }
 
   // The widest label with its glyphs (the one in use's check) past a row's key, icon and any dot (MenuRow): twelve characters to a third of a level.
+  // Each part rounded up, as the row's layout lays it out, else a label a pixel short is cut.
   function choicesWidth(action, choices) {
-    const dot = choices.some(choice => choice.dot) ? Config.theme.spacing + Metrics.cell : 0;
-    const chrome = 2 * Metrics.itemPaddingX + Metrics.cell + Config.theme.spacing + Config.theme.iconSize + dot + Config.theme.spacing + 2 * Config.theme.padding;
+    const cell = Math.ceil(Metrics.cell);
+    const dot = choices.some(choice => choice.dot) ? Config.theme.spacing + cell : 0;
+    const chrome = 2 * Metrics.itemPaddingX + cell + Config.theme.spacing + Config.theme.iconSize + dot + Config.theme.spacing + 2 * Config.theme.padding;
     const glyph = Config.theme.spacing + Math.ceil(Metrics.line);
     const glyphs = choice => Array.from(choice.glyphs ?? []).length + (choice.active && !action.multiple ? 1 : 0);
-    const widest = Math.max(0, ...choices.map(choice => Metrics.advance(String(choice.desc ?? choice.id ?? "")) + glyphs(choice) * glyph));
+    const widest = Math.max(0, ...choices.map(choice => Math.ceil(Metrics.advance(String(choice.desc ?? choice.id ?? ""))) + glyphs(choice) * glyph));
     return Places.fitted(widest, chrome, 12 * Metrics.cell, Math.round(Config.menu.width / 3));
   }
 
