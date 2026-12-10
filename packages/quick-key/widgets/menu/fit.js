@@ -1,17 +1,22 @@
 .pragma library
 
-// What a crowded bar folds and cuts, pure, given the widths its layout draws, so the cursor arriving never folds or moves them (docs/src/menu.md).
+// What a crowded bar folds and cuts, and a bar alone's width, pure, given the widths its layout draws, so the cursor never folds or moves them (menu.md).
 
-// Glyphs alone when every label, `gap` apart, does not fit beside the widest legend the level can show and the slots, each `slotGap` before it.
-// Only when every action has a glyph, so a bar never mixes glyphs alone with labels; else its text gives way (waterline).
-// `at`: { room, actions: labelled widths, glyphs: whether each has one, gap, legends: each legend's width, slots: visible slots' widths, slotGap }.
-function glyphsAlone(at) {
+// The room a bar takes whole: a bar alone's name (`head`), its actions `gap` apart, the widest legend the level can show, the slots each `slotGap` before it.
+// `at`: { head, actions: their widths, gap, legends: each legend's width, slots: visible slots' widths, slotGap }.
+function wants(at) {
   const actions = Array.from(at.actions ?? [], width => width || 0);
-  if (actions.length === 0 || !actions.every((_, i) => at.glyphs?.[i])) return false;
   const legend = Math.max(0, ...Array.from(at.legends ?? []));
   const slots = Array.from(at.slots ?? []).reduce((sum, width) => sum + width + at.slotGap, 0);
   const labelled = actions.reduce((sum, width) => sum + width, 0) + (actions.length - 1) * at.gap;
-  return labelled > at.room - slots - (legend > 0 ? legend + at.gap : 0);
+  return (at.head ?? 0) + Math.max(0, labelled + (legend > 0 ? legend + at.gap : 0)) + slots;
+}
+
+// Glyphs alone when the labels do not fit in `room` (wants, `actions` the labelled widths), and only when every action has a glyph (`glyphs`),
+// so a bar never mixes glyphs alone with labels; else its text gives way (waterline).
+function glyphsAlone(at) {
+  const actions = Array.from(at.actions ?? []);
+  return actions.length > 0 && actions.every((_, i) => at.glyphs?.[i]) && wants(at) > at.room;
 }
 
 // Beside a glyph shown alone, the value stays while it warns, or counts what a show-or-hide list leaves out (`2/3`): state the keys never hide.

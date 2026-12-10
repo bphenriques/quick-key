@@ -47,6 +47,49 @@ Fixture {
         }
       },
       {
+        name: "a level of a bar alone is as wide as its name, actions and legend, twelve characters at least, never narrower on its visit as its value changes; its entry's width wins",
+        start: () => {
+          root.acted = { step: 0 };
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { desc: "Wallpaper", status: "tooltipped", layout: ["bar"], submenu: [{ key: "r", desc: "Random", icon: "x", cmd: "true" }] } });
+        },
+        // A step a poll, as the bar measures the level after it arrives.
+        until: () => {
+          const at = root.acted;
+          if (at.passed !== undefined) return at.passed;
+          const fitted = wanted => Places.fitted(wanted, 2 * Config.theme.padding, 12 * Metrics.cell, Config.menu.width);
+          const value = Plugins.get("tooltipped");
+          if (at.step === 2) {
+            at.width = menu.body.width;
+            at.fits = bar.wanted > 0 && at.width === fitted(bar.wanted) && at.width < Config.menu.width;
+            value.text = "sea-sunset";
+          }
+          if (at.step === 3) {
+            at.grown = menu.body.width > at.width ? menu.body.width : 0;
+            value.text = "x";
+          }
+          if (at.step === 4) {
+            at.held = at.grown > 0 && menu.body.width === at.grown;
+            value.text = Qt.binding(() => value.state.text ?? "");
+            // Its name alone, short of twelve characters.
+            Config.menu.keysHint = false;
+            menu.push({ kind: "entry", entry: { desc: "X", fold: "name", layout: ["bar"], submenu: [{ key: "f", desc: "F", icon: "x", cmd: "true" }] } });
+          }
+          if (at.step === 6) {
+            at.floor = bar.wanted < 12 * Metrics.cell && menu.body.width === 2 * Config.theme.padding + 12 * Metrics.cell;
+            Config.menu.keysHint = true;
+            menu.push({ kind: "entry", entry: { desc: "Resize", layout: ["bar"], submenu: [{ key: "f", desc: "Full width", icon: "x", cmd: "true" }] }, width: 500 });
+          }
+          if (++at.step <= 8) return false;
+          at.passed = at.fits && at.held && at.floor && menu.body.width === 500;
+          if (!at.passed) console.info("# " + [at.width, at.grown, bar.wanted, at.fits, at.held, at.floor, menu.body.width].join(" | "));
+          menu.hide();
+          if (at.passed) root.acted = null;
+          return at.passed;
+        }
+      },
+      {
         name: "? on a level of a bar alone lists its keys on an island right above the bar, gone as it closes; a level with a body lists them there",
         until: () => {
           menu.hide();

@@ -59,7 +59,8 @@ Scope {
     from: root.content || root.picks ? root.cursorRows.filter(row => row.active).map(root.idOf)[0] : undefined
   }
   readonly property var cursorItem: filtering ? filter.rows.find(row => row.current) ?? null : cursorRows.find(row => idOf(row) === cursor.current) ?? null
-  readonly property int width: level?.width ?? Config.menu.width
+  // A bar alone's, once its bar has measured it (BarModel.fit).
+  readonly property int width: level?.width ?? (barOnly && menu.bar.fitted?.level === level ? menu.bar.fitted.width : Config.menu.width)
   // A view fitting; the body beneath open choices, as many as it had (MenuModel.openChoices).
   readonly property int minRows: level?.entry?.view ? 0 : Math.max(level?.entry?.height ?? Config.menu.height ?? 0, root === menu.body && menu.choosing ? menu.level.heldRows ?? 0 : 0)
   // The body beneath open choices shows the rows it had as they opened, the rest out of sight until they close, so it never grows either.

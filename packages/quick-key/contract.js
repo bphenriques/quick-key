@@ -77,7 +77,7 @@ function fields(given) {
     cycle: { kind: "boolean", on: runs, needs: ["action"] },
     // Its glyph; an action brings its own.
     icon: { kind: "string", on: entries },
-    // Its level's width in pixels, over menu.width; its action's choices', over their fitted width.
+    // Its level's width in pixels, over menu.width or a bar alone's fitted width; its action's choices', over their fitted width.
     width: { kind: "number", on: entries.concat("pinned"), range: [1] },
     // The rows its level's body holds at least, over menu.height: unset, it fits what it shows.
     height: { kind: "number", on: opens, needs: ["submenu", "list"], excludes: ["view"], range: [1], whole: true },

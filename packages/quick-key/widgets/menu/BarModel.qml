@@ -3,6 +3,7 @@ import qs
 import qs.services
 import qs.ui
 import qs.builtins
+import "../../ui/places.js" as Places
 
 // The bar (docs/src/menu.md#bars): its slots, Ctrl keys, left side and cursor stops; the menu keeps whether the cursor is on it.
 QtObject {
@@ -35,6 +36,13 @@ QtObject {
 
   function crowd(on) {
     narrowed = on;
+  }
+
+  // A level of a bar alone fits what its bar takes (MenuBar.wanted), twelve characters to menu.width: { level, width }.
+  property var fitted: null
+
+  function fit(level, wanted) {
+    fitted = { level, width: Places.fitted(wanted, 2 * Config.theme.padding, 12 * Metrics.cell, Config.menu.width) };
   }
 
   // Where the cursor crosses onto it (MenuModel.cross).

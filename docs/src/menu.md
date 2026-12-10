@@ -231,7 +231,7 @@ The label is `desc`, and never changes. The icon is `icon`, or its `status`'s or
 
 ## Size
 
-A level is as wide as its entry's `width`, else `menu.width`. It lays its actions out in its entry's `columns`, else `menu.columns` (`columns = 1` for a level of three, so none sits alone). Neither is measured from what the level shows, so it holds still.
+A level is as wide as its entry's `width`, else `menu.width`, except a level of a bar alone, which fits its bar ([A bar alone](#a-bar-alone)). It lays its actions out in its entry's `columns`, else `menu.columns` (`columns = 1` for a level of three, so none sits alone). Neither is measured from what a level with a body shows, so it holds still.
 
 - Entries flow across, so order decides neighbours.
 - At the top the columns are equal, so values line up. In a level the last column hugs its rows against the right edge.
@@ -271,6 +271,7 @@ A pinned level in an entry's `layout` names a key of that entry's level. So a pi
 
 `layout = [ "bar" ]` leaves a level's body out, for a few keys that keep the screen free (resizing a window, the next wallpaper). Its bar leads with the level's name: its icon, its `desc` and its status's value (`Wallpaper sea-sunset`). Its entries follow as the bar's actions, where a list level's go, and their keys act as ever. No cursor stands on them; a click runs one.
 
+- It is as wide as all its bar shows (its name, entries, legend and any `bar` items), at least twelve characters and at most `menu.width`, unless its entry's `width` says otherwise. Its status's value keeps the room of the widest it has shown, so the next one never moves the bar.
 - A level, picker or item menu opened from it opens in the nearest layout it was opened from that has a body. An action's choices stack right above the bar.
 - What only the body draws has nowhere to show, so the check refuses it: a `list`, a `view`, `height`, `columns`, a pinned level, the input and an entry on a digit. It also refuses a level with no entries, whose bar would show only its name.
 

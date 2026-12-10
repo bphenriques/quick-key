@@ -28,6 +28,14 @@ TestCase {
     compare(alone(320 + 58 - 1, [0]), true);
   }
 
+  function test_wants() {
+    const bar = { head: 20, actions: [100, 100, 100], gap: 10, legends: [40, 60], slots: [50], slotGap: 8 };
+    compare(Fit.wants(bar), 20 + 320 + 10 + 60 + 58);
+    // A bar alone folded to its name: the name and its legend, no gap for actions it draws none of.
+    compare(Fit.wants({ head: 20, actions: [], gap: 10, legends: [60], slots: [], slotGap: 8 }), 80);
+    compare(Fit.wants({ head: 20, actions: [], gap: 10, legends: [], slots: [], slotGap: 8 }), 20);
+  }
+
   function test_noActions() {
     compare(Fit.glyphsAlone({ room: 0, actions: [], gap: 10, legends: [500], slots: [], slotGap: 8 }), false);
   }
