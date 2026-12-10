@@ -28,8 +28,8 @@ Plugin {
     restarted: "Started a new conversation",
     stop: "stop",
     image: "image",
-    dropImage: "drop image",
-    viewImage: "view image",
+    dropImage: "drop",
+    viewImage: "view",
     // The images the next turn carries: while the image command reads one, once read, then as a step of that turn.
     reading: "Image" + Words.ellipsis,
     attached: (count, size) => Words.images(count) + " " + size,
