@@ -5,14 +5,9 @@
 [![Status](https://img.shields.io/badge/status-unstable-orange)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-A keyboard-driven [Quickshell](https://quickshell.org) menu in the style of [`wlr-which-key`](https://github.com/MaxVerevkin/wlr-which-key), with a richer experience while keeping its minimalism and configurability (check the [docs](https://bphenriques.github.io/quick-key)).
+quick-key is a keyboard menu for the controls every desktop has: audio, network, Bluetooth, power, outputs, the tray, music, the calendar. It sits beside your bar, launcher and notification daemon, and replaces none of them.
 
-I built it for my own [desktop](https://github.com/bphenriques/dotfiles). If it interests you, let me know! I am enjoying it and will keep polishing it. It stays `0.x` until it gets more interest. Out of scope:
-- **Launcher**: There are great ones already, and one would not fit this project's minimalism.
-- **Settings**: YAGNI, since I use Nix. Might be a good one if there is interest.
-- **Backends for other compositors**: I don't use them.
-- **Richer Wi-Fi/Bluetooth**: There are better tools for such sporadic cases.
-- **Richer LLM experience**: Use the terminal when the job does not fit the tool. I only use it as a personal assistant.
+A keyboard-driven [Quickshell](https://quickshell.org) menu in the style of [`wlr-which-key`](https://github.com/MaxVerevkin/wlr-which-key), with a richer experience while keeping its minimalism and configurability (check the [docs](https://bphenriques.github.io/quick-key)).
 
 https://github.com/user-attachments/assets/be428798-f3ad-4674-a9d7-cbf17f1de909
 
@@ -21,6 +16,13 @@ https://github.com/user-attachments/assets/be428798-f3ad-4674-a9d7-cbf17f1de909
 | ![The top level: the input, tasks pinned on their own island, then fixed labels with their status on the right, over the bar](docs/src/images/menu.png) | ![Audio output: the devices by digit, each with its volume, over volume and mute](docs/src/images/speakers.png) |
 | **Calendar** | **Ask** |
 | ![The month and its events](docs/src/images/calendar.png) | ![A quick turn with an agent](docs/src/images/ask.png) |
+
+I built it for my own [desktop](https://github.com/bphenriques/dotfiles). If it interests you, let me know! I am enjoying it and will keep polishing it. It stays `0.x` until it gets more interest. Out of scope:
+- **Launcher**: There are great ones already, and one would not fit this project's minimalism.
+- **Settings**: YAGNI, since I use Nix. Might be a good one if there is interest.
+- **Backends for other compositors**: I don't use them.
+- **Richer Wi-Fi/Bluetooth**: There are better tools for such sporadic cases.
+- **Richer LLM experience**: Use the terminal when the job does not fit the tool. I only use it as a personal assistant.
 
 Example:
 ```nix
