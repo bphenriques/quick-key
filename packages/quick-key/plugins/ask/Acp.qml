@@ -16,7 +16,6 @@ Item {
   property string session: ""
 
   property bool canLoad: false
-  property bool canResume: false
   property bool canList: false
   // ACP's promptCapabilities.image: a turn may carry an image block.
   property bool canImage: false
@@ -36,13 +35,14 @@ Item {
   // `answered` (`stopped` when cancelled), else the `error` the user reads.
   signal ended(var outcome)
 
-  readonly property int authRequired: -32000
-  readonly property var stopped: ({ cancelled: "Stopped", max_turn_requests: "Stopped after too many steps", refusal: "Refused to answer" })
-
   QtObject {
     id: internal
 
     property bool ready: false
+    property bool canResume: false
+    readonly property int authRequired: -32000
+    // The words a turn ends with, by its stop reason.
+    readonly property var reasons: ({ cancelled: "Stopped", max_turn_requests: "Stopped after too many steps", refusal: "Refused to answer" })
     property var waiters: null
     property string opened: ""
     property bool replaying: false
@@ -58,6 +58,10 @@ Item {
     property string complaint: ""
     property int nextId: 1
     property var pending: ({})
+
+    function stop() {
+      process.running = false;
+    }
   }
 
   // `blocks` are ACP content blocks.
@@ -112,12 +116,8 @@ Item {
     else if (internal.prompting) {
       notify("session/cancel", { sessionId: session });
       cancelling.restart();
-    } else stop();
+    } else internal.stop();
     end({ stopped: true });
-  }
-
-  function stop() {
-    process.running = false;
   }
 
   // The one under way from now: `live()`, for its callbacks, is false once another begins or it ends.
@@ -143,7 +143,7 @@ Item {
   }
 
   function refusal(error) {
-    return error.code === authRequired ? "Sign in to " + name + " first" : error.message;
+    return error.code === internal.authRequired ? "Sign in to " + name + " first" : error.message;
   }
 
   // Once a cancelled turn has answered, so its last words land in neither.
@@ -169,7 +169,7 @@ Item {
       if (!problem) {
         internal.ready = true;
         canLoad = !!result.agentCapabilities?.loadSession;
-        canResume = !!result.agentCapabilities?.sessionCapabilities?.resume;
+        internal.canResume = !!result.agentCapabilities?.sessionCapabilities?.resume;
         canList = !!result.agentCapabilities?.sessionCapabilities?.list;
         canImage = !!result.agentCapabilities?.promptCapabilities?.image;
       }
@@ -190,12 +190,12 @@ Item {
       if (replaced) restarted();
       use(result.sessionId);
     });
-    const method = canResume && !internal.replaying ? "session/resume" : canLoad ? "session/load" : "";
+    const method = internal.canResume && !internal.replaying ? "session/resume" : canLoad ? "session/load" : "";
     if (!session || !method) return fresh(!!session);
     request(method, { sessionId: session, cwd: cwd, mcpServers: [] }, error => {
       if (!live()) return;
       // Loading for its history, a new conversation would pass for the one asked for.
-      if (error?.code === authRequired || error && internal.replaying) return fail(refusal(error));
+      if (error?.code === internal.authRequired || error && internal.replaying) return fail(refusal(error));
       if (error) return fresh(true);
       use(session);
     });
@@ -215,7 +215,7 @@ Item {
       if (error) return fail(error.message);
       const reason = result.stopReason;
       if (reason === "end_turn" || (reason === "max_tokens" && internal.spoke)) return internal.spoke ? end({ answered: true }) : fail(name + " answered with nothing");
-      end({ stopped: reason === "cancelled", error: stopped[reason] ?? "Stopped: " + reason });
+      end({ stopped: reason === "cancelled", error: internal.reasons[reason] ?? "Stopped: " + reason });
     });
   }
 
@@ -277,13 +277,13 @@ Item {
   Timer {
     id: idleTimer
     interval: root.idle * 60000
-    onTriggered: if (internal.done) root.stop()
+    onTriggered: if (internal.done) internal.stop()
   }
 
   Timer {
     id: cancelling
     interval: 2000
-    onTriggered: if (internal.prompting) root.stop()
+    onTriggered: if (internal.prompting) internal.stop()
   }
 
   Process {
