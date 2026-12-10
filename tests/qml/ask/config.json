@@ -216,6 +216,12 @@
     "painted": {
       "type": "command",
       "file": "painted"
+    },
+    "sketcher": {
+      "type": "ask",
+      "ask": "python3 \"$XDG_CONFIG_HOME/quick-key/agent.py\" s17 draw",
+      "notify": "",
+      "image": "if [ \"$3\" != sweep ]; then cat > /dev/null; sleep 1; echo 9c39e9cf71c78f4144deb7e989757d3418e8fa59dbd7e5b42994687e6f56d579 image/png 82 1 1; fi; :"
     }
   }
 }

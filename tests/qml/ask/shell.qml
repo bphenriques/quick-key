@@ -51,6 +51,9 @@ ShellRoot {
   property string noted: ""
   // Whether a sweep ran while an image was read, as `cat` finds its trace.
   property var swept: null
+  // Whether C-c, or C-l then a send, ended a turn waiting on its images at once.
+  property var cut: null
+  property var resent: null
   // Attachments of 6, 82 and 16 bytes, as the image command prints them, the agent telling them apart by type and size.
   readonly property var jpeg: ({ hash: "a".repeat(64), mime: "image/jpeg", bytes: 6, w: 4, h: 3, data: "/9j/4AAQ" })
   readonly property var png: ({ hash: "9c39e9cf71c78f4144deb7e989757d3418e8fa59dbd7e5b42994687e6f56d579", mime: "image/png", bytes: 82, w: 1, h: 1, data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEX/AAAZ4gk3AAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg==" })
@@ -900,6 +903,31 @@ ShellRoot {
         until: () => {
           const ask = Plugins.get("slow");
           return root.refused && !ask.reading && ask.images.length === 1 && ask.exchanges.length === 0;
+        }
+      },
+      {
+        name: "C-c while an answered turn waits on its images ends it at once, answered, its images drawn once written",
+        start: () => Plugins.get("sketcher").send("draw"),
+        until: () => {
+          const ask = Plugins.get("sketcher");
+          if (ask.closing && root.cut === null) {
+            ask.act("Ctrl+c");
+            root.cut = !ask.busy && !ask.keys.find(key => key.key === "Ctrl+c").shows();
+          }
+          const last = ask.exchanges[0];
+          return root.cut === true && ask.writing === 0 && last.reply === "drawn" && !last.stopped && ask.describe(last).replyImages.length === 1;
+        }
+      },
+      {
+        name: "C-l while a turn waits on its images starts a new conversation at once, the images landing later leaving it be",
+        start: () => Plugins.get("sketcher").send("draw"),
+        until: () => {
+          const ask = Plugins.get("sketcher");
+          if (ask.closing && root.resent === null) {
+            ask.act("Ctrl+l");
+            root.resent = ask.send("next");
+          }
+          return root.resent === true && !ask.busy && ask.writing === 0 && ask.exchanges.length === 1 && ask.exchanges[0].reply === "next" && ask.exchanges[0].error === "";
         }
       },
       {

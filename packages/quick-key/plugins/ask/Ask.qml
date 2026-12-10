@@ -347,9 +347,9 @@ Plugin {
     reading = false;
   }
 
-  // Once its images are written, but a stopped turn at once.
-  function close(outcome) {
-    if (writing && !(outcome.stopped && stage === "working")) {
+  // Once its images are written, but a stopped turn, or one stopped while it waits (`now`), at once.
+  function close(outcome, now = false) {
+    if (writing && !now && !(outcome.stopped && stage === "working")) {
       closing = outcome;
       return;
     }
@@ -413,9 +413,10 @@ Plugin {
     Quickshell.clipboardText = exchanges[exchanges.length - 1].reply;
   }
 
-  // The agent stays for the next turn (Acp.cancel).
+  // The agent stays for the next turn (Acp.cancel); one it has ended, waiting on its images, ends as it came, those drawn once written.
   function stop() {
-    if (busy) agent.cancel();
+    if (closing) close(closing, true);
+    else if (busy) agent.cancel();
   }
 
   // The unsent prompt stays, but not a failed one put back for a retry.
