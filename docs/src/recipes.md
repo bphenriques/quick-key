@@ -185,7 +185,7 @@ The cast keys set what a screencast of niri's dynamic target shows: the focused 
 
 ### Resize mode
 
-The focused window's size on the arrows, with only a bar on screen, opened from a compositor key.
+The focused window's size on the arrows, with only a bar on screen ([A bar alone](menu.md#a-bar-alone)), opened from a compositor key.
 
 ![The Resize bar over a window](images/resize.png)
 
