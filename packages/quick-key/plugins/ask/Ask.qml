@@ -159,20 +159,14 @@ Plugin {
     if (key === "o") exec(settings.open, id);
   }
 
+  // In this panel's place, the unsent prompt carried into the next agent's.
   function switchAgent() {
-    moveTo(nextAgent.name);
-  }
-
-  // In this panel's place, the unsent prompt carried into the other's.
-  function moveTo(other) {
-    const next = Plugins.get(other);
-    if (!next || next === root) return;
     if (draft) {
-      next.draft = draft;
+      nextAgent.draft = draft;
       draft = "";
     }
     Panels.remove(root);
-    next.show();
+    nextAgent.show();
   }
 
   // The open one just shows; another loads, its history replayed (Acp.load).
