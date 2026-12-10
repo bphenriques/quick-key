@@ -2,9 +2,14 @@
 
 // What an entry of config.json takes, pure: Validation.qml checks a config by it, docs/reference.qml reads each field's comment here.
 
-// Most undefined or Infinity for none, as the check and the reference say it.
-function bounds([least, most]) {
-  return most === undefined || most === Infinity ? least + " or more" : least + " to " + most;
+// Whether a range has a most: undefined or Infinity for none.
+function capped([, most]) {
+  return most !== undefined && most !== Infinity;
+}
+
+// As the check and the reference say a range.
+function bounds(range) {
+  return capped(range) ? range[0] + " to " + range[1] : range[0] + " or more";
 }
 
 // By its rule ({ range, whole, choices }: a setting's, a plugin's or a field's), each after `subject`.

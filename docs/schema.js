@@ -1,4 +1,5 @@
 .pragma library
+.import "contract.js" as Contract
 
 // config.json's JSON Schema (draft 2020-12), for editors and other packagers: its structure only, from the tables the check reads; the check is the complete one.
 
@@ -15,7 +16,7 @@ function valueOf(rule, kind) {
   if (kind === "number") {
     const schema = { type: rule.whole ? "integer" : "number" };
     if (rule.range) schema.minimum = rule.range[0];
-    if (rule.range && rule.range[1] !== undefined && rule.range[1] !== Infinity) schema.maximum = rule.range[1];
+    if (rule.range && Contract.capped(rule.range)) schema.maximum = rule.range[1];
     return schema;
   }
   if (kind === "string") return rule.choices ? { type: "string", enum: rule.choices } : { type: "string" };
