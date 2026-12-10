@@ -187,7 +187,7 @@ One of:
 - `action`: a built-in action ([Built-in names](#built-in-names)), or one of the plugin its level lists (the tasks' `sort`).
 - `submenu`, `list` or `view`: a level.
 
-A command closes the menu, as it acts elsewhere; a pair, a toggle (`activeWhen`), every action and a plugin's `activate` keep it open, as they change what it shows. `closes` says otherwise, on an entry that runs a command, an action or a plugin's `activate`.
+A command closes the menu, as it acts elsewhere; a pair, a toggle (`activeWhen`), every action and a plugin's `activate` keep it open, as they change what it shows. `closes` says otherwise, on an entry that runs a command, an action or a plugin's `activate`. A command that moves focus to another output closes the menu even so, as the keys follow the focus.
 
 ### Actions
 

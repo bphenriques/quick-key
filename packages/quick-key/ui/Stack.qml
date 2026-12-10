@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import qs
 import qs.services
 import "places.js" as Places
+import "stack.js" as StackLib
 
 // A surface the keyboard opens (the menu, a plugin panel): islands stacked up from the screen's edge; a click elsewhere dismisses it.
 Scope {
@@ -30,7 +31,11 @@ Scope {
   signal keyPressed(var event)
   signal keyReleased(var event)
 
-  onShownChanged: if (shown) internal.output = Compositor.focusedOutput
+  readonly property string focusedOutput: Compositor.focusedOutput
+
+  onShownChanged: if (shown) internal.output = focusedOutput
+  // Focus moved to another output while shown: the keys go there, so it is dismissed.
+  onFocusedOutputChanged: if (StackLib.leaves(shown, focusedOutput, screen?.name)) dismissed()
 
   QtObject {
     id: internal
