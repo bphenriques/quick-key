@@ -46,8 +46,8 @@ niri msg action focus-workspace "$empty"
 systemctl --user restart quick-key.service
 sleep 4
 
-# The menu sits bottom centre; the frame is its width with a margin, tall enough for a filter pinned above the month.
-w=$(( $(jq ".menu.width // 1040" "$work/config.json") + 80 )) h=540
+# The menu sits bottom centre; the frame is its width plus room for a picker hanging beside it, within the output.
+w=$(( $(jq ".menu.width // 1040" "$work/config.json") + 640 )) w=$(( w > ow ? ow : w )) h=540
 wl-screenrec -g "$((ox + (ow - w) / 2)),$((oy + oh - h)) ${w}x${h}" -f "$work/raw.mp4" >/dev/null 2>&1 &
 recorder=$!
 sleep 1
