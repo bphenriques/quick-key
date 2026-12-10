@@ -71,10 +71,6 @@ Scope {
     else exec(settings.activate);
   }
 
-  function press(path) {
-    return false;
-  }
-
   function select(id) {}
 
   function run(id, key) {}
@@ -201,11 +197,6 @@ Scope {
     // Runs one of its actions by name, as an entry naming it does; one with choices takes the id after it (`sort priority`). What was refused, if any.
     function action(call: string): string {
       return root.callAction(call);
-    }
-
-    // Runs a key path on its own surface, as `menu press` does on the menu.
-    function press(path: string): void {
-      root.press(path);
     }
   }
 

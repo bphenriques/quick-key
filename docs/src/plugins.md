@@ -197,7 +197,6 @@ As a list:
 
 On a surface of its own:
 
-- `press(path)` for a key path there (`<name> press "2 x"`), run as typing it would. False if it takes none.
 - `keys`: its own surfaces' keys, each `{ key, what, shows, run }`. An input giving it text offers one marked `input` in its legend and on its key while it shows a turn and `shows()` holds, unless the bar holds that key.
 
 For an input's text:
