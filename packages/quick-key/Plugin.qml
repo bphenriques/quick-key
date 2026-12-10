@@ -62,7 +62,6 @@ Scope {
   readonly property bool busy: phase === "working" || phase === "blocked"
 
   property var items: state.items ?? []
-  onItemsChanged: warnRenamed()
   property var actions: ({})
   property var words: ({})
 
@@ -183,15 +182,6 @@ Scope {
     watch: root.settings.watch
     read: root.settings.read
     file: root.settings.file
-    onStateChanged: root.warnRenamed()
-  }
-
-  // The check cannot see a state line or items, so one still sending tone is told once; whether it warned. Dropped at the next release that is not a beta.
-  function warnRenamed() {
-    if (internal.warned || !Line.renamed(source.state, items)) return false;
-    internal.warned = true;
-    console.warn("plugin", name + ": tone is now class, alert now critical");
-    return true;
   }
 
   // Each listed plugin, by its name under `plugins`.
@@ -223,6 +213,5 @@ Scope {
     id: internal
     property bool watched: false
     property bool displayed: false
-    property bool warned: false
   }
 }

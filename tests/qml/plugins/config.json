@@ -193,10 +193,6 @@
         }
       ]
     },
-    "toned": {
-      "type": "command",
-      "read": "echo '{\"text\":\"x\",\"tone\":\"alert\",\"items\":[{\"id\":\"a\",\"tone\":\"warning\"}]}'"
-    },
     "colorScheme": {
       "watch": "echo \"'default'\"; touch \"$XDG_RUNTIME_DIR/schemes\"; tail -n 0 -F \"$XDG_RUNTIME_DIR/schemes\"",
       "set": "f() { echo \"color-scheme: '$1'\" >> \"$XDG_RUNTIME_DIR/schemes\"; }; f"

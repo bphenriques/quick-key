@@ -291,11 +291,10 @@ Singleton {
       items.forEach((item, i) => {
         if (Config.kind(item) !== "map" || typeof item.id !== "string") found.push(at + ".items[" + i + "] takes a map with a string id");
       });
-      // `show` is open to a plugin's own fields, so only its class is checked: any other draws as normal. The tone hint goes at the next release that is not a beta.
+      // `show` is open to a plugin's own fields, so only its class is checked: any other draws as normal.
       const looks = Config.kind(plugin.show) === "map" ? Object.keys(plugin.show).map(value => [".show." + value, plugin.show[value]]) : [];
       for (const [where, look] of looks.concat(items.map((item, i) => [".items[" + i + "]", item]))) {
         if (Config.kind(look) !== "map") continue;
-        if (look.tone !== undefined) found.push(at + where + ".tone is now class, alert now critical");
         for (const word of [].concat(look.class ?? []).filter(word => word !== "")) found.push(...Contract.valueProblems(at + where + ".class is ", word, { choices: Line.classes }));
       }
       let settings = null;
@@ -435,9 +434,9 @@ Singleton {
   readonly property var fields: Contract.fields({ states: States.builtin, lists: Lists.builtin, views: Views.builtin, statuses: Statuses.builtin, columns: ranges["menu.columns"], kind: Config.kind, legend: legendProblem })
 
   // As Config.renamed names settings: an entry still setting one is told what to write instead.
-  readonly property var renamedFields: Object.assign(Object.create(null), { keepOpen: "now closes = false" })
+  readonly property var renamedFields: Object.create(null)
   // As renamedFields, a built-in name gone, by the field naming it.
-  readonly property var renamedNames: ({ list: Object.assign(Object.create(null), { calendars: "now an action: write { action = \"calendars\"; } on the calendar's level" }) })
+  readonly property var renamedNames: Object.create(null)
 
   // As `fields` says, at `place` (Contract.placeOf); one refused is told nothing else.
   function fieldProblems(entry, plugins, place) {

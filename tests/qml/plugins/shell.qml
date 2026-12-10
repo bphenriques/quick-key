@@ -215,11 +215,6 @@ ShellRoot {
         until: () => Plugins.get("classed")?.tone === "warning" && Lists.items("classed").map(item => item.tone).join() === "alert,"
       },
       {
-        name: "a line and an item still sending tone draw in it, told once that it is now class",
-        until: () => Plugins.get("toned")?.tone === "alert" && Lists.items("toned").map(item => item.tone).join() === "warning"
-          && !Plugins.get("toned").warnRenamed() && !Plugins.get("classed").warnRenamed()
-      },
-      {
         name: "a line's own fields win over the look show gives its value",
         until: () => Plugins.get("override")?.text === "live" && Plugins.get("override").detail === "d"
       },

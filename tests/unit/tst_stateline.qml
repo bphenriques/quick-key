@@ -17,11 +17,9 @@ TestCase {
     compare(Line.tone(undefined), "");
   }
 
-  // The old field still draws, class winning over it; a word it never took does not.
+  // The field before class, its hint gone past v0.41.1, draws nothing.
   function test_oldTone() {
-    compare(Line.tone({ tone: "alert" }), "alert");
-    compare(Line.tone({ tone: "warning", class: "primary" }), "primary");
-    compare(Line.tone({ tone: "critical" }), "");
+    compare(Line.tone({ tone: "alert" }), "");
   }
 
   // Waybar's alt stands in for value, which wins when both are there.
@@ -32,12 +30,5 @@ TestCase {
     compare(Line.value({ value: false, alt: "muted" }), "false");
     compare(Line.value({ alt: "" }), "");
     compare(Line.value({ text: "x" }), undefined);
-  }
-
-  function test_renamed() {
-    verify(Line.renamed({ tone: "alert" }, []));
-    verify(Line.renamed({}, [{ id: "a", tone: "warning" }]));
-    verify(!Line.renamed({ class: "critical" }, [{ id: "a", class: "warning" }]));
-    verify(!Line.renamed({}, undefined));
   }
 }
