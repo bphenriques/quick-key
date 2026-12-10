@@ -33,6 +33,7 @@ Under `packages/quick-key/`:
 
 - `packages/calendar-sync/`: writes `calendar.file` from a list of calendars (vdirsyncer, khal); the shell never runs it.
 - `packages/send/`: `quick-key-send`, the socket's client for compositor bindings (`exec.send`).
+- `packages/check/`: `quick-key-check`, the shell's check on any `config.json` off the session (`nix run .#check`).
 - `packages/preview/`: runs a working tree in a nested niri (see [DEVELOPMENT.md](DEVELOPMENT.md)).
 - `tests/`: the flake checks beyond the builds (see [DEVELOPMENT.md](DEVELOPMENT.md)).
 - `modules/home-manager/quick-key/`: the module. `default.nix` runs the shell and writes `settings` as given to `config.json`, which must pass the shell's check as the configuration builds; `calendar-sync.nix` runs calendar-sync.
