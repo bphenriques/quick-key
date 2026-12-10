@@ -22,7 +22,7 @@ I built it for my own [desktop](https://github.com/bphenriques/dotfiles). If it 
 - **Settings**: YAGNI, since I use Nix. Might be a good one if there is interest.
 - **Backends for other compositors**: I don't use them.
 - **Richer Wi-Fi/Bluetooth**: There are better tools for such sporadic cases.
-- **Richer LLM experience**: Use the terminal when the job does not fit the tool. I only use it as a personal assistant.
+- **A full agent client**: Ask is a quick turn with an agent from the menu. The terminal is for the rest.
 
 Example:
 ```nix
