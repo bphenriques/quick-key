@@ -63,14 +63,14 @@ Singleton {
     // The starter's slots included.
     const bar = Object.assign({}, json.menu?.bar);
     for (const slot of barSlots) bar[slot] = bar[slot] ?? Config.starterBar[slot];
-    // An input shows only on a layout's input island.
-    const noInput = json.menu?.layout == null || Array.from(json.menu.layout).includes("input") ? "" : "menu.layout";
+    // An input shows only on a layout's input island; one without a body is its own problem, the rest checked as if it had one.
+    const layout = Object.assign({ said: "menu.layout", input: true, bar: true }, shownBy(json.menu?.layout, "menu.layout"), { body: true });
     const input = json.menu?.input == null ? [] : inputProblems({ submenu: [], input: json.menu.input }, plugins).map(problem => "menu.input " + problem)
-      .concat(noInput ? ["menu.input is set, but menu.layout shows no input"] : []);
+      .concat(layout.input ? [] : ["menu.input is set, but menu.layout shows no input"]);
     return values.concat(pluginProblems(json.plugins ?? {}), glyphProblems(json.glyphs ?? {}), patternProblems(json.music?.titleMatch ?? ""), clockProblems(json.clock?.format ?? ""),
       // Anything else would sit armed on nothing.
       (json.popups?.show ?? []).filter(name => !(name in Statuses.builtin) && !plugins.includes(name)).map(name => "popups.show: '" + name + "' " + noStatus()),
-      levelProblems("the top level", json.menu?.entries ?? [], bar, plugins, null, noInput, pinsOf(json.menu?.layout).map(pin => pin.level), "", json.menu?.layout == null || Array.from(json.menu.layout).includes("bar")), input,
+      levelProblems("the top level", json.menu?.entries ?? [], bar, plugins, null, layout, pinsOf(json.menu?.layout).map(pin => pin.level)), input,
       json.menu?.layout == null ? [] : layoutProblems("menu.layout", "menu.layout's", json.menu.layout, json.menu.entries ?? Config.starterEntries, bar, "top-level entry"),
       json.menu?.height == null ? [] : Config.kind(json.menu.height) === "number" ? Contract.valueProblems("menu.height is ", json.menu.height, fields.height) : ["menu.height takes a number"]);
   }
@@ -90,6 +90,13 @@ Singleton {
   // Each at most once in a layout.
   readonly property var islands: ["input", "body", "bar"]
 
+  // What a layout shows, `said` naming it; null for none, as a level without one shows the layout it opens in.
+  function shownBy(layout, said) {
+    if (Config.kind(layout) !== "list") return null;
+    const names = Array.from(layout);
+    return { said, input: names.includes("input"), bar: names.includes("bar"), body: names.includes("body") };
+  }
+
   // Each { level = "t"; }.
   function pinsOf(layout) {
     return Config.kind(layout) === "list" ? Array.from(layout).filter(island => Config.kind(island) === "map") : [];
@@ -98,11 +105,10 @@ Singleton {
   // Each entry with a level pinned at most once; `said` names it, `whose` its own, `where` what it pins, `entry` its level (none at the top).
   function layoutProblems(said, whose, layout, given, bar, where, entry = null) {
     layout = Array.from(layout);
-    const count = name => layout.filter(island => island === name).length;
     const found = layout.filter(island => !islands.includes(island) && Config.kind(island) !== "map")
       .map(island => typeof island === "string" ? said + " names '" + island + "', none of " + islands.join(", ") : said + " holds a " + Config.kind(island) + ", not an island's name or a pinned level");
-    if (!count("body")) found.push(...(entry ? barOnlyProblems(said, entry, layout, given) : [said + " shows no body, where levels draw"]));
-    found.push(...islands.filter(name => count(name) > 1).map(name => said + " shows " + name + " more than once"));
+    if (!shownBy(layout, said).body) found.push(...(entry ? barOnlyProblems(said, entry, layout, given) : [said + " shows no body, where levels draw"]));
+    found.push(...islands.filter(name => layout.filter(island => island === name).length > 1).map(name => said + " shows " + name + " more than once"));
     const entries = Array.from(given).filter(entry => Config.kind(entry) === "map");
     const barred = barParts(bar);
     const keys = pinsOf(layout).map(pin => pin.level);
@@ -123,8 +129,9 @@ Singleton {
 
   // Without a body, a level's entries are its bar's actions: what only the body draws has nowhere to show.
   function barOnlyProblems(said, entry, layout, given) {
-    if (!layout.includes("bar")) return [said + " shows neither body nor bar, so its entries show nowhere: add \"bar\" to it"];
-    const drawn = ["list", "view", "height", "columns"].concat(layout.includes("input") ? ["input"] : []).filter(field => entry[field] != null);
+    const shows = shownBy(layout, said);
+    if (!shows.bar) return [said + " shows neither body nor bar, so its entries show nowhere: add \"bar\" to it"];
+    const drawn = ["list", "view", "height", "columns"].concat(shows.input ? ["input"] : []).filter(field => entry[field] != null);
     const rows = Array.from(given).filter(row => Config.kind(row) === "map" && [].concat(row.key ?? []).some(key => /^[0-9]$/.test(key)));
     return (drawn.length ? [said + " shows no body, which its " + drawn.join(", ") + (drawn.length > 1 ? " need: add \"body\" to it, or drop them" : " needs: add \"body\" to it, or drop it")] : [])
       .concat(pinsOf(layout).length ? [said + " shows no body, which a pinned level sits beside: add \"body\" to it"] : [])
@@ -322,8 +329,8 @@ Singleton {
   }
 
   // A level's shape, its keys in its body and its bar, then each entry and the level under it.
-  // `noInput`: what layout hides its input, else ""; `pinned`: the keys of its entries the layout pins; `view`: what it shows; `bars`: its layout shows a bar.
-  function levelProblems(path, given, bar, plugins, list, noInput, pinned = [], view = "", bars = true) {
+  // `layout`: what the layout its entries open in shows (shownBy), a body always; `pinned`: the keys of its entries the layout pins; `view`: what it shows.
+  function levelProblems(path, given, bar, plugins, list, layout, pinned = [], view = "") {
     if (Config.kind(given) !== "list") return ["menu: " + path + " takes a list of entries"];
     const entries = Array.from(given).filter(entry => Config.kind(entry) === "map");
     const parts = barParts(bar);
@@ -371,15 +378,12 @@ Singleton {
       if (!(name in Statuses.builtin) && !plugins.includes(name) && name !== "spacer") found.push("menu: '" + name + "' in " + path + "'s bar " + noStatus()
         + (name in Lists.builtin ? ": it is a list, so write { desc = \"" + name[0].toUpperCase() + name.slice(1) + "\"; list = \"" + name + "\"; }" : ""));
     for (const [entry, inBar] of entries.map(entry => [entry, false]).concat(barEntries.map(entry => [entry, true]))) {
-      // Its level shows in its own layout, else in the one it opens from.
-      const hides = Config.kind(entry.layout) !== "list" ? noInput : Array.from(entry.layout).includes("input") ? "" : "its level's layout";
-      const barred = Config.kind(entry.layout) === "list" ? Array.from(entry.layout).includes("bar") : bars;
-      // One without a body opens its levels in the layout it opened from (MenuModel.home).
-      const barAlone = Config.kind(entry.layout) === "list" && !Array.from(entry.layout).includes("body");
-      const below = barAlone ? noInput : hides;
-      found.push(...entryProblems(entry, plugins, inBar, list, hides, !inBar && pinned.includes(entry.key), barred).map(problem => "menu: " + called(entry) + " in " + path + (inBar ? "'s bar " : " ") + problem));
+      // Its level shows in its own layout, else in the one it opens from; one without a body opens its levels in the one it opened from (MenuModel.home).
+      const shown = shownBy(entry.layout, "its level's layout") ?? layout;
+      found.push(...entryProblems(entry, plugins, inBar, list, shown, !inBar && pinned.includes(entry.key)).map(problem => "menu: " + called(entry) + " in " + path + (inBar ? "'s bar " : " ") + problem));
       // A submenu of another kind is its entry's own problem (fields).
-      if (entry.submenu || entry.bar) found.push(...levelProblems(path + " > " + (typeof entry.desc === "string" ? entry.desc : called(entry)), Config.kind(entry.submenu) === "list" ? entry.submenu : [], entry.bar, plugins, entry.list, below, pinsOf(entry.layout).map(pin => pin.level), entry.view, barAlone ? bars : barred));
+      if (entry.submenu || entry.bar) found.push(...levelProblems(path + " > " + (typeof entry.desc === "string" ? entry.desc : called(entry)), Config.kind(entry.submenu) === "list" ? entry.submenu : [], entry.bar, plugins, entry.list,
+        shown.body ? shown : layout, pinsOf(entry.layout).map(pin => pin.level), entry.view));
     }
     return found;
   }
@@ -455,8 +459,8 @@ Singleton {
     return found;
   }
 
-  // In a bar an entry needs no key and may only show its status; past what `fields` says, what spans fields.
-  function entryProblems(entry, plugins, inBar, list, noInput, pinned, barred = true) {
+  // In a bar an entry needs no key and may only show its status; past what `fields` says, what spans fields. `shown`: what its level's layout shows.
+  function entryProblems(entry, plugins, inBar, list, shown, pinned) {
     if (entry.spacer != null) {
       const others = Object.keys(entry).filter(key => key !== "spacer");
       return fieldProblems({ spacer: entry.spacer }, plugins, inBar ? "bar" : "row").concat(others.length ? ["sets " + others.join(", ") + " beside spacer, which draws nothing"] : []);
@@ -486,16 +490,15 @@ Singleton {
     // A built-in status runs nothing, so only closing would.
     if (works("closes") && entry.cmd == null && entry.action == null && entry.status in Statuses.builtin) found.push("sets closes, but runs nothing: '" + entry.status + "' is a built-in status, not a plugin's");
     // Only where its bar shows its level's entries: a list's, a view's or a bar alone's, on a layout with a bar, and some not on a digit.
-    const alone = Config.kind(entry.layout) === "list" && !Array.from(entry.layout).includes("body");
-    const shown = (entry.list != null || entry.view != null || alone) && barred && rows.some(row => ![].concat(row.key ?? []).some(key => /^[0-9]$/.test(key)));
-    if (works("fold") && !shown) found.push("sets fold, but its bar shows none of its level's entries");
-    if (works("legend") && !barred) found.push("sets legend, but its level's layout shows no bar");
+    const onBar = (entry.list != null || entry.view != null || !shown.body) && shown.bar && rows.some(row => ![].concat(row.key ?? []).some(key => /^[0-9]$/.test(key)));
+    if (works("fold") && !onBar) found.push("sets fold, but its bar shows none of its level's entries");
+    if (works("legend") && !shown.bar) found.push("sets legend, but its level's layout shows no bar");
     if (entry.hide != null && entry.list != null && entry.list !== "tray") found.push("can only set hide with list 'tray'");
     if (entry.list != null && rows.some(row => [].concat(row.key ?? []).some(key => /^[0-9]$/.test(key)))) found.push("binds a digit, reserved for its list");
     if (Array.isArray(entry.cmd) && entry.cmd.length !== keys.length) found.push("pairs keys and commands, so needs as many of each");
     if (action?.pair && keys.length !== 2) found.push("runs '" + entry.action + "' per key of a pair, so needs two keys");
     if (works("input")) found.push(...inputProblems(entry, plugins));
-    if (works("input") && noInput) found.push("sets input, but " + noInput + " shows no input");
+    if (works("input") && !shown.input) found.push("sets input, but " + shown.said + " shows no input");
     // Only when nothing else is wrong, which is often why it does nothing (command for cmd).
     if (!found.length && (does > 1 || does === 0 && !(inBar && entry.status != null)))
       found.push("needs one of cmd, action, submenu, list or view" + (inBar ? ", or only a status" : ""));
