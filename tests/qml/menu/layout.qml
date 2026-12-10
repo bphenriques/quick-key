@@ -82,6 +82,23 @@ Fixture {
         }
       },
       {
+        name: "a click on a bar item of a level of a bar alone runs it and leaves no cursor on the bar, so one ESC leaves the level",
+        until: () => {
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { layout: ["bar"], submenu: [{ key: "f", desc: "Full width", icon: "x", cmd: "true", closes: false }],
+            bar: { left: [{ key: "g", desc: "Go", icon: "x", cmd: "true", closes: false }] } } });
+          const item = menu.bar.items.find(item => item.desc === "Go");
+          if (item) menu.clickBar(item);
+          const clicked = !!item && menu.open && !menu.cursorOnBar;
+          menu.dispatch("Escape");
+          const left = menu.open && menu.levels.length === 0;
+          if (!clicked || !left) console.info("# " + [clicked, left, menu.levels.length].join(" | "));
+          menu.hide();
+          return clicked && left;
+        }
+      },
+      {
         name: "a layout without an input shows no level's input and filters nothing",
         until: () => {
           menu.hide();

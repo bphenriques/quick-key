@@ -298,11 +298,13 @@ Scope {
     place(name, focus ?? (moved ? "body" : internal.focus), false);
   }
 
-  // As its RET would, the cursor standing on it.
+  // As its RET would, the cursor standing on it, but on a level of a bar alone, where none stands.
   function clickBar(item) {
     focused.stopFilter();
-    place(internal.island, "body", true);
-    bar.cursor.point(String(item.uid));
+    if (!focused.barOnly) {
+      place(internal.island, "body", true);
+      bar.cursor.point(String(item.uid));
+    }
     activate(item, item.key, body);
   }
 
