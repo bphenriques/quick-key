@@ -58,6 +58,7 @@ Settled with the owner up to v0.27.0-beta.5 (2026-11-24). A review round reads t
 - calendar-sync: `SEQUENCE` (scheduling only), keeping an in-progress percentage on reopen, cancelled tasks.
 - Search across every entry from one field (2026-12-07, a Fable product review): the menu is about 45 entries the owner wrote, two keys deep at most, with the keys on screen; a search costs more keys than the path, its results would duplicate labels (five "Configure..."), pairs cannot run from it, and it would be a fourth identity of the input island beside Ask's. `/` filters the long lists; `menu keys` lists every path for a cheat sheet or a fuzzel recipe.
 - D5, fields' `opens`/`does` flags: kept locally as `refs/archive/trim-d5-opens`.
+- Mode hints on entering a mode, zellij-style (keys shown on entry, hidden after a timer or the first key), 2026-12-10: `?` already teaches a mode's keys on demand; YAGNI.
 - Deferred features, out until the owner asks: battery time left, week numbers, per-event reminders, muting an app, a device-switch pill, mic in use, every backlight as a list, letters by scan code. Skipped for good: grouping notifications by app, frecency, diff-based reload, async thumbnails, a `due:` shortcut.
 
 ## Parked
