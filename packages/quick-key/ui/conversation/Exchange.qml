@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import qs
 import qs.ui
 
@@ -19,7 +18,9 @@ ColumnLayout {
   // The text holds a table, which only the whole conversation lays out: compact, it overflows.
   property bool table: false
   property int lines: 0
+  // A copy glyph, a click asking for `copy`; a check once `copied`.
   property bool copyable: false
+  property bool copied: false
   // What you answered on the way (an approval), dim over the answer.
   property var steps: []
   // The question's images, each { path, width, height }: its thumbnail's file and its pixels. Compact, only their count shows.
@@ -37,6 +38,7 @@ ColumnLayout {
   signal selected(var selection)
   // A thumbnail clicked, by its place in `images`, then `replyImages`.
   signal opened(int index)
+  signal copy
 
   spacing: Config.theme.spacing / 2
 
@@ -175,11 +177,11 @@ ColumnLayout {
     ListItem {
       Layout.alignment: Qt.AlignBottom
       visible: root.copyable && root.phase === "done" && root.text !== ""
-      onActivated: Quickshell.clipboardText = root.text
+      onActivated: root.copy()
 
       Icon {
         tone: "dim"
-        glyph: Glyphs.copy
+        glyph: root.copied ? Glyphs.check : Glyphs.copy
         size: Metrics.line
       }
     }

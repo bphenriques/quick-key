@@ -73,6 +73,8 @@ Plugin {
     { key: "Escape", desc: draft || attached ? Words.helpClear : Words.helpBack }
   ]
   property bool helping: false
+  // The exchange just copied, its glyph a check until the next key or turn.
+  property int copied: -1
 
   // As exchanges.js shapes them, the last streaming while busy; `input` when a level input sent it.
   property var exchanges: []
@@ -280,6 +282,7 @@ Plugin {
     stage = "working";
     approval = "";
     imageNote = "";
+    copied = -1;
     activity = "";
     touched = false;
     streamed = "";
@@ -409,8 +412,9 @@ Plugin {
     setLast({ steps: (exchanges[exchanges.length - 1].steps ?? []).concat([once ? words.approval(allowed, what) : words.notOnce(what)]) });
   }
 
-  function copy() {
-    Quickshell.clipboardText = exchanges[exchanges.length - 1].reply;
+  function copy(at = exchanges.length - 1) {
+    Quickshell.clipboardText = exchanges[at].reply;
+    copied = at;
   }
 
   // The agent stays for the next turn (Acp.cancel); one it has ended, waiting on its images, ends as it came, those drawn once written.
@@ -428,6 +432,7 @@ Plugin {
     session = "";
     unread = false;
     imageNote = "";
+    copied = -1;
     turn = null;
   }
 
@@ -446,6 +451,7 @@ Plugin {
 
   // True when the key was the panel's; the rest are the prompt's, which has the keys throughout.
   function act(key) {
+    copied = -1;
     // A modifier alone has no name.
     if (helping && key) {
       helping = false;

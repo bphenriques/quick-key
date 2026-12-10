@@ -45,7 +45,7 @@ Other ACP agents (Claude through `claude-agent-acp`, Codex through `codex-acp`, 
 - `C-y` allows an approval once and `C-n` denies it, the run going on. Neither answers for good: an agent offering only that hears the request cancelled. Each stays in the conversation as a dim line.
 - `C-l` starts a new conversation, `C-o` moves it to a terminal, and `C-r`, between turns, lists past conversations.
 - `C-t`, with two agents or more, opens another in this one's place ([Several agents](#several-agents)).
-- `C-C` (Shift with `C-c`, as terminals copy) copies the last answer.
+- `C-C` (Shift with `C-c`, as terminals copy) copies the last answer, as a click on its copy glyph does; the glyph shows a check until the next key or turn.
 - `C-v` attaches the clipboard's image to the next turn, `C-V` drops the last one, and `C-i` opens the newest turn's first image ([Images](#images)). Text pastes as ever.
 - `PgUp` and `PgDn` scroll the conversation.
 - `C-?` lists the rest in the conversation's place: `?` with Ctrl, since the prompt has the keys. Any key closes the list.

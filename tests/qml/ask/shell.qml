@@ -189,6 +189,21 @@ ShellRoot {
         }
       },
       {
+        name: "a copy turns the answer's copy glyph to a check until the next key",
+        until: () => {
+          const ask = Plugins.get("keyed");
+          if (!ask) return false;
+          ask.exchanges = [{ prompt: "p", reply: "r", error: "", stopped: false }];
+          const copied = ask.act("Ctrl+C") && ask.copied === 0;
+          ask.act("x");
+          drawnOnly.copied = true;
+          const check = root.within(drawnOnly, child => child.glyph === Glyphs.check)?.visible;
+          drawnOnly.copied = false;
+          ask.exchanges = [];
+          return copied && ask.copied === -1 && check === true;
+        }
+      },
+      {
         name: "without a terminal to open, C-o keeps the conversation and is not offered",
         until: () => {
           const ask = Plugins.get("sealed");

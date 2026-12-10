@@ -58,6 +58,8 @@ Scope {
     images: drawn.images ?? []
     replyImages: drawn.replyImages ?? []
     copyable: true
+    copied: panel.plugin.copied === turn.at
+    onCopy: panel.plugin.copy(turn.at)
     kept: panel.selection && panel.selection.turn === turn.at ? panel.selection : null
     onSelected: selection => panel.keep(turn.at, selection)
     onOpened: index => panel.plugin.view(turn.at, index)
