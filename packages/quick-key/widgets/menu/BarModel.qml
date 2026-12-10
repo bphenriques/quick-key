@@ -16,9 +16,9 @@ QtObject {
   // The cursor island's bar: its actions and legend, then its level's slots, a pinned level having none.
   readonly property var slots: slotsAt(menu.focused)
   readonly property var items: itemsOf(slots)
-  // Other islands' keys act unlisted (`?` lists them); filtering, the filter's keys alone.
   // Its actions drawn: none where its level folds them to its name, their keys acting all the same.
   readonly property var drawn: menu.focused.fold === "name" ? [] : menu.focused.barActions
+  // Other islands' keys act unlisted (`?` lists them); filtering, the filter's keys alone.
   readonly property var actions: drawn.map(item => ({ item: isCurrent(actionId(item)) ? Object.assign({ current: true }, item) : item, model: menu.focused }))
   // A level of a bar alone leads its bar with its name (LevelModel.barOnly): its icon, desc and status's value; null elsewhere.
   readonly property var head: menu.focused.barOnly ? headOf(menu.focused.level.entry) : null
