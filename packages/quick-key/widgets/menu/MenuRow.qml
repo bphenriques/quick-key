@@ -20,6 +20,8 @@ ListItem {
   property real widest: 0
   // Its key reaches nothing now (LevelModel.yielded): dimmed, it takes no click.
   property bool yielded: false
+  // A glyph to fold to (Fit.glyphsAlone).
+  readonly property bool folds: status.glyph !== "" || status.image !== ""
   readonly property real heldWidth: holds ? Math.max(implicitWidth, widest) : implicitWidth
   readonly property string heldKey: row.item.key ?? ""
   readonly property var heldLevel: row.level?.level ?? null
@@ -56,7 +58,7 @@ ListItem {
     id: status
     Layout.fillWidth: true
     item: row.item
-    labelShown: !row.compact || glyph === "" && image === ""
+    labelShown: !row.compact || !row.folds
     glyphOnly: !labelShown && !Fit.keepsValue(ownValueTone, row.item.hides)
     packed: inLevel && !row.hugs
     // As a bar item's glyph does; a label shown says it in its value.

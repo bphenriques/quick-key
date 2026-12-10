@@ -84,7 +84,7 @@ Fixture {
           plugin.items = [{ id: "a", verb: "tick" }, { id: "b", verb: "untick" }];
           menu.hide();
           menu.show();
-          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", cmd: "true" }, { key: "s", desc: "Speakers and headphones", cmd: "true" }],
+          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", icon: "x", cmd: "true" }, { key: "s", desc: "Speakers and headphones", icon: "x", cmd: "true" }],
             bar: { left: [{ key: "v", desc: "Vee", cmd: "true", closes: false }] } } });
         },
         // A step a poll, as the bar lays itself out between them: room for every label and no more, then ↓ onto each row and the bar.
@@ -139,7 +139,7 @@ Fixture {
           plugin.items = [{ id: "a", verb: "tick" }, { id: "b", verb: "untick" }];
           menu.hide();
           menu.show();
-          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", cmd: "true" }, { key: "s", desc: "Speakers and headphones", cmd: "true" }] } });
+          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", icon: "x", cmd: "true" }, { key: "s", desc: "Speakers and headphones", icon: "x", cmd: "true" }] } });
         },
         until: () => {
           const at = root.acted;
@@ -157,7 +157,7 @@ Fixture {
             at.held = bar.compact && !bar.crowded;
             menu.hide();
             menu.show();
-            menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", cmd: "true" }, { key: "s", desc: "Speakers and headphones", cmd: "true" }] } });
+            menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", icon: "x", cmd: "true" }, { key: "s", desc: "Speakers and headphones", icon: "x", cmd: "true" }] } });
           }
           if (++at.step <= 7) return false;
           at.passed = at.folded && at.held && !bar.compact;
@@ -166,6 +166,32 @@ Fixture {
           bar.width = Qt.binding(() => bar.implicitWidth);
           menu.hide();
           Plugins.get("keyed").items = at.was;
+          if (at.passed) root.acted = null;
+          return at.passed;
+        }
+      },
+      {
+        name: "a crowded bar with an action that has no glyph keeps every label, its text giving way instead",
+        start: () => {
+          root.acted = { step: 0 };
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", icon: "x", cmd: "true" }, { key: "s", desc: "Speakers and headphones", cmd: "true" }] } });
+        },
+        until: () => {
+          const at = root.acted;
+          if (at.passed !== undefined) return at.passed;
+          if (at.step === 1) {
+            bar.room = 60;
+            bar.width = bar.room;
+          }
+          if (++at.step <= 3) return false;
+          const rows = Array.from(bar.parts[0].children).filter(child => child instanceof MenuRow);
+          at.passed = !bar.crowded && rows.length === 2 && rows.every(row => !row.compact) && rows[1].width < rows[1].own;
+          if (!at.passed) console.info("# " + [bar.crowded, bar.compact, rows.length].join(" | "));
+          bar.room = 300;
+          bar.width = Qt.binding(() => bar.implicitWidth);
+          menu.hide();
           if (at.passed) root.acted = null;
           return at.passed;
         }

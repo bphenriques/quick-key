@@ -46,11 +46,13 @@ A level that shows a list or a view puts its own entries on its bar's left, then
 
 Each of these entries holds the widest it gets on the level. Its value sits right after its label and the rest of its room stays empty, so a value that changes width (`running...`) never moves what follows. An action with choices holds the widest of them from the start, and one toggling several holds its widest count (`2/3`).
 
-When the entries do not all fit beside the legend, each shows only its key and glyph, as above:
+When the entries do not all fit beside the legend and every one has a glyph, each shows only its key and glyph, as above:
 
 - It shows a spinner while its status works.
 - It shows its value while it warns or counts a hidden list (`2/3`), in room held from the start.
 - Its tip and `?` name it with its value.
+
+While one has no glyph, all keep their labels and their text shortens instead, so a bar never mixes the two.
 
 The fit counts what the cursor adds to the legend wherever the cursor is, so moving the cursor never changes them. Once folded on a visit, they stay folded until the level changes or the menu opens again, so rows that come and go never unfold them.
 
@@ -288,7 +290,7 @@ The bar island shows the bar of the island with the cursor. A pinned level has n
 A bar never widens the menu. Short of room, it does these in order:
 
 1. It shortens its text, the longest first and never the clock, so a short value stays whole beside a long one. A cut value shows whole on hover and under the cursor.
-2. It shows actions by their glyphs alone, named with their value on hover. The value stays while it warns or counts a hidden list.
+2. It shows actions by their glyphs alone, named with their value on hover, if every action has one; else they keep their labels, which shorten as text does. The value stays while it warns or counts a hidden list.
 3. It runs past the menu. The log says how wide the bar needs the menu, the widest legend counted.
 
 ### An entry in a bar

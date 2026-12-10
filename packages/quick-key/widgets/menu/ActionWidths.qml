@@ -14,6 +14,8 @@ Item {
   // By index, each action's widest labelled and folded; a Repeater is a child too.
   readonly property var labelled: of(false)
   readonly property var folded: of(true)
+  // By index, whether each has a glyph to fold to.
+  readonly property var glyphs: Array.from(children).reduce((all, held) => held.glyph === undefined ? all : Object.assign(all, { [held.index]: held.glyph }), [])
 
   function of(compact) {
     return Array.from(children).reduce((all, held) => held.widest === undefined ? all : Object.assign(all, { [held.index]: held.widest(compact) }), []);
@@ -31,6 +33,7 @@ Item {
       readonly property var item: action.item ?? ({})
       readonly property var choosing: action.model?.actionOf(item.entry ?? {}) ?? null
       readonly property var details: Fit.details(item.detail ?? "", choosing?.choices ? choosing.choices() : [], choosing?.multiple ? Words.shownOf : null)
+      readonly property bool glyph: Array.from(children).some(row => row.folds === true)
 
       function widest(compact) {
         return Array.from(children).reduce((wide, row) => row.compact === compact ? Math.max(wide, row.heldWidth) : wide, 0);

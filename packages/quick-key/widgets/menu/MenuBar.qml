@@ -20,7 +20,7 @@ RowLayout {
   readonly property alias labelledWidths: measured.labelled
   readonly property var legendWidths: Array.from(legends.children).filter(legend => legend.keys !== undefined).map(legend => legend.implicitWidth)
   // With less than every label needs, the actions show their glyphs alone, wherever the cursor is.
-  readonly property bool crowded: Fit.glyphsAlone({ room: room - headRoom, actions: labelledWidths, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
+  readonly property bool crowded: Fit.glyphsAlone({ room: room - headRoom, actions: labelledWidths, glyphs: measured.glyphs, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
   // The name of a level of a bar alone, which never folds or shortens.
   readonly property real headRoom: menu.bar.head ? head.implicitWidth + 2 * Metrics.itemPaddingX + actions.spacing : 0
   // Folded once on a visit, folded until its level, room or opening changes, so its list shrinking or growing never folds or unfolds them.

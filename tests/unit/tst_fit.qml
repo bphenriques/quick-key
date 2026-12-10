@@ -6,8 +6,15 @@ import "fit.js" as Fit
 TestCase {
   name: "fit"
 
-  function alone(room, legends = [40, 60]) {
-    return Fit.glyphsAlone({ room, actions: [100, 100, 100], gap: 10, legends, slots: [50], slotGap: 8 });
+  function alone(room, legends = [40, 60], glyphs = [true, true, true]) {
+    return Fit.glyphsAlone({ room, actions: [100, 100, 100], glyphs, gap: 10, legends, slots: [50], slotGap: 8 });
+  }
+
+  // One action without a glyph keeps every label, however short the room.
+  function test_glyphless() {
+    compare(alone(0, [], [true, false, true]), false);
+    compare(alone(0, [], [true, true]), false);
+    compare(alone(0, [], [true, true, true]), true);
   }
 
   function test_widestLegend() {
@@ -27,7 +34,7 @@ TestCase {
 
   // A width not yet laid out counts as none, never as a number that compares false.
   function test_unmeasured() {
-    compare(Fit.glyphsAlone({ room: 100, actions: [undefined, 200], gap: 0, legends: [], slots: [], slotGap: 0 }), true);
+    compare(Fit.glyphsAlone({ room: 100, actions: [undefined, 200], glyphs: [true, true], gap: 0, legends: [], slots: [], slotGap: 0 }), true);
   }
 
   function test_details() {
