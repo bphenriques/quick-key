@@ -31,7 +31,6 @@ ShellRoot {
   property alias inputView: inputView
   property alias easedLabel: easedLabel
   property alias flatSurface: flatSurface
-  property alias pinSurface: pinSurface
   property alias choicesSurface: choicesSurface
   property alias wheel: wheel
   property alias tipHost: tipHost
@@ -241,20 +240,14 @@ ShellRoot {
       id: easedLabel
     }
 
-    // A body's, a pinned level's and choices', each raised or not as the menu draws them.
+    // A body's and choices', as the menu draws them.
     Surface {
       id: flatSurface
-      raised: menu.body.raised
-    }
-
-    Surface {
-      id: pinSurface
-      raised: menu.pinnedLevels[0]?.raised ?? false
     }
 
     Surface {
       id: choicesSurface
-      raised: menu.choices.raised
+      raised: true
     }
 
     WheelSteps {

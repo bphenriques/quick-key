@@ -40,8 +40,6 @@ Scope {
   readonly property bool content: level !== null && kinds[level.kind].content(level)
   // One column, the first arrow from the one in use: an action's choices.
   readonly property bool picks: level !== null && !!kinds[level.kind].picks
-  // Its island draws in the theme's `raised` colour: choices pop over the body, a pinned level sits level with it.
-  readonly property bool raised: picks
   // Its own layout leaves out the body (layout = [ "bar" ]): its actions show on the bar alone, the body drawing nowhere.
   readonly property bool barOnly: level !== null && level === menu.home && !menu.homeLayout.includes("body")
   // How the bar shows its actions (Validation.fields): "", "icons" or "name".

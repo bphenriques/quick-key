@@ -191,18 +191,15 @@ Fixture {
         until: () => Qt.colorEqual(easedLabel.color, Tone.color("alert"))
       },
       {
-        name: "choices draw in theme.raised at the surface's opacity, their outline unchanged, unset the background; a pinned level draws as the body",
-        start: () => root.pinning(2),
+        name: "choices draw in theme.raised at the surface's opacity, their outline unchanged, unset the background",
         until: () => {
-          if (menu.pinnedLevels.length === 0) return false;
           const flat = Qt.colorEqual(Config.colors.raised, Config.colors.background) && Qt.colorEqual(choicesSurface.color, flatSurface.color)
             && Qt.colorEqual(flatSurface.color, Qt.alpha(Config.colors.background, Config.theme.surfaceOpacity));
           Config.theme.raised = "#123456";
           const lifted = Qt.colorEqual(choicesSurface.color, Qt.alpha("#123456", Config.theme.surfaceOpacity))
             && Qt.colorEqual(choicesSurface.border.color, flatSurface.border.color) && choicesSurface.radius === flatSurface.radius;
-          const pinFlat = Qt.colorEqual(pinSurface.color, flatSurface.color);
           Config.theme.raised = "";
-          return flat && lifted && pinFlat && root.unpinning();
+          return flat && lifted;
         }
       },
       {
