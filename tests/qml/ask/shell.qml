@@ -974,6 +974,32 @@ ShellRoot {
         until: () => !root.refused && Plugins.get("pasted").attached === ""
       },
       {
+        name: "an answer is told and marked unread only while neither its panel nor its input shows it",
+        timeout: 15000,
+        start: () => {
+          root.acted = { step: 0, unread: [] };
+          Plugins.get("witness").show();
+          Plugins.get("witness").send("shown");
+        },
+        until: () => {
+          const ask = Plugins.get("witness");
+          const acted = root.acted;
+          if (!ask.busy && acted.step < 3) {
+            acted.unread.push(ask.unread);
+            if (acted.step === 0) {
+              Panels.close();
+              ask.startVisit();
+              ask.display(true);
+              acted.step = ask.submit("watched", "") ? 1 : 4;
+            } else if (acted.step === 1) {
+              ask.endVisit();
+              acted.step = ask.send("closed") ? 2 : 4;
+            } else acted.step = 3;
+          }
+          return acted.step === 3 && acted.unread.join() === "false,false,true" && Plugins.get("witnessed")?.text === "closed";
+        }
+      },
+      {
         name: "its status shows its icon only while it has something to report",
         until: () => Plugins.get("idle")?.icon === "" && Plugins.get("idle").settings.icon !== ""
       }

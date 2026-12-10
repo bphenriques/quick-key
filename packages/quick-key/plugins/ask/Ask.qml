@@ -245,9 +245,9 @@ Plugin {
     return !!exchange?.input && watched;
   }
 
-  // Seen while another input or a panel shows instead counts as missed, told as when the menu is closed.
+  // Neither its panel nor its input shows it (another input or a panel shows instead, the menu is closed): told and marked unread.
   function missed(exchange) {
-    return !seen(exchange) || !displayed;
+    return !shown && (!seen(exchange) || !displayed);
   }
 
   // Its images as the kit draws them: each thumbnail's file and the image's pixels.
@@ -374,12 +374,12 @@ Plugin {
     const last = setLast(answer);
     stage = "idle";
     approval = "";
-    if (seen(last)) report();
+    report();
     const made = Exchanges.shownOf(last).find(image => image.agent);
     if (missed(last)) notify(last.error || Markup.plain(last.reply), made ? store + Exchanges.fileOf(made) : "");
     if (last.reply && !last.stopped) exec(last.after);
     if (touched) exec(settings.toolRun);
-    if (!shown && missed(last)) unread = true;
+    if (missed(last)) unread = true;
     // Its images go back with it, unless the agent said it takes none, which would fail it again.
     if (last.error && !last.stopped && !seen(last) && draft === "") {
       draft = last.prompt;
@@ -389,7 +389,7 @@ Plugin {
   }
 
   function notify(text, image = "") {
-    if (shown || !settings.notify) return;
+    if (!settings.notify) return;
     notifier.running = false;
     // Quoted, as a plugin's name may hold anything the shell reads.
     const quoted = word => "'" + word.replace(/'/g, "'\\''") + "'";
@@ -524,7 +524,7 @@ Plugin {
     onPermission: title => {
       root.approval = title;
       const last = root.exchanges[root.exchanges.length - 1];
-      if (root.seen(last)) root.report();
+      root.report();
       if (root.missed(last)) root.notify(root.words.allowQuestion(title));
     }
     onImage: content => root.made(content)
