@@ -17,11 +17,19 @@ QtObject {
   // { desc, cmd, plugin, context, after }: the owner's; none where the layout shows no input.
   readonly property var input: menu.layout.includes("input") ? owner.input : null
   // Without a `cmd`: its own plugin, else the one its level lists.
-  readonly property var plugin: input && !input.cmd ? Plugins.get(input.plugin ?? owner.level?.entry?.list ?? "") : null
+  readonly property var named: input && !input.cmd ? Plugins.get(input.plugin ?? owner.level?.entry?.list ?? "") : null
+  // The top input's agents (Ask's C-t), the one it last stepped to kept as drafts are; one no longer among them gives way to the config's.
+  readonly property var agents: input && owner.level === null ? Array.from(named?.agents ?? []) : []
+  readonly property KeptValue keptAgent: KeptValue {
+    key: "menu.agent"
+  }
+  readonly property var plugin: agents.includes(keptAgent.value) ? Plugins.get(keptAgent.value) : named
   readonly property bool busy: plugin?.busy ?? false
   readonly property var turn: plugin?.turn ?? null
-  // Its plugin's `input` keys that act now, while a turn shows here, but those the bar holds (Plugin.keys).
-  readonly property var keys: !turn ? [] : Array.from(plugin.keys ?? []).filter(entry => entry.input && entry.shows() && !Keymap.barred(menu.bar.keyed).some(binding => binding.key === entry.key))
+  // Its plugin's `input` keys that act now, while a turn shows here, and the top input's C-t, but those the bar holds (Plugin.keys).
+  readonly property var keys: (!turn ? [] : Array.from(plugin.keys ?? []).filter(entry => entry.input && entry.shows()))
+    .concat(agents.length > 1 ? [{ key: "Ctrl+t", what: plugin?.nextAgent?.title ?? "", run: () => stepAgent() }] : [])
+    .filter(entry => !Keymap.barred(menu.bar.keyed).some(binding => binding.key === entry.key))
   // A failed turn gives it back to the input.
   property string lastSent: ""
 
@@ -80,6 +88,12 @@ QtObject {
 
   function recall() {
     return !!plugin?.recall();
+  }
+
+  // The draft stays, being the level's.
+  function stepAgent() {
+    Kept.set("menu.agent", plugin.nextAgent.name);
+    settle();
   }
 
   function press(key) {

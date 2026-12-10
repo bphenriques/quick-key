@@ -265,6 +265,52 @@ Fixture {
         }
       },
       {
+        name: "C-t in the top input steps to the next agent, wrapping, the draft carried and the next named; the choice holds over a close, and one no longer listed gives way to the config's",
+        until: () => {
+          const agent = Plugins.get("agent"), other = Plugins.get("other");
+          if (!agent || !other) return false;
+          const step = () => menu.handleKey({ key: Qt.Key_T, modifiers: Qt.ControlModifier, text: "\x14" });
+          const next = () => root.inputPrompt().keys.find(key => key.key === "Ctrl+t")?.what;
+          menu.hide();
+          Config.menu.input = { desc: "Ask", plugin: "agent" };
+          menu.show();
+          menu.focusOn("input");
+          root.inputPrompt().text = "draft";
+          const first = menu.input.plugin === agent && next() === other.title;
+          const stepped = step() && menu.input.plugin === other && root.inputPrompt().text === "draft" && next() === agent.title && other.watched && !agent.watched;
+          menu.hide();
+          menu.show();
+          menu.focusOn("input");
+          const held = menu.input.plugin === other && root.inputPrompt().text === "draft";
+          const wrapped = step() && menu.input.plugin === agent;
+          Kept.set("menu.agent", "devices");
+          const unlisted = menu.input.plugin === agent;
+          menu.hide();
+          root.inputPrompt().text = "";
+          Kept.set("menu.agent", "");
+          Config.menu.input = null;
+          if (!(first && stepped && held && wrapped && unlisted)) console.info("# " + [first, stepped, held, wrapped, unlisted].join());
+          return first && stepped && held && wrapped && unlisted;
+        }
+      },
+      {
+        name: "C-t in a level's input does nothing, its agent the config's whatever the top input chose",
+        until: () => {
+          const agent = Plugins.get("agent");
+          if (!agent || !Plugins.get("other")) return false;
+          Kept.set("menu.agent", "other");
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { submenu: [], input: { desc: "Add a task...", plugin: "agent" } } });
+          menu.focusOn("input");
+          const fixed = menu.input.plugin === agent && !root.inputPrompt().keys.some(key => key.key === "Ctrl+t");
+          const ignored = !menu.handleKey({ key: Qt.Key_T, modifiers: Qt.ControlModifier, text: "\x14" }) && menu.input.plugin === agent;
+          menu.hide();
+          Kept.set("menu.agent", "");
+          return fixed && ignored;
+        }
+      },
+      {
         name: "an answer finishing while a pin has the keys is notified and marked unread, and shows above the input, read, once Escape gives the body the keys",
         start: () => {
           Config.menu.input = { desc: "Ask", plugin: "agent" };

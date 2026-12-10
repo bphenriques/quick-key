@@ -79,6 +79,7 @@ A level's `input` may hand Ask its text (see [Input](menu.md#input)).
 
 - A question from an input starts a new conversation, as a quick-entry window does. The one it leaves stays in the agent's own list.
 - The input takes `C-r` too, and `C-l` while it shows an answer. The next question then starts afresh, on an island back to one line, without closing the menu.
+- `menu.input` takes `C-t` too, with two agents or more, asking the next from then on, the unsent text kept ([Several agents](#several-agents)). A level's input keeps the agent it names, whose tools that level needs.
 - To ask from a key, bind `menu press Tab`: the menu opens with its input focused.
 
 Ask's status shows its glyph only while it has something to report: a run, an unread answer, an approval waiting on you.
@@ -107,6 +108,8 @@ menu.bar.right = [ { key = "x"; desc = "Codex"; status = "codex"; } ];
 Each is opened by name, or from another's panel with `C-t`. The prompt names the agent it asks on its right, whatever it holds, with room for the longest title, so `C-t` moves no text. A compositor key bound to `qs -c quick-key ipc call codex activate` opens it from anywhere, over the other's panel, which `ESC` goes back to. The bar entry opens it from the menu, on `C-x`, and from the other's panel on a click on its glyph, shown while it has something to report. The panel's keys are its own, so `C-x` there does nothing.
 
 `C-t` in a panel opens the next agent in this one's place, in the order of `plugins` (by name, as Nix writes them), past the last to the first, the unsent prompt carried into its own. The bar names the one it opens (`C-t Codex`). With one agent, `C-t` does nothing.
+
+`C-t` in `menu.input` steps the same way, the input's keys naming the next. The choice holds over closing the menu and a reload, as unsent text does, until the next `C-t`; with that agent gone from `plugins`, the input asks its `plugin` again. Its `desc` stays as written, so name no agent there (`Ask...`).
 
 Each tags its notifications with its name, so under dunst one agent's never replaces the other's. Codex's panel is the layer `quick-key-codex` ([Surfaces](compositor.md#surfaces)).
 
