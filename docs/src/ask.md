@@ -11,11 +11,11 @@ The panel opens where the menu does, in the same frame, and opening either close
 `ask` is the agent: a command speaking [ACP](https://agentclientprotocol.com) on its stdio.
 
 ```nix
-# Claude, through Zed's ACP adapter; `open` resumes its session in a terminal.
-plugins.ask = { title = "Claude"; ask = "claude-agent-acp"; open = "foot claude --resume"; };
-
 # An agent on another machine, its stdio over SSH; a sync after any tool that writes the agenda.
 plugins.ask = { ask = "ssh host hermes-acp"; cwd = "/srv/agent"; toolMatch = "^mcp__agenda__(?!list_)"; toolRun = "calendar-sync"; };
+
+# Claude, through Zed's ACP adapter (untested); `open` resumes its session in a terminal.
+plugins.ask = { title = "Claude"; ask = "claude-agent-acp"; open = "foot claude --resume"; };
 ```
 
 The agent starts with the first turn and stays for the next, so a turn skips its start and its session's loading. After `idle` minutes without a turn it stops, and the next turn starts it again.
