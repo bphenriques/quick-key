@@ -45,9 +45,8 @@ Plugin {
     { key: "Ctrl+c", what: words.stop, shows: () => busy, run: () => stop() },
     // Shift with C-c, as terminals copy.
     { key: "Ctrl+C", what: Words.copy, shows: () => !busy && !!exchanges[exchanges.length - 1]?.reply, run: () => copy() },
-    // Offered while the agent may take one; once it has said it takes none, C-v says so.
-    { key: "Ctrl+v", what: words.image, shows: () => !agent.started || agent.canImage, run: () => attach() },
-    { key: "Ctrl+v", hidden: true, shows: () => true, run: () => attach() },
+    // Offered while the agent may take one; once it has said it takes none, off the legend, C-v says so (attach).
+    { key: "Ctrl+v", what: words.image, shows: () => true, hidden: agent.started && !agent.canImage, run: () => attach() },
     { key: "Ctrl+l", what: words.newChat, shows: () => exchanges.length > 0, input: true, run: () => reset() },
     { key: "Ctrl+o", what: words.terminal, shows: () => canMove, run: () => moveToTerminal(), when: settings.open !== "" },
     { key: "Ctrl+r", what: Words.history, shows: () => recalls, run: () => recall() },

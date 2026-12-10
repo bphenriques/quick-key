@@ -517,14 +517,14 @@ ShellRoot {
         }
       },
       {
-        name: "an image attached before the agent said it takes none fails that turn, saying so; then C-v, off the bar, says so too",
+        name: "an image attached before the agent said it takes none fails that turn, saying so; then C-v, one key off the bar, says so too",
         start: () => Plugins.get("imageless").act("Ctrl+v"),
         until: () => {
           const ask = Plugins.get("imageless");
           if (ask.image && !ask.exchanges.length) ask.send("hello");
           if (ask.busy || ask.exchanges[0]?.error !== "Plain takes no images") return false;
-          const offered = ask.keys.some(key => key.key === "Ctrl+v" && key.shows() && !key.hidden);
-          return !offered && ask.act("Ctrl+v") && ask.image === null && ask.attached === "Plain takes no images";
+          const pastes = ask.keys.filter(key => key.key === "Ctrl+v");
+          return pastes.length === 1 && pastes[0].hidden && ask.act("Ctrl+v") && ask.image === null && ask.attached === "Plain takes no images";
         }
       },
       {
