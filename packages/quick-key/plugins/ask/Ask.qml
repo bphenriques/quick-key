@@ -32,13 +32,13 @@ Plugin {
     viewImage: "view image",
     // The images the next turn carries: while the image command reads one, once read, then as a step of that turn.
     reading: "Image" + Words.ellipsis,
-    attached: (count, size) => (count > 1 ? count + " images " : "Image ") + size,
+    attached: (count, size) => Words.images(count) + " " + size,
     noImages: title => title + " takes no images",
     atMost: count => count + " images at most",
     noImage: "No image in the clipboard",
     imageFailed: "Image failed",
     // Replayed by the agent without its data.
-    notKept: count => (count > 1 ? count + " images" : "Image") + " (not kept)",
+    notKept: count => Words.images(count) + " (not kept)",
     newChat: "new",
     terminal: "terminal" + Words.ellipsis,
     helpBreak: "Break the line",
