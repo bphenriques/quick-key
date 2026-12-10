@@ -39,8 +39,6 @@ Scope {
   readonly property string actedOn: !choosing ? "" : levelLayout.includes(level.over) ? level.over : "body"
   // The showing layout has no body; LevelModel.barOnly, per level, also stays false on a top layout without one, which the check refuses.
   readonly property bool barOnly: !levelLayout.includes("body")
-  // A level of a bar alone leaves the screen free, so a click past its islands reaches the window behind; what opens over it changes nothing.
-  readonly property bool passesClicks: barOnly
   // A held key's list where the body draws nowhere: on an island of its own right above the bar (Menu's keys).
   readonly property bool hintsApart: held !== "" && !choosing && barOnly
   // Choices listed right above the island they act on, where they stack on a screen without the room beside it.
@@ -406,22 +404,20 @@ Scope {
     const action = from.actionOf(entry);
     const cycles = !!action?.choices && !action.multiple && (entry.cycle ?? action.cycle ?? false);
     if (action?.choices && !cycles) return openChoices(entry, action, from);
-    if (action) {
-      const second = MenuKeys.names(entry.key).indexOf(name);
-      if (action.pair && second < 0) return;
-      // Read before hide(), which leaves the level.
-      const list = from.levelList;
-      if (closes(entry)) hide();
-      ranEntry(entry);
-      if (!cycles) return action.run(second === 1, list, root, by);
+    const second = MenuKeys.names(entry.key ?? "").indexOf(name);
+    if (action?.pair && second < 0) return;
+    // Read before hide(), which leaves the level.
+    const list = from.levelList;
+    if (closes(entry)) hide();
+    ranEntry(entry);
+    if (cycles) {
       const next = nextChoice(Array.from(action.choices()));
       if (next !== undefined) action.choose(next);
       return;
     }
-    const cmd = MenuKeys.isPair(entry) ? Array.from(entry.cmd)[MenuKeys.names(entry.key).indexOf(name)] : entry.cmd;
+    if (action) return action.run(second === 1, list, root, by);
+    const cmd = MenuKeys.isPair(entry) ? Array.from(entry.cmd)[second] : entry.cmd;
     // No command: an entry showing a plugin activates it, as a click on it in a bar does.
-    if (closes(entry)) hide();
-    ranEntry(entry);
     if (!cmd) return Plugins.get(entry.status ?? "")?.activate();
     Commands.run(cmd);
   }

@@ -141,14 +141,14 @@ Fixture {
         until: () => {
           menu.hide();
           menu.show();
-          const top = !menu.passesClicks;
+          const top = !menu.barOnly;
           menu.push({ kind: "entry", entry: { layout: ["bar"], submenu: [{ key: "s", desc: "Sub", icon: "x", submenu: [] }] } });
-          const alone = menu.passesClicks;
+          const alone = menu.barOnly;
           menu.dispatch("?");
-          const listing = menu.passesClicks;
+          const listing = menu.barOnly;
           menu.dispatch("x");
           menu.dispatch("s");
-          const child = !menu.passesClicks;
+          const child = !menu.barOnly;
           menu.hide();
           return top && alone && listing && child;
         }
