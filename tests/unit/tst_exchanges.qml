@@ -143,6 +143,19 @@ TestCase {
     compare(history.map(entry => [entry.prompt, entry.images.length]), [["draw one", 1], ["and now text", 1], ["", 1]]);
   }
 
+  // One rule for text and images: the agent's joins the last exchange, a user's after an answer starts the next.
+  function test_placed() {
+    const answers = [history => Exchanges.replayed(history, "agent", "r"), history => Exchanges.pictured(history, "agent")];
+    const questions = [history => Exchanges.replayed(history, "user", "q"), history => Exchanges.pictured(history, "user")];
+    for (const answer of answers) {
+      for (const ask of questions) {
+        const history = [];
+        [ask, answer, answer, ask, ask].forEach(step => step(history));
+        compare(history.length, 2);
+      }
+    }
+  }
+
   // Its own data, not a reference to the agent's store, of a type the image command decodes.
   function test_replayable() {
     verify(Exchanges.replayable({ data: "iVBOR", mimeType: "image/png" }));

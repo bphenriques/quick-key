@@ -99,19 +99,19 @@ function typed(prompt) {
 }
 
 // Built in place, whole before it shows: a user's chunk after an answer, its text or the agent's image, starts the next exchange.
-function replayed(history, role, chunk) {
+function placed(history, role) {
   const last = history[history.length - 1];
-  if (role === "user" && (!last || answered(last))) history.push({ prompt: chunk, reply: "" });
-  else if (role === "user") last.prompt += chunk;
-  else if (last) last.reply += chunk;
-  else history.push({ prompt: "", reply: chunk });
+  return last && (role === "agent" || !answered(last)) ? last : history[history.push({ prompt: "", reply: "" }) - 1];
 }
 
-// An image, as `replayed` places a chunk: the object returned, empty but for an agent's mark, is the exchange's, for its file to fill once written.
+function replayed(history, role, chunk) {
+  placed(history, role)[role === "agent" ? "reply" : "prompt"] += chunk;
+}
+
+// The object returned, empty but for an agent's mark, is the exchange's, for its file to fill once written.
 function pictured(history, role) {
-  const last = history[history.length - 1];
-  const entry = last && (role === "agent" || !answered(last)) ? last : history[history.push({ prompt: "", reply: "" }) - 1];
   const image = role === "agent" ? { agent: true } : {};
+  const entry = placed(history, role);
   entry.images = (entry.images ?? []).concat([image]);
   return image;
 }
