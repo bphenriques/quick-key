@@ -527,17 +527,17 @@ Fixture {
         }
       },
       {
-        name: "a key path runs from the top level as typing it would, and the key map lists every path",
+        name: "a key path runs from the top level as typing it would, and menu keys lists every path",
         start: () => {
           menu.hide();
           root.pathRan = menu.press("Ctrl+x") && !menu.press("a nope");
         },
         until: () => {
-          const map = menu.keyMap();
+          const map = menu.keyPaths();
           // A bar entry's own level is listed too, as a row's is.
           const was = Config.menu.bar.left;
           Config.menu.bar.left = [{ key: "q", desc: "Session", submenu: [{ key: "R", desc: "Reboot", cmd: "true" }] }];
-          const nested = menu.keyMap().includes("  - `Ctrl+q R` Reboot");
+          const nested = menu.keyPaths().includes("  - `Ctrl+q R` Reboot");
           Config.menu.bar.left = was;
           return root.pathRan && nested && map.includes("- `Ctrl+x` X") && map.includes("- `Ctrl+Down` `Ctrl+Up` Volume") && map.includes("  - `a Ctrl+v` Vee") && map.includes("- `Ctrl+1` `Ctrl+0` Devices") && Plugins.get("picked")?.text === "bar";
         }

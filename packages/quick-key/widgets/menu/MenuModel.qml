@@ -577,7 +577,7 @@ Scope {
     return true;
   }
 
-  function keyMap() {
+  function keyPaths() {
     const lines = [];
     const path = (prefix, key) => MenuKeys.names(key).map(name => "`" + (prefix + " " + name).trim() + "`").join(" ");
     // On Ctrl in their level: a list without a key on its digits, the rest on 0.

@@ -42,7 +42,7 @@ Scope {
       toggle: () => root.menu.toggle(),
       toggleEntry: key => root.menu.toggleEntry(key),
       press: path => root.menu.press(path),
-      keys: () => root.menu.keyMap()
+      keys: () => root.menu.keyPaths()
     })
 
   // The menu.
