@@ -91,13 +91,13 @@ Singleton {
     return Config.kind(layout) === "list" ? Array.from(layout).filter(island => Config.kind(island) === "map") : [];
   }
 
-  // Its levels in one body, each entry with a level pinned at most once; `said` names it, `whose` its own, `where` what it pins.
-  function layoutProblems(said, whose, layout, given, bar, where) {
+  // Each entry with a level pinned at most once; `said` names it, `whose` its own, `where` what it pins, `entry` its level (none at the top).
+  function layoutProblems(said, whose, layout, given, bar, where, entry = null) {
     layout = Array.from(layout);
     const count = name => layout.filter(island => island === name).length;
     const found = layout.filter(island => !islands.includes(island) && Config.kind(island) !== "map")
       .map(island => typeof island === "string" ? said + " names '" + island + "', none of " + islands.join(", ") : said + " holds a " + Config.kind(island) + ", not an island's name or a pinned level");
-    if (!count("body")) found.push(said + " shows no body, where levels draw");
+    if (!count("body")) found.push(...(entry ? barOnlyProblems(said, entry, layout, given) : [said + " shows no body, where levels draw"]));
     found.push(...islands.filter(name => count(name) > 1).map(name => said + " shows " + name + " more than once"));
     const entries = Array.from(given).filter(entry => Config.kind(entry) === "map");
     const barred = barParts(bar);
@@ -115,6 +115,16 @@ Singleton {
       else if (keys.indexOf(pin.level) < i) found.push(pins + " more than once");
     }
     return found;
+  }
+
+  // Without a body, a level's entries are its bar's actions: what only the body draws has nowhere to show.
+  function barOnlyProblems(said, entry, layout, given) {
+    if (!layout.includes("bar")) return [said + " shows neither body nor bar, so its entries show nowhere: add \"bar\" to it"];
+    const drawn = ["list", "view", "height", "columns"].concat(layout.includes("input") ? ["input"] : []).filter(field => entry[field] != null);
+    const rows = Array.from(given).filter(row => Config.kind(row) === "map" && [].concat(row.key ?? []).some(key => /^[0-9]$/.test(key)));
+    return (drawn.length ? [said + " shows no body, which its " + drawn.join(", ") + (drawn.length > 1 ? " need: add \"body\" to it, or drop them" : " needs: add \"body\" to it, or drop it")] : [])
+      .concat(pinsOf(layout).length ? [said + " shows no body, which a pinned level sits beside: add \"body\" to it"] : [])
+      .concat(rows.map(row => said + " shows no body, so " + called(row) + " on a digit, a row, shows nowhere: give it a letter"));
   }
 
   // Past these no screen lays the shell out, so a typo fails here, not on screen; a number is 0 or more, an opacity at most 1.
@@ -371,9 +381,11 @@ Singleton {
     for (const [entry, inBar] of entries.map(entry => [entry, false]).concat(barEntries.map(entry => [entry, true]))) {
       // Its level shows in its own layout, else in the one it opens from.
       const hides = Config.kind(entry.layout) !== "list" ? noInput : Array.from(entry.layout).includes("input") ? "" : "its level's layout";
+      // One without a body opens its levels in the layout it opened from (MenuModel.home).
+      const below = Config.kind(entry.layout) === "list" && !Array.from(entry.layout).includes("body") ? noInput : hides;
       found.push(...entryProblems(entry, plugins, inBar, list, hides, !inBar && pinned.includes(entry.key)).map(problem => "menu: " + called(entry) + " in " + path + (inBar ? "'s bar " : " ") + problem));
       // A submenu of another kind is its entry's own problem (fields).
-      if (entry.submenu || entry.bar) found.push(...levelProblems(path + " > " + (typeof entry.desc === "string" ? entry.desc : called(entry)), Config.kind(entry.submenu) === "list" ? entry.submenu : [], entry.bar, plugins, entry.list, hides, pinsOf(entry.layout).map(pin => pin.level), entry.view));
+      if (entry.submenu || entry.bar) found.push(...levelProblems(path + " > " + (typeof entry.desc === "string" ? entry.desc : called(entry)), Config.kind(entry.submenu) === "list" ? entry.submenu : [], entry.bar, plugins, entry.list, below, pinsOf(entry.layout).map(pin => pin.level), entry.view));
     }
     return found;
   }
@@ -528,7 +540,7 @@ Singleton {
     if (entry.cycle != null && action && !action.choices) found.push("sets cycle, but '" + entry.action + "' has no choices");
     // Its island draws its level alone: no row for a status, no bar.
     if (pinned) found.push(...["bar", "layout", "status", "format"].filter(field => entry[field] != null).map(field => "is pinned, so its " + field + " shows nowhere"));
-    else if (level && Config.kind(entry.layout) === "list") found.push(...layoutProblems("sets a layout that", "sets a layout whose", entry.layout, rows, Config.kind(entry.bar) === "map" ? entry.bar : {}, "entry of its level"));
+    else if (level && Config.kind(entry.layout) === "list") found.push(...layoutProblems("sets a layout that", "sets a layout whose", entry.layout, rows, Config.kind(entry.bar) === "map" ? entry.bar : {}, "entry of its level", entry));
     // A pinned level fits its rows, a list its limit; a keyless bar list opens no level (its +N picker is its own entry), one with a key does.
     if (entry.height != null && pinned) found.push("sets height, but is pinned, so fits its rows");
     const unseen = inBar && entry.list != null && !keys.length ? ["submenu", "input", "width", "height", "columns", "legend", "layout", "bar"].filter(field => entry[field] != null) : [];

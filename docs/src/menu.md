@@ -241,7 +241,7 @@ A level's body fits what it shows. Its entry's `height`, else `menu.height`, giv
 
 The menu sits at the bottom of the screen, centred. `menu.layout` lists its islands top to bottom, the last against the edge. By default that is the input, the body, then the bar (`[ "input" "body" "bar" ]`). `[ "body" "input" "bar" ]` puts the input between the body and the bar.
 
-- Every layout has the body, once.
+- `menu.layout` has the body, once. A level's own layout may leave it out ([A bar alone](#a-bar-alone)).
 - Leave out `input` and no level has an input or a filter. A picker still lists, its arrows moving, with no query to type.
 - Leave out `bar` and no level shows its bar, though its keys still act.
 - An island with nothing to show (a level without an input, a bar without content) shows empty and holds its place between two that show. At either end it stays out, since nothing lies beyond it (a level with no keys to show has no bar).
@@ -259,9 +259,16 @@ A plugin's panel sits where the menu does. Nothing else moves while a level is o
 
 ### A level's own layout
 
-An entry's `layout` is its level's, as `menu.layout` is the top's. When `ESC` leaves that level, the layout before it comes back, and the cursor returns to the island that had it. An entry without one opens in the body of the layout showing.
+An entry's `layout` is its level's, as `menu.layout` is the top's. When `ESC` leaves that level, the layout before it comes back, and the cursor returns to the island that had it. An entry without one opens in the body of the layout showing, or of the nearest it was opened from with a body.
 
 A pinned level in an entry's `layout` names a key of that entry's level. So a pinned level below the top is declared in its own level's `layout` (`layout = [ "input" { level = "e"; } "body" "bar" ];`).
+
+### A bar alone
+
+`layout = [ "bar" ]` leaves a level's body out, for a few keys that keep the screen free (resizing a window, the next wallpaper). Its entries show as its bar's actions, where a list level's go, and their keys act as ever. No cursor stands on them; a click runs one.
+
+- A level, picker or item menu opened from it opens in the nearest layout it was opened from that has a body. Its choices hang above the bar.
+- What only the body draws has nowhere to show, so the check refuses it: a `list`, a `view`, `height`, `columns`, a pinned level and an entry on a digit.
 
 ## Bars
 

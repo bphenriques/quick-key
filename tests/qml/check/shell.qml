@@ -53,7 +53,14 @@ ShellRoot {
     ["a level's input under an entry's layout without one", menu([{ key: "x", desc: "X", icon: "x", submenu: [{ key: "y", desc: "Y", icon: "x", submenu: [], input: { desc: "Add", cmd: "true" } }], layout: ["body"] }]),
       "'Y' (y) in the top level > X sets input, but its level's layout shows no input"],
     ["an entry's layout naming no island, without a body, with two inputs", menu([{ key: "x", desc: "X", icon: "x", submenu: [], layout: ["input", "input", "tray"] }]),
-      ["'X' (x) in the top level sets a layout that names 'tray'", "sets a layout that shows no body", "sets a layout that shows input more than once"]],
+      ["'X' (x) in the top level sets a layout that names 'tray'", "sets a layout that shows neither body nor bar, so its entries show nowhere: add \"bar\" to it", "sets a layout that shows input more than once"]],
+    ["a body-less layout on a level of what only the body draws: a height, columns, a pin, a row on a digit", menu([{ key: "x", desc: "X", icon: "x", height: 3, columns: 2,
+      layout: [{ level: "t" }, "bar"], submenu: [{ key: "t", desc: "T", icon: "x", submenu: [] }, { key: "1", desc: "One", icon: "x", cmd: "true" }] }]),
+      ["'X' (x) in the top level sets a layout that shows no body, which its height, columns need: add \"body\" to it, or drop them",
+        "sets a layout that shows no body, which a pinned level sits beside: add \"body\" to it", "sets a layout that shows no body, so 'One' (1) on a digit, a row, shows nowhere: give it a letter"]],
+    ["a body-less layout on a list's and a view's level", menu([{ key: "t", desc: "Tray", icon: "x", list: "tray", layout: ["bar"] }, { key: "c", desc: "Calendar", icon: "x", view: "calendar", layout: ["bar"] }]),
+      ["'Tray' (t) in the top level sets a layout that shows no body, which its list needs: add \"body\" to it, or drop it",
+        "'Calendar' (c) in the top level sets a layout that shows no body, which its view needs: add \"body\" to it, or drop it"]],
     ["an entry's layout pinning what its level does not bind, a key path, a bar entry or a row without a level", menu([{ key: "x", desc: "X", icon: "x", layout: ["body", { level: "t" }, { level: "y z" }, { level: "b" }, { level: "c" }],
       submenu: [{ key: "c", desc: "C", icon: "x", cmd: "true" }], bar: { left: [{ key: "b", desc: "B", icon: "x", cmd: "true" }] } }]),
       ["sets a layout that pins 't', which no entry of its level binds", "pins 'y z', a key path", "pins 'b', a bar entry", "pins 'c', which opens no level"]],
@@ -244,6 +251,13 @@ ShellRoot {
         name: "a layout in any order, or without an input or a bar, has nothing wrong",
         timeout: 0,
         until: () => root.names({ menu: { layout: ["bar", "body", "input"] } }, []) && root.names({ menu: { layout: ["body"] } }, [])
+      },
+      {
+        name: "a level's layout of its bar alone, a row opening a level there with an input the layout it opened from shows, has nothing wrong",
+        timeout: 0,
+        until: () => root.names({ menu: { layout: ["body", "bar"], entries: [{ key: "r", desc: "Resize", icon: "x", layout: ["bar"], submenu: [{ key: ["Left", "Right"], desc: "Width", icon: "x", cmd: ["true", "true"] },
+          { key: "f", desc: "Full width", icon: "x", cmd: "true" }, { key: "s", desc: "Sub", icon: "x", submenu: [] }] }] } }, [])
+          && root.names(root.menu([{ key: "r", desc: "Resize", icon: "x", layout: ["bar"], submenu: [{ key: "y", desc: "Y", icon: "x", submenu: [], input: { desc: "Add", cmd: "true" } }] }]), [])
       },
       {
         name: "a pinned list with a limit, and a pin of a starter entry, have nothing wrong",

@@ -42,13 +42,15 @@ Scope {
   readonly property bool picks: level !== null && !!kinds[level.kind].picks
   // Its island draws in the theme's `raised` colour: choices pop over the body, a pinned level sits level with it.
   readonly property bool raised: picks
+  // Its own layout leaves out the body (layout = [ "bar" ]): its actions show on the bar alone, the body drawing nowhere.
+  readonly property bool barOnly: level !== null && level === menu.home && !menu.homeLayout.includes("body")
   // Where the layout shows a bar; without one they stay its rows.
-  readonly property bool actionsOnBar: content && menu.levelLayout.includes("bar")
+  readonly property bool actionsOnBar: (content || barOnly) && menu.levelLayout.includes("bar")
   readonly property var bodyActions: actionsOnBar ? [] : actions.map(marked)
   readonly property var barActions: actionsOnBar && !filtering ? actions : []
   readonly property var rows: filtering ? filter.rows : items.filter(item => item.listed).map(marked)
   // At rest the arrows move over a list level's rows, or a menu's grid, by the pairs its rows leave free (DESIGN.md, keys); `press` never reaches it.
-  readonly property var cursorRows: filtering || viewModel ? [] : content ? items.filter(item => item.listed && item.id !== undefined) : actions
+  readonly property var cursorRows: filtering || viewModel || barOnly ? [] : content ? items.filter(item => item.listed && item.id !== undefined) : actions
   readonly property Cursor cursor: Cursor {
     ids: root.cursorRows.map(root.idOf)
     columns: root.content ? 1 : root.columns

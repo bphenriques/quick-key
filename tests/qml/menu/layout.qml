@@ -24,6 +24,26 @@ Fixture {
         }
       },
       {
+        name: "a level whose layout has no body draws its entries as its bar's actions, their keys acting, no cursor on rows unseen; a level or picker opened from it opens in the layout it opened from",
+        until: () => {
+          const resize = { layout: ["bar"], submenu: [{ key: "f", desc: "Full width", icon: "x", cmd: "true", closes: false }, { key: "s", desc: "Sub", icon: "x", submenu: [{ key: "g", desc: "Go", icon: "x", cmd: "true" }] }] };
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: resize });
+          const level = menu.layout.join() === "bar" && menu.body.barOnly && menu.body.barActions.length === 2 && menu.body.bodyActions.length === 0
+            && menu.body.cursorRows.length === 0 && !menu.bar.empty && menu.shown.includes(menu.body);
+          const acts = menu.dispatch("f") && menu.open && !menu.dispatch("Return");
+          const child = menu.dispatch("s") && menu.layout.join() === "input,body,bar" && !menu.body.barOnly && menu.body.bodyActions.length === 1;
+          menu.dispatch("Escape");
+          const back = menu.layout.join() === "bar" && menu.body.barOnly;
+          menu.pickList("devices");
+          const picker = menu.layout.join() === "input,body,bar" && menu.body.filtering;
+          if (!level || !acts || !child || !back || !picker) console.info("# " + [level, acts, child, back, picker, menu.layout.join()].join(" | "));
+          menu.hide();
+          return level && acts && child && back && picker;
+        }
+      },
+      {
         name: "a layout without an input shows no level's input and filters nothing",
         until: () => {
           menu.hide();

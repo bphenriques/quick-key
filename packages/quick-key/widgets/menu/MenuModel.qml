@@ -29,8 +29,8 @@ Scope {
   readonly property bool inputFocused: internal.focus === "input"
 
   readonly property var entries: Array.from(Config.menu.entries ?? Config.starterEntries)
-  // Null for menu.layout's: a level without one opens in its body.
-  readonly property var home: levels.filter(level => level.kind !== "choices" && Config.kind(level.entry?.layout) === "list").pop() ?? null
+  // The level's own layout, else the nearest it opened from with a body, where it opens; null for menu.layout's.
+  readonly property var home: levels.filter(level => level.kind !== "choices" && Config.kind(level.entry?.layout) === "list" && (level === under || Array.from(level.entry.layout).includes("body"))).pop() ?? null
   readonly property var homeLayout: layoutOf(home)
   // A pinned level shows on its declaring level only, stepping aside on those opened from it.
   readonly property var levelLayout: under === home ? homeLayout : homeLayout.filter(name => Validation.islands.includes(name))
@@ -87,7 +87,8 @@ Scope {
   }
   // It then shows empty, unless at either end (Places.shown).
   readonly property bool inputEmpty: input.input === null && !focused.filtering
-  readonly property var shown: layout.map(name => modelOf(name)).filter(model => model)
+  // A body-less level's body draws nowhere, its keys acting from the bar (LevelModel.barOnly).
+  readonly property var shown: (layout.includes("body") ? [] : [body]).concat(layout.map(name => modelOf(name)).filter(model => model))
   // Whose keys act: open choices alone, those beneath dimmed (yields), so no key reaches two.
   readonly property var live: choosing ? [choices] : shown
   readonly property var inputs: layout.includes("input") ? live.filter(model => model.input).map(model => model.island) : []
