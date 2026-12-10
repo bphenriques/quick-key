@@ -201,7 +201,6 @@ Plugin {
 
   // An image the agent made, in its place in the answer, drawn once written.
   function made(content) {
-    if (!Exchanges.replayable(content)) return;
     const image = { agent: true };
     setLast({ images: (exchanges[exchanges.length - 1].images ?? []).concat([image]) });
     write(content, image, () => {
