@@ -17,7 +17,9 @@ QtObject {
   readonly property var slots: slotsAt(menu.focused)
   readonly property var items: itemsOf(slots)
   // Other islands' keys act unlisted (`?` lists them); filtering, the filter's keys alone.
-  readonly property var actions: menu.focused.barActions.map(item => ({ item: isCurrent(actionId(item)) ? Object.assign({ current: true }, item) : item, model: menu.focused }))
+  // Its actions drawn: none where its level folds them to its name, their keys acting all the same.
+  readonly property var drawn: menu.focused.fold === "name" ? [] : menu.focused.barActions
+  readonly property var actions: drawn.map(item => ({ item: isCurrent(actionId(item)) ? Object.assign({ current: true }, item) : item, model: menu.focused }))
   // A body-less level's name leads its bar (LevelModel.barOnly): its icon, desc and status's value; null elsewhere.
   readonly property var head: menu.focused.barOnly ? headOf(menu.focused.level.entry) : null
   readonly property var legend: legendOf(menu.focused)
@@ -26,17 +28,19 @@ QtObject {
   // For every island the cursor may be on, so its moving never adds or removes the bar; it shows empty unless at either end (Places.shown).
   readonly property bool empty: keyed.length === 0 && items.length === 0 && menu.shown.every(model => model.barActions.length === 0 && legendOf(model).length === 0)
 
-  // Its actions shown by their glyphs alone, as MenuBar decides from its widths, so `?` names them with their value.
-  property bool folded: false
+  // Its actions by their glyphs alone or not at all, as the level's `fold` says or its widths decide, so `?` names them with their value.
+  readonly property bool folded: crowded || menu.focused.fold !== ""
+  // Folded on this visit for want of room (MenuBar).
+  property bool crowded: false
 
   function fold(on) {
-    folded = on;
+    crowded = on;
   }
 
   // Where the cursor crosses onto it (MenuModel.cross).
   readonly property string island: "bar"
   // Left to right: actions but a pair, which a click never runs, then each item a click runs, a disabled one too; one only shown is passed.
-  readonly property var stops: !menu.layout.includes("bar") ? [] : menu.focused.barActions.filter(item => !item.paired).map(item => ({ id: actionId(item), item }))
+  readonly property var stops: !menu.layout.includes("bar") ? [] : drawn.filter(item => !item.paired).map(item => ({ id: actionId(item), item }))
     .concat(items.filter(item => menu.runs(item) && Statuses.shown(item)).map(item => ({ id: String(item.uid), item })))
   readonly property Cursor cursor: Cursor {
     ids: root.stops.map(stop => stop.id)

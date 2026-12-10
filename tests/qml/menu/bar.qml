@@ -683,6 +683,29 @@ Fixture {
         }
       },
       {
+        name: "a level's fold shows its bar's actions by key and icon from the start, or draws none, the level's name alone; their keys act either way and ? names them",
+        until: () => {
+          const level = fold => ({ desc: "Resize", fold, layout: ["bar"], submenu: [{ key: "f", desc: "Full width", icon: "x", cmd: "true", closes: false }] });
+          const named = () => {
+            menu.hold("Help");
+            const listed = menu.hints.some(hint => hint.desc === "Full width");
+            menu.hold("");
+            return listed;
+          };
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: level("icons") });
+          const icons = menu.bar.folded && bar.compact && menu.bar.actions.length === 1 && named();
+          menu.push({ kind: "entry", entry: level("name") });
+          const name = menu.bar.actions.length === 0 && menu.bar.stops.length === 0 && named() && menu.dispatch("f") && menu.open;
+          menu.push({ kind: "entry", entry: level(undefined) });
+          const labels = menu.focused.fold === "" && menu.bar.folded === menu.bar.crowded && menu.bar.actions.length === 1 && named() === menu.bar.folded;
+          if (!icons || !name || !labels) console.info("# " + [icons, name, labels].join(" | "));
+          menu.hide();
+          return icons && name && labels;
+        }
+      },
+      {
         name: "a bar of keys alone is a row tall, as one with the slots' items is",
         start: () => {
           menu.show();

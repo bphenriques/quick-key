@@ -54,6 +54,8 @@ When the entries do not all fit beside the legend, each shows only its key and g
 
 The fit counts what the cursor adds to the legend wherever the cursor is, so moving the cursor never changes them. Once folded on a visit, they stay folded until the level changes or the menu opens again, so rows that come and go never unfold them.
 
+A level's `fold` decides from the start instead: `"icons"` shows each entry by its key and glyph, and `"name"` draws none, so a level of a bar alone shows only its name ([A bar alone](#a-bar-alone)). Their keys act either way, and `?` names them. The check refuses `fold` where the bar shows none of the level's entries.
+
 ## Keys
 
 Letters are actions and digits are list items.

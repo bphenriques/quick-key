@@ -66,7 +66,7 @@ Singleton {
     return values.concat(pluginProblems(json.plugins ?? {}), glyphProblems(json.glyphs ?? {}), patternProblems(json.music?.titleMatch ?? ""), clockProblems(json.clock?.format ?? ""),
       // Anything else would sit armed on nothing.
       (json.popups?.show ?? []).filter(name => !(name in Statuses.builtin) && !plugins.includes(name)).map(name => "popups.show: '" + name + "' " + noStatus()),
-      levelProblems("the top level", json.menu?.entries ?? [], bar, plugins, null, noInput, pinsOf(json.menu?.layout).map(pin => pin.level)), input,
+      levelProblems("the top level", json.menu?.entries ?? [], bar, plugins, null, noInput, pinsOf(json.menu?.layout).map(pin => pin.level), "", json.menu?.layout == null || Array.from(json.menu.layout).includes("bar")), input,
       json.menu?.layout == null ? [] : layoutProblems("menu.layout", "menu.layout's", json.menu.layout, json.menu.entries ?? Config.starterEntries, bar, "top-level entry"),
       json.menu?.height == null ? [] : Config.kind(json.menu.height) === "number" ? valueProblems("menu.height is ", json.menu.height, fields.height) : ["menu.height takes a number"]);
   }
@@ -330,8 +330,8 @@ Singleton {
   }
 
   // A level's shape, its keys in its body and its bar, then each entry and the level under it.
-  // `noInput`: what layout hides its input, else ""; `pinned`: the keys of its entries the layout pins; `view`: what it shows.
-  function levelProblems(path, given, bar, plugins, list, noInput, pinned = [], view = "") {
+  // `noInput`: what layout hides its input, else ""; `pinned`: the keys of its entries the layout pins; `view`: what it shows; `bars`: its layout shows a bar.
+  function levelProblems(path, given, bar, plugins, list, noInput, pinned = [], view = "", bars = true) {
     if (Config.kind(given) !== "list") return ["menu: " + path + " takes a list of entries"];
     const entries = Array.from(given).filter(entry => Config.kind(entry) === "map");
     const parts = barParts(bar);
@@ -381,11 +381,13 @@ Singleton {
     for (const [entry, inBar] of entries.map(entry => [entry, false]).concat(barEntries.map(entry => [entry, true]))) {
       // Its level shows in its own layout, else in the one it opens from.
       const hides = Config.kind(entry.layout) !== "list" ? noInput : Array.from(entry.layout).includes("input") ? "" : "its level's layout";
+      const barred = Config.kind(entry.layout) === "list" ? Array.from(entry.layout).includes("bar") : bars;
       // One without a body opens its levels in the layout it opened from (MenuModel.home).
-      const below = Config.kind(entry.layout) === "list" && !Array.from(entry.layout).includes("body") ? noInput : hides;
-      found.push(...entryProblems(entry, plugins, inBar, list, hides, !inBar && pinned.includes(entry.key)).map(problem => "menu: " + called(entry) + " in " + path + (inBar ? "'s bar " : " ") + problem));
+      const barAlone = Config.kind(entry.layout) === "list" && !Array.from(entry.layout).includes("body");
+      const below = barAlone ? noInput : hides;
+      found.push(...entryProblems(entry, plugins, inBar, list, hides, !inBar && pinned.includes(entry.key), barred).map(problem => "menu: " + called(entry) + " in " + path + (inBar ? "'s bar " : " ") + problem));
       // A submenu of another kind is its entry's own problem (fields).
-      if (entry.submenu || entry.bar) found.push(...levelProblems(path + " > " + (typeof entry.desc === "string" ? entry.desc : called(entry)), Config.kind(entry.submenu) === "list" ? entry.submenu : [], entry.bar, plugins, entry.list, below, pinsOf(entry.layout).map(pin => pin.level), entry.view));
+      if (entry.submenu || entry.bar) found.push(...levelProblems(path + " > " + (typeof entry.desc === "string" ? entry.desc : called(entry)), Config.kind(entry.submenu) === "list" ? entry.submenu : [], entry.bar, plugins, entry.list, below, pinsOf(entry.layout).map(pin => pin.level), entry.view, barAlone ? bars : barred));
     }
     return found;
   }
@@ -479,6 +481,8 @@ Singleton {
       input: { kind: "map", level: true },
       // Its level's islands, as menu.layout, until ESC; unset, it opens in the current layout's body.
       layout: { kind: "list", level: true },
+      // Its level's entries on its bar: unset, labelled till crowded; "icons", key and icon; "name", the level's name alone, their keys still acting.
+      fold: { kind: "string", level: true, choices: ["icons", "name"] },
       // Keys of its level's `?` list to show in its bar too, after the bar's own: ["Ctrl+Up"].
       legend: { kind: "list", level: true, invalid: names => legendProblem(names) }
     })
@@ -514,7 +518,7 @@ Singleton {
   }
 
   // In a bar an entry needs no key and may only show its status; past what `fields` says, what spans fields.
-  function entryProblems(entry, plugins, inBar, list, noInput, pinned) {
+  function entryProblems(entry, plugins, inBar, list, noInput, pinned, barred = true) {
     if (entry.spacer != null) {
       const others = Object.keys(entry).filter(key => key !== "spacer");
       return fieldProblems({ spacer: entry.spacer }, plugins, inBar, pinned).concat(others.length ? ["sets " + others.join(", ") + " beside spacer, which draws nothing"] : []);
@@ -546,6 +550,10 @@ Singleton {
     const unseen = inBar && entry.list != null && !keys.length ? ["submenu", "input", "width", "height", "columns", "legend", "layout", "bar"].filter(field => entry[field] != null) : [];
     if (unseen.length) found.push("sets " + unseen.join(", ") + ", but its list shows in the bar, opening no level");
     if (entry.limit != null && inBar && entry.list != null && keys.length) found.push("sets limit, but its key opens its level, which lists every item");
+    // Only where its bar shows its level's entries: a list's, a view's or a bar alone's, on a layout with a bar, and some not on a digit.
+    const alone = Config.kind(entry.layout) === "list" && !Array.from(entry.layout).includes("body");
+    const shown = (entry.list != null || entry.view != null || alone) && barred && rows.some(row => ![].concat(row.key ?? []).some(key => /^[0-9]$/.test(key)));
+    if (entry.fold != null && level && !shown) found.push("sets fold, but its bar shows none of its level's entries");
     if (entry.hide != null && entry.list != null && entry.list !== "tray") found.push("can only set hide with list 'tray'");
     if (entry.list != null && rows.some(row => [].concat(row.key ?? []).some(key => /^[0-9]$/.test(key)))) found.push("binds a digit, reserved for its list");
     if (Array.isArray(entry.cmd) && entry.cmd.length !== keys.length) found.push("pairs keys and commands, so needs as many of each");

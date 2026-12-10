@@ -61,6 +61,13 @@ ShellRoot {
     ["a body-less layout on a list's and a view's level", menu([{ key: "t", desc: "Tray", icon: "x", list: "tray", layout: ["bar"] }, { key: "c", desc: "Calendar", icon: "x", view: "calendar", layout: ["bar"] }]),
       ["'Tray' (t) in the top level sets a layout that shows no body, which its list needs: add \"body\" to it, or drop it",
         "'Calendar' (c) in the top level sets a layout that shows no body, which its view needs: add \"body\" to it, or drop it"]],
+    ["a fold that is none, and folds where the bar shows none of a level's entries: a menu's, a list's on a layout without a bar, one of digits alone", menu([
+      { key: "a", desc: "A", icon: "x", list: "tray", fold: "glyphs", submenu: [{ key: "m", desc: "M", icon: "x", cmd: "true" }] },
+      { key: "b", desc: "B", icon: "x", fold: "icons", submenu: [{ key: "m", desc: "M", icon: "x", cmd: "true" }] },
+      { key: "c", desc: "C", icon: "x", list: "tray", fold: "name", layout: ["body"], submenu: [{ key: "m", desc: "M", icon: "x", cmd: "true" }] },
+      { key: "d", desc: "D", icon: "x", view: "calendar", fold: "name" }]),
+      ["'A' (a) in the top level sets fold to 'glyphs', not one of icons, name", "'B' (b) in the top level sets fold, but its bar shows none of its level's entries",
+        "'C' (c) in the top level sets fold, but its bar shows none", "'D' (d) in the top level sets fold, but its bar shows none"]],
     ["an entry's layout pinning what its level does not bind, a key path, a bar entry or a row without a level", menu([{ key: "x", desc: "X", icon: "x", layout: ["body", { level: "t" }, { level: "y z" }, { level: "b" }, { level: "c" }],
       submenu: [{ key: "c", desc: "C", icon: "x", cmd: "true" }], bar: { left: [{ key: "b", desc: "B", icon: "x", cmd: "true" }] } }]),
       ["sets a layout that pins 't', which no entry of its level binds", "pins 'y z', a key path", "pins 'b', a bar entry", "pins 'c', which opens no level"]],
@@ -258,6 +265,12 @@ ShellRoot {
         until: () => root.names({ menu: { layout: ["body", "bar"], entries: [{ key: "r", desc: "Resize", icon: "x", layout: ["bar"], submenu: [{ key: ["Left", "Right"], desc: "Width", icon: "x", cmd: ["true", "true"] },
           { key: "f", desc: "Full width", icon: "x", cmd: "true" }, { key: "s", desc: "Sub", icon: "x", submenu: [] }] }] } }, [])
           && root.names(root.menu([{ key: "r", desc: "Resize", icon: "x", layout: ["bar"], submenu: [{ key: "y", desc: "Y", icon: "x", submenu: [], input: { desc: "Add", cmd: "true" } }] }]), [])
+      },
+      {
+        name: "a fold on a list's level, a pinned one's and a bar alone's, has nothing wrong",
+        timeout: 0,
+        until: () => root.names({ menu: { layout: ["input", { level: "t" }, "body", "bar"], entries: [{ key: "t", desc: "T", icon: "x", list: "tray", fold: "icons", submenu: [{ key: "m", desc: "M", icon: "x", cmd: "true" }] },
+          { key: "r", desc: "Resize", icon: "x", fold: "name", layout: ["bar"], submenu: [{ key: "f", desc: "F", icon: "x", cmd: "true" }] }] } }, [])
       },
       {
         name: "a pinned list with a limit, and a pin of a starter entry, have nothing wrong",
