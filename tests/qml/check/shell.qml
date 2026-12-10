@@ -64,6 +64,8 @@ ShellRoot {
       "'Resize' (r) in the top level sets a layout that shows no body, so its input shows nothing: drop \"input\" from it"],
     ["a body-less layout on a level without entries", menu([{ key: "r", desc: "Resize", icon: "x", layout: ["bar"], submenu: [] }]),
       "'Resize' (r) in the top level sets a layout that shows its bar alone, which shows only its name, as its level has no entries"],
+    ["a fold to the name on a level with a body", menu([{ key: "a", desc: "A", icon: "x", list: "tray", fold: "name", submenu: [{ key: "m", desc: "M", icon: "x", cmd: "true" }] }]),
+      "'A' (a) in the top level sets fold to 'name', which only a level of a bar alone takes: here its bar would show neither its entries nor its name"],
     ["a body-less layout on a list's and a view's level", menu([{ key: "t", desc: "Tray", icon: "x", list: "tray", layout: ["bar"] }, { key: "c", desc: "Calendar", icon: "x", view: "calendar", layout: ["bar"] }]),
       ["'Tray' (t) in the top level sets a layout that shows no body, which its list needs: add \"body\" to it, or drop it",
         "'Calendar' (c) in the top level sets a layout that shows no body, which its view needs: add \"body\" to it, or drop it"]],
