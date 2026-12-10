@@ -779,6 +779,19 @@ ShellRoot {
         }
       },
       {
+        name: "a send while C-v reads an image is refused, so the image is never left behind",
+        start: () => {
+          const ask = Plugins.get("slow");
+          ask.dropImages();
+          ask.act("Ctrl+v");
+          root.refused = ask.reading && !ask.send("now");
+        },
+        until: () => {
+          const ask = Plugins.get("slow");
+          return root.refused && !ask.reading && ask.images.length === 1 && ask.exchanges.length === 0;
+        }
+      },
+      {
         name: "its status shows its icon only while it has something to report",
         until: () => Plugins.get("idle")?.icon === "" && Plugins.get("idle").settings.icon !== ""
       }

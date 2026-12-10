@@ -260,8 +260,9 @@ Plugin {
   function send(prompt, after = "", input = false, context = "") {
     prompt = prompt.trim();
     // Attached in the panel, so an input's question never carries it; an image alone is a question.
+    // Nothing goes while one is read, which would be left behind.
     const carried = input ? [] : images;
-    if (!prompt && !carried.length || busy || !settings.ask) return false;
+    if (!prompt && !carried.length || busy || reading || !settings.ask) return false;
     sending = carried;
     exchanges = Exchanges.sent(exchanges, prompt, after, input || watched, carried);
     if (carried.length) dropImages();
