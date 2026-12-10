@@ -95,7 +95,7 @@ Scope {
   }
   // It then shows empty, unless at either end (Places.shown).
   readonly property bool inputEmpty: input.input === null && !focused.filtering
-  // A body-less level's body draws nowhere, its keys acting from the bar (LevelModel.barOnly).
+  // A level of a bar alone draws its body nowhere, its keys acting from the bar (LevelModel.barOnly).
   readonly property var shown: (layout.includes("body") ? [] : [body]).concat(layout.map(name => modelOf(name)).filter(model => model))
   // Whose keys act: open choices alone, those beneath dimmed (yields), so no key reaches two.
   readonly property var live: choosing ? [choices] : shown

@@ -20,7 +20,7 @@ QtObject {
   // Its actions drawn: none where its level folds them to its name, their keys acting all the same.
   readonly property var drawn: menu.focused.fold === "name" ? [] : menu.focused.barActions
   readonly property var actions: drawn.map(item => ({ item: isCurrent(actionId(item)) ? Object.assign({ current: true }, item) : item, model: menu.focused }))
-  // A body-less level's name leads its bar (LevelModel.barOnly): its icon, desc and status's value; null elsewhere.
+  // A level of a bar alone leads its bar with its name (LevelModel.barOnly): its icon, desc and status's value; null elsewhere.
   readonly property var head: menu.focused.barOnly ? headOf(menu.focused.level.entry) : null
   readonly property var legend: legendOf(menu.focused)
   // Every legend the cursor may show: the actions' room keeps the widest whether it shows or not, so moving the cursor never folds their labels.

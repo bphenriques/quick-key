@@ -21,7 +21,7 @@ RowLayout {
   readonly property var legendWidths: Array.from(legends.children).filter(legend => legend.keys !== undefined).map(legend => legend.implicitWidth)
   // With less than every label needs, the actions show their glyphs alone, wherever the cursor is.
   readonly property bool crowded: Fit.glyphsAlone({ room: room - headRoom, actions: labelledWidths, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
-  // A body-less level's name, which never folds or shortens.
+  // The name of a level of a bar alone, which never folds or shortens.
   readonly property real headRoom: menu.bar.head ? head.implicitWidth + 2 * Metrics.itemPaddingX + actions.spacing : 0
   // Folded once on a visit, folded until its level, room or opening changes, so its list shrinking or growing never folds or unfolds them.
   readonly property bool compact: menu.bar.folded || crowded
@@ -71,7 +71,7 @@ RowLayout {
   // Wider apart by the padding each island adds on either side.
   spacing: Config.theme.spacing + (Config.menu.splitBar ? 2 * Config.theme.padding : 0)
 
-  // As their rows draw them, keeping icon, state and value, after a body-less level's name; filtering, the filter's keys alone.
+  // As their rows draw them, keeping icon, state and value, after the name of a level of a bar alone; filtering, the filter's keys alone.
   RowLayout {
     id: actions
     visible: bar.menu.bar.actions.length > 0 || bar.menu.bar.legend.length > 0 || bar.menu.bar.head !== null
