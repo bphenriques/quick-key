@@ -35,6 +35,8 @@ Plugin {
     attached: (count, size) => (count > 1 ? count + " images " : "Image ") + size,
     noImages: title => title + " takes no images",
     atMost: count => count + " images at most",
+    // Replayed by the agent without its data.
+    notKept: count => (count > 1 ? count + " images" : "Image") + " (not kept)",
     newChat: "new",
     terminal: "terminal" + Words.ellipsis,
     helpBreak: "Break the line",
@@ -104,8 +106,10 @@ Plugin {
   property var conversations: []
   property bool listing: false
   property string failure: ""
-  // Built in place and shown once whole.
+  // Built in place and shown once whole, its images written too: `writing` of them still under way, the load's end waiting in `loaded`.
   property var recalled: []
+  property int writing: 0
+  property var loaded: null
   // Seconds the run has taken, ticking only while it runs and shows.
   property int sentAt: 0
   property int now: 0
@@ -184,11 +188,24 @@ Plugin {
     stage = "idle";
     failure = outcome.error ?? "";
     if (!outcome.loaded) session = "";
-    exchanges = !outcome.loaded ? [] : recalled.map(entry => {
-      return { prompt: Exchanges.typed(entry.prompt), reply: entry.reply, error: "", stopped: false, after: "", input: false, table: Markup.hasTable(entry.reply) };
-    });
+    exchanges = !outcome.loaded ? [] : recalled.map(entry => Exchanges.recovered(entry, Markup.hasTable, words.notKept));
     recalled = [];
+    loaded = null;
     sweep();
+  }
+
+  // An image is written by hash as it comes (one already there costs nothing), its data dropped once written.
+  function replay(role, content) {
+    if (content.type === "text") return Exchanges.replayed(recalled, role, content.text);
+    if (role !== "user") return;
+    const image = Exchanges.pictured(recalled);
+    if (!Exchanges.replayable(content)) return;
+    writing++;
+    call(settings.image, [settings.imageSize, store, "-"], (code, output) => {
+      const written = code === 0 ? Exchanges.imageOf(output) : null;
+      if (written) Object.assign(image, Exchanges.stored(written));
+      if (--writing === 0 && loaded) resumed(loaded);
+    }, content.data);
   }
 
   function activate() {
@@ -311,7 +328,12 @@ Plugin {
   }
 
   function close(outcome) {
-    if (stage === "resuming") return resumed(outcome);
+    if (stage === "resuming") {
+      // Once its images are written.
+      if (writing) loaded = outcome;
+      else resumed(outcome);
+      return;
+    }
     flush();
     finish(Exchanges.closed(exchanges[exchanges.length - 1], outcome, words.noAnswer, Markup.hasTable));
   }
@@ -480,7 +502,7 @@ Plugin {
       if (root.seen(last)) root.report();
       if (root.missed(last)) root.notify(root.words.allowQuestion(title));
     }
-    onHistory: (role, chunk) => Exchanges.replayed(root.recalled, role, chunk)
+    onHistory: (role, content) => root.replay(role, content)
     onEnded: outcome => root.close(outcome)
   }
 

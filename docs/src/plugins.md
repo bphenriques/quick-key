@@ -167,7 +167,7 @@ A plugin that needs behaviour (a timer, a surface, a protocol) is a folder, foun
 - `name`, `settings` (its part of the config), and `state` (the state line, with `show` and `items` applied).
 - Commands, each named by a setting. The check fails a command setting that ends in `;`, `&` or `|`.
   - `exec(setting, ...args)` runs one, its arguments as `$1`, `$2` after its text.
-  - `call(setting, args, then)` runs one and always answers `then(code, output)` once done (127 when unset), so a second call never drops one still running. One that exits non-zero is logged with its last line on stderr.
+  - `call(setting, args, then, input)` runs one and always answers `then(code, output)` once done (127 when unset), so a second call never drops one still running. Given `input`, the command reads it on stdin. One that exits non-zero is logged with its last line on stderr.
   - `commandLine(setting, ...args)` builds one for a `Process`.
 - The theme (`Config.theme`), the menu's settings (`Config.menu`) and the [kit](kit.md).
 - The services: `Audio`, `Network`, `Bluez`, `Power`, `Brightness`, `Music`, `Tray`, `Compositor`, and `Niri` for niri's own events, read only while `Compositor.backend === "niri"`.

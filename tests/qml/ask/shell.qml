@@ -675,6 +675,28 @@ ShellRoot {
         }
       },
       {
+        name: "resuming writes the replayed images by hash and shows them, their data dropped; one replayed without it is a dim line; the rest are swept",
+        start: () => {
+          const ask = Plugins.get("pasted");
+          ask.dropImages();
+          root.stored = null;
+          ask.select("old");
+        },
+        until: () => {
+          const ask = Plugins.get("pasted");
+          const first = ask.exchanges[0];
+          if (ask.busy || !first?.images) return false;
+          if (root.stored === null) {
+            root.stored = "";
+            ask.call("sleep 0.5; ls", [ask.store], (code, output) => root.stored = output);
+          }
+          const png = "9c39e9cf71c78f4144deb7e989757d3418e8fa59dbd7e5b42994687e6f56d579";
+          return first.prompt === "what was it?" && first.reply === "from before" && JSON.stringify(first.images) === JSON.stringify([{ hash: png, mime: "image/png", bytes: 82, w: 1, h: 1 }])
+            && JSON.stringify(first.steps) === JSON.stringify(["Image (not kept)"]) && !JSON.stringify(ask.exchanges).includes("iVBOR")
+            && ask.describe(first).images[0].path === ask.store + png + ".t.jpg" && root.stored === png + ".png\n" + png + ".t.jpg\n";
+        }
+      },
+      {
         name: "an image attached before the agent said it takes none fails that turn, saying so; then C-v, one key off the bar, says so too",
         start: () => Plugins.get("imageless").act("Ctrl+v"),
         until: () => {

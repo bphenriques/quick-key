@@ -96,6 +96,28 @@ function replayed(history, role, chunk) {
   else history.push({ prompt: "", reply: chunk });
 }
 
+// A user's image, as `replayed` places a chunk: the object returned, empty, is the exchange's, for its file to fill once written.
+function pictured(history) {
+  const last = history[history.length - 1];
+  const entry = last && !last.reply ? last : history[history.push({ prompt: "", reply: "" }) - 1];
+  const image = {};
+  entry.images = (entry.images ?? []).concat([image]);
+  return image;
+}
+
+// Replayed with its data, not a reference to the agent's own store (blob:, a URI).
+function replayable(block) {
+  return typeof block.data === "string" && block.data !== "" && !block.data.includes(":");
+}
+
+// As the conversation shows a replayed exchange: an image never written is a step, `lost` saying how many.
+function recovered(entry, hasTable, lost) {
+  const all = entry.images ?? [];
+  const images = all.filter(image => image.hash);
+  const exchange = { prompt: typed(entry.prompt), reply: entry.reply, error: "", stopped: false, after: "", input: false, table: hasTable(entry.reply) };
+  return Object.assign(exchange, images.length ? { images } : {}, all.length > images.length ? { steps: [lost(all.length - images.length)] } : {});
+}
+
 // An MCP tool by its server (mcp__meals__plan_week: meals), the rest by name.
 function activityOf(title) {
   return title.startsWith("mcp__") ? title.split("__")[1] : title;

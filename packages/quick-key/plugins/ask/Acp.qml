@@ -24,8 +24,8 @@ Item {
   readonly property bool started: internal.ready
 
   signal text(string chunk)
-  // As the agent replays it: `role` user or agent, a piece of its text.
-  signal history(string role, string chunk)
+  // As the agent replays it: `role` user or agent, a piece of its text or an image, as ACP content blocks.
+  signal history(string role, var content)
   signal tool(string title)
   signal restarted
   signal permission(string title)
@@ -220,7 +220,7 @@ Item {
       const update = message.params.update;
       const role = { user_message_chunk: "user", agent_message_chunk: "agent" }[update.sessionUpdate];
       // A load replays the history, which only `load` asked for; a turn's own answer is its own.
-      if (internal.replaying && role && update.content?.type === "text") return history(role, update.content.text);
+      if (internal.replaying && role && ["text", "image"].includes(update.content?.type)) return history(role, update.content);
       if (internal.prompting !== internal.current || internal.done) return;
       if (update.sessionUpdate === "agent_message_chunk" && update.content?.type === "text") {
         internal.spoke = true;

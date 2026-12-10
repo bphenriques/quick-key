@@ -99,6 +99,29 @@ TestCase {
     compare(history, [{ prompt: "", reply: "hello" }, { prompt: "what was it?", reply: "from before" }, { prompt: "next", reply: "" }]);
   }
 
+  // An image joins the user's exchange as a text chunk would; written, it shows, else it is a step.
+  function test_pictured() {
+    const history = [{ prompt: "old", reply: "done" }];
+    const first = Exchanges.pictured(history);
+    Exchanges.replayed(history, "user", "what is it?");
+    const second = Exchanges.pictured(history);
+    compare(history.length, 2);
+    verify(history[1].images[0] === first && history[1].images[1] === second);
+    Object.assign(first, { hash: "a", mime: "image/png", bytes: 1, w: 1, h: 1 });
+    const lost = count => count + " lost";
+    const shown = Exchanges.recovered(history[1], () => false, lost);
+    compare([shown.prompt, shown.images, shown.steps], ["what is it?", [{ hash: "a", mime: "image/png", bytes: 1, w: 1, h: 1 }], ["1 lost"]]);
+    compare(Exchanges.recovered(history[0], () => false, lost), exchange({ prompt: "old", reply: "done", table: false }));
+  }
+
+  // Its own data, not a reference to the agent's store.
+  function test_replayable() {
+    verify(Exchanges.replayable({ data: "iVBOR" }));
+    verify(!Exchanges.replayable({ data: "blob:7f3a" }));
+    verify(!Exchanges.replayable({ data: "", uri: "file:///a.png" }));
+    verify(!Exchanges.replayable({}));
+  }
+
   function test_typed() {
     // As an agent joins the blocks it got, with a newline (Hermes) or nothing.
     compare(Exchanges.typed("milk\n" + Exchanges.marked("From the menu's Tasks input")), "milk");
