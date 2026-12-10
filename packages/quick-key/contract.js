@@ -102,7 +102,7 @@ function fields(given) {
     limit: { kind: "number", on: ["pinned", "barList"], needs: ["list"], range: [1, 9], whole: true },
     // A line of text over its level, given to a command or a plugin: { desc, cmd or plugin, context, after }.
     input: { kind: "map", on: levels },
-    // Its level's islands, as menu.layout, until ESC; unset, it opens in the current layout's body.
+    // Its level's islands, as menu.layout, until ESC; unset, it opens in the nearest layout with a body.
     layout: { kind: "list", on: ["level", "barLevel"] },
     // Its level's entries on its bar: unset, labelled till crowded; "icons", key and icon; "name", on a bar alone, the level's name alone, their keys still acting.
     fold: { kind: "string", on: levels, choices: ["icons", "name"] },
