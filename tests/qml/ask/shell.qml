@@ -42,6 +42,7 @@ ShellRoot {
   property var stored: null
   // The thumbnail clicked, by its place.
   property int opened: -1
+  property int sweepStep: 0
   // Attachments of 6, 82 and 16 bytes, as the image command prints them, the agent telling them apart by type and size.
   readonly property var jpeg: ({ hash: "a".repeat(64), mime: "image/jpeg", bytes: 6, w: 4, h: 3, data: "/9j/4AAQ" })
   readonly property var png: ({ hash: "9c39e9cf71c78f4144deb7e989757d3418e8fa59dbd7e5b42994687e6f56d579", mime: "image/png", bytes: 82, w: 1, h: 1, data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEX/AAAZ4gk3AAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg==" })
@@ -646,6 +647,31 @@ ShellRoot {
           }
           return [image.mime, image.w, image.h].join() === "image/png,1568,784" && image.data.startsWith("iVBOR") && ask.store.endsWith("/quick-key/" + Quickshell.shellId + "/pasted/")
             && root.stored === image.hash + ".png\n" + image.hash + ".t.jpg\n";
+        }
+      },
+      {
+        name: "C-l deletes the image files nothing names: the conversation's it leaves and any stray, not an image attached",
+        start: () => {
+          const ask = Plugins.get("pasted");
+          ask.call("touch \"$1/stray.png\"; :", [ask.store]);
+          ask.send("look");
+          root.stored = null;
+        },
+        until: () => {
+          const ask = Plugins.get("pasted");
+          const sent = ask.exchanges[0]?.images?.[0]?.hash;
+          if (root.sweepStep === 0 && !ask.busy && sent && !ask.images.length) {
+            root.sweepStep = 1;
+            ask.call("magick -size 64x48 xc:blue \"$1/clip.png\" && mv \"$1/clip.png\" \"$1/clip\"; :", [Quickshell.env("XDG_RUNTIME_DIR")], () => ask.act("Ctrl+v"));
+          } else if (root.sweepStep === 1 && ask.images.length === 1) {
+            root.sweepStep = ask.act("Ctrl+l") ? 2 : -1;
+          } else if (root.sweepStep === 2 && root.stored === null) {
+            root.stored = "";
+            // After the sweep's own command, which ran first.
+            Qt.callLater(() => ask.call("sleep 0.5; ls", [ask.store], (code, output) => root.stored = output));
+          }
+          const kept = ask.images[0]?.hash;
+          return root.sweepStep === 2 && kept !== sent && root.stored === kept + ".png\n" + kept + ".t.jpg\n";
         }
       },
       {

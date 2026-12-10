@@ -26,6 +26,12 @@ function stored(image) {
   return { hash: image.hash, mime: image.mime, bytes: image.bytes, w: image.w, h: image.h };
 }
 
+// The hashes of the images the exchanges and the attachments hold, each once.
+function named(exchanges, attachments) {
+  const hashes = exchanges.reduce((all, exchange) => all.concat((exchange.images ?? []).map(image => image.hash)), attachments.map(image => image.hash));
+  return hashes.filter((hash, index) => hash && hashes.indexOf(hash) === index);
+}
+
 // Its files in the image folder: as sent, and its thumbnail.
 function fileOf(image) {
   return image.hash + "." + image.mime.split("/")[1];

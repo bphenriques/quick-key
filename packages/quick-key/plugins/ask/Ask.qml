@@ -53,7 +53,7 @@ Plugin {
     { key: "Ctrl+V", what: words.dropImage, shows: () => images.length > 0, run: () => dropLast() },
     // The newest turn's first image, while the conversation has any.
     { key: "Ctrl+i", what: words.viewImage, shows: () => exchanges.some(exchange => exchange.images?.length), run: () => view(exchanges.map(exchange => !!exchange.images?.length).lastIndexOf(true), 0) },
-    { key: "Ctrl+l", what: words.newChat, shows: () => exchanges.length > 0, input: true, run: () => reset() },
+    { key: "Ctrl+l", what: words.newChat, shows: () => exchanges.length > 0, input: true, run: () => renew() },
     { key: "Ctrl+o", what: words.terminal, shows: () => canMove, run: () => moveToTerminal(), when: settings.open !== "" },
     { key: "Ctrl+r", what: Words.history, shows: () => recalls, run: () => recall() },
     // It names the agent it steps to.
@@ -188,6 +188,7 @@ Plugin {
       return { prompt: Exchanges.typed(entry.prompt), reply: entry.reply, error: "", stopped: false, after: "", input: false, table: Markup.hasTable(entry.reply) };
     });
     recalled = [];
+    sweep();
   }
 
   function activate() {
@@ -279,6 +280,17 @@ Plugin {
       imageNote = "";
     });
     return true;
+  }
+
+  // A new conversation, the files of the images it leaves deleted.
+  function renew() {
+    reset();
+    sweep();
+  }
+
+  // Deletes the image files no exchange kept or image attached names.
+  function sweep() {
+    call(settings.image, [settings.imageSize, store, "sweep"].concat(Exchanges.named(exchanges, images.concat(sending))));
   }
 
   // An image of the exchange at `at`, by its place there.
@@ -426,6 +438,7 @@ Plugin {
       draft = kept.draft;
     }
     taken = true;
+    sweep();
   }
 
   onVisitEnded: {

@@ -34,6 +34,13 @@ TestCase {
     compare(Exchanges.imageOf(""), null);
   }
 
+  // Every exchange's and attachment's, once, the attachments' first.
+  function test_named() {
+    const exchanges = [exchange({ images: [{ hash: "a" }, { hash: "b" }] }), exchange({}), exchange({ images: [{ hash: "a" }] })];
+    compare(Exchanges.named(exchanges, [{ hash: "c" }, { hash: "b" }]), ["c", "b", "a"]);
+    compare(Exchanges.named([], []), []);
+  }
+
   // Named by hash, as sent and its thumbnail.
   function test_fileOf() {
     const image = { hash: "a".repeat(64), mime: "image/jpeg" };
