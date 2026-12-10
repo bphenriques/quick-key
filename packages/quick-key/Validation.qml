@@ -132,7 +132,6 @@ Singleton {
       "theme.animationDuration": [0, 2000],
       "popups.timeout": [100, 60000],
       "theme.edgeMargin": [0, 400],
-      "theme.depthStep": [0, 0.1],
       "menu.width": [200],
       "menu.columns": [1, 9],
       "audio.step": [1],

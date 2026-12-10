@@ -29,6 +29,7 @@ Singleton {
     // Your messages in a conversation; unset, the foreground at 0.15, which keeps its text near WCAG AA's 4.5:1.
     readonly property color bubble: root.colorOf("bubble", Qt.alpha(foreground, 0.15))
     readonly property color bubbleText: root.colorOf("bubbleText", foreground)
+    readonly property color raised: root.colorOf("raised", background)
   }
 
   readonly property alias theme: adapter.theme
@@ -69,7 +70,7 @@ Singleton {
 
   // Old path to what to write instead: a config still setting one fails its check saying so. A rename adds its line here.
   // A plugin's name is the user's, so a removed plugin gets no line.
-  readonly property var renamed: Object.create(null)
+  readonly property var renamed: Object.assign(Object.create(null), { "theme.depthStep": "now theme.raised, a colour of your own, set where the other colours are" })
   // By old name, as `renamed`: any plugin's, under whatever name it is listed.
   readonly property var renamedPluginSettings: Object.create(null)
 
@@ -241,6 +242,8 @@ Singleton {
         // Your messages in a conversation, and their text; unset, the foreground at 0.15, and the foreground.
         property string bubble
         property string bubbleText
+        // The background of an action's choices, setting them over the menu; unset, the background.
+        property string raised
         // A panel's background opacity.
         property real surfaceOpacity: 0.92
         // A highlight's opacity (the row under the pointer, a meter's track).
@@ -275,8 +278,6 @@ Singleton {
         property int padding: 14
         // The distance from the screen's edge to the menu, its panels, pop-ups and cards, in pixels.
         property int edgeMargin: 35
-        // How much of the foreground an action's choices mix into their background, setting them over the body and pinned levels; 0 for none.
-        property real depthStep: 0
       }
 
       property JsonObject menu: JsonObject {

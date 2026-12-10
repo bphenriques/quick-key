@@ -122,7 +122,7 @@ Scope {
     id: bodyIsland
     name: "body"
     cut: true
-    depth: root.menu.body.depth
+    raised: root.menu.body.raised
     minimumHeight: root.menu.body.minHeight + 2 * padding
     onClicked: root.menu.focusIsland("body")
     // As Escape does, but never closing the top level.
@@ -146,7 +146,7 @@ Scope {
       width: modelData?.width ?? -1
       holdKey: root.menu.visit
       fromTop: true
-      depth: modelData?.depth ?? 0
+      raised: modelData?.raised ?? false
       tone: root.menu.outlined === modelData ? "primary" : ""
       onClicked: root.menu.focusIsland(modelData.island)
       content: MenuBody {
@@ -162,7 +162,7 @@ Scope {
     name: root.menu.choices.island
     width: root.menu.choices.width
     beside: root.menu.actedOn
-    depth: root.menu.choices.depth
+    raised: root.menu.choices.raised
     tone: root.menu.outlined === root.menu.choices ? "primary" : ""
     content: MenuBody {
       menu: root.menu

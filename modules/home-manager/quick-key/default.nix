@@ -113,6 +113,7 @@ in
             border = optionalColor "Colour of outlines and dividers; unset, the foreground at `theme.disabledOpacity`";
             bubble = optionalColor "Colour of your messages in a conversation; unset, a faint foreground";
             bubbleText = optionalColor "Colour of your messages' text; unset, the text colour";
+            raised = optionalColor "Background of an action's choices, over the menu; unset, the background";
           };
         }
       );

@@ -241,20 +241,20 @@ ShellRoot {
       id: easedLabel
     }
 
-    // A body's, a pinned level's and choices', each at its level's depth as the menu draws them.
+    // A body's, a pinned level's and choices', each raised or not as the menu draws them.
     Surface {
       id: flatSurface
-      depth: menu.body.depth
+      raised: menu.body.raised
     }
 
     Surface {
       id: pinSurface
-      depth: menu.pinnedLevels[0]?.depth ?? 0
+      raised: menu.pinnedLevels[0]?.raised ?? false
     }
 
     Surface {
       id: choicesSurface
-      depth: menu.choices.depth
+      raised: menu.choices.raised
     }
 
     WheelSteps {

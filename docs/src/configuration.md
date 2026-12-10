@@ -34,7 +34,7 @@ Without a display, as in CI or over SSH, run the check with `QT_QPA_PLATFORM=off
 
 ## Themes
 
-`theme.name` picks a theme: a file of yours, else a shipped preset. A theme holds five colours, and optionally `border`, `bubble` and `bubbleText`:
+`theme.name` picks a theme: a file of yours, else a shipped preset. A theme holds five colours, and optionally `border`, `bubble`, `bubbleText` and `raised`:
 
 ```json
 { "background": "#2e3440", "foreground": "#d8dee9", "primary": "#88c0d0", "alert": "#bf616a", "warning": "#ebcb8b" }
@@ -47,7 +47,7 @@ Without a display, as in CI or over SSH, run the check with `QT_QPA_PLATFORM=off
 
 `catppuccin-latte` is the one light preset. Nothing follows the desktop's light or dark preference. To switch, change `theme.name`, or have a script rewrite a theme file, which applies on save.
 
-`theme.depthStep` sets an action's choices, such as a filter or a sort, apart from the menu beneath: their background mixes in that much of the foreground. The body and pinned levels share one background. It is 0, off, by default; 0.06 is a good start. Only the background changes, so the outline stays the one sign of the cursor.
+`raised` sets an action's choices, such as a filter or a sort, apart from the menu beneath: it is their background, where the body and pinned levels keep `background`. Unset, it is the background; the presets set their palette's next shade. Only the background changes, so the outline stays the one sign of the cursor.
 
 `glyphs` overrides any icon by its name in the kit's `Glyphs`, in the shape of its default: one glyph, a list (`batteryLevels`, one per 10%), or a map (`{ "audioDevices": { "headset": "󰋎" } }`).
 

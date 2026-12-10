@@ -78,6 +78,7 @@ let
           stylix.enable = true;
           lib.stylix.colors.withHashtag = {
             base00 = "#000000";
+            base01 = "#111111";
             base03 = "#333333";
             base05 = "#555555";
             base08 = "#888888";
@@ -103,6 +104,7 @@ assert lib.assertMsg (
     surfaceOpacity = 0.9;
   }
   && (stylix { }).programs.quick-key.themes.stylix.primary == "#dddddd"
+  && (stylix { }).programs.quick-key.themes.stylix.raised == "#111111"
 ) "stylix themes the shell when it themes every target, its colours a theme a named one wins over";
 assert lib.assertMsg (
   !((stylix { stylix.autoEnable = false; }).programs.quick-key.settings ? theme)

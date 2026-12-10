@@ -20,6 +20,7 @@ in
       alert = base08;
       warning = base0A;
       border = base03;
+      raised = base01;
     };
     programs.quick-key.settings.theme = lib.mapAttrs (_: lib.mkDefault) {
       name = "stylix";

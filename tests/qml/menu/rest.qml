@@ -191,16 +191,17 @@ Fixture {
         until: () => Qt.colorEqual(easedLabel.color, Tone.color("alert"))
       },
       {
-        name: "theme.depthStep mixes the foreground into choices' surface, one step, its outline unchanged; a pinned level draws as the body at any step",
+        name: "choices draw in theme.raised at the surface's opacity, their outline unchanged, unset the background; a pinned level draws as the body",
         start: () => root.pinning(2),
         until: () => {
           if (menu.pinnedLevels.length === 0) return false;
-          const flat = Qt.colorEqual(choicesSurface.color, flatSurface.color) && Qt.colorEqual(flatSurface.color, Qt.alpha(Config.colors.background, Config.theme.surfaceOpacity));
-          Config.theme.depthStep = 0.06;
-          const lifted = Qt.colorEqual(choicesSurface.color, Tone.surface(undefined, 1)) && !Qt.colorEqual(choicesSurface.color, flatSurface.color)
-            && choicesSurface.color.a === flatSurface.color.a && Qt.colorEqual(choicesSurface.border.color, flatSurface.border.color) && choicesSurface.radius === flatSurface.radius;
+          const flat = Qt.colorEqual(Config.colors.raised, Config.colors.background) && Qt.colorEqual(choicesSurface.color, flatSurface.color)
+            && Qt.colorEqual(flatSurface.color, Qt.alpha(Config.colors.background, Config.theme.surfaceOpacity));
+          Config.theme.raised = "#123456";
+          const lifted = Qt.colorEqual(choicesSurface.color, Qt.alpha("#123456", Config.theme.surfaceOpacity))
+            && Qt.colorEqual(choicesSurface.border.color, flatSurface.border.color) && choicesSurface.radius === flatSurface.radius;
           const pinFlat = Qt.colorEqual(pinSurface.color, flatSurface.color);
-          Config.theme.depthStep = 0;
+          Config.theme.raised = "";
           return flat && lifted && pinFlat && root.unpinning();
         }
       },

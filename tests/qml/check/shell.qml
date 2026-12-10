@@ -94,7 +94,7 @@ ShellRoot {
       "one symbol: C for Shift+c, Return for Enter, space for Space; Super is the compositor's) in the top level: Shift+c, Super+x, Enter, Space"],
     ["a colour that is no colour", { theme: { alert: "rgba(255,0,0,0.5)" } }, "theme.alert: 'rgba(255,0,0,0.5)' is no colour"],
     ["an opacity past 1", { theme: { surfaceOpacity: 2 } }, "theme.surfaceOpacity is 2, not 0 to 1"],
-    ["a depth step past 0.1", { theme: { depthStep: 0.5 } }, "theme.depthStep is 0.5, not 0 to 0.1"],
+    ["the depth step, now a colour", { theme: { depthStep: 0.06 } }, "theme.depthStep is now theme.raised, a colour of your own"],
     ["no columns", { menu: { columns: 0 } }, "menu.columns is 0, not 1 to 9"],
     ["a height of no whole rows", menu([{ key: "a", desc: "A", icon: "x", submenu: [], height: 2.5 }]), "'A' (a) in the top level sets height to 2.5, not a whole number"],
     ["a height of no rows", { menu: { height: 0 } }, "menu.height is 0, not 1 or more"],

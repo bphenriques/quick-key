@@ -26,8 +26,8 @@ QtObject {
   property string tone: ""
   // Another island, by name, it hangs beside on the right, top edges level, outside the stack; stacked where the screen lacks the room.
   property string beside: ""
-  // How far over the body it sits, in theme.depthStep's steps.
-  property int depth: 0
+  // In the theme's `raised` colour: an action's choices.
+  property bool raised: false
 
   signal clicked
   signal secondaryClicked
