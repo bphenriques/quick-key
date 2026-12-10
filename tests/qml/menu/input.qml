@@ -271,13 +271,14 @@ Fixture {
           if (!agent || !other) return false;
           const step = () => menu.handleKey({ key: Qt.Key_T, modifiers: Qt.ControlModifier, text: "\x14" });
           const next = () => root.inputPrompt().keys.find(key => key.key === "Ctrl+t")?.what;
+          const asks = () => root.inputPrompt().keys[root.inputPrompt().keys.length - 1]?.what;
           menu.hide();
           Config.menu.input = { desc: "Ask", plugin: "agent" };
           menu.show();
           menu.focusOn("input");
           root.inputPrompt().text = "draft";
-          const first = menu.input.plugin === agent && next() === other.title;
-          const stepped = step() && menu.input.plugin === other && root.inputPrompt().text === "draft" && next() === agent.title && other.watched && !agent.watched;
+          const first = menu.input.plugin === agent && next() === other.title && asks() === agent.title;
+          const stepped = step() && menu.input.plugin === other && root.inputPrompt().text === "draft" && next() === agent.title && asks() === other.title && other.watched && !agent.watched;
           menu.hide();
           menu.show();
           menu.focusOn("input");

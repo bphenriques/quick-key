@@ -109,7 +109,7 @@ Each is opened by name, or from another's panel with `C-t`. The prompt names the
 
 `C-t` in a panel opens the next agent in this one's place, in the order of `plugins` (by name, as Nix writes them), past the last to the first, the unsent prompt carried into its own. The bar names the one it opens (`C-t Codex`). With one agent, `C-t` does nothing.
 
-`C-t` in `menu.input` steps the same way, the input's keys naming the next. The choice holds over closing the menu and a reload, as unsent text does, until the next `C-t`; with that agent gone from `plugins`, the input asks its `plugin` again. Its `desc` stays as written, so name no agent there (`Ask...`).
+`C-t` in `menu.input` steps the same way, the input's keys naming the next and, last, the one it asks. The choice holds over closing the menu and a reload, as unsent text does, until the next `C-t`; with that agent gone from `plugins`, the input asks its `plugin` again. Its `desc` stays as written, so name no agent there (`Ask...`).
 
 Each tags its notifications with its name, so under dunst one agent's never replaces the other's. Codex's panel is the layer `quick-key-codex` ([Surfaces](compositor.md#surfaces)).
 
