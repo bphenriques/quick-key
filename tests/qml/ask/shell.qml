@@ -466,11 +466,11 @@ ShellRoot {
         }
       },
       {
-        name: "after a failed answer the prompt under it says the input's own label, after an answer Reply",
+        name: "after a failed answer the prompt under it says the input's own label, after an answer Reply, and nothing while an approval waits",
         until: () => {
           const ask = Plugins.get("unanswered");
           const failed = ask?.exchanges.length ? ask.describe(ask.exchanges[ask.exchanges.length - 1]) : null;
-          return failed?.phase === "error" && Words.next(failed.phase, "Ask...") === "Ask..." && Words.next("done", "Ask...") === Words.replyPrompt;
+          return failed?.phase === "error" && Words.next(failed.phase, "Ask...") === "Ask..." && Words.next("done", "Ask...") === Words.replyPrompt && Words.next("blocked", "Ask...") === "";
         }
       },
       {
