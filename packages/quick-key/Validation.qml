@@ -137,6 +137,7 @@ Singleton {
       .concat(pinsOf(layout).length ? [said + " shows no body, which a pinned level sits beside: add \"body\" to it"] : [])
       // Its levels open in the layout it opened from, input included, so its own input would stay empty.
       .concat(shows.input ? [said + " shows no body, so its input shows nothing: drop \"input\" from it"] : [])
+      .concat(entry.list == null && entry.view == null && !given.length && !barParts(entry.bar).length ? [said + " shows its bar alone, which shows only its name, as its level has no entries"] : [])
       .concat(rows.map(row => said + " shows no body, so " + called(row) + " on a digit, a row, shows nowhere: give it a letter"));
   }
 

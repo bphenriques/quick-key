@@ -270,7 +270,7 @@ A pinned level in an entry's `layout` names a key of that entry's level. So a pi
 `layout = [ "bar" ]` leaves a level's body out, for a few keys that keep the screen free (resizing a window, the next wallpaper). Its bar leads with the level's name: its icon, its `desc` and its status's value (`Wallpaper sea-sunset`). Its entries follow as the bar's actions, where a list level's go, and their keys act as ever. No cursor stands on them; a click runs one.
 
 - A level, picker or item menu opened from it opens in the nearest layout it was opened from that has a body. Its choices hang above the bar.
-- What only the body draws has nowhere to show, so the check refuses it: a `list`, a `view`, `height`, `columns`, a pinned level, the input and an entry on a digit.
+- What only the body draws has nowhere to show, so the check refuses it: a `list`, a `view`, `height`, `columns`, a pinned level, the input and an entry on a digit. It also refuses a level with no entries, whose bar would show only its name.
 
 ## Bars
 
