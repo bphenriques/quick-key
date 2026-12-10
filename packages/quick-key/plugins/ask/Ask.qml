@@ -35,6 +35,8 @@ Plugin {
     attached: (count, size) => (count > 1 ? count + " images " : "Image ") + size,
     noImages: title => title + " takes no images",
     atMost: count => count + " images at most",
+    noImage: "No image in the clipboard",
+    imageFailed: "Image failed",
     // Replayed by the agent without its data.
     notKept: count => (count > 1 ? count + " images" : "Image") + " (not kept)",
     newChat: "new",
@@ -292,7 +294,11 @@ Plugin {
       if (!reading) return;
       reading = false;
       const image = code === 0 ? Exchanges.imageOf(output) : null;
-      if (!image?.data) return;
+      // The command prints nothing and exits 0 only when the clipboard holds no image.
+      if (!image?.data) {
+        imageNote = code === 0 && output.trim() === "" ? words.noImage : words.imageFailed;
+        return;
+      }
       images = images.concat([image]);
       imageNote = "";
     });

@@ -43,6 +43,8 @@ ShellRoot {
   // The thumbnail clicked, by its place.
   property int opened: -1
   property int sweepStep: 0
+  // What C-v said of an image that failed to read.
+  property string noted: ""
   // Attachments of 6, 82 and 16 bytes, as the image command prints them, the agent telling them apart by type and size.
   readonly property var jpeg: ({ hash: "a".repeat(64), mime: "image/jpeg", bytes: 6, w: 4, h: 3, data: "/9j/4AAQ" })
   readonly property var png: ({ hash: "9c39e9cf71c78f4144deb7e989757d3418e8fa59dbd7e5b42994687e6f56d579", mime: "image/png", bytes: 82, w: 1, h: 1, data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEX/AAAZ4gk3AAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg==" })
@@ -705,6 +707,22 @@ ShellRoot {
           if (ask.busy || ask.exchanges[0]?.error !== "Plain takes no images") return false;
           const pastes = ask.keys.filter(key => key.key === "Ctrl+v");
           return pastes.length === 1 && pastes[0].hidden && ask.act("Ctrl+v") && ask.images.length === 0 && ask.attached === "Plain takes no images";
+        }
+      },
+      {
+        name: "C-v says when the clipboard's image fails to read, and when the clipboard holds none",
+        start: () => {
+          const ask = Plugins.get("pasted");
+          ask.dropImages();
+          ask.call("echo garbage > \"$1/clip\"; :", [Quickshell.env("XDG_RUNTIME_DIR")], () => ask.act("Ctrl+v"));
+        },
+        until: () => {
+          const ask = Plugins.get("pasted");
+          if (root.noted === "" && ask.attached === "Image failed") {
+            root.noted = ask.attached;
+            ask.call("rm -f \"$1/clip\"; :", [Quickshell.env("XDG_RUNTIME_DIR")], () => ask.act("Ctrl+v"));
+          }
+          return root.noted === "Image failed" && !ask.reading && ask.attached === "No image in the clipboard" && ask.images.length === 0;
         }
       },
       {
