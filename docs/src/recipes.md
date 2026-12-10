@@ -183,6 +183,34 @@ niri's own actions on keys: the screens off, the workspace to the other monitor,
 
 The cast keys set what a screencast of niri's dynamic target shows: the focused window or screen, or nothing.
 
+### Resize mode
+
+The focused window's size on the arrows, with only a bar on screen, opened from a compositor key.
+
+![The Resize bar over a window](images/resize.png)
+
+```nix
+{ key = "d"; desc = "Desktop"; icon = "<glyph>"; submenu = [
+  { key = "r"; desc = "Resize"; icon = "<glyph>"; layout = [ "bar" ]; submenu = [
+    { key = [ "Left" "Right" ]; desc = "Width"; icon = "<glyph>";
+      cmd = [ "niri msg action set-column-width -- -10%" "niri msg action set-column-width -- +10%" ]; }
+    { key = [ "Down" "Up" ]; desc = "Height"; icon = "<glyph>";
+      cmd = [ "niri msg action set-window-height -- -10%" "niri msg action set-window-height -- +10%" ]; }
+    { key = "f"; desc = "Maximize"; icon = "<glyph>"; cmd = "niri msg action maximize-column"; closes = false; }
+    { key = "="; desc = "Reset height"; icon = "<glyph>"; cmd = "niri msg action reset-window-height"; closes = false; }
+  ]; }
+]; }
+```
+
+```kdl
+// niri
+Mod+R { spawn "quick-key-send" "menu" "press" "d r"; }
+// niri, from Nix
+Mod+R { spawn "${config.programs.quick-key.exec.send}" "menu" "press" "d r"; }
+```
+
+Clicks pass through to the windows behind while it is open, and `ESC` leaves. `fold = "icons"` or `"name"` on the level shows less, and `?` lists the keys.
+
 ### Show and hide calendars
 
 Your calendars beside the month on the calendar's `l`, a digit hiding or showing one's events everywhere, until `ESC`.
