@@ -20,6 +20,8 @@ Item {
   property bool canList: false
   // ACP's promptCapabilities.image: a turn may carry an image block.
   property bool canImage: false
+  // What a turn carrying an image fails with, and C-v says, when canImage is false.
+  readonly property string noImages: name + " takes no images"
   // Until then, what it can do (canList, canImage) is not known.
   readonly property bool started: internal.ready
 
@@ -199,7 +201,7 @@ Item {
 
   function ask(live, blocks) {
     // ACP has the client send only what the agent declared.
-    if (!canImage && blocks.some(block => block.type === "image")) return fail(name + " takes no images");
+    if (!canImage && blocks.some(block => block.type === "image")) return fail(noImages);
     internal.prompting = internal.current;
     request("session/prompt", { sessionId: session, prompt: blocks }, (error, result) => {
       internal.prompting = 0;

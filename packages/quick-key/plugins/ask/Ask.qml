@@ -33,7 +33,6 @@ Plugin {
     // The images the next turn carries: while the image command reads one, once read, then as a step of that turn.
     reading: "Image" + Words.ellipsis,
     attached: (count, size) => Words.images(count) + " " + size,
-    noImages: title => title + " takes no images",
     atMost: count => count + " images at most",
     noImage: "No image in the clipboard",
     imageFailed: "Image failed",
@@ -281,7 +280,7 @@ Plugin {
   function attach() {
     if (Quickshell.clipboardText !== "") return false;
     if (agent.started && !agent.canImage) {
-      imageNote = words.noImages(title);
+      imageNote = agent.noImages;
       return true;
     }
     if (reading) return true;
