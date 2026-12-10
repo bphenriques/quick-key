@@ -28,7 +28,7 @@ QtObject {
   property string tone: ""
   // Another island, by name, it hangs beside on the right, top edges level, outside the stack; stacked where the screen lacks the room.
   property string beside: ""
-  // In the theme's `raised` colour: an action's choices.
+  // In the theme's `raised` colour, for an island that pops over the others.
   property bool raised: false
 
   signal clicked

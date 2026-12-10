@@ -16,7 +16,7 @@ Singleton {
     }
   }
 
-  // At the theme's opacity unless given; `raised` for an action's choices.
+  // At the theme's opacity unless given; `raised` for a surface that pops over the others.
   function surface(opacity = Config.theme.surfaceOpacity, raised = false) {
     return Qt.alpha(raised ? Config.colors.raised : Config.colors.background, opacity);
   }
