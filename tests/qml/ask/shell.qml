@@ -931,6 +931,17 @@ ShellRoot {
         }
       },
       {
+        name: "what C-v said goes with the next send, and with a new conversation",
+        start: () => {
+          const ask = Plugins.get("pasted");
+          ask.imageNote = ask.words.noImage;
+          root.refused = !ask.send("noted") || ask.attached !== "";
+          ask.imageNote = ask.words.noImage;
+          ask.renew();
+        },
+        until: () => !root.refused && Plugins.get("pasted").attached === ""
+      },
+      {
         name: "its status shows its icon only while it has something to report",
         until: () => Plugins.get("idle")?.icon === "" && Plugins.get("idle").settings.icon !== ""
       }

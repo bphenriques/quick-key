@@ -279,6 +279,7 @@ Plugin {
     if (carried.length) dropImages();
     stage = "working";
     approval = "";
+    imageNote = "";
     activity = "";
     touched = false;
     streamed = "";
@@ -426,6 +427,7 @@ Plugin {
     exchanges = [];
     session = "";
     unread = false;
+    imageNote = "";
     turn = null;
   }
 
