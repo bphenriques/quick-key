@@ -154,6 +154,7 @@ Scope {
           // The agent it asks, named while a draft or a turn hides the placeholder too, after the image the next turn carries.
           keys: [{ key: "", what: Words.beside([panel.plugin.attached, panel.plugin.title]) }]
           keysWidth: panel.plugin.titleChars * Metrics.cell + 2 * Metrics.itemPaddingX
+          holdsKeys: true
           onBack: Panels.back()
           onTextChanged: panel.plugin.keepDraft(text)
           Component.onCompleted: set(panel.plugin.draft)

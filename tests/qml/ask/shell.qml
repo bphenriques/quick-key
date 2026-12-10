@@ -12,6 +12,8 @@ ShellRoot {
   property bool submitted: false
   property bool retried: false
   property bool refused: false
+  // A case's steps, a poll each.
+  property var acted: null
   property string leftRunning: ""
   property bool blocked: false
   property bool renewed: false
@@ -125,6 +127,13 @@ ShellRoot {
     Prompt {
       id: named
       width: 300
+    }
+
+    Prompt {
+      id: held
+      width: 400
+      holdsKeys: true
+      keys: [{ key: "", what: "Qwen" }]
     }
 
     Thread {
@@ -364,6 +373,34 @@ ShellRoot {
           const ask = Plugins.get("keyed");
           const legend = root.within(named, child => child instanceof KeyLegend);
           return !!ask && legend?.width === 120 && ask.agents.length > 1 && ask.titleChars === Math.max(...ask.agents.map(name => Plugins.get(name)?.title.length ?? 0));
+        }
+      },
+      {
+        name: "the panel's prompt holds its note's widest while there is a draft, so a note that shrinks never re-wraps it; cleared, it lets go",
+        start: () => {
+          root.acted = { step: 0 };
+          held.set("a long draft");
+        },
+        // A step a poll, as the legend lays out after its keys change.
+        until: () => {
+          const at = root.acted;
+          const legend = root.within(held, child => child instanceof KeyLegend);
+          if (at.step === 1) {
+            at.narrow = legend.width;
+            held.keys = [{ key: "", what: "3 images 2.9 MB · Qwen" }];
+          }
+          if (at.step === 3) {
+            at.wide = legend.width;
+            held.keys = [{ key: "", what: "Qwen" }];
+          }
+          if (at.step === 5) {
+            at.kept = legend.width;
+            held.clear();
+          }
+          if (++at.step <= 7) return false;
+          const passed = at.wide > at.narrow && at.kept === at.wide && legend.width === at.narrow;
+          if (!passed) console.info("# " + [at.narrow, at.wide, at.kept, legend.width].join(" | "));
+          return passed;
         }
       },
       {
