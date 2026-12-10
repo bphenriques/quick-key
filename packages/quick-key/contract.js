@@ -69,7 +69,7 @@ function fields(given) {
     height: { kind: "number", on: ["level", "barLevel"], needs: ["submenu", "list"], excludes: ["view"], range: [1], whole: true },
     // Its level's entries.
     submenu: { kind: "list", on: levels },
-    // Whether running it closes the menu; unset, only a lone cmd without activeWhen does. false keeps open a key path that opened it.
+    // Whether running it or a pick of its choices closes the menu; unset, only a lone cmd without activeWhen does. false keeps open a key path that opened it.
     closes: { kind: "boolean", on: ["row", "bar"], needs: ["cmd", "action", "status"] },
     // Lights it while the state it names is on.
     activeWhen: { kind: "string", on: entries, names: given.states },

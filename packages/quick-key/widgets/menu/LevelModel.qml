@@ -165,21 +165,26 @@ Scope {
         content: () => false,
         picks: true,
         bar: level => ({ left: [{ key: "", desc: root.choicesTitle(level), icon: level.entry.icon ?? (level.action.icon ? level.action.icon() : ""), named: true }], center: [], right: [] }),
-        items: level => Array.from(level.action.choices()).slice(0, 9).map((choice, i) => root.choiceOf(level.action, choice, String(i + 1)))
+        items: level => Array.from(level.action.choices()).slice(0, 9).map((choice, i) => root.choiceOf(level, choice, String(i + 1)))
       }
     })
 
   // As an item shows, on its digit, the one in use checked; a `multiple` action's toggle by a checkbox and stay, so another can flip.
-  function choiceOf(action, choice, key) {
+  // A pick runs as its entry does: closing the menu where its `closes` says (activate hides first), ending a key path as its entry would.
+  function choiceOf(level, choice, key) {
+    const [action, entry] = [level.action, level.entry];
     const item = Lists.fields(choice);
     const multiple = !!action.multiple;
+    const closes = root.menu.closes(entry);
     return Object.assign(item, {
       key: key,
       icon: multiple ? Glyphs.checkboxOf(item.active) : item.icon,
       active: !multiple && item.active,
       glyphs: item.glyphs.concat(item.active && !multiple ? [Glyphs.check] : []),
+      closes: closes,
       select: () => {
-        if (!multiple) root.menu.back();
+        if (!multiple && !closes) root.menu.back();
+        root.menu.ranEntry(entry);
         action.choose(choice.id);
       }
     });

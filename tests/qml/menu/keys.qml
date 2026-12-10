@@ -608,6 +608,34 @@ Fixture {
         }
       },
       {
+        name: "a pick of an action's choices honours its entry's closes, and a key path ending on one stays where the entry sets closes = false",
+        until: () => {
+          const plugin = Plugins.get("devices");
+          if (!plugin) return false;
+          const chosen = [];
+          plugin.actions = { flip: { icon: () => Glyphs.search, available: () => true, choices: () => [{ id: "a", desc: "A" }, { id: "b", desc: "B" }], choose: id => chosen.push(id) } };
+          const picks = ["s", "S"].map(name => {
+            menu.hide();
+            menu.show();
+            menu.push({ kind: "entry", entry: { list: "devices", submenu: [{ key: "s", desc: "Sort", action: "flip" }, { key: "S", desc: "Sort closing", action: "flip", closes: true }] } });
+            menu.dispatch(name);
+            const opened = menu.choosing;
+            menu.dispatch("1");
+            return opened && !menu.choosing ? menu.open : null;
+          });
+          menu.hide();
+          menu.press("t k 2");
+          const kept = menu.open && !menu.choosing;
+          menu.hide();
+          menu.press("t f 2");
+          const closed = !menu.open;
+          menu.hide();
+          plugin.actions = {};
+          if (picks.join() !== "true,false" || !kept || !closed) console.info("# " + [picks.join(), kept, closed].join(" | "));
+          return picks.join() === "true,false" && kept && closed && chosen.join() === "a,a,b,b";
+        }
+      },
+      {
         name: "a key path ending on a list pick closes the menu it opened",
         start: () => {
           menu.hide();

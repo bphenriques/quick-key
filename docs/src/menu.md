@@ -196,7 +196,7 @@ An action brings its icon, which shows its state (Wi-Fi off), and what lights it
 An action with choices does one of two things on its key:
 
 - It steps to the choice after the one in use, past the last to the first. `powerProfile` and `keyboardLayout` do. A step runs as any action does, keeping the menu open.
-- It opens the choices on digits. A digit picks one and closes them. A plugin's do (the tasks' `sort`).
+- It opens the choices on digits. A digit picks one and closes them, or the menu with `closes = true` on its entry. A plugin's do (the tasks' `sort`).
 
 `cycle = true` or `cycle = false` on its entry picks the other. The check refuses `cycle` on an action without choices.
 
