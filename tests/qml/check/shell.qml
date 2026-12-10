@@ -187,6 +187,7 @@ ShellRoot {
     ["a pair action with one key", menu([{ key: "v", desc: "Volume", action: "sinkVolume" }]), "needs two keys"],
     ["a cycle on an action without choices", menu([{ key: "m", desc: "Mute", action: "sinkMute", cycle: true }]), "sets cycle, but 'sinkMute' has no choices"],
     ["a cycle without an action", menu([{ key: "x", desc: "X", icon: "x", cmd: "true", cycle: false }]), "can only set cycle with action"],
+    ["a closes with nothing to run", menu([{ key: "x", desc: "X", icon: "x", submenu: [], closes: false }]), "can only set closes with cmd, action or status"],
     ["both cmd and action", menu([{ key: "m", desc: "Mute", cmd: "true", action: "sinkMute" }]), "needs one of cmd, action"],
     ["a field no entry takes", menu([{ key: "x", desc: "X", icon: "x", cmd: "true", command: "true" }]), "sets command, which no entry takes"],
     ["a legend naming no key", menu([{ key: "c", desc: "Calendar", icon: "x", view: "calendar", legend: ["Ctrl+up", "Page_Down"] }]), "legend names no key as ? names them (Ctrl+Up, Page_Down): Ctrl+up"],

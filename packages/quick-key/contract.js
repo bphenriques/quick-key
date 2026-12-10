@@ -32,6 +32,11 @@ const groups = [[["row", "level", "bar", "barLevel"], "a row or bar entry"], [["
   [["level"], "a row opening a level"], [["pinned"], "a pinned level"], [["bar"], "a bar entry opening no level"], [["barLevel"], "a bar entry opening a level"],
   [["barList"], "a keyless list in a bar"]];
 
+// As the check and the reference join alternatives: "a, b or c".
+function either(words) {
+  return words.length > 1 ? words.slice(0, -1).join(", ") + " or " + words[words.length - 1] : words[0] ?? "";
+}
+
 function placesSaid(given) {
   let left = Array.from(given);
   const said = [];
@@ -40,7 +45,7 @@ function placesSaid(given) {
       said.push(words);
       left = left.filter(place => !group.includes(place));
     }
-  return said.length > 1 ? said.slice(0, -1).join(", ") + " or " + said[said.length - 1] : said[0] ?? "";
+  return either(said);
 }
 
 // Given { states, lists, views, statuses }, the built-in tables, `columns`, menu.columns' range, `kind`, Config.kind, and `legend`, a legend's problem.

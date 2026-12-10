@@ -447,7 +447,7 @@ Singleton {
         continue;
       }
       if (rule.needs && !rule.needs.some(other => entry[other] != null)) {
-        found.push("can only set " + field + " with " + rule.needs.join(" or "));
+        found.push("can only set " + field + " with " + Contract.either(rule.needs));
         continue;
       }
       if (!rule.on.includes(place)) {
