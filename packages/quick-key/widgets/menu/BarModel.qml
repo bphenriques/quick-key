@@ -39,10 +39,17 @@ QtObject {
   }
 
   // A level of a bar alone fits what its bar takes (MenuBar.wanted), twelve characters to menu.width: { level, width }.
+  // Only growing once a frame has drawn its level (MenuBar), so a bar item's changing value never resizes it while it shows.
   property var fitted: null
+  property var settled: null
 
   function fit(level, wanted) {
-    fitted = { level, width: Places.fitted(wanted, 2 * Config.theme.padding, 12 * Metrics.cell, Config.menu.width) };
+    const width = Places.fitted(wanted, 2 * Config.theme.padding, 12 * Metrics.cell, Config.menu.width);
+    fitted = { level, width: settled === level && fitted?.level === level ? Math.max(fitted.width, width) : width };
+  }
+
+  function settle(level) {
+    settled = level;
   }
 
   // Where the cursor crosses onto it (MenuModel.cross).

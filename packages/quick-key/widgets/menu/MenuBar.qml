@@ -51,6 +51,14 @@ RowLayout {
       Qt.callLater(bar.refold);
     }
   }
+  // Once a frame has drawn its level, its widths laid out: from then on a bar alone only grows (BarModel.fit).
+  Connections {
+    target: bar.Window.window
+    enabled: bar.fitting !== null && bar.menu.bar.settled !== bar.fitting.level
+    function onFrameSwapped() {
+      bar.menu.bar.settle(bar.fitting.level);
+    }
+  }
   // Every text shortened: past it the bar overflows, which only a wider menu or fewer items mends, so the log says so.
   // The widest legend the cursor may add counts, as a legend never shortens.
   readonly property real needed: [leftSlot, centreSlot, rightSlot].reduce((sum, slot) => sum + (slot.visible ? slot.Layout.minimumWidth + spacing : 0), actions.visible ? legendRoom + headRoom : -spacing)

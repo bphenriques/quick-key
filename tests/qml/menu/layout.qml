@@ -90,6 +90,35 @@ Fixture {
         }
       },
       {
+        name: "a level of a bar alone keeps the widest its bar has shown, never narrower as a bar item's value shortens",
+        start: () => {
+          root.acted = { step: 0 };
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { desc: "Volume", layout: ["bar"], bar: { right: ["tooltipped"] }, submenu: [{ key: "r", desc: "Raise", icon: "x", cmd: "true" }] } });
+        },
+        until: () => {
+          const at = root.acted;
+          if (at.passed !== undefined) return at.passed;
+          const value = Plugins.get("tooltipped");
+          if (at.step === 2) {
+            at.width = menu.body.width;
+            value.text = "a much longer value than before";
+          }
+          if (at.step === 4) {
+            at.grown = menu.body.width > at.width ? menu.body.width : 0;
+            value.text = "x";
+          }
+          if (++at.step <= 6) return false;
+          at.passed = at.grown > 0 && menu.body.width === at.grown;
+          if (!at.passed) console.info("# " + [at.width, at.grown, menu.body.width].join(" | "));
+          value.text = Qt.binding(() => value.state.text ?? "");
+          menu.hide();
+          if (at.passed) root.acted = null;
+          return at.passed;
+        }
+      },
+      {
         name: "? on a level of a bar alone lists its keys on an island right above the bar, gone as it closes; a level with a body lists them there",
         until: () => {
           menu.hide();
