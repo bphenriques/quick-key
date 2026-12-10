@@ -37,10 +37,12 @@ Scope {
   readonly property var pinnedKeys: pinsOf(levelLayout)
   // The island open choices act on, theirs while it shows, else the body; they hang beside it (Island.beside), none while closed.
   readonly property string actedOn: !choosing ? "" : levelLayout.includes(level.over) ? level.over : "body"
+  // The showing layout has no body; LevelModel.barOnly, per level, also stays false on a top layout without one, which the check refuses.
+  readonly property bool barOnly: !levelLayout.includes("body")
   // A level of a bar alone leaves the screen free, so a click past its islands reaches the window behind; what opens over it changes nothing.
-  readonly property bool passesClicks: !levelLayout.includes("body")
+  readonly property bool passesClicks: barOnly
   // A held key's list where the body draws nowhere: on an island of its own right above the bar (Menu's keys).
-  readonly property bool hintsApart: held !== "" && !choosing && !levelLayout.includes("body")
+  readonly property bool hintsApart: held !== "" && !choosing && barOnly
   // Choices listed right above the island they act on, where they stack on a screen without the room beside it.
   readonly property var layout: {
     if (hintsApart) {
@@ -96,7 +98,7 @@ Scope {
   // It then shows empty, unless at either end (Places.shown).
   readonly property bool inputEmpty: input.input === null && !focused.filtering
   // A level of a bar alone draws its body nowhere, its keys acting from the bar (LevelModel.barOnly).
-  readonly property var shown: (layout.includes("body") ? [] : [body]).concat(layout.map(name => modelOf(name)).filter(model => model))
+  readonly property var shown: (barOnly ? [body] : []).concat(layout.map(name => modelOf(name)).filter(model => model))
   // Whose keys act: open choices alone, those beneath dimmed (yields), so no key reaches two.
   readonly property var live: choosing ? [choices] : shown
   readonly property var inputs: layout.includes("input") ? live.filter(model => model.input).map(model => model.island) : []
