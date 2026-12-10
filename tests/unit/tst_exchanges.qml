@@ -132,6 +132,17 @@ TestCase {
     compare(Exchanges.pictured([], "agent"), { agent: true });
   }
 
+  // An answer that is an image alone is answered, so the next question, its text or its image, starts the next exchange.
+  function test_answeredByImage() {
+    const history = [];
+    Exchanges.replayed(history, "user", "draw one");
+    Exchanges.pictured(history, "agent");
+    Exchanges.replayed(history, "user", "and now text");
+    Exchanges.pictured(history, "agent");
+    Exchanges.pictured(history, "user");
+    compare(history.map(entry => [entry.prompt, entry.images.length]), [["draw one", 1], ["and now text", 1], ["", 1]]);
+  }
+
   // Its own data, not a reference to the agent's store, of a type the image command decodes.
   function test_replayable() {
     verify(Exchanges.replayable({ data: "iVBOR", mimeType: "image/png" }));
