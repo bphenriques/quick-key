@@ -699,7 +699,7 @@ Fixture {
           menu.push({ kind: "entry", entry: level("name") });
           const name = menu.bar.actions.length === 0 && menu.bar.stops.length === 0 && named() && menu.dispatch("f") && menu.open;
           menu.push({ kind: "entry", entry: level(undefined) });
-          const labels = menu.focused.fold === "" && menu.bar.folded === menu.bar.crowded && menu.bar.actions.length === 1 && named() === menu.bar.folded;
+          const labels = menu.focused.fold === "" && menu.bar.folded === menu.bar.narrowed && menu.bar.actions.length === 1 && named() === menu.bar.folded;
           if (!icons || !name || !labels) console.info("# " + [icons, name, labels].join(" | "));
           menu.hide();
           return icons && name && labels;

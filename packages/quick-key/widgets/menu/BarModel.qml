@@ -29,12 +29,12 @@ QtObject {
   readonly property bool empty: keyed.length === 0 && items.length === 0 && menu.shown.every(model => model.barActions.length === 0 && legendOf(model).length === 0)
 
   // Its actions by their glyphs alone or not at all, as the level's `fold` says or its widths decide, so `?` names them with their value.
-  readonly property bool folded: crowded || menu.focused.fold !== ""
+  readonly property bool folded: narrowed || menu.focused.fold !== ""
   // Folded on this visit for want of room (MenuBar).
-  property bool crowded: false
+  property bool narrowed: false
 
-  function fold(on) {
-    crowded = on;
+  function crowd(on) {
+    narrowed = on;
   }
 
   // Where the cursor crosses onto it (MenuModel.cross).
