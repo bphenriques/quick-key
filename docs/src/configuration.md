@@ -24,13 +24,21 @@ The check bounds each value, and the layout keeps every surface within its scree
 
 `menu.splitBar` draws each bar slot on its own island. The gaps take width, so a crowded bar needs a wider menu.
 
-## Checking
+## Checking a config
 
-`qs -p <the shell's folder>/check.qml` checks `config.json`. A config with nothing wrong prints nothing. Otherwise the check prints every problem at once and exits 1: a setting that does not exist, a value of another kind, a menu entry or plugin that cannot work. Past such a value, it checks the rest as if the value were unset. The shell logs the same findings as it starts.
+`qs -p <the shell's folder>/check.qml` checks `config.json`. A config with nothing wrong prints nothing. Otherwise the check prints every problem at once and exits 1: a setting that does not exist, a value of another kind, a menu entry or plugin that cannot work, a field where it does nothing. Past such a value, it checks the rest as if the value were unset. The shell logs the same findings as it starts.
 
-With Nix, the module runs the check as the configuration builds, so a wrong setting fails the build, not the session. The shell's folder is the package's `share/quick-key`. A plugin linked out of the store (`mkOutOfStoreSymlink`) is beyond the build's reach, so its own settings go unchecked.
+With Nix, the module runs this check as the configuration builds, so a wrong setting fails the build, not the session. The shell's folder is the package's `share/quick-key`. A plugin linked out of the store (`mkOutOfStoreSymlink`) is beyond the build's reach, so its own settings go unchecked.
 
 Without a display, as in CI or over SSH, run the check with `QT_QPA_PLATFORM=offscreen`.
+
+The package's `share/quick-key` also holds `config.schema.json`, a JSON Schema of the file. The schema holds the structure alone: each setting's kind and bounds, and which fields an entry takes where its place shows in the file. What it cannot see, such as a name that must exist, two things on one key, or a pinned level, only the check finds, so the check is the one to trust. An editor reads the schema for completion and inline errors when the file names it:
+
+```json
+{ "$schema": "/path/to/share/quick-key/config.schema.json", "theme": { "name": "nord" } }
+```
+
+The shell ignores `$schema`.
 
 ## Themes
 

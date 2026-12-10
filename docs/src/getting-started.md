@@ -96,7 +96,7 @@ Press the menu's key. A row's letter runs it, `ESC` goes back, and `?` lists the
 
 ## Check and logs
 
-`qs -p <the shell's folder>/check.qml` checks `config.json`. It prints what is wrong and exits 1 (see [Checking](configuration.md#checking)). With Nix it runs as the configuration builds, so a mistake fails the build and never reaches the session.
+`qs -p <the shell's folder>/check.qml` checks `config.json`. It prints what is wrong and exits 1 (see [Checking a config](configuration.md#checking-a-config)). With Nix it runs as the configuration builds, so a mistake fails the build and never reaches the session.
 
 The shell logs the same findings as it starts, and every warning after. Read them with `journalctl --user -u quick-key` under the module, else in Quickshell's own log (`qs log -c quick-key`).
 

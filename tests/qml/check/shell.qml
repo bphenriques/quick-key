@@ -319,6 +319,11 @@ ShellRoot {
         until: () => root.names({ menu: { bar: { right: [{ desc: "Tray", list: "tray", limit: 5, hide: ["blueman"] }] }, entries: [{ key: "t", desc: "Tray", icon: "x", list: "tray", hide: ["blueman", "nm-applet"] }] } }, [])
       },
       {
+        name: "a $schema pointing an editor at the schema has nothing wrong",
+        timeout: 0,
+        until: () => root.names({ $schema: "./config.schema.json", menu: { entries: [{ key: "l", desc: "Lock", cmd: "true" }] } }, []) && root.names({ $schema: 1 }, ["$schema takes the schema's path or URL"])
+      },
+      {
         name: "a row without an icon has nothing wrong",
         timeout: 0,
         until: () => root.names(root.menu([{ key: "l", desc: "Lock", cmd: "true" }]), [])

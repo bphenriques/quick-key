@@ -6,7 +6,7 @@ Each case is a symptom, its cause and what to do. Most start in the shell's log.
 
 The shell logs the check's findings as it starts and every warning after: `journalctl --user -u quick-key` with the module, else `qs log -c quick-key`.
 
-To check `config.json` without restarting, run `qs -p <the shell's folder>/check.qml`, with `QT_QPA_PLATFORM=offscreen` where there is no display (see [Checking](configuration.md#checking)).
+To check `config.json` without restarting, run `qs -p <the shell's folder>/check.qml`, with `QT_QPA_PLATFORM=offscreen` where there is no display (see [Checking a config](configuration.md#checking-a-config)).
 
 ## The check refuses the config
 
