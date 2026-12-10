@@ -1,4 +1,4 @@
-# Each nix block of the recipes over the starter, through the shell's check, so a recipe passes as pasted.
+# Each nix block of the recipes over the starter, through the shell's check and the schema, so a recipe passes as pasted.
 { pkgs, self }:
 let
   inherit (pkgs) lib;
@@ -20,12 +20,20 @@ let
     lib.filter (text: !lib.hasSuffix "}:" (lib.head (lib.splitString "\n" text))) (map lib.head blocks)
   );
 in
-pkgs.runCommand "quick-key-recipes" { nativeBuildInputs = [ pkgs.quickshell ]; } ''
-  export HOME=$TMPDIR XDG_CONFIG_HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR QT_QPA_PLATFORM=offscreen LC_ALL=C.UTF-8
-  ${lib.concatImapStrings (i: settings: ''
-    echo "recipe ${toString i}"
-    install -Dm644 ${(pkgs.formats.json { }).generate "recipe-${toString i}.json" settings} $TMPDIR/quick-key/config.json
-    timeout 60 qs -p ${self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key}/share/quick-key/check.qml
-  '') recipes}
-  touch $out
-''
+pkgs.runCommand "quick-key-recipes"
+  {
+    nativeBuildInputs = [
+      pkgs.quickshell
+      self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key-check
+    ];
+  }
+  ''
+    export HOME=$TMPDIR XDG_CONFIG_HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR QT_QPA_PLATFORM=offscreen LC_ALL=C.UTF-8
+    ${lib.concatImapStrings (i: settings: ''
+      echo "recipe ${toString i}"
+      install -Dm644 ${(pkgs.formats.json { }).generate "recipe-${toString i}.json" settings} $TMPDIR/quick-key/config.json
+      timeout 60 qs -p ${self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key}/share/quick-key/check.qml
+      quick-key-check-schema $TMPDIR/quick-key/config.json
+    '') recipes}
+    touch $out
+  ''

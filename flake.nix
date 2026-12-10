@@ -28,6 +28,7 @@
       shellPackages = pkgs: rec {
         quick-key = pkgs.callPackage ./packages/quick-key { };
         quick-key-calendar-sync = pkgs.callPackage ./packages/calendar-sync { };
+        quick-key-check = pkgs.callPackage ./packages/check { inherit quick-key; };
         quick-key-preview = pkgs.callPackage ./packages/preview { };
         quick-key-send = pkgs.callPackage ./packages/send { };
         default = quick-key;
@@ -45,13 +46,24 @@
         }
       );
 
-      # Needs a display, so it runs by hand before a release rather than in the checks.
       apps = forAllSystems (
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
+          checks = self.packages.${system}.quick-key-check;
         in
         {
+          check = {
+            type = "app";
+            program = "${checks}/bin/quick-key-check";
+            meta.description = "Check a config.json by the shell's own check, printing each problem";
+          };
+          check-schema = {
+            type = "app";
+            program = "${checks}/bin/quick-key-check-schema";
+            meta.description = "Check a config.json against the schema of its structure";
+          };
+          # Needs a display, so it runs by hand before a release rather than in the checks.
           recipe-shots = {
             type = "app";
             program = lib.getExe (
