@@ -376,7 +376,7 @@ Given to [Ask](ask.md), the input's island is the working area and the body the 
 
 The mouse reaches what the keys do.
 
-- A click runs a row or a bar item.
+- A click runs a row or a bar item. A click outside the menu closes it, but on a level of a bar alone it reaches the window behind, the menu staying open.
 - A right click opens a tray app's menu or, beside the rows, goes back a level.
 - A middle click on a row or bar item runs its built-in status's toggle, as the [reference](options.md#statuses) lists it: the volume mutes, Wi-Fi and Bluetooth power off or on, keep awake switches.
 - The wheel steps a pair (volume, brightness), up as its second key, or the calendar's month. Over a row that opens a level, it steps the pair its status adjusts (Audio output's volume). A command pair there steps only on its own row.

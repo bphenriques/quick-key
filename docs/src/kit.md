@@ -119,7 +119,7 @@ Tone goes to what reports, never to a label beside it. Outlines stay calm in `bo
 - **`Stack`:** a surface the keyboard opens, the menu or a plugin's.
   - Its `islands` are listed top to bottom, the last against the screen's bottom edge, centred and as wide as `width` lets the screen (`room`).
   - The island marked `cut` gives up what the screen cannot hold past the others. An `empty` one holds its place unless none farther from the edge shows (pure, in `places.js`).
-  - One is open at a time, dismissed by a click anywhere else. The island `focus` names has the keys, and keys it leaves reach `keyPressed`.
+  - One is open at a time, dismissed by a click anywhere else. With `passesClicks` such a click reaches the window beneath instead. The island `focus` names has the keys, and keys it leaves reach `keyPressed`.
   - It has a window per screen, made at start and kept ([A surface's life](#a-surfaces-life)). `screenHeight` is the height its islands stack within.
 - **`Island`:** one surface of a `Stack`, `empty` when its content has nothing to show.
   - Its `content` is as wide as its `width` (else the `Stack`'s, or its own with `fits`), with `padding` above and below and the theme's padding plus `inset` on its sides (a row's, so key columns line up).

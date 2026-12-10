@@ -62,6 +62,23 @@ Fixture {
         }
       },
       {
+        name: "a level of a bar alone passes clicks past its islands to the windows behind, its ? list too; the top level and a level with a body take them, to dismiss",
+        until: () => {
+          menu.hide();
+          menu.show();
+          const top = !menu.passesClicks;
+          menu.push({ kind: "entry", entry: { layout: ["bar"], submenu: [{ key: "s", desc: "Sub", icon: "x", submenu: [] }] } });
+          const alone = menu.passesClicks;
+          menu.dispatch("?");
+          const listing = menu.passesClicks;
+          menu.dispatch("x");
+          menu.dispatch("s");
+          const child = !menu.passesClicks;
+          menu.hide();
+          return top && alone && listing && child;
+        }
+      },
+      {
         name: "a layout without an input shows no level's input and filters nothing",
         until: () => {
           menu.hide();

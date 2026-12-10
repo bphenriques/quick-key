@@ -17,6 +17,8 @@ Scope {
   // The island the keys go to, by name.
   property string focus
   property list<Island> islands
+  // A click past its islands reaches the windows beneath instead of dismissing it.
+  property bool passesClicks: false
   readonly property real room: home ? Math.min(width, home.area.width - 2 * home.edgeMargin) : width
   readonly property real screenHeight: home?.area.height ?? 0
   // The compositor's focused output as it opens, so the islands never move while open.
@@ -65,8 +67,8 @@ Scope {
       margins.left: open ? 0 : area.width - 1
       WlrLayershell.namespace: "quick-key-" + root.namespace
       WlrLayershell.keyboardFocus: open && holds ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-      // Unset, the whole window takes input.
-      mask: open ? null : nothing
+      // Unset, the whole window takes input; passing clicks, only its islands do.
+      mask: !open ? nothing : !root.passesClicks ? null : holds ? blur : nothing
       BackgroundEffect.blurRegion: open && holds ? blur : nothing
 
       Region {

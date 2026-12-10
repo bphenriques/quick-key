@@ -37,6 +37,8 @@ Scope {
   readonly property var pinnedKeys: pinsOf(levelLayout)
   // The island open choices act on, theirs while it shows, else the body; they hang beside it (Island.beside), none while closed.
   readonly property string actedOn: !choosing ? "" : levelLayout.includes(level.over) ? level.over : "body"
+  // A level of a bar alone leaves the screen free, so a click past its islands reaches the window behind; what opens over it changes nothing.
+  readonly property bool passesClicks: !levelLayout.includes("body")
   // A held key's list where the body draws nowhere: on an island of its own right above the bar (Menu's keys).
   readonly property bool hintsApart: held !== "" && !choosing && !levelLayout.includes("body")
   // Choices listed right above the island they act on, where they stack on a screen without the room beside it.
