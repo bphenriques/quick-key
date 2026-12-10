@@ -274,7 +274,7 @@ A pinned level in an entry's `layout` names a key of that entry's level. So a pi
 
 ## Bars
 
-`menu.bar.left`, `center` and `right` are the top level's bar, like Waybar's modules. An entry's `bar` is its level's, with the same slots. A slot holds entries and, by name, statuses and plugins (a click calls a plugin's `activate`). A bar holds content (a song, its modes), never a title, but on a level of a bar alone ([A bar alone](#a-bar-alone)).
+`menu.bar.left`, `center` and `right` are the top level's bar, like Waybar's modules. An entry's `bar` is its level's, with the same slots. A slot holds entries and, by name, statuses and plugins (a click calls a plugin's `activate`). A bar holds content (a song, its modes), never a title, except a level of a bar alone, whose name leads it ([A bar alone](#a-bar-alone)).
 
 ```nix
 menu.bar.left = [ { key = "c"; desc = "Calendar"; status = "clock"; view = "calendar"; } ];
