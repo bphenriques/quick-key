@@ -12,7 +12,7 @@ Settled with the owner up to v0.27.0-beta.5 (2026-11-24). A review round reads t
 ## Settled
 
 - **Notifications are a daemon's.** mako shows them; quick-key ships only do-not-disturb bells (`mako`, `dunst` plugins). The scripts that send a notification own its actions (`notify-send --action ... --wait`). The owner's keys: `Mod+N` the newest notification's actions in fuzzel, `Mod+Ctrl+N` dismiss, `Mod+D` do-not-disturb.
-- **Ask keeps its shape.** A short answer shows above a level's input while the level redraws beneath; a long one, a table or an approval opens the panel. Two prototypes (the panel on every send; a split of level and top inputs) were tried and rejected: the original fit the common case.
+- **Ask keeps its shape.** A short answer shows above a level's input while the level redraws beneath; a long one, a table, an image or an approval opens the panel. Two prototypes (the panel on every send; a split of level and top inputs) were tried and rejected: the original fit the common case.
 - **Inputs stay on the levels they change** (Tasks, Calendar), plus the top catch-all. One input following every level was rejected: it puts an agent on levels it cannot change.
 - **An input's `context`, not a `format`.** The conversation shows the text as typed; the context goes with every message, replies included, worded as where the text comes from.
 - **How an agent behaves is the agent's config.** For Hermes over ACP: the assistant's tool set, `coding_context` off, a one-line platform hint; routing lives in its skills. quick-key sends no agent-specific wording, and never calendar titles as context (anyone who can invite the owner writes them).
