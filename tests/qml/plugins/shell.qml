@@ -70,7 +70,8 @@ ShellRoot {
       },
       {
         name: "brightness turns ready with its level read and its panel lit, so the pop-up takes its look at start as state, not a change",
-        start: () => Quickshell.execDetached(["sh", "-c", "echo 40 > \"$XDG_RUNTIME_DIR/backlight\""]),
+        // Moved in whole, as sysfs never shows the file empty: `>` would, and a load then would make it ready at 0.
+        start: () => Quickshell.execDetached(["sh", "-c", "echo 40 > \"$XDG_RUNTIME_DIR/backlight.tmp\" && mv \"$XDG_RUNTIME_DIR/backlight.tmp\" \"$XDG_RUNTIME_DIR/backlight\""]),
         until: () => root.brightnessAtReady === "[40,true]"
       },
       {
