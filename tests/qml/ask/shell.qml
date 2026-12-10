@@ -739,6 +739,24 @@ ShellRoot {
         }
       },
       {
+        name: "the default image command turns the clipboard's image upright and strips its metadata before it is sent",
+        start: () => {
+          const ask = Plugins.get("pasted");
+          root.stored = null;
+          ask.call("magick -size 3136x1568 xc:red -orient RightTop -set comment secret \"$1/clip.png\" && mv \"$1/clip.png\" \"$1/clip\"; :", [Quickshell.env("XDG_RUNTIME_DIR")], () => ask.act("Ctrl+v"));
+        },
+        until: () => {
+          const ask = Plugins.get("pasted");
+          const image = ask.images[0];
+          if (!image) return false;
+          if (root.stored === null) {
+            root.stored = "";
+            ask.call("magick identify -format '%[orientation]|%c' \"png:$1[0]\"; :", [ask.store + image.hash + ".png"], (code, output) => root.stored = output);
+          }
+          return image.w === 784 && image.h === 1568 && root.stored === "TopLeft|";
+        }
+      },
+      {
         name: "its status shows its icon only while it has something to report",
         until: () => Plugins.get("idle")?.icon === "" && Plugins.get("idle").settings.icon !== ""
       }
