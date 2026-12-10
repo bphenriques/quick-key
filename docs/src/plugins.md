@@ -207,6 +207,7 @@ For an input's text:
 - `displayed` is set while it is watched and its input is the one on screen. It is false while the keys are on a pinned level, whose input shows instead, or a panel covers the menu. Ask notifies an answer that comes then, and marks it read once its input shows it.
 - `turn` is the conversation's turn as the menu draws it while watched, null before the first: `{ question, text, phase, kind, activity, table, steps, images, replyImages }`. `phase` is a state line's: `working` (with `activity`), `done`, `blocked` (`kind` `permission`), `error` (the input getting the text back), or `idle` once stopped. `steps` are what you answered on the way (an approval). `images` are the question's, each `{ path, width, height }` (a thumbnail and the image's pixels), which the menu counts in words. `replyImages` are the answer's, alike: with any, the menu calls `expand()` once the answer ends, as for a table.
 - `recall()` shows its past conversations filtered in the menu, for `C-r` in an input giving it text, while `recalls`. The picker opens over what asked for it.
+- `agents`, the names of it and its siblings in config order, and `nextAgent`, the plugin after it there: with two or more, `menu.input` offers `C-t`, asking `nextAgent` from then on, kept over a close and a reload.
 - `expand()` shows the conversation in its own panel over the menu, when the answer over the input cannot fit it. Stepping back shows the menu again where it was, the visit going on. It answers false without a panel.
 
 ### Choices
