@@ -95,7 +95,7 @@ function fields(given) {
     // Its level's bar: left, center and right, as menu.bar.
     bar: { kind: "map", on: ["level", "barLevel"] },
     // A gap of this many pixels in a bar, drawing nothing and taking nothing else; "spacer" by name is the gap between two items.
-    spacer: { kind: "number", on: ["bar", "barLevel"], range: [1], whole: true },
+    spacer: { kind: "number", on: ["bar"], range: [1], whole: true },
     // Its compositor key (Mod+N), only a label: shown while Super is held.
     shortcut: { kind: "string", on: ["bar", "barLevel"] },
     // The most items of its list a bar shows (without a key) or its pinned level; past it, the rest on 0.
