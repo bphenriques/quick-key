@@ -22,7 +22,8 @@ PluginSettings {
       return null;
     }
   }
-  // Given a title and a text, tells of an answer while the panel is hidden, replacing the last tagged {name} (the plugin's, quoted); printing `default` shows it.
+  // Given a title and a text, tells of an answer while the panel is hidden, replacing the last tagged {name} (the plugin's); printing `default` shows it.
+  // {image} is the answer's first image's file, empty without one; both are quoted for the shell.
   property string notify: "notify-send --app-name=\"$1\" --action=default=Open --hint=string:x-dunst-stack-tag:{name} --"
   // Given imageSize and a folder: writes the clipboard's image there as <sha256>.<ext> and <sha256>.t.jpg, printing `sha256 mime bytes width height`, then
   // the base64; with none, nothing, exiting 0. Given `-` and a type: the base64 on stdin, kept as is, printing the line alone.

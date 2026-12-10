@@ -1,7 +1,7 @@
 # The suites' stand-in ACP agent, on the SDK's agent side: argv names its session and, optionally, a behaviour; otherwise the prompt picks the answer.
 # Traces in $XDG_RUNTIME_DIR: `<session>-log` (initialize, load, resume, a permission's outcome), `trapped` when a turn is cancelled.
 # It lists two conversations, a page each; a load replays one exchange (`image`: its question's three images; `drawn`: `draw`'s), but of `gone`, which fails.
-# `draw` answers as omp's generate_image does: its images in a tool's result, sent twice, then in the message; asked `only`, an image alone.
+# `draw` answers as omp's generate_image does: its images in a tool's result, sent twice, then in the message; `only`, an image alone; the rest, echoed.
 import asyncio
 import base64
 import os
@@ -215,7 +215,7 @@ class Agent:
             await self.conn.session_update(
                 session_id, acp.update_agent_message(acp.image_block(TALL, "image/png"))
             )
-        elif BEHAVIOUR == "draw":
+        elif BEHAVIOUR == "draw" and text == "draw":
             await self.draw(session_id)
         elif "table" in text:
             await self.say(session_id, "| dia | o quê |\n|---|---|\n| seg | Café |\n")

@@ -312,6 +312,15 @@ ShellRoot {
         until: () => Plugins.get("tag")?.text === "tagged'$x" && root.defaultNotify.includes("x-dunst-stack-tag:{name} ")
       },
       {
+        name: "notify gives {image} the answer's first image's file, quoted, and nothing to an answer without one",
+        start: () => Plugins.get("painter").send("draw"),
+        until: () => {
+          const ask = Plugins.get("painter");
+          if (ask.exchanges.length === 1 && !ask.busy) ask.send("plain");
+          return Plugins.get("painted")?.text === ask.store + root.wide + ".png||";
+        }
+      },
+      {
         name: "stepping back leaves a run going and C-c stops it, which the agent hears; C-r lists nothing meanwhile",
         until: () => root.asked("stopped", ask => {
           if (ask.busy && ask.activity === "thinking" && !root.leftRunning) {

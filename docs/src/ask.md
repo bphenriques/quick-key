@@ -67,6 +67,12 @@ The prompt keeps the keys throughout, and the bar shows only those that act now.
 
 An answer that comes while the panel is hidden arrives as a notification, unless the menu shows it above the input that sent it. A pinned level taking the cursor, or a panel covering the menu, hides that input, so the answer is notified then. It is read once the input shows it again, within the visit that sent it.
 
+In the `notify` command, `{image}` is the file of the answer's first image, empty when it has none. With notify-send, `--hint=string:image-path:{image}` shows that image in the notification.
+
+```nix
+plugins.ask.notify = ''notify-send --app-name="$1" --action=default=Open --hint=string:x-dunst-stack-tag:{name} --hint=string:image-path:{image} --'';
+```
+
 ## From an input
 
 A level's `input` may hand Ask its text (see [Input](menu.md#input)).

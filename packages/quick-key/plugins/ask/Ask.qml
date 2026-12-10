@@ -378,7 +378,8 @@ Plugin {
     stage = "idle";
     approval = "";
     if (seen(last)) report();
-    if (missed(last)) notify(last.error || Markup.plain(last.reply));
+    const made = Exchanges.shownOf(last).find(image => image.agent);
+    if (missed(last)) notify(last.error || Markup.plain(last.reply), made ? store + Exchanges.fileOf(made) : "");
     if (last.reply && !last.stopped) exec(last.after);
     if (touched) exec(settings.toolRun);
     if (!shown && missed(last)) unread = true;
@@ -390,11 +391,12 @@ Plugin {
     sending = [];
   }
 
-  function notify(text) {
+  function notify(text, image = "") {
     if (shown || !settings.notify) return;
     notifier.running = false;
     // Quoted, as a plugin's name may hold anything the shell reads.
-    notifier.command = commandLine(settings.notify.replace(/\{name\}/g, "'" + name.replace(/'/g, "'\\''") + "'"), title, text.split("\n")[0]);
+    const quoted = word => "'" + word.replace(/'/g, "'\\''") + "'";
+    notifier.command = commandLine(settings.notify.replace(/\{(name|image)\}/g, (match, key) => quoted(key === "name" ? name : image)), title, text.split("\n")[0]);
     notifier.running = true;
   }
 

@@ -207,6 +207,15 @@
     "drawn": {
       "type": "command",
       "file": "drawn"
+    },
+    "painter": {
+      "type": "ask",
+      "ask": "python3 \"$XDG_CONFIG_HOME/quick-key/agent.py\" s16 draw",
+      "notify": "printf '%s|' {image} >> \"$XDG_RUNTIME_DIR/painted\"; :"
+    },
+    "painted": {
+      "type": "command",
+      "file": "painted"
     }
   }
 }
