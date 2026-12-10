@@ -78,8 +78,12 @@ function fields(given) {
     // Its level lists these items on digits.
     list: { kind: "string", on: levels.concat("barList"), names: given.lists },
     // Items kept on their digits, in order, dim while absent: each { match, desc, icon }, a glob on the item's id, what it is called, and an optional icon.
-    pins: { kind: "list", on: levels.concat("barList"), needs: ["list"], invalid: pins => pins.length > 9 ? "has more pins than digits"
-      : Array.from(pins).every(pin => given.kind(pin) === "map" && typeof pin.match === "string" && typeof pin.desc === "string") ? "" : "takes each pin as { match, desc }, two strings" },
+    pins: { kind: "list", on: levels.concat("barList"), needs: ["list"], invalid: pins => {
+      const unknown = [...new Set([].concat(...Array.from(pins).map(pin => given.kind(pin) === "map" ? Object.keys(pin).filter(key => !["match", "desc", "icon"].includes(key)) : [])))];
+      return pins.length > 9 ? "has more pins than digits"
+        : !Array.from(pins).every(pin => given.kind(pin) === "map" && typeof pin.match === "string" && typeof pin.desc === "string") ? "takes each pin as { match, desc }, two strings"
+        : unknown.length ? "sets " + unknown.join(", ") + " on a pin, which takes match, desc and icon" : "";
+    } },
     // Tray items its list leaves out, by their id (blueman's is "blueman"); only with list "tray".
     hide: { kind: "list", on: levels.concat("barList"), needs: ["list"], invalid: ids => Array.from(ids).every(id => typeof id === "string") ? "" : "takes each item's id as a string" },
     // Its level shows this view in place of a menu.

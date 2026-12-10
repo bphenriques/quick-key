@@ -25,6 +25,7 @@ TestCase {
     compare(fields.columns.range, [1, 9]);
     compare(fields.pins.invalid([{ match: "a", desc: "A" }]), "");
     compare(fields.pins.invalid(["a"]), "takes each pin as { match, desc }, two strings");
+    compare(fields.pins.invalid([{ match: "a", desc: "A", icon: "i" }, { match: "b", desc: "B", label: "L" }]), "sets label on a pin, which takes match, desc and icon");
     compare(fields.hide.invalid([3]), "takes each item's id as a string");
   }
 
