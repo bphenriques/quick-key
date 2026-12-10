@@ -104,7 +104,7 @@ ShellRoot {
     return [line(head), line(head.map(() => "---"))].concat(rows.map(line)).join("\n") + "\n";
   }
 
-  // The setting or glyph it follows, else JSON; one too long for a table, or with glyphs a browser's font lacks, links to its source line.
+  // The setting or glyph it follows, else JSON; one too long for a table, naming a shell file, or with glyphs a browser's font lacks, links to its line.
   function shown(value, declared) {
     const setting = declared.value.match(/^(?:adapter|Config|root)\.(\w+\.\w+)$/);
     if (setting) return "as " + code(setting[1]);
@@ -112,7 +112,7 @@ ShellRoot {
     if (glyph) return "glyph " + code(glyph[1]);
     if (value === null || value === undefined || value === "") return "";
     const json = JSON.stringify(value);
-    return json.length > 60 || /[-\uDB80-\uDBFF]/.test(json) ? "[in the source](" + source + declared.file + "#L" + declared.line + ")" : code(json);
+    return json.length > 60 || json.includes(Quickshell.shellPath("")) || /[-\uDB80-\uDBFF]/.test(json) ? "[in the source](" + source + declared.file + "#L" + declared.line + ")" : code(json);
   }
 
   function type(value, declared, path) {

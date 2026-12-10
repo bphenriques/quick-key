@@ -1,4 +1,8 @@
-{ lib, stdenvNoCC }:
+{
+  lib,
+  stdenvNoCC,
+  shellcheck,
+}:
 stdenvNoCC.mkDerivation {
   name = "quick-key";
   src = lib.fileset.toSource {
@@ -21,6 +25,7 @@ stdenvNoCC.mkDerivation {
       ./themes
     ];
   };
+  nativeCheckInputs = [ shellcheck ];
   doCheck = true;
   checkPhase = "bash -euo pipefail ${./check.sh}";
   installPhase = ''

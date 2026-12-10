@@ -25,10 +25,9 @@ PluginSettings {
   // Given a title and a text, tells of an answer while the panel is hidden, replacing the last tagged {name} (the plugin's); printing `default` shows it.
   // {image} is the answer's first image's file, empty without one; both are quoted for the shell.
   property string notify: "notify-send --app-name=\"$1\" --action=default=Open --hint=string:x-dunst-stack-tag:{name} --"
-  // Given imageSize and a folder: writes the clipboard's image there as <sha256>.<ext> and <sha256>.t.jpg, printing `sha256 mime bytes width height`, then
-  // the base64; with none, nothing, exiting 0. Given `-` and a type: the base64 on stdin, kept as is, printing the line alone.
-  // Given `sweep` and hashes: deletes the folder's files they do not name. It ends in `:` for the arguments.
-  property string image: "mkdir -p \"$2\" && cd \"$2\" || exit 1; if [ \"$3\" = sweep ]; then shift 3; for f in *; do [ -e \"$f\" ] || continue; case \" $* \" in *\" ${f%%.*} \"*) ;; *) rm -f -- \"$f\" ;; esac; done; exit; fi; f=$(mktemp ./.XXXXXX) || exit 1; trap 'rm -f \"$f\"' EXIT; if [ \"$3\" ]; then t=$(echo \"$4\" | grep -xE 'image/(png|jpeg|webp)') || exit 1; base64 -d; else t=$(wl-paste --list-types | grep -m1 -xE 'image/(png|jpeg|webp)') || exit 0; wl-paste --type \"$t\" | magick \"${t#image/}:-\" -auto-orient -strip -resize \"$1x$1>\" \"${t#image/}:-\"; fi > \"$f\" && [ -s \"$f\" ] || exit 1; m=${t#image/}; s=$(sha256sum < \"$f\") && s=${s%% *} && i=$(magick identify -format '%w %h' \"$m:$f[0]\") || exit 1; mv -f \"$f\" \"$s.$m\"; [ -e \"$s.t.jpg\" ] || magick \"$m:$s.$m[0]\" -thumbnail '256x256>' \"$s.t.jpg\"; echo \"$s $t $(wc -c < \"$s.$m\") $i\"; [ \"$3\" ] || base64 -w0 \"$s.$m\"; :"
+  // Its default, image.sh beside this file, says what each job prints (docs/src/ask.md); a command of your own ends in `:` for the arguments.
+  // Given imageSize and a folder, keeps the clipboard's image there by hash; given `-` and a type too, stdin's base64; given `sweep` and hashes, deletes the rest.
+  property string image: "sh '" + decodeURIComponent(Qt.resolvedUrl("image.sh").toString().replace(/^file:\/\//, "")) + "'"
   // Pixels the longest side of an image is shrunk to before it is sent; models scale larger ones down anyway (Claude to 1568).
   property int imageSize: 1568
   readonly property var ranges: ({ imageSize: [256, 4096] })

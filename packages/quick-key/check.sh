@@ -114,4 +114,9 @@ for file in $(grep -rlE '^\s*(CommandState|CommandWatcher|CommandReader|FileView
   fail "$file: declares a source or IPC target past Plugin"
 done
 
+# The scripts it ships pass shellcheck.
+for file in $(find . -name "*.sh"); do
+  shellcheck "$file" >&2 || fail "$file: fails shellcheck"
+done
+
 exit "$failed"
