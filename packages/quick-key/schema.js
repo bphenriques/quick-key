@@ -65,10 +65,10 @@ function build(given) {
   // A pinned level is known only from a layout, so a row opening a level takes what one pinned would.
   return Object.assign({ $schema: "https://json-schema.org/draft/2020-12/schema", title: "quick-key config.json" }, top, {
     $defs: {
-      entry: { type: "object", properties, unevaluatedProperties: false, if: opensLevel, then: namesOn(fields, ["level", "pinned"]), else: namesOn(fields, ["row"]) },
+      entry: { type: "object", properties, if: opensLevel, then: namesOn(fields, ["level", "pinned"]), else: namesOn(fields, ["row"]) },
       barPart: { anyOf: [{ type: "string" }, { $ref: "#/$defs/barEntry" }] },
       barEntry: {
-        type: "object", properties, unevaluatedProperties: false,
+        type: "object", properties,
         allOf: [{ if: { required: ["spacer"] }, then: { propertyNames: { enum: ["spacer"] } } },
           { if: { required: ["list"], not: { required: ["key"] } }, then: namesOn(fields, ["barList"]), else: { if: opensLevel, then: namesOn(fields, ["barLevel"]), else: namesOn(fields, ["bar"]) } }]
       },
