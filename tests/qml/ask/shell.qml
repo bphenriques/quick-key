@@ -520,6 +520,16 @@ ShellRoot {
         }
       },
       {
+        name: "an image alone is a turn, carrying no text",
+        start: () => Plugins.get("imager").act("Ctrl+v"),
+        until: () => {
+          const ask = Plugins.get("imager");
+          if (ask.image && ask.exchanges.length === 1 && !ask.send("")) return false;
+          const last = ask.exchanges[1];
+          return !ask.busy && last?.prompt === "" && last.reply.trim() === "image/png 82" && ask.image === null;
+        }
+      },
+      {
         name: "an image attached before the agent said it takes none fails that turn, saying so; then C-v, one key off the bar, says so too",
         start: () => Plugins.get("imageless").act("Ctrl+v"),
         until: () => {

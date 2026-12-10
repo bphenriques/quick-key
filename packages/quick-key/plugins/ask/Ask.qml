@@ -227,9 +227,9 @@ Plugin {
   // `after` runs once the turn is answered.
   function send(prompt, after = "", input = false, context = "") {
     prompt = prompt.trim();
-    if (!prompt || busy || !settings.ask) return false;
-    // Attached in the panel, so an input's question never carries it.
+    // Attached in the panel, so an input's question never carries it; an image alone is a question.
     const carried = input ? null : image;
+    if (!prompt && !carried || busy || !settings.ask) return false;
     exchanges = Exchanges.sent(exchanges, prompt, after, input || watched, carried ? words.sentImage(Exchanges.sizeOf(carried.data)) : "");
     if (carried) dropImage();
     stage = "working";
@@ -239,7 +239,7 @@ Plugin {
     streamed = "";
     sentAt = now = Math.floor(Date.now() / 1000);
     report();
-    agent.turn([{ type: "text", text: prompt }].concat(context ? [{ type: "text", text: Exchanges.marked(context) }] : [], carried ? [carried] : []));
+    agent.turn((prompt ? [{ type: "text", text: prompt }] : []).concat(context ? [{ type: "text", text: Exchanges.marked(context) }] : [], carried ? [carried] : []));
     return true;
   }
 

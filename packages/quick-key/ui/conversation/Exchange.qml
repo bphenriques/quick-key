@@ -35,6 +35,8 @@ ColumnLayout {
   spacing: Config.theme.spacing / 2
 
   Bubble {
+    // None for an image sent alone, its step saying so.
+    visible: root.question !== ""
     mine: true
     // Its text is back in the prompt, to send again.
     faded: root.phase === "error"
