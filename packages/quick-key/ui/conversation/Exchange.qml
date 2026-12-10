@@ -174,7 +174,7 @@ ColumnLayout {
     // At its end, so it reads as the whole answer's; a selection copies its part.
     ListItem {
       Layout.alignment: Qt.AlignBottom
-      visible: root.copyable && root.phase === "done"
+      visible: root.copyable && root.phase === "done" && root.text !== ""
       onActivated: Quickshell.clipboardText = root.text
 
       Icon {

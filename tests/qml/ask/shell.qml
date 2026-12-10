@@ -123,6 +123,14 @@ ShellRoot {
       replyImages: pictured.replyImages
     }
 
+    // An answer that is an image alone, then words.
+    Exchange {
+      id: drawnOnly
+      width: 300
+      copyable: true
+      replyImages: pictured.replyImages
+    }
+
     Exchange {
       id: approving
       width: 300
@@ -169,6 +177,15 @@ ShellRoot {
           const shown = root.within(counted, child => child.sourceWidth !== undefined && child.visible);
           return line === Math.round(4 * Metrics.line) && sized(100, 1) && sized(3200, 16 / 9) && sized(1200, 4 / 3)
             && !shown && !!root.within(counted, child => child.text === "these · 2 images" && child.visible);
+        }
+      },
+      {
+        name: "an answer offers its copy glyph only while it has words to copy",
+        until: () => {
+          const copy = () => root.within(drawnOnly, child => child.glyph === Glyphs.copy)?.visible;
+          const none = copy() === false;
+          drawnOnly.text = "words";
+          return none && copy() === true;
         }
       },
       {
