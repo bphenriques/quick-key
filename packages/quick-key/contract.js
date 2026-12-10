@@ -55,42 +55,46 @@ function placesSaid(given) {
 function fields(given) {
   const entries = ["row", "level", "bar", "barLevel"];
   const levels = ["level", "pinned", "barLevel"];
+  // By role: an entry that runs something, one opening a level, a pinned level aside, and a level or bar list listing items.
+  const runs = ["row", "bar"];
+  const opens = ["level", "barLevel"];
+  const lists = levels.concat("barList");
   return Object.assign(Object.create(null), {
     // Its key, or a pair of keys sharing a row (["Down", "Up"]); a bar entry needs none.
-    key: { kind: ["string", "list"], on: ["row", "level", "pinned", "bar", "barLevel"] },
+    key: { kind: ["string", "list"], on: entries.concat("pinned") },
     // Its label, which never changes.
     desc: { kind: "string", on: places },
     // A shell command; a list pairs one with each key.
-    cmd: { kind: ["string", "list"], on: ["row", "bar"] },
+    cmd: { kind: ["string", "list"], on: runs },
     // A built-in action, or one of the plugin its level lists.
-    action: { kind: "string", on: ["row", "bar"] },
+    action: { kind: "string", on: runs },
     // For an action with choices: true steps to the one after the one in use, false opens them; unset, as the action does.
-    cycle: { kind: "boolean", on: ["row", "bar"], needs: ["action"] },
+    cycle: { kind: "boolean", on: runs, needs: ["action"] },
     // Its glyph; an action brings its own.
     icon: { kind: "string", on: entries },
     // Its level's width in pixels, over menu.width; its action's choices', over their fitted width.
-    width: { kind: "number", on: ["row", "level", "pinned", "bar", "barLevel"], range: [1] },
+    width: { kind: "number", on: entries.concat("pinned"), range: [1] },
     // The rows its level's body holds at least, over menu.height: unset, it fits what it shows.
-    height: { kind: "number", on: ["level", "barLevel"], needs: ["submenu", "list"], excludes: ["view"], range: [1], whole: true },
+    height: { kind: "number", on: opens, needs: ["submenu", "list"], excludes: ["view"], range: [1], whole: true },
     // Its level's entries.
     submenu: { kind: "list", on: levels },
     // Whether running it or a pick of its choices closes the menu; unset, only a lone cmd without activeWhen does. false keeps open a key path that opened it.
-    closes: { kind: "boolean", on: ["row", "bar"], needs: ["cmd", "action", "status"] },
+    closes: { kind: "boolean", on: runs, needs: ["cmd", "action", "status"] },
     // Lights it while the state it names is on.
     activeWhen: { kind: "string", on: entries, names: given.states },
     // The columns its level lays its actions out in, over menu.columns.
     columns: { kind: "number", on: levels, range: given.columns, whole: true },
     // Its level lists these items on digits.
-    list: { kind: "string", on: levels.concat("barList"), names: given.lists },
+    list: { kind: "string", on: lists, names: given.lists },
     // Items kept on their digits, in order, dim while absent: each { match, desc, icon }, a glob on the item's id, what it is called, and an optional icon.
-    pins: { kind: "list", on: levels.concat("barList"), needs: ["list"], invalid: pins => {
+    pins: { kind: "list", on: lists, needs: ["list"], invalid: pins => {
       const unknown = [...new Set([].concat(...Array.from(pins).map(pin => given.kind(pin) === "map" ? Object.keys(pin).filter(key => !["match", "desc", "icon"].includes(key)) : [])))];
       return pins.length > 9 ? "has more pins than digits"
         : !Array.from(pins).every(pin => given.kind(pin) === "map" && typeof pin.match === "string" && typeof pin.desc === "string") ? "takes each pin as { match, desc }, two strings"
         : unknown.length ? "sets " + unknown.join(", ") + " on a pin, which takes match, desc and icon" : "";
     } },
     // Tray items its list leaves out, by their id (blueman's is "blueman"); only with list "tray".
-    hide: { kind: "list", on: levels.concat("barList"), needs: ["list"], invalid: ids => Array.from(ids).every(id => typeof id === "string") ? "" : "takes each item's id as a string" },
+    hide: { kind: "list", on: lists, needs: ["list"], invalid: ids => Array.from(ids).every(id => typeof id === "string") ? "" : "takes each item's id as a string" },
     // Its level shows this view in place of a menu.
     view: { kind: "string", on: levels, excludes: ["list"], choices: Object.keys(given.views) },
     // Live state on the right of its row.
@@ -98,7 +102,7 @@ function fields(given) {
     // Its status's fields to show ("{song}"), what follows a | kept whole on the right.
     format: { kind: "string", on: entries, needs: ["status"] },
     // Its level's bar: left, center and right, as menu.bar.
-    bar: { kind: "map", on: ["level", "barLevel"] },
+    bar: { kind: "map", on: opens },
     // A gap of this many pixels in a bar, drawing nothing and taking nothing else; "spacer" by name is the gap between two items.
     spacer: { kind: "number", on: ["bar"], range: [1], whole: true },
     // Its compositor key (Mod+N), only a label: shown while Super is held.
@@ -108,7 +112,7 @@ function fields(given) {
     // A line of text over its level, given to a command or a plugin: { desc, cmd or plugin, context, after }.
     input: { kind: "map", on: levels },
     // Its level's islands, as menu.layout, until ESC; unset, it opens in the nearest layout with a body.
-    layout: { kind: "list", on: ["level", "barLevel"] },
+    layout: { kind: "list", on: opens },
     // Its level's entries on its bar: unset, labelled till crowded; "icons", key and icon; "name", on a bar alone, the level's name alone, their keys still acting.
     fold: { kind: "string", on: levels, choices: ["icons", "name"] },
     // Keys of its level's `?` list to show in its bar too, where its layout shows a bar, after the bar's own: ["Ctrl+Up"].
