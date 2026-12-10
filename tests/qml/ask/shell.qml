@@ -40,6 +40,8 @@ ShellRoot {
   property string imageReading: ""
   // The files in an image folder, as `ls` lists them; null until asked.
   property var stored: null
+  // The thumbnail clicked, by its place.
+  property int opened: -1
   // Attachments of 6, 82 and 16 bytes, as the image command prints them, the agent telling them apart by type and size.
   readonly property var jpeg: ({ hash: "a".repeat(64), mime: "image/jpeg", bytes: 6, w: 4, h: 3, data: "/9j/4AAQ" })
   readonly property var png: ({ hash: "9c39e9cf71c78f4144deb7e989757d3418e8fa59dbd7e5b42994687e6f56d579", mime: "image/png", bytes: 82, w: 1, h: 1, data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEX/AAAZ4gk3AAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg==" })
@@ -93,6 +95,7 @@ ShellRoot {
       width: 600
       question: "these"
       images: [{ path: "/absent/a.t.jpg", width: 100, height: 400 }, { path: "/absent/b.t.jpg", width: 3200, height: 900 }, { path: "/absent/c.t.jpg", width: 1200, height: 900 }]
+      onOpened: index => root.opened = index
     }
 
     Exchange {
@@ -615,6 +618,20 @@ ShellRoot {
           ask.dropImages();
           return back;
         }
+      },
+      {
+        name: "C-i opens the newest turn's first image with `view`, given its file; on the bar only while the conversation has images",
+        start: () => Plugins.get("imager").act("Ctrl+i"),
+        until: () => {
+          const ask = Plugins.get("imager");
+          const offered = name => Plugins.get(name).keys.some(key => key.key === "Ctrl+i" && key.shows());
+          return Plugins.get("viewed")?.text === ask.store + "a".repeat(64) + ".jpeg" && offered("imager") && !offered("keyed") && !Plugins.get("keyed").act("Ctrl+i");
+        }
+      },
+      {
+        name: "a click on a thumbnail opens that image",
+        start: () => root.within(pictured, child => child.sourceWidth === 3200).activated(),
+        until: () => root.opened === 1
       },
       {
         name: "the default image command writes the clipboard's image in the plugin's folder by its hash, shrunk to imageSize, with a thumbnail",

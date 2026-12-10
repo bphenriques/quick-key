@@ -31,6 +31,8 @@ PluginSettings {
   property int imageSize: 1568
   // Given the session, opens it in a terminal.
   property string open
+  // Given a sent image's file, opens it.
+  property string view: "xdg-open"
   // The prompt's icon, its own (the agent's face) over the one every input shares (glyphs.prompt).
   property string promptIcon
   // What the empty prompt says, {title} for the title.

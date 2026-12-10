@@ -46,7 +46,7 @@ Other ACP agents (Claude through `claude-agent-acp`, Codex through `codex-acp`, 
 - `C-l` starts a new conversation, `C-o` moves it to a terminal, and `C-r`, between turns, lists past conversations.
 - `C-t`, with two agents or more, opens another in this one's place ([Several agents](#several-agents)).
 - `C-C` (Shift with `C-c`, as terminals copy) copies the last answer.
-- `C-v` attaches the clipboard's image to the next turn, and `C-V` drops the last one ([Images](#images)). Text pastes as ever.
+- `C-v` attaches the clipboard's image to the next turn, `C-V` drops the last one, and `C-i` opens the newest turn's first image ([Images](#images)). Text pastes as ever.
 - `PgUp` and `PgDn` scroll the conversation.
 - `C-?` lists the rest in the conversation's place: `?` with Ctrl, since the prompt has the keys. Any key closes the list.
 
@@ -57,8 +57,8 @@ The prompt keeps the keys throughout, and the bar shows only those that act now.
 `C-v` attaches the clipboard's image when the clipboard holds no text, and again adds another, up to 8 a turn ("8 images at most"). The prompt names them on its right with their size together (`Image 1.2 MB · Qwen`, `3 images 2.9 MB · Qwen`), `Image...` while the image command reads one. The turn sends them after its text, in the order attached, or alone. `C-V` drops the last, `ESC` drops all with the draft, and a failed turn puts them back with its prompt.
 
 - The key shows while the agent may take images: before it starts, then only if it says it does (ACP's `promptCapabilities.image`). For one that does not, `C-v` says so ("Qwen takes no images"), and a turn carrying an image attached before it started fails with the same words, its prompt put back without the images. A model that cannot read images fails the turn with the agent's own error.
-- The `image` setting reads the clipboard: a command given `imageSize` and a folder, which writes the image there named by its hash, with a thumbnail, and prints its hash, type, size and pixels, then its base64. The default takes a PNG, JPEG or WebP from `wl-paste` and shrinks it with ImageMagick to fit 1568 pixels a side, the size Claude scales a larger image down to. A 4K screenshot then goes as 1.3 MB rather than 4.7 MB, and an 8K one holds the panel 20 ms rather than 0.4 s as it is sent. The module puts both tools on the shell's `PATH`.
-- A sent image shows as a thumbnail under its question, four lines tall. The conversation keeps only its file's name: the files sit in `$XDG_RUNTIME_DIR/quick-key/<shell>/<plugin>/`, gone with the session, and the image's data is dropped once its turn ends. The agent keeps its own history, and a resumed conversation leaves the images out. omp keeps images in its own blob store, whatever `--session-dir` says.
+- The `image` setting reads the clipboard: a command given `imageSize` and a folder, which writes the image there named by its hash, with a thumbnail, and prints its hash, type, size and pixels, then its base64. The default takes a PNG, JPEG or WebP from `wl-paste` and shrinks it with ImageMagick to fit 1568 pixels a side, the size Claude scales a larger image down to. A 4K screenshot then goes as 1.3 MB rather than 4.7 MB, and an 8K one holds the panel 20 ms rather than 0.4 s as it is sent. The module puts both tools on the shell's `PATH`, and `xdg-open` too.
+- A sent image shows as a thumbnail under its question, four lines tall. A click on one opens it with the `view` command, given its file (`xdg-open` by default), as `C-i` does the newest turn's first, shown on the bar while the conversation has images. The conversation keeps only its file's name: the files sit in `$XDG_RUNTIME_DIR/quick-key/<shell>/<plugin>/`, gone with the session, and the image's data is dropped once its turn ends. The agent keeps its own history, and a resumed conversation leaves the images out. omp keeps images in its own blob store, whatever `--session-dir` says.
 
 ## Answers while the panel is hidden
 

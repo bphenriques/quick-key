@@ -60,6 +60,7 @@ let
           pkgs.libnotify
           pkgs.wl-clipboard
           pkgs.imagemagick
+          pkgs.xdg-utils
         ]
       )
     }''${PATH:+:$PATH}

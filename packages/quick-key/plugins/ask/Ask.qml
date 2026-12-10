@@ -29,6 +29,7 @@ Plugin {
     stop: "stop",
     image: "image",
     dropImage: "drop image",
+    viewImage: "view image",
     // The images the next turn carries: while the image command reads one, once read, then as a step of that turn.
     reading: "Image" + Words.ellipsis,
     attached: (count, size) => (count > 1 ? count + " images " : "Image ") + size,
@@ -50,6 +51,8 @@ Plugin {
     // Offered while the agent may take one; once it has said it takes none, off the legend, C-v says so (attach).
     { key: "Ctrl+v", what: words.image, shows: () => true, hidden: agent.started && !agent.canImage, run: () => attach() },
     { key: "Ctrl+V", what: words.dropImage, shows: () => images.length > 0, run: () => dropLast() },
+    // The newest turn's first image, while the conversation has any.
+    { key: "Ctrl+i", what: words.viewImage, shows: () => exchanges.some(exchange => exchange.images?.length), run: () => view(exchanges.map(exchange => !!exchange.images?.length).lastIndexOf(true), 0) },
     { key: "Ctrl+l", what: words.newChat, shows: () => exchanges.length > 0, input: true, run: () => reset() },
     { key: "Ctrl+o", what: words.terminal, shows: () => canMove, run: () => moveToTerminal(), when: settings.open !== "" },
     { key: "Ctrl+r", what: Words.history, shows: () => recalls, run: () => recall() },
@@ -276,6 +279,12 @@ Plugin {
       imageNote = "";
     });
     return true;
+  }
+
+  // An image of the exchange at `at`, by its place there.
+  function view(at, index) {
+    const image = exchanges[at]?.images?.[index];
+    if (image) exec(settings.view, store + Exchanges.fileOf(image));
   }
 
   function dropLast() {

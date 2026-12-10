@@ -59,6 +59,7 @@ Scope {
     copyable: true
     kept: panel.selection && panel.selection.turn === turn.at ? panel.selection : null
     onSelected: selection => panel.keep(turn.at, selection)
+    onOpened: index => panel.plugin.view(turn.at, index)
   }
 
   Connections {
