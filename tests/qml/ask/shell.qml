@@ -36,6 +36,8 @@ ShellRoot {
   property real resumerAt: 0
   property bool resumed: false
   property string defaultNotify: ""
+  // What the prompt said of the image as C-v ran its command.
+  property string imageReading: ""
 
   // Once the plugin has loaded; then whether `done` holds for it.
   function asked(name, done) {
@@ -485,12 +487,13 @@ ShellRoot {
         until: () => !Plugins.get("imager").act("Ctrl+v") && Plugins.get("imager").image === null && Plugins.get("imager").attached === ""
       },
       {
-        name: "C-v with only an image attaches what the image command prints, given imageSize, the prompt saying its size",
+        name: "C-v with only an image attaches what the image command prints, given imageSize, the prompt saying so while it runs, then its size",
         start: () => {
           Quickshell.clipboardText = "";
           Plugins.get("imager").act("Ctrl+v");
+          root.imageReading = Plugins.get("imager").attached;
         },
-        until: () => Plugins.get("imager").image?.mimeType === "image/png" && Plugins.get("imager").attached === "Image 82 B"
+        until: () => root.imageReading === "Image..." && Plugins.get("imager").image?.mimeType === "image/png" && Plugins.get("imager").attached === "Image 82 B"
       },
       {
         name: "a turn carries the image as an ACP image block, then drops it; the exchange keeps only a step, nothing kept holds its data",

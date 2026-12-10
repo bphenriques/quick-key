@@ -28,7 +28,8 @@ Plugin {
     restarted: "Started a new conversation",
     stop: "stop",
     image: "image",
-    // The image the next turn carries, then as a step of that turn.
+    // The image the next turn carries: while the image command reads it, once read, then as a step of that turn.
+    reading: "Image" + Words.ellipsis,
     attached: size => "Image " + size,
     sentImage: size => "Image, " + size,
     noImages: title => title + " takes no images",
@@ -73,8 +74,10 @@ Plugin {
   property var image: null
   // Why C-v attached none.
   property string imageNote: ""
-  // What the prompt says of either on its right.
-  readonly property string attached: image ? words.attached(Exchanges.sizeOf(image.data)) : imageNote
+  // While the image command runs, which takes a second as it shrinks one.
+  property bool reading: false
+  // What the prompt says of them on its right.
+  readonly property string attached: reading ? words.reading : image ? words.attached(Exchanges.sizeOf(image.data)) : imageNote
   readonly property bool shown: Panels.top === root
   onShownChanged: helping = false
   property bool unread: false
@@ -247,7 +250,12 @@ Plugin {
       imageNote = words.noImages(title);
       return true;
     }
+    if (reading) return true;
+    reading = true;
     call(settings.image, [settings.imageSize], (code, output) => {
+      // Dropped while it ran.
+      if (!reading) return;
+      reading = false;
       const block = code === 0 ? Exchanges.imageOf(output.trim()) : null;
       if (!block) return;
       image = block;
@@ -259,6 +267,7 @@ Plugin {
   function dropImage() {
     image = null;
     imageNote = "";
+    reading = false;
   }
 
   function close(outcome) {
