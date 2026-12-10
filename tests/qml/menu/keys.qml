@@ -472,7 +472,7 @@ Fixture {
         name: "? names the holds by what they list, short enough for a narrow level",
         until: () => {
           menu.levels = [];
-          return menu.help.find(key => key.key === "Ctrl+")?.desc === "Hold: Ctrl keys" && Words.helpCompositor === "Hold: shortcuts";
+          return menu.help.find(key => key.key === "Ctrl+")?.desc === "Hold: Ctrl" && Words.helpCompositor === "Hold: shortcuts";
         }
       },
       {

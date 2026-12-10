@@ -124,7 +124,7 @@ Singleton {
   readonly property string today: "today"
 
   // What a key does, listed on `?`.
-  readonly property string helpBarKeys: "Hold: Ctrl keys"
+  readonly property string helpBarKeys: "Hold: Ctrl"
   readonly property string helpCompositor: "Hold: shortcuts"
   readonly property string helpItemMenu: "Open an item's menu"
   readonly property string helpBarItemMenu: "Open a bar item's menu"
