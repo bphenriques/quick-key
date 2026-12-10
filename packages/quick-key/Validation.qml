@@ -10,6 +10,7 @@ import "widgets/menu/keymap.js" as Keymap
 import "services/clock.js" as ClockLib
 import "ui/colours.js" as Colours
 import "services/stateline.js" as Line
+import "contract.js" as Contract
 
 // The shell logs it as it starts, and check.qml fails on it (docs/src/configuration.md).
 Singleton {
@@ -68,7 +69,7 @@ Singleton {
       (json.popups?.show ?? []).filter(name => !(name in Statuses.builtin) && !plugins.includes(name)).map(name => "popups.show: '" + name + "' " + noStatus()),
       levelProblems("the top level", json.menu?.entries ?? [], bar, plugins, null, noInput, pinsOf(json.menu?.layout).map(pin => pin.level), "", json.menu?.layout == null || Array.from(json.menu.layout).includes("bar")), input,
       json.menu?.layout == null ? [] : layoutProblems("menu.layout", "menu.layout's", json.menu.layout, json.menu.entries ?? Config.starterEntries, bar, "top-level entry"),
-      json.menu?.height == null ? [] : Config.kind(json.menu.height) === "number" ? valueProblems("menu.height is ", json.menu.height, fields.height) : ["menu.height takes a number"]);
+      json.menu?.height == null ? [] : Config.kind(json.menu.height) === "number" ? Contract.valueProblems("menu.height is ", json.menu.height, fields.height) : ["menu.height takes a number"]);
   }
 
   // Told the statuses there are.
@@ -160,28 +161,16 @@ Singleton {
       "theme.appIcons": ["colour", "grey", "tint"]
     })
 
-  // As valueProblems reads a rule.
+  // As Contract.valueProblems reads a rule.
   function rule(path, kind) {
     return kind === "number" ? { range: ranges[path] ?? [0, path.endsWith("Opacity") ? 1 : Infinity], whole: wholes.includes(path) } : { choices: choices[path] };
-  }
-
-  // Most undefined or Infinity for none, as the check and the reference say it.
-  function bounds([least, most]) {
-    return most === undefined || most === Infinity ? least + " or more" : least + " to " + most;
-  }
-
-  // By its rule ({ range, whole, choices }: a setting's, a plugin's or a field's), each after `subject`.
-  function valueProblems(subject, value, rule) {
-    const said = subject + (typeof value === "string" ? "'" + value + "'" : value) + ", not ";
-    return [rule.whole && !Number.isInteger(value) ? "a whole number" : "", rule.range && (value < rule.range[0] || value > (rule.range[1] ?? Infinity)) ? bounds(rule.range) : "",
-      rule.choices && !rule.choices.includes(value) ? "one of " + rule.choices.join(", ") : ""].filter(why => why).map(why => said + why);
   }
 
   function settingProblems(json, removed) {
     const found = [];
     for (const [group, kinds] of Object.entries(Config.declaredKinds))
       if (typeof kinds === "object") for (const [name, kind] of Object.entries(kinds))
-        if (Config.kind(json[group]?.[name]) === kind) found.push(...valueProblems(group + "." + name + " is ", json[group][name], rule(group + "." + name, kind)));
+        if (Config.kind(json[group]?.[name]) === kind) found.push(...Contract.valueProblems(group + "." + name + " is ", json[group][name], rule(group + "." + name, kind)));
     const [low, critical] = [json.battery?.low ?? Config.battery.low, json.battery?.critical ?? Config.battery.critical];
     // A threshold of another kind reads as unset, and its default is no order the config chose.
     const set = !removed.some(path => /^battery(\.low|\.critical)?$/.test(path));
@@ -290,7 +279,7 @@ Singleton {
       for (const [where, look] of looks.concat(items.map((item, i) => [".items[" + i + "]", item]))) {
         if (Config.kind(look) !== "map") continue;
         if (look.tone !== undefined) found.push(at + where + ".tone is now class, alert now critical");
-        for (const word of [].concat(look.class ?? []).filter(word => word !== "")) found.push(...valueProblems(at + where + ".class is ", word, { choices: Line.classes }));
+        for (const word of [].concat(look.class ?? []).filter(word => word !== "")) found.push(...Contract.valueProblems(at + where + ".class is ", word, { choices: Line.classes }));
       }
       let settings = null;
       for (const url of Config.pluginUrls(name, plugin)) {
@@ -321,8 +310,8 @@ Singleton {
       defaults.destroy();
       // So every problem shows at once, not one build at a time.
       const object = settings.createObject(null, given.values);
-      for (const [key, range] of Object.entries(object.ranges ?? {})) found.push(...valueProblems(at + "." + key + " is ", object[key], { range }));
-      for (const [key, choices] of Object.entries(object.choices ?? {})) found.push(...valueProblems(at + "." + key + " is ", object[key], { choices }));
+      for (const [key, range] of Object.entries(object.ranges ?? {})) found.push(...Contract.valueProblems(at + "." + key + " is ", object[key], { range }));
+      for (const [key, choices] of Object.entries(object.choices ?? {})) found.push(...Contract.valueProblems(at + "." + key + " is ", object[key], { choices }));
       found.push(...object.problems().map(problem => at + " " + problem));
       object.destroy();
     }
@@ -428,64 +417,8 @@ Singleton {
     return wrong.length ? "legend names no key as ? names them (Ctrl+Up, Page_Down): " + wrong.join(", ") : "";
   }
 
-  // Each field an entry takes, its comment the docs' reference, and what it asks: `kind`, the kinds it takes; `level`, a level's (submenu, list or view);
-  // `needs`, one of these set; `bar`, only in a bar (`pinned`: or pinned); `names`, a table it names one of, else a plugin; `excludes`, fields it cannot sit beside;
-  // `range`, `whole` and `choices`, as a setting's rule; `invalid`, what else is wrong with its value, else "".
-  readonly property var fields: Object.assign(Object.create(null), {
-      // Its key, or a pair of keys sharing a row (["Down", "Up"]); a bar entry needs none.
-      key: { kind: ["string", "list"] },
-      // Its label, which never changes.
-      desc: { kind: "string" },
-      // A shell command; a list pairs one with each key.
-      cmd: { kind: ["string", "list"] },
-      // A built-in action, or one of the plugin its level lists.
-      action: { kind: "string" },
-      // For an action with choices: true steps to the one after the one in use, false opens them; unset, as the action does.
-      cycle: { kind: "boolean", needs: ["action"] },
-      // Its glyph; an action brings its own.
-      icon: { kind: "string" },
-      // Its level's width in pixels, over menu.width; its action's choices', over their fitted width.
-      width: { kind: "number", range: [1] },
-      // The rows its level's body holds at least, over menu.height: unset, it fits what it shows.
-      height: { kind: "number", needs: ["submenu", "list"], excludes: ["view", "limit"], range: [1], whole: true },
-      // Its level's entries.
-      submenu: { kind: "list" },
-      // Whether running it closes the menu; unset, only a lone cmd without activeWhen does. false keeps open a key path that opened it.
-      closes: { kind: "boolean", needs: ["cmd", "action", "status"] },
-      // Lights it while the state it names is on.
-      activeWhen: { kind: "string", names: States.builtin },
-      // The columns its level lays its actions out in, over menu.columns.
-      columns: { kind: "number", level: true, range: ranges["menu.columns"], whole: true },
-      // Its level lists these items on digits.
-      list: { kind: "string", names: Lists.builtin },
-      // Items kept on their digits, in order, dim while absent: each { match, desc, icon }, a glob on the item's id, what it is called, and an optional icon.
-      pins: { kind: "list", needs: ["list"], invalid: pins => pins.length > 9 ? "has more pins than digits"
-        : Array.from(pins).every(pin => Config.kind(pin) === "map" && typeof pin.match === "string" && typeof pin.desc === "string") ? "" : "takes each pin as { match, desc }, two strings" },
-      // Tray items its list leaves out, by their id (blueman's is "blueman"); only with list "tray".
-      hide: { kind: "list", needs: ["list"], invalid: ids => Array.from(ids).every(id => typeof id === "string") ? "" : "takes each item's id as a string" },
-      // Its level shows this view in place of a menu.
-      view: { kind: "string", excludes: ["list"], choices: Object.keys(Views.builtin) },
-      // Live state on the right of its row.
-      status: { kind: "string", names: Statuses.builtin },
-      // Its status's fields to show ("{song}"), what follows a | kept whole on the right.
-      format: { kind: "string", needs: ["status"] },
-      // Its level's bar: left, center and right, as menu.bar.
-      bar: { kind: "map", level: true },
-      // A gap of this many pixels in a bar, drawing nothing and taking nothing else; "spacer" by name is the gap between two items.
-      spacer: { kind: "number", bar: true, range: [1], whole: true },
-      // Its compositor key (Mod+N), only a label: shown while Super is held.
-      shortcut: { kind: "string", bar: true },
-      // The most items of its list a bar shows (without a key) or its pinned level; past it, the rest on 0.
-      limit: { kind: "number", bar: true, pinned: true, needs: ["list"], range: [1, 9], whole: true },
-      // A line of text over its level, given to a command or a plugin: { desc, cmd or plugin, context, after }.
-      input: { kind: "map", level: true },
-      // Its level's islands, as menu.layout, until ESC; unset, it opens in the current layout's body.
-      layout: { kind: "list", level: true },
-      // Its level's entries on its bar: unset, labelled till crowded; "icons", key and icon; "name", the level's name alone, their keys still acting.
-      fold: { kind: "string", level: true, choices: ["icons", "name"] },
-      // Keys of its level's `?` list to show in its bar too, after the bar's own: ["Ctrl+Up"].
-      legend: { kind: "list", level: true, invalid: names => legendProblem(names) }
-    })
+  // As contract.js says.
+  readonly property var fields: Contract.fields({ states: States.builtin, lists: Lists.builtin, views: Views.builtin, statuses: Statuses.builtin, columns: ranges["menu.columns"], kind: Config.kind, legend: legendProblem })
 
   // As Config.renamed names settings: an entry still setting one is told what to write instead.
   readonly property var renamedFields: Object.assign(Object.create(null), { keepOpen: "now closes = false" })
@@ -511,7 +444,7 @@ Singleton {
       }
       if (rule.names && !(value in rule.names) && !plugins.includes(value)) found.push("names " + field + " '" + value + "', " + (renamedNames[field]?.[value] ?? "neither built in nor a plugin"));
       for (const other of rule.excludes ?? []) if (entry[other] != null) found.push("cannot combine " + field + " with " + other);
-      found.push(...valueProblems("sets " + field + " to ", value, rule));
+      found.push(...Contract.valueProblems("sets " + field + " to ", value, rule));
       if (rule.invalid && rule.invalid(value)) found.push(rule.invalid(value));
     }
     return found;

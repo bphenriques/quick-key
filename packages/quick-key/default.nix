@@ -8,6 +8,7 @@ stdenvNoCC.mkDerivation {
       ./Config.qml
       ./ThemeFile.qml
       ./Validation.qml
+      ./contract.js
       ./check.qml
       ./builtins
       ./menu.json
