@@ -76,6 +76,8 @@ Plugin {
   property string imageNote: ""
   // While the image command runs, which takes a second as it shrinks one.
   property bool reading: false
+  // The image of the turn under way, put back with its prompt should it fail.
+  property var sending: null
   // What the prompt says of them on its right.
   readonly property string attached: reading ? words.reading : image ? words.attached(Exchanges.sizeOf(image.data)) : imageNote
   readonly property bool shown: Panels.top === root
@@ -230,6 +232,7 @@ Plugin {
     // Attached in the panel, so an input's question never carries it; an image alone is a question.
     const carried = input ? null : image;
     if (!prompt && !carried || busy || !settings.ask) return false;
+    sending = carried;
     exchanges = Exchanges.sent(exchanges, prompt, after, input || watched, carried ? words.sentImage(Exchanges.sizeOf(carried.data)) : "");
     if (carried) dropImage();
     stage = "working";
@@ -299,7 +302,12 @@ Plugin {
     if (last.reply && !last.stopped) exec(last.after);
     if (touched) exec(settings.toolRun);
     if (!shown && missed(last)) unread = true;
-    if (last.error && !last.stopped && !seen(last) && draft === "") draft = last.prompt;
+    // An image goes back with it, unless the agent said it takes none, which would fail it again.
+    if (last.error && !last.stopped && !seen(last) && draft === "") {
+      draft = last.prompt;
+      if (!image && !reading && agent.canImage) image = sending;
+    }
+    sending = null;
   }
 
   function notify(text) {

@@ -53,7 +53,7 @@ class Agent:
             # `resume` resumes but cannot load.
             agent_capabilities=AgentCapabilities(
                 load_session=BEHAVIOUR != "resume",
-                # `image` takes images, answering with each one's type and size.
+                # `image` takes images, answering with each one's type and size, and fails `fail`.
                 prompt_capabilities=PromptCapabilities(image=BEHAVIOUR == "image"),
                 session_capabilities=SessionCapabilities(
                     list=SessionListCapabilities(),
@@ -167,6 +167,8 @@ class Agent:
             await self.cancelled.wait()
             write("trapped", "stopped")
             return PromptResponse(stop_reason="cancelled")
+        elif BEHAVIOUR == "image" and text == "fail":
+            raise acp.RequestError.internal_error()
         elif BEHAVIOUR == "image":
             images = [
                 f"{block.mime_type} {len(base64.b64decode(block.data))}"

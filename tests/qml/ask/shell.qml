@@ -530,6 +530,19 @@ ShellRoot {
         }
       },
       {
+        name: "a failed turn puts its image back with its prompt",
+        start: () => Plugins.get("imager").act("Ctrl+v"),
+        until: () => {
+          const ask = Plugins.get("imager");
+          if (ask.image && ask.exchanges.length === 2) ask.send("fail");
+          if (ask.busy || !ask.exchanges[2]?.error) return false;
+          const back = ask.draft === "fail" && ask.image?.mimeType === "image/png";
+          ask.draft = "";
+          ask.dropImage();
+          return back;
+        }
+      },
+      {
         name: "an image attached before the agent said it takes none fails that turn, saying so; then C-v, one key off the bar, says so too",
         start: () => Plugins.get("imageless").act("Ctrl+v"),
         until: () => {
