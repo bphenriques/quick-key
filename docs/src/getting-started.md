@@ -90,9 +90,9 @@ Any client can write to the socket, `$XDG_RUNTIME_DIR/quick-key-$WAYLAND_DISPLAY
 
 ## First run
 
-The shell runs without a config. The starter menu holds audio, network, Bluetooth and music. Its bar holds the clock, which opens the calendar, then the tray and the session.
+The shell runs without a config. The starter menu holds audio, network, Bluetooth and music. Its bar holds the clock, which opens the calendar on `C-c`, then the tray and the session.
 
-Press the menu's key. A row's letter runs it, `ESC` goes back, and `?` lists the keys no row shows (see [Menu](menu.md)).
+Press the menu's key. A row's letter runs it, `Ctrl` reaches the bar's keys, `ESC` goes back, and `?` lists the keys no row shows (see [Menu](menu.md)).
 
 ## Check and logs
 
