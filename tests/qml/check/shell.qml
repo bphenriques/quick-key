@@ -222,6 +222,7 @@ ShellRoot {
     ["an input naming a plugin that is not one", menu([{ key: "x", desc: "X", icon: "x", list: "tray", input: { desc: "Add", plugin: "nope" } }]), "plugin 'nope', which is not one"],
     ["an input context given to a command", menu([{ key: "x", desc: "X", icon: "x", list: "tray", input: { desc: "Add", cmd: "true", context: "Tasks" } }]), "sets input.context, which only a plugin is told"],
     ["an ask plugin without its command", { plugins: { a: { type: "ask" } } }, "plugins.a needs ask"],
+    ["an ask imageSize past its range", { plugins: { a: { type: "ask", ask: "true", imageSize: 8000 } } }, "plugins.a.imageSize is 8000, not "],
     ["a plugin setting its plugin does not declare", { plugins: { d: { type: "dunst", activat: "x" } } }, "plugins.d.activat is not a setting"],
     ["a plugin setting of another kind", { plugins: { t: { type: "tasks", syncAfter: "5" } } }, "plugins.t.syncAfter takes a number"],
     ["a glyph that does not exist", { glyphs: { wifii: "x" } }, "glyphs.wifii is not a glyph"],
