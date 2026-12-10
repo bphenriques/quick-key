@@ -114,10 +114,13 @@ TestCase {
     compare(Exchanges.recovered(history[0], () => false, lost), exchange({ prompt: "old", reply: "done", table: false }));
   }
 
-  // Its own data, not a reference to the agent's store.
+  // Its own data, not a reference to the agent's store, of a type the image command decodes.
   function test_replayable() {
-    verify(Exchanges.replayable({ data: "iVBOR" }));
-    verify(!Exchanges.replayable({ data: "blob:7f3a" }));
+    verify(Exchanges.replayable({ data: "iVBOR", mimeType: "image/png" }));
+    verify(Exchanges.replayable({ data: "/9j/", mimeType: "image/jpeg" }));
+    verify(!Exchanges.replayable({ data: "PHN2Zz4=", mimeType: "image/svg+xml" }));
+    verify(!Exchanges.replayable({ data: "iVBOR" }));
+    verify(!Exchanges.replayable({ data: "blob:7f3a", mimeType: "image/png" }));
     verify(!Exchanges.replayable({ data: "", uri: "file:///a.png" }));
     verify(!Exchanges.replayable({}));
   }

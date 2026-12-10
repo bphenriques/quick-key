@@ -12,12 +12,15 @@ function sent(exchanges, prompt, after, input, images) {
   return kept.concat([images && images.length ? Object.assign(exchange, { images: images.map(stored) }) : exchange]);
 }
 
+// The types an image may have: what an agent may read, and what the image command decodes.
+const imageType = /^image\/(png|jpeg|webp)$/;
+
 // As the image command prints it: `hash mime bytes width height`, then the base64 when it read the clipboard; null for anything else.
 function imageOf(output) {
   const [line = "", data = ""] = output.trim().split("\n");
   const [hash, mime, ...sizes] = line.trim().split(/\s+/);
   const [bytes, w, h] = sizes.map(Number);
-  const valid = /^[0-9a-f]{64}$/.test(hash) && /^image\/(png|jpeg|webp)$/.test(mime) && [bytes, w, h].every(n => n > 0);
+  const valid = /^[0-9a-f]{64}$/.test(hash) && imageType.test(mime) && [bytes, w, h].every(n => n > 0);
   return valid ? { hash, mime, bytes, w, h, data: data.trim() } : null;
 }
 
@@ -105,9 +108,9 @@ function pictured(history) {
   return image;
 }
 
-// Replayed with its data, not a reference to the agent's own store (blob:, a URI).
+// Replayed with its data, not a reference to the agent's own store (blob:, a URI), and of a type the image command decodes.
 function replayable(block) {
-  return typeof block.data === "string" && block.data !== "" && !block.data.includes(":");
+  return typeof block.data === "string" && block.data !== "" && !block.data.includes(":") && imageType.test(block.mimeType);
 }
 
 // As the conversation shows a replayed exchange: an image never written is a step, `lost` saying how many.

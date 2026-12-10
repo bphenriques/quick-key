@@ -1,6 +1,6 @@
 # The suites' stand-in ACP agent, on the SDK's agent side: argv names its session and, optionally, a behaviour; otherwise the prompt picks the answer.
 # Traces in $XDG_RUNTIME_DIR: `<session>-log` (initialize, load, resume, a permission's outcome), `trapped` when a turn is cancelled.
-# It lists two conversations, a page each; a load replays one exchange (with `image`, its question's two images), but of `gone`, which fails.
+# It lists two conversations, a page each; a load replays one exchange (with `image`, its question's three images), but of `gone`, which fails.
 import asyncio
 import base64
 import os
@@ -29,6 +29,8 @@ BEHAVIOUR = sys.argv[2] if len(sys.argv) > 2 else ""
 RUN = os.environ["XDG_RUNTIME_DIR"]
 # A 1x1 PNG of 82 bytes.
 PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEX/AAAZ4gk3AAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg=="
+# A 2x2 SVG, which ImageMagick would decode, and which could name files or URLs.
+SVG = "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyIiBoZWlnaHQ9IjIiPjxyZWN0IHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9InJlZCIvPjwvc3ZnPg=="
 
 
 def trace(line):
@@ -77,11 +79,15 @@ class Agent:
             session_id, acp.update_user_message_text("what was it?")
         )
         if BEHAVIOUR == "image":
-            # The image it was sent, then one it kept in a store of its own, as a reference.
-            for data in (PNG, "blob:7f3a"):
+            # The image it was sent, one it kept in a store of its own, as a reference, and an SVG.
+            for data, mime in (
+                (PNG, "image/png"),
+                ("blob:7f3a", "image/png"),
+                (SVG, "image/svg+xml"),
+            ):
                 await self.conn.session_update(
                     session_id,
-                    acp.update_user_message(acp.image_block(data, "image/png")),
+                    acp.update_user_message(acp.image_block(data, mime)),
                 )
         await self.say(session_id, "from before")
         return LoadSessionResponse()

@@ -203,7 +203,7 @@ Plugin {
     const image = Exchanges.pictured(recalled);
     if (!Exchanges.replayable(content)) return;
     writing++;
-    call(settings.image, [settings.imageSize, store, "-"], (code, output) => {
+    call(settings.image, [settings.imageSize, store, "-", content.mimeType], (code, output) => {
       const written = code === 0 ? Exchanges.imageOf(output) : null;
       if (written) Object.assign(image, Exchanges.stored(written));
       if (--writing === 0 && loaded) resumed(loaded);

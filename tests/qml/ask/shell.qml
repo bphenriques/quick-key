@@ -677,7 +677,7 @@ ShellRoot {
         }
       },
       {
-        name: "resuming writes the replayed images by hash and shows them, their data dropped; one replayed without it is a dim line; the rest are swept",
+        name: "resuming writes the replayed images by hash and shows them, their data dropped; one replayed without it or as an SVG is a dim line, never written; the rest are swept",
         start: () => {
           const ask = Plugins.get("pasted");
           ask.dropImages();
@@ -694,8 +694,21 @@ ShellRoot {
           }
           const png = "9c39e9cf71c78f4144deb7e989757d3418e8fa59dbd7e5b42994687e6f56d579";
           return first.prompt === "what was it?" && first.reply === "from before" && JSON.stringify(first.images) === JSON.stringify([{ hash: png, mime: "image/png", bytes: 82, w: 1, h: 1 }])
-            && JSON.stringify(first.steps) === JSON.stringify(["Image (not kept)"]) && !JSON.stringify(ask.exchanges).includes("iVBOR")
+            && JSON.stringify(first.steps) === JSON.stringify(["2 images (not kept)"]) && !JSON.stringify(ask.exchanges).includes("iVBOR")
             && ask.describe(first).images[0].path === ask.store + png + ".t.jpg" && root.stored === png + ".png\n" + png + ".t.jpg\n";
+        }
+      },
+      {
+        name: "the default image command refuses an image of a type it does not decode, writing nothing",
+        start: () => {
+          const ask = Plugins.get("pasted");
+          root.stored = null;
+          const svg = "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyIiBoZWlnaHQ9IjIiPjxyZWN0IHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9InJlZCIvPjwvc3ZnPg==";
+          ask.call(ask.settings.image, [ask.settings.imageSize, ask.store, "-", "image/svg+xml"], code => ask.call("ls", [ask.store], (listed, output) => root.stored = code + "|" + output), svg);
+        },
+        until: () => {
+          const png = "9c39e9cf71c78f4144deb7e989757d3418e8fa59dbd7e5b42994687e6f56d579";
+          return root.stored === "1|" + png + ".png\n" + png + ".t.jpg\n";
         }
       },
       {
