@@ -50,6 +50,10 @@ let
   presets = map (lib.removeSuffix ".json") (lib.attrNames (builtins.readDir (self + "/packages/quick-key/themes")));
   themeName = cfg.settings.theme.name or null;
 
+  # A plugin's type is its name unless it says otherwise.
+  plugins = cfg.settings.plugins or { };
+  asks = lib.any (name: (plugins.${name}.type or name) == "ask") (lib.attrNames plugins);
+
   # extraPackages, then the tools the shell's and its plugins' defaults name, before the session's PATH; systemd's come with the system.
   launcher = pkgs.writeShellScript "quick-key" ''
     export PATH=${
@@ -58,6 +62,9 @@ let
         ++ [
           pkgs.util-linux
           pkgs.libnotify
+        ]
+        # Ask's default image and view commands.
+        ++ lib.optionals asks [
           pkgs.wl-clipboard
           pkgs.imagemagick
           pkgs.xdg-utils
