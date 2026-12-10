@@ -18,6 +18,8 @@ QtObject {
   readonly property var items: itemsOf(slots)
   // Other islands' keys act unlisted (`?` lists them); filtering, the filter's keys alone.
   readonly property var actions: menu.focused.barActions.map(item => ({ item: isCurrent(actionId(item)) ? Object.assign({ current: true }, item) : item, model: menu.focused }))
+  // A body-less level's name leads its bar (LevelModel.barOnly): its icon, desc and status's value; null elsewhere.
+  readonly property var head: menu.focused.barOnly ? headOf(menu.focused.level.entry) : null
   readonly property var legend: legendOf(menu.focused)
   // Every legend the cursor may show: the actions' room keeps the widest whether it shows or not, so moving the cursor never folds their labels.
   readonly property var legends: menu.focused.filtering ? [legend] : menu.focused.cursorLegends.map(keys => ownLegend(menu.focused).concat(keys))
@@ -48,6 +50,11 @@ QtObject {
 
   function actionId(item) {
     return "action:" + menu.focused.idOf(item);
+  }
+
+  function headOf(entry) {
+    const shape = Statuses.of(entry.status ?? "");
+    return { icon: entry.icon || shape.glyph, desc: entry.desc ?? "", value: entry.format ? Statuses.value({}, shape.fields, entry.format).text : shape.text ?? "" };
   }
 
   // By a slot item's `uid`.

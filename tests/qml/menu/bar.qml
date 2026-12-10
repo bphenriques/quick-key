@@ -668,6 +668,21 @@ Fixture {
         }
       },
       {
+        name: "a body-less level's name leads its bar, its desc strong and its status's value right after it, before its actions; another level's bar has none",
+        until: () => {
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { desc: "Wallpaper", status: "tooltipped", layout: ["bar"], submenu: [{ key: "r", desc: "Random", icon: "x", cmd: "true", closes: false }] } });
+          const labels = root.findAll(bar, child => child instanceof Label && child.visible && child.text !== "");
+          const at = labels.findIndex(label => label.text === "Wallpaper");
+          const named = menu.bar.head?.value === "x" && at >= 0 && labels[at].strong && labels[at + 1]?.text === "x" && labels[at + 2]?.text === "r";
+          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", cmd: "true" }] } });
+          const none = menu.bar.head === null && !root.findAll(bar, child => child instanceof Label && child.visible && child.text === "Wallpaper").length;
+          menu.hide();
+          return named && none;
+        }
+      },
+      {
         name: "a bar of keys alone is a row tall, as one with the slots' items is",
         start: () => {
           menu.show();

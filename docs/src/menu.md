@@ -265,14 +265,14 @@ A pinned level in an entry's `layout` names a key of that entry's level. So a pi
 
 ### A bar alone
 
-`layout = [ "bar" ]` leaves a level's body out, for a few keys that keep the screen free (resizing a window, the next wallpaper). Its entries show as its bar's actions, where a list level's go, and their keys act as ever. No cursor stands on them; a click runs one.
+`layout = [ "bar" ]` leaves a level's body out, for a few keys that keep the screen free (resizing a window, the next wallpaper). Its bar leads with the level's name: its icon, its `desc` and its status's value (`Wallpaper sea-sunset`). Its entries follow as the bar's actions, where a list level's go, and their keys act as ever. No cursor stands on them; a click runs one.
 
 - A level, picker or item menu opened from it opens in the nearest layout it was opened from that has a body. Its choices hang above the bar.
 - What only the body draws has nowhere to show, so the check refuses it: a `list`, a `view`, `height`, `columns`, a pinned level and an entry on a digit.
 
 ## Bars
 
-`menu.bar.left`, `center` and `right` are the top level's bar, like Waybar's modules. An entry's `bar` is its level's, with the same slots. A slot holds entries and, by name, statuses and plugins (a click calls a plugin's `activate`). A bar holds content (a song, its modes), never a title.
+`menu.bar.left`, `center` and `right` are the top level's bar, like Waybar's modules. An entry's `bar` is its level's, with the same slots. A slot holds entries and, by name, statuses and plugins (a click calls a plugin's `activate`). A bar holds content (a song, its modes), never a title, but on a level of a bar alone ([A bar alone](#a-bar-alone)).
 
 ```nix
 menu.bar.left = [ { key = "c"; desc = "Calendar"; status = "clock"; view = "calendar"; } ];

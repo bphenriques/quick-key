@@ -20,7 +20,9 @@ RowLayout {
   readonly property alias labelledWidths: measured.labelled
   readonly property var legendWidths: Array.from(legends.children).filter(legend => legend.keys !== undefined).map(legend => legend.implicitWidth)
   // With less than every label needs, the actions show their glyphs alone, wherever the cursor is.
-  readonly property bool crowded: Fit.glyphsAlone({ room, actions: labelledWidths, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
+  readonly property bool crowded: Fit.glyphsAlone({ room: room - headRoom, actions: labelledWidths, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
+  // A body-less level's name, which never folds or shortens.
+  readonly property real headRoom: menu.bar.head ? head.implicitWidth + 2 * Metrics.itemPaddingX + actions.spacing : 0
   // Folded once on a visit, folded until its level, room or opening changes, so its list shrinking or growing never folds or unfolds them.
   readonly property bool compact: menu.bar.folded || crowded
   readonly property var visit: [menu.focused.level, room]
@@ -40,7 +42,7 @@ RowLayout {
   }
   // Every text shortened: past it the bar overflows, which only a wider menu or fewer items mends, so the log says so.
   // The widest legend the cursor may add counts, as a legend never shortens.
-  readonly property real needed: [leftSlot, centreSlot, rightSlot].reduce((sum, slot) => sum + (slot.visible ? slot.Layout.minimumWidth + spacing : 0), actions.visible ? legendRoom : -spacing)
+  readonly property real needed: [leftSlot, centreSlot, rightSlot].reduce((sum, slot) => sum + (slot.visible ? slot.Layout.minimumWidth + spacing : 0), actions.visible ? legendRoom + headRoom : -spacing)
   readonly property real legendRoom: {
     const widest = Math.max(0, ...legendWidths);
     return widest > 0 && menu.bar.actions.length > 0 ? widest + actions.spacing : widest;
@@ -59,7 +61,7 @@ RowLayout {
   // Short values last: the slots' values share the room past the actions (the widest legend at least, as `needed` counts), the gaps and their items' rest.
   readonly property var values: [leftSlot, centreSlot, rightSlot].reduce((all, slot) => slot.visible ? all.concat(slot.values) : all, [])
   readonly property real keeps: Fit.waterline(values, values.reduce((sum, width) => sum + width, room - slotWidths.reduce((sum, width) => sum + width + spacing, 0)
-    - (actions.visible ? Math.max(actions.implicitWidth, legendRoom) : -spacing)))
+    - (actions.visible ? Math.max(actions.implicitWidth, legendRoom + headRoom) : -spacing)))
 
   // With `menu.splitBar`, each island draws its part apart.
   readonly property var parts: [actions, leftSlot.content, centreSlot.content, rightSlot.content]
@@ -69,16 +71,43 @@ RowLayout {
   // Wider apart by the padding each island adds on either side.
   spacing: Config.theme.spacing + (Config.menu.splitBar ? 2 * Config.theme.padding : 0)
 
-  // As their rows draw them, keeping icon, state and value; filtering, the filter's keys alone.
+  // As their rows draw them, keeping icon, state and value, after a body-less level's name; filtering, the filter's keys alone.
   RowLayout {
     id: actions
-    visible: bar.menu.bar.actions.length > 0 || bar.menu.bar.legend.length > 0
+    visible: bar.menu.bar.actions.length > 0 || bar.menu.bar.legend.length > 0 || bar.menu.bar.head !== null
     // Past glyphs alone, its rows' text gives way, as the slots' does.
     Layout.fillWidth: true
     Layout.maximumWidth: implicitWidth
     // So a bar of keys alone is as tall as the top level's.
     Layout.minimumHeight: Metrics.row
     spacing: Config.theme.padding
+
+    RowLayout {
+      id: head
+      readonly property var shows: bar.menu.bar.head ?? ({})
+      visible: bar.menu.bar.head !== null
+      Layout.leftMargin: Metrics.itemPaddingX
+      Layout.rightMargin: Metrics.itemPaddingX
+      spacing: Config.theme.spacing
+
+      Icon {
+        glyph: head.shows.icon ?? ""
+        tone: "primary"
+        square: false
+        size: Config.theme.iconSize
+      }
+
+      Label {
+        text: head.shows.desc ?? ""
+        strong: true
+      }
+
+      Label {
+        visible: text !== ""
+        tone: "dim"
+        text: head.shows.value ?? ""
+      }
+    }
 
     Repeater {
       model: bar.menu.bar.actions.length
