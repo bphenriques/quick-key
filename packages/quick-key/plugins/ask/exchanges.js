@@ -3,13 +3,13 @@
 // Pure, for tests/unit: each exchange { prompt, reply, error, stopped, after, input, table, steps }.
 
 // Asking again what failed replaces that exchange, keeping its `after`.
-// An image it carries is told by `image`, a step's words, never its data.
-function sent(exchanges, prompt, after, input, image) {
+// The images it carries are told by `images`, a step's words, never their data.
+function sent(exchanges, prompt, after, input, images) {
   const last = exchanges[exchanges.length - 1];
   const retried = last && last.error && last.prompt === prompt;
   const kept = retried ? exchanges.slice(0, -1) : exchanges;
   const exchange = { prompt, reply: "", error: "", stopped: false, after: after || (retried ? last.after : ""), input };
-  return kept.concat([image ? Object.assign(exchange, { steps: [image] }) : exchange]);
+  return kept.concat([images ? Object.assign(exchange, { steps: [images] }) : exchange]);
 }
 
 // Base64 as the image command prints it: an ACP image block, its type by its first bytes, else null for anything but PNG, JPEG or WebP.
@@ -18,9 +18,9 @@ function imageOf(data) {
   return mimeType ? { type: "image", mimeType, data } : null;
 }
 
-// Decimal, as file managers say it: 640 B, 34 kB, 1.2 MB.
-function sizeOf(data) {
-  const bytes = Math.floor(data.length * 3 / 4) - (data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0);
+// The image blocks' bytes together, decimal as file managers say it: 640 B, 34 kB, 1.2 MB.
+function sizeOf(images) {
+  const bytes = images.reduce((sum, { data }) => sum + Math.floor(data.length * 3 / 4) - (data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0), 0);
   const kB = Math.round(bytes / 1000);
   return bytes < 1000 ? bytes + " B" : kB < 1000 ? kB + " kB" : (bytes / 1e6).toFixed(1) + " MB";
 }

@@ -31,13 +31,16 @@ TestCase {
     compare(Exchanges.imageOf(""), null);
   }
 
-  // The bytes base64 holds, padding off, said in decimal units.
+  // The bytes their base64 holds, padding off, summed and said in decimal units.
   function test_sizeOf() {
-    compare(Exchanges.sizeOf("iVBORw0KGgo="), "8 B");
-    compare(Exchanges.sizeOf("A".repeat(1336)), "1 kB");
-    compare(Exchanges.sizeOf("A".repeat(1332000)), "999 kB");
-    compare(Exchanges.sizeOf("A".repeat(1332700)), "1.0 MB");
-    compare(Exchanges.sizeOf("A".repeat(1600000)), "1.2 MB");
+    const sized = (...datas) => Exchanges.sizeOf(datas.map(data => ({ data })));
+    compare(sized("iVBORw0KGgo="), "8 B");
+    compare(sized("A".repeat(1336)), "1 kB");
+    compare(sized("A".repeat(1332000)), "999 kB");
+    compare(sized("A".repeat(1332700)), "1.0 MB");
+    compare(sized("A".repeat(1600000)), "1.2 MB");
+    compare(sized("iVBORw0KGgo=", "iVBORw0KGg==", "A".repeat(1332000)), "999 kB");
+    compare(sized("A".repeat(800000), "A".repeat(800000), "A".repeat(800000)), "1.8 MB");
   }
 
   // Answered, its reply, a table marked; stopped, what streamed; else nothing, and why.

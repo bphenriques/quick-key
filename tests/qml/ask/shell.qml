@@ -38,6 +38,10 @@ ShellRoot {
   property string defaultNotify: ""
   // What the prompt said of the image as C-v ran its command.
   property string imageReading: ""
+  // Image blocks of 6, 82 and 16 bytes, the agent telling them apart by type and size.
+  readonly property var jpeg: ({ type: "image", mimeType: "image/jpeg", data: "/9j/4AAQ" })
+  readonly property var png: ({ type: "image", mimeType: "image/png", data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEX/AAAZ4gk3AAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg==" })
+  readonly property var webp: ({ type: "image", mimeType: "image/webp", data: "UklGRhAgAABXRUJQVlA4IA==" })
 
   // Once the plugin has loaded; then whether `done` holds for it.
   function asked(name, done) {
@@ -484,7 +488,7 @@ ShellRoot {
       {
         name: "C-v with text in the clipboard pastes it, attaching nothing",
         start: () => Quickshell.clipboardText = "words",
-        until: () => !Plugins.get("imager").act("Ctrl+v") && Plugins.get("imager").image === null && Plugins.get("imager").attached === ""
+        until: () => !Plugins.get("imager").act("Ctrl+v") && Plugins.get("imager").images.length === 0 && Plugins.get("imager").attached === ""
       },
       {
         name: "C-v with only an image attaches what the image command prints, given imageSize, the prompt saying so while it runs, then its size",
@@ -493,7 +497,7 @@ ShellRoot {
           Plugins.get("imager").act("Ctrl+v");
           root.imageReading = Plugins.get("imager").attached;
         },
-        until: () => root.imageReading === "Image..." && Plugins.get("imager").image?.mimeType === "image/png" && Plugins.get("imager").attached === "Image 82 B"
+        until: () => root.imageReading === "Image..." && Plugins.get("imager").images[0]?.mimeType === "image/png" && Plugins.get("imager").attached === "Image 82 B"
       },
       {
         name: "a turn carries the image as an ACP image block, then drops it; the exchange keeps only a step, nothing kept holds its data",
@@ -501,22 +505,22 @@ ShellRoot {
         until: () => {
           const ask = Plugins.get("imager");
           const last = ask.exchanges[0];
-          return !ask.busy && last?.reply === "what is it image/png 82" && JSON.stringify(last.steps) === JSON.stringify(["Image, 82 B"]) && ask.image === null
+          return !ask.busy && last?.reply === "what is it image/png 82" && JSON.stringify(last.steps) === JSON.stringify(["Image, 82 B"]) && ask.images.length === 0
             && !JSON.stringify(ask.kept).includes("iVBOR") && !JSON.stringify(Kept.value("imager")).includes("iVBOR");
         }
       },
       {
-        name: "Escape drops the image with the draft, leaving the draft to the prompt, and steps back only once both are gone",
+        name: "Escape drops the images with the draft, leaving the draft to the prompt, and steps back only once both are gone",
         start: () => Plugins.get("imager").act("Ctrl+v"),
         until: () => {
           const ask = Plugins.get("imager");
-          if (!ask.image) return false;
-          const image = ask.image;
+          if (!ask.images.length) return false;
+          const images = ask.images.concat(ask.images);
           ask.draft = "typed";
-          const withDraft = !ask.act("Escape") && ask.image === null;
+          const withDraft = !ask.act("Escape") && ask.images.length === 0;
           ask.draft = "";
-          ask.image = image;
-          return withDraft && ask.act("Escape") && ask.image === null && !ask.act("Escape");
+          ask.images = images;
+          return withDraft && ask.act("Escape") && ask.images.length === 0 && !ask.act("Escape");
         }
       },
       {
@@ -524,21 +528,59 @@ ShellRoot {
         start: () => Plugins.get("imager").act("Ctrl+v"),
         until: () => {
           const ask = Plugins.get("imager");
-          if (ask.image && ask.exchanges.length === 1 && !ask.send("")) return false;
+          if (ask.images.length && ask.exchanges.length === 1 && !ask.send("")) return false;
           const last = ask.exchanges[1];
-          return !ask.busy && last?.prompt === "" && last.reply.trim() === "image/png 82" && ask.image === null;
+          return !ask.busy && last?.prompt === "" && last.reply.trim() === "image/png 82" && ask.images.length === 0;
         }
       },
       {
-        name: "a failed turn puts its image back with its prompt",
-        start: () => Plugins.get("imager").act("Ctrl+v"),
+        name: "C-v adds an image each time, the prompt saying how many and their size together",
         until: () => {
           const ask = Plugins.get("imager");
-          if (ask.image && ask.exchanges.length === 2) ask.send("fail");
-          if (ask.busy || !ask.exchanges[2]?.error) return false;
-          const back = ask.draft === "fail" && ask.image?.mimeType === "image/png";
+          if (ask.images.length < 3 && !ask.reading) ask.act("Ctrl+v");
+          return ask.images.length === 3 && ask.attached === "3 images 246 B";
+        }
+      },
+      {
+        name: "C-v at eight images attaches none, saying so",
+        until: () => {
+          const ask = Plugins.get("imager");
+          if (ask.images.length < 8 && !ask.reading) ask.act("Ctrl+v");
+          return ask.images.length === 8 && ask.act("Ctrl+v") && !ask.reading && ask.images.length === 8 && ask.attached === "8 images at most";
+        }
+      },
+      {
+        name: "C-V drops the last image, on the bar only while one is attached",
+        until: () => {
+          const ask = Plugins.get("imager");
+          const offered = () => ask.keys.some(key => key.key === "Ctrl+V" && key.shows());
+          const last = ask.images[6];
+          const dropped = offered() && ask.act("Ctrl+V") && ask.images.length === 7 && ask.images[6] === last && ask.attached === "7 images 574 B";
+          ask.images = ask.images.slice(0, 1);
+          const one = ask.act("Ctrl+V") && ask.images.length === 0;
+          return dropped && one && !offered() && !ask.act("Ctrl+V") && ask.attached === "";
+        }
+      },
+      {
+        name: "a turn carries its images as blocks in the order attached, after its text, the exchange saying how many and their size",
+        start: () => Plugins.get("imager").images = [root.jpeg, root.png, root.webp],
+        until: () => {
+          const ask = Plugins.get("imager");
+          if (ask.images.length === 3 && ask.exchanges.length === 2) ask.send("order");
+          const last = ask.exchanges[2];
+          return !ask.busy && last?.reply === "order image/jpeg 6 image/png 82 image/webp 16" && JSON.stringify(last.steps) === JSON.stringify(["3 images, 104 B"]);
+        }
+      },
+      {
+        name: "a failed turn puts all its images back with its prompt, in order",
+        start: () => Plugins.get("imager").images = [root.jpeg, root.png],
+        until: () => {
+          const ask = Plugins.get("imager");
+          if (ask.images.length === 2 && ask.exchanges.length === 3) ask.send("fail");
+          if (ask.busy || !ask.exchanges[3]?.error) return false;
+          const back = ask.draft === "fail" && ask.images.map(image => image.mimeType).join() === "image/jpeg,image/png";
           ask.draft = "";
-          ask.dropImage();
+          ask.dropImages();
           return back;
         }
       },
@@ -547,10 +589,10 @@ ShellRoot {
         start: () => Plugins.get("imageless").act("Ctrl+v"),
         until: () => {
           const ask = Plugins.get("imageless");
-          if (ask.image && !ask.exchanges.length) ask.send("hello");
+          if (ask.images.length && !ask.exchanges.length) ask.send("hello");
           if (ask.busy || ask.exchanges[0]?.error !== "Plain takes no images") return false;
           const pastes = ask.keys.filter(key => key.key === "Ctrl+v");
-          return pastes.length === 1 && pastes[0].hidden && ask.act("Ctrl+v") && ask.image === null && ask.attached === "Plain takes no images";
+          return pastes.length === 1 && pastes[0].hidden && ask.act("Ctrl+v") && ask.images.length === 0 && ask.attached === "Plain takes no images";
         }
       },
       {

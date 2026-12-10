@@ -28,11 +28,13 @@ Plugin {
     restarted: "Started a new conversation",
     stop: "stop",
     image: "image",
-    // The image the next turn carries: while the image command reads it, once read, then as a step of that turn.
+    dropImage: "drop image",
+    // The images the next turn carries: while the image command reads one, once read, then as a step of that turn.
     reading: "Image" + Words.ellipsis,
-    attached: size => "Image " + size,
-    sentImage: size => "Image, " + size,
+    attached: (count, size) => (count > 1 ? count + " images " : "Image ") + size,
+    sentImages: (count, size) => (count > 1 ? count + " images, " : "Image, ") + size,
     noImages: title => title + " takes no images",
+    atMost: count => count + " images at most",
     newChat: "new",
     terminal: "terminal" + Words.ellipsis,
     helpBreak: "Break the line",
@@ -48,6 +50,7 @@ Plugin {
     { key: "Ctrl+C", what: Words.copy, shows: () => !busy && !!exchanges[exchanges.length - 1]?.reply, run: () => copy() },
     // Offered while the agent may take one; once it has said it takes none, off the legend, C-v says so (attach).
     { key: "Ctrl+v", what: words.image, shows: () => true, hidden: agent.started && !agent.canImage, run: () => attach() },
+    { key: "Ctrl+V", what: words.dropImage, shows: () => images.length > 0, run: () => dropLast() },
     { key: "Ctrl+l", what: words.newChat, shows: () => exchanges.length > 0, input: true, run: () => reset() },
     { key: "Ctrl+o", what: words.terminal, shows: () => canMove, run: () => moveToTerminal(), when: settings.open !== "" },
     { key: "Ctrl+r", what: Words.history, shows: () => recalls, run: () => recall() },
@@ -70,16 +73,17 @@ Plugin {
   property var exchanges: []
   property alias session: agent.session
   property string draft: ""
-  // The ACP block the next turn from the panel carries, never kept: only its words reach an exchange.
-  property var image: null
+  // The ACP blocks the next turn from the panel carries, in attach order, never kept: only their words reach an exchange.
+  property var images: []
+  readonly property int maxImages: 8
   // Why C-v attached none.
   property string imageNote: ""
   // While the image command runs, which takes a second as it shrinks one.
   property bool reading: false
-  // The image of the turn under way, put back with its prompt should it fail.
-  property var sending: null
+  // The images of the turn under way, put back with its prompt should it fail.
+  property var sending: []
   // What the prompt says of them on its right.
-  readonly property string attached: reading ? words.reading : image ? words.attached(Exchanges.sizeOf(image.data)) : imageNote
+  readonly property string attached: reading ? words.reading : imageNote || (images.length ? words.attached(images.length, Exchanges.sizeOf(images)) : "")
   readonly property bool shown: Panels.top === root
   onShownChanged: helping = false
   property bool unread: false
@@ -230,11 +234,11 @@ Plugin {
   function send(prompt, after = "", input = false, context = "") {
     prompt = prompt.trim();
     // Attached in the panel, so an input's question never carries it; an image alone is a question.
-    const carried = input ? null : image;
-    if (!prompt && !carried || busy || !settings.ask) return false;
+    const carried = input ? [] : images;
+    if (!prompt && !carried.length || busy || !settings.ask) return false;
     sending = carried;
-    exchanges = Exchanges.sent(exchanges, prompt, after, input || watched, carried ? words.sentImage(Exchanges.sizeOf(carried.data)) : "");
-    if (carried) dropImage();
+    exchanges = Exchanges.sent(exchanges, prompt, after, input || watched, carried.length ? words.sentImages(carried.length, Exchanges.sizeOf(carried)) : "");
+    if (carried.length) dropImages();
     stage = "working";
     approval = "";
     activity = "";
@@ -242,7 +246,7 @@ Plugin {
     streamed = "";
     sentAt = now = Math.floor(Date.now() / 1000);
     report();
-    agent.turn((prompt ? [{ type: "text", text: prompt }] : []).concat(context ? [{ type: "text", text: Exchanges.marked(context) }] : [], carried ? [carried] : []));
+    agent.turn((prompt ? [{ type: "text", text: prompt }] : []).concat(context ? [{ type: "text", text: Exchanges.marked(context) }] : [], carried));
     return true;
   }
 
@@ -254,6 +258,10 @@ Plugin {
       return true;
     }
     if (reading) return true;
+    if (images.length >= maxImages) {
+      imageNote = words.atMost(maxImages);
+      return true;
+    }
     reading = true;
     call(settings.image, [settings.imageSize], (code, output) => {
       // Dropped while it ran.
@@ -261,14 +269,19 @@ Plugin {
       reading = false;
       const block = code === 0 ? Exchanges.imageOf(output.trim()) : null;
       if (!block) return;
-      image = block;
+      images = images.concat([block]);
       imageNote = "";
     });
     return true;
   }
 
-  function dropImage() {
-    image = null;
+  function dropLast() {
+    images = images.slice(0, -1);
+    imageNote = "";
+  }
+
+  function dropImages() {
+    images = [];
     imageNote = "";
     reading = false;
   }
@@ -302,12 +315,12 @@ Plugin {
     if (last.reply && !last.stopped) exec(last.after);
     if (touched) exec(settings.toolRun);
     if (!shown && missed(last)) unread = true;
-    // An image goes back with it, unless the agent said it takes none, which would fail it again.
+    // Its images go back with it, unless the agent said it takes none, which would fail it again.
     if (last.error && !last.stopped && !seen(last) && draft === "") {
       draft = last.prompt;
-      if (!image && !reading && agent.canImage) image = sending;
+      if (!images.length && !reading && agent.canImage) images = sending;
     }
-    sending = null;
+    sending = [];
   }
 
   function notify(text) {
@@ -369,9 +382,9 @@ Plugin {
     }
     // Tab would type a tab.
     if (key === "Tab" || key === "Backtab") return true;
-    // Escape drops the image with the draft, stepping back only once both are gone.
+    // Escape drops the images with the draft, stepping back only once both are gone.
     if (key === "Escape" && attached) {
-      dropImage();
+      dropImages();
       return !draft;
     }
     const entry = keys.find(entry => entry.key === key && entry.shows());
