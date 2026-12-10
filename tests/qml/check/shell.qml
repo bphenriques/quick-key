@@ -60,6 +60,8 @@ ShellRoot {
       layout: [{ level: "t" }, "bar"], submenu: [{ key: "t", desc: "T", submenu: [] }, { key: "1", desc: "One", icon: "x", cmd: "true" }] }]),
       ["'X' (x) in the top level sets a layout that shows no body, which its height, columns need: add \"body\" to it, or drop them",
         "sets a layout that shows no body, which a pinned level sits beside: add \"body\" to it", "sets a layout that shows no body, so 'One' (1) on a digit, a row, shows nowhere: give it a letter"]],
+    ["a body-less layout showing an input", menu([{ key: "r", desc: "Resize", icon: "x", layout: ["input", "bar"], submenu: [{ key: "f", desc: "F", icon: "x", cmd: "true" }] }]),
+      "'Resize' (r) in the top level sets a layout that shows no body, so its input shows nothing: drop \"input\" from it"],
     ["a body-less layout on a list's and a view's level", menu([{ key: "t", desc: "Tray", icon: "x", list: "tray", layout: ["bar"] }, { key: "c", desc: "Calendar", icon: "x", view: "calendar", layout: ["bar"] }]),
       ["'Tray' (t) in the top level sets a layout that shows no body, which its list needs: add \"body\" to it, or drop it",
         "'Calendar' (c) in the top level sets a layout that shows no body, which its view needs: add \"body\" to it, or drop it"]],

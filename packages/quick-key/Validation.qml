@@ -131,10 +131,12 @@ Singleton {
   function barOnlyProblems(said, entry, layout, given) {
     const shows = shownBy(layout, said);
     if (!shows.bar) return [said + " shows neither body nor bar, so its entries show nowhere: add \"bar\" to it"];
-    const drawn = ["list", "view", "height", "columns"].concat(shows.input ? ["input"] : []).filter(field => entry[field] != null);
+    const drawn = ["list", "view", "height", "columns"].filter(field => entry[field] != null);
     const rows = Array.from(given).filter(row => Config.kind(row) === "map" && [].concat(row.key ?? []).some(key => /^[0-9]$/.test(key)));
     return (drawn.length ? [said + " shows no body, which its " + drawn.join(", ") + (drawn.length > 1 ? " need: add \"body\" to it, or drop them" : " needs: add \"body\" to it, or drop it")] : [])
       .concat(pinsOf(layout).length ? [said + " shows no body, which a pinned level sits beside: add \"body\" to it"] : [])
+      // Its levels open in the layout it opened from, input included, so its own input would stay empty.
+      .concat(shows.input ? [said + " shows no body, so its input shows nothing: drop \"input\" from it"] : [])
       .concat(rows.map(row => said + " shows no body, so " + called(row) + " on a digit, a row, shows nowhere: give it a letter"));
   }
 
