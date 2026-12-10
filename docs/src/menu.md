@@ -42,7 +42,7 @@ An entry that uses most of them:
 
 ### A level with content
 
-A level that shows a list or a view puts its own entries on its bar's left, then its legend, so a list that grows never moves them.
+A level that shows a list or a view puts its own entries on its bar's left, then its legend, so a list that grows never moves them. On a layout without a bar they stay its rows.
 
 Each of these entries holds the widest it gets on the level. Its value sits right after its label and the rest of its room stays empty, so a value that changes width (`running...`) never moves what follows. An action with choices holds the widest of them from the start, and one toggling several holds its widest count (`2/3`).
 

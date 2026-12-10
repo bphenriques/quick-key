@@ -11,7 +11,7 @@ TestCase {
   // The owner's: Ask on top, Tasks pinned on t (Sort, Done, Sync; three items, more on 0), the top level's letters with the cursor, the bar's Ctrl keys.
   readonly property var owner: Keymap.rest({
     islands: [
-      { name: "t", items: tasks, more: true, filters: true, content: true },
+      { name: "t", items: tasks, more: true, filters: true, onBar: true },
       { name: "body", items: letters, pins: [{ key: "t", desc: "Tasks" }], focused: true, free: ["Up", "Down", "Left", "Right"] }
     ],
     bar: [{ key: "x", desc: "X" }, { key: "1", desc: "Tray", app: { hasMenu: true } }],
@@ -87,7 +87,7 @@ TestCase {
   function test_cursor_on_bar() {
     const cursorOnBar = Keymap.rest({
       islands: [
-        { name: "t", items: tasks, content: true, barShows: true, free: ["Up", "Down"] },
+        { name: "t", items: tasks, onBar: true, barShows: true, free: ["Up", "Down"] },
         { name: "body", items: letters, free: ["Up", "Down", "Left", "Right"] },
         { name: "bar", focused: true, free: ["Up", "Down", "Left", "Right"], cursorItem: { key: "x", desc: "X" } }
       ],
@@ -101,14 +101,14 @@ TestCase {
     verify(!Keymap.help(cursorOnBar).some(entry => entry.desc === "Sort"));
   }
 
-  // A content island's actions folded to glyphs on the bar, or off it with the cursor elsewhere, are named on `?` with their value.
+  // An island's actions folded to glyphs on the bar, or off it with the cursor elsewhere, are named on `?` with their value.
   function test_unshown_actions() {
     const sorted = [{ key: "s", desc: "Sort...", detail: "by list" }, { key: "1", desc: "Task", listed: true }];
     const sort = (islands, folded) => Keymap.help(Keymap.rest({ islands, words: words }), folded).filter(entry => entry.desc === "Sort...").map(entry => entry.detail);
-    compare(sort([{ name: "body", items: sorted, content: true, focused: true }]), []);
-    compare(sort([{ name: "body", items: sorted, content: true, focused: true }], "body"), ["by list"]);
-    compare(sort([{ name: "t", items: sorted, content: true }, { name: "body", items: letters, focused: true }]), ["by list"]);
-    // Only a content island's: a top level's entries are rows of their own.
+    compare(sort([{ name: "body", items: sorted, onBar: true, focused: true }]), []);
+    compare(sort([{ name: "body", items: sorted, onBar: true, focused: true }], "body"), ["by list"]);
+    compare(sort([{ name: "t", items: sorted, onBar: true }, { name: "body", items: letters, focused: true }]), ["by list"]);
+    // Only one whose actions sit on the bar: a top level's entries are rows of their own.
     compare(sort([{ name: "body", items: sorted, focused: true }], "body"), []);
   }
 

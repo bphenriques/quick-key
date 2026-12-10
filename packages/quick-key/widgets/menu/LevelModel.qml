@@ -42,8 +42,10 @@ Scope {
   readonly property bool picks: level !== null && !!kinds[level.kind].picks
   // Its island draws in the theme's `raised` colour: choices pop over the body, a pinned level sits level with it.
   readonly property bool raised: picks
-  readonly property var bodyActions: content ? [] : actions.map(marked)
-  readonly property var barActions: content && !filtering ? actions : []
+  // Where the layout shows a bar; without one they stay its rows.
+  readonly property bool actionsOnBar: content && menu.levelLayout.includes("bar")
+  readonly property var bodyActions: actionsOnBar ? [] : actions.map(marked)
+  readonly property var barActions: actionsOnBar && !filtering ? actions : []
   readonly property var rows: filtering ? filter.rows : items.filter(item => item.listed).map(marked)
   // At rest the arrows move over a list level's rows, or a menu's grid, by the pairs its rows leave free (DESIGN.md, keys); `press` never reaches it.
   readonly property var cursorRows: filtering || viewModel ? [] : content ? items.filter(item => item.listed && item.id !== undefined) : actions

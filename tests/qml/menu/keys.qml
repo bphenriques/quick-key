@@ -221,6 +221,20 @@ Fixture {
         }
       },
       {
+        name: "on a layout without a bar a list level's own entries stay its rows, RET named on ? as their legend shows nowhere",
+        until: () => {
+          if (Plugins.get("many")?.items.length !== 10000) return false;
+          menu.hide();
+          Config.menu.layout = ["input", "body"];
+          menu.push({ kind: "entry", entry: { list: "many", submenu: [{ key: "m", desc: "Mute", cmd: "true" }] } });
+          const rows = menu.body.bodyActions.length === 1 && menu.body.barActions.length === 0;
+          const named = menu.help.some(key => key.key === "Return" && key.desc === Words.helpRun);
+          menu.hide();
+          Config.menu.layout = ["input", "body", "bar"];
+          return rows && named;
+        }
+      },
+      {
         name: "an empty list offers no / to filter it, on ? or in the legend",
         until: () => {
           menu.hide();

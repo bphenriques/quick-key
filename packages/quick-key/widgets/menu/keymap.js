@@ -3,7 +3,7 @@
 // The menu's one key map, pure: a binding per key on screen, which a key reaches from anywhere, `?` lists and the check refuses twice.
 // A binding: { key, island, what: its handler, desc, detail: on `?`, label: its holder, item: its row, name: a bar or fine key's own, cursor: no key path's }.
 // An island (the bar too, while the cursor may stand on it): { name, items, pins: [{ key, desc }], view: [{ key, desc, label }], more: `0`, filters: `/`,
-// focused, barShows: its actions on the bar unfocused, free: the arrows it takes, takes: those before any row (the bar's ←→), content, cursorItem: Return's row }.
+// focused, barShows: its actions on the bar unfocused, free: the arrows it takes, takes: those before rows (the bar's ←→), onBar, cursorItem: Return's row }.
 
 // Keys of the island with the cursor alone, a view's too.
 const cursorKeys = ["Up", "Down", "Left", "Right", "Return", "Alt+Return"];
@@ -33,8 +33,8 @@ function rest(at) {
   if (at.holds?.Ctrl) add("Ctrl+", "", "hold", { desc: words.helpBarKeys });
   if (at.holds?.Super) add("Super+", "", "hold", { desc: words.helpCompositor });
   for (const island of islands) {
-    // A content island's actions sit on the bar (`barAction`) only while it has the cursor: `?` names them otherwise, with their value.
-    const barAction = item => island.content && !item.listed;
+    // Its actions on the bar (`barAction`) show only while it has the cursor: `?` names them otherwise, with their value.
+    const barAction = item => island.onBar && !item.listed;
     const unshown = item => barAction(item) && !(island.barShows ?? island.focused);
     for (const item of island.items ?? [])
       for (const key of names(item.key)) add(key, island.name, "row", Object.assign({ item, label: item.desc, barAction: barAction(item) }, unshown(item) ? { desc: item.desc, detail: item.detail } : {}));
@@ -47,7 +47,7 @@ function rest(at) {
   out.push(...barred(at.bar, words));
   if (focused?.free?.length) {
     for (const key of focused.free) if (!focused.takes?.includes(key)) add(key, focused.name, "cursor", { desc: words.helpMove, cursor: true });
-    add("Return", focused.name, "return", { item: focused.cursorItem ?? null, desc: focused.content ? undefined : words.helpRun, cursor: true });
+    add("Return", focused.name, "return", { item: focused.cursorItem ?? null, desc: focused.onBar ? undefined : words.helpRun, cursor: true });
   }
   if (focused && hasMenu(focused.cursorItem)) add("Alt+Return", focused.name, "itemMenu", { item: focused.cursorItem, cursor: true });
   let menus = 0;

@@ -129,7 +129,7 @@ Scope {
       focused: model.focused,
       barShows: model === focused,
       free: model.cursor.free,
-      content: model.content,
+      onBar: model.actionsOnBar,
       cursorItem: model.cursorItem
     };
   }
