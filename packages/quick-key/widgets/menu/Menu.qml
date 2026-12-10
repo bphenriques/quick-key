@@ -169,27 +169,17 @@ Scope {
     }
   }
 
-  // A held key's list where the body draws nowhere (MenuModel.hintsApart); each still runs on a click.
+  // A held key's list where the body draws nowhere (MenuModel.hintsApart).
   Island {
     id: keysIsland
     name: "keys"
     fits: true
     empty: root.menu.hints.length === 0
-    content: ColumnLayout {
-      spacing: 0
-
-      Repeater {
-        model: root.menu.hints.length
-
-        MenuRow {
-          required property int index
-          item: root.menu.hints[index] ?? ({})
-          menu: root.menu
-          level: root.menu.body
-          Layout.fillWidth: true
-          chars: root.menu.keyChars(root.menu.hints)
-        }
-      }
+    content: MenuHints {
+      columns: 1
+      fits: true
+      menu: root.menu
+      level: root.menu.body
     }
   }
 

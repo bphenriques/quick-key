@@ -31,28 +31,14 @@ ColumnLayout {
     Layout.preferredHeight: body.restHeight - hints.implicitHeight - body.spacing
   }
 
-  // In the body's own columns; each still runs on a click.
-  GridLayout {
+  // In the body's own columns.
+  MenuHints {
     id: hints
     Layout.fillWidth: true
-    visible: body.hinting
+    shown: body.hinting
     columns: body.level.columns
-    columnSpacing: Metrics.columnGap
-    rowSpacing: 0
-
-    Repeater {
-      model: body.hinting ? body.menu.hints.length : 0
-
-      MenuRow {
-        required property int index
-        item: body.menu.hints[index] ?? ({})
-        menu: body.menu
-        level: body.level
-        Layout.fillWidth: true
-        Layout.preferredWidth: 1
-        chars: body.menu.keyChars(body.menu.hints)
-      }
-    }
+    menu: body.menu
+    level: body.level
   }
 
   // Filtering, as tall as they were, so nothing moves as the filter narrows.
