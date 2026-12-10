@@ -311,8 +311,9 @@ Plugin {
     sweep();
   }
 
-  // Deletes the image files no exchange kept or image attached names.
+  // Deletes the image files no exchange kept or image attached names; never while one is read, its file written before anything names it.
   function sweep() {
+    if (reading) return;
     call(settings.image, [settings.imageSize, store, "sweep"].concat(Exchanges.named(exchanges, images.concat(sending))));
   }
 

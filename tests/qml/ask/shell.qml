@@ -45,6 +45,8 @@ ShellRoot {
   property int sweepStep: 0
   // What C-v said of an image that failed to read.
   property string noted: ""
+  // Whether a sweep ran while an image was read, as `cat` finds its trace.
+  property var swept: null
   // Attachments of 6, 82 and 16 bytes, as the image command prints them, the agent telling them apart by type and size.
   readonly property var jpeg: ({ hash: "a".repeat(64), mime: "image/jpeg", bytes: 6, w: 4, h: 3, data: "/9j/4AAQ" })
   readonly property var png: ({ hash: "9c39e9cf71c78f4144deb7e989757d3418e8fa59dbd7e5b42994687e6f56d579", mime: "image/png", bytes: 82, w: 1, h: 1, data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEX/AAAZ4gk3AAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg==" })
@@ -754,6 +756,26 @@ ShellRoot {
             ask.call("magick identify -format '%[orientation]|%c' \"png:$1[0]\"; :", [ask.store + image.hash + ".png"], (code, output) => root.stored = output);
           }
           return image.w === 784 && image.h === 1568 && root.stored === "TopLeft|";
+        }
+      },
+      {
+        name: "C-l while C-v reads an image sweeps nothing, so the file being written stays",
+        start: () => {
+          const ask = Plugins.get("slow");
+          Quickshell.clipboardText = "";
+          ask.call("rm -f \"$1/swept\"; :", [Quickshell.env("XDG_RUNTIME_DIR")], () => {
+            ask.act("Ctrl+v");
+            ask.renew();
+          });
+        },
+        until: () => {
+          const ask = Plugins.get("slow");
+          if (ask.reading || !ask.images.length) return false;
+          if (root.swept === null) {
+            root.swept = "";
+            ask.call("cat \"$1/swept\" 2>/dev/null; echo end; :", [Quickshell.env("XDG_RUNTIME_DIR")], (code, output) => root.swept = output);
+          }
+          return root.swept === "end\n";
         }
       },
       {
