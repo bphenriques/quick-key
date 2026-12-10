@@ -2,6 +2,7 @@
 { pkgs, self }:
 let
   inherit (pkgs) lib;
+  shell = "${self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key}/share/quick-key";
   starter = (lib.importJSON "${self}/packages/quick-key/menu.json").menu;
   blocks = lib.filter lib.isList (
     builtins.split "```nix\n(([^`]|`[^`])*)```" (builtins.readFile "${self}/docs/src/recipes.md")
@@ -24,7 +25,7 @@ pkgs.runCommand "quick-key-recipes"
   {
     nativeBuildInputs = [
       pkgs.quickshell
-      self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key-check
+      pkgs.check-jsonschema
     ];
   }
   ''
@@ -32,8 +33,8 @@ pkgs.runCommand "quick-key-recipes"
     ${lib.concatImapStrings (i: settings: ''
       echo "recipe ${toString i}"
       install -Dm644 ${(pkgs.formats.json { }).generate "recipe-${toString i}.json" settings} $TMPDIR/quick-key/config.json
-      timeout 60 qs -p ${self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key}/share/quick-key/check.qml
-      quick-key-check-schema $TMPDIR/quick-key/config.json
+      timeout 60 qs -p ${shell}/check.qml
+      check-jsonschema --schemafile ${shell}/config.schema.json $TMPDIR/quick-key/config.json
     '') recipes}
     touch $out
   ''

@@ -50,18 +50,13 @@
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
-          checks = self.packages.${system}.quick-key-check;
+          check = self.packages.${system}.quick-key-check;
         in
         {
           check = {
             type = "app";
-            program = "${checks}/bin/quick-key-check";
+            program = lib.getExe check;
             meta.description = "Check a config.json by the shell's own check, printing each problem";
-          };
-          check-schema = {
-            type = "app";
-            program = "${checks}/bin/quick-key-check-schema";
-            meta.description = "Check a config.json against the schema of its structure";
           };
           # Needs a display, so it runs by hand before a release rather than in the checks.
           recipe-shots = {
