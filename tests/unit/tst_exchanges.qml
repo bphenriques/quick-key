@@ -68,6 +68,18 @@ TestCase {
     compare(Exchanges.closed(exchange({}), { answered: true }, "No answer", table), exchange({ error: "No answer", table: false }));
     compare(Exchanges.closed(streaming, { stopped: true }, "No answer", table), exchange({ reply: "| a |\n|---|", error: "Stopped", stopped: true, table: false }));
     compare(Exchanges.closed(streaming, { error: "Agent gone" }, "No answer", table), exchange({ error: "Agent gone", table: false }));
+    const drawn = exchange({ images: [{ hash: "a", agent: true }] });
+    compare(Exchanges.closed(drawn, { answered: true }, "No answer", table).error, "");
+    compare(Exchanges.closed(exchange({ images: [{ hash: "a" }, { agent: true }] }), { answered: true }, "No answer", table).error, "No answer");
+  }
+
+  // Written ones, the question's before the answer's, each of the agent's once.
+  function test_shownOf() {
+    const images = [{ hash: "a", agent: true }, { hash: "q" }, { agent: true }, { hash: "b", agent: true }, { hash: "a", agent: true }, { hash: "q" }];
+    compare(Exchanges.shownOf(exchange({ images })).map(image => image.hash), ["q", "q", "a", "b"]);
+    compare(Exchanges.shownOf(exchange({})), []);
+    const described = Exchanges.described(exchange({ images }), false, "", "", () => "");
+    compare([described.images.length, described.replyImages.map(image => image.hash)], [2, ["a", "b"]]);
   }
 
   // Blocked on an approval while working; a stopped answer keeps what came, the stop after it.
@@ -112,6 +124,12 @@ TestCase {
     const shown = Exchanges.recovered(history[1], () => false, lost);
     compare([shown.prompt, shown.images, shown.steps], ["what is it?", [{ hash: "a", mime: "image/png", bytes: 1, w: 1, h: 1 }], ["1 lost"]]);
     compare(Exchanges.recovered(history[0], () => false, lost), exchange({ prompt: "old", reply: "done", table: false }));
+    // The agent's joins its answer, marked, after its text.
+    Exchanges.replayed(history, "agent", "drawn");
+    const drawn = Exchanges.pictured(history, "agent");
+    compare([history.length, history[1].images.length], [2, 3]);
+    verify(history[1].images[2] === drawn && drawn.agent);
+    compare(Exchanges.pictured([], "agent"), { agent: true });
   }
 
   // Its own data, not a reference to the agent's store, of a type the image command decodes.

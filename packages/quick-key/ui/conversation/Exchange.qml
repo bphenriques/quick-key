@@ -24,19 +24,46 @@ ColumnLayout {
   property var steps: []
   // The question's images, each { path, width, height }: its thumbnail's file and its pixels. Compact, only their count shows.
   property var images: []
+  // The answer's, under its text; compact, it overflows.
+  property var replyImages: []
   // Set from what holds the conversation, never from the exchange's own width.
   property real maximumWidth: Infinity
 
   readonly property bool compact: lines > 0
-  readonly property bool overflows: compact && (kind === "permission" || table || brief.width > 0 && brief.truncated)
+  readonly property bool overflows: compact && (kind === "permission" || table || replyImages.length > 0 || brief.width > 0 && brief.truncated)
   property alias kept: answer.kept
   readonly property string tone: phase === "error" ? "alert" : kind === "permission" ? "warning" : phase === "idle" ? "dim" : ""
 
   signal selected(var selection)
-  // A thumbnail clicked, by its place in `images`.
+  // A thumbnail clicked, by its place in `images`, then `replyImages`.
   signal opened(int index)
 
   spacing: Config.theme.spacing / 2
+
+  // Under the text, wrapping past the bubble's width; as wide as they are on one line, so the bubble fits them.
+  component Pictures: Flow {
+    id: flow
+    property var shown: []
+    // Its first one's place in what `opened` counts.
+    property int first: 0
+    visible: !root.compact && shown.length > 0
+    Layout.fillWidth: true
+    Layout.preferredWidth: shown.reduce((sum, image) => sum + spacing + Metrics.thumbnailWidth(image.width, image.height), -spacing)
+    spacing: Config.theme.spacing / 2
+
+    Repeater {
+      model: flow.visible ? flow.shown.length : 0
+
+      Thumbnail {
+        required property int index
+        readonly property var image: flow.shown[index] ?? ({})
+        path: image.path ?? ""
+        sourceWidth: image.width ?? 1
+        sourceHeight: image.height ?? 1
+        onActivated: root.opened(flow.first + index)
+      }
+    }
+  }
 
   Bubble {
     visible: asked.text !== "" || pictures.visible
@@ -57,26 +84,9 @@ ColumnLayout {
       text: root.compact ? Words.beside([root.question.replace(/\s*\n\s*/g, " "), Words.images(root.images.length)]) : root.question
     }
 
-    // Under the text, wrapping past the bubble's width; as wide as they are on one line, so the bubble fits them.
-    Flow {
+    Pictures {
       id: pictures
-      visible: !root.compact && root.images.length > 0
-      Layout.fillWidth: true
-      Layout.preferredWidth: root.images.reduce((sum, image) => sum + spacing + Metrics.thumbnailWidth(image.width, image.height), -spacing)
-      spacing: Config.theme.spacing / 2
-
-      Repeater {
-        model: pictures.visible ? root.images.length : 0
-
-        Thumbnail {
-          required property int index
-          readonly property var image: root.images[index] ?? ({})
-          path: image.path ?? ""
-          sourceWidth: image.width ?? 1
-          sourceHeight: image.height ?? 1
-          onActivated: root.opened(index)
-        }
-      }
+      shown: root.images
     }
   }
 
@@ -153,6 +163,11 @@ ColumnLayout {
           tone: root.tone || "normal"
           markdown: brief.visible ? "" : root.text
         }
+      }
+
+      Pictures {
+        shown: root.replyImages
+        first: root.images.length
       }
     }
 

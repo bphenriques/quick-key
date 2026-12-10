@@ -26,6 +26,8 @@ Item {
   readonly property bool started: internal.ready
 
   signal text(string chunk)
+  // An image the agent made, an ACP image block, in its answer or a tool's result (omp's generate_image).
+  signal image(var content)
   // As the agent replays it: `role` user or agent, a piece of its text or an image, as ACP content blocks.
   signal history(string role, var content)
   signal tool(string title)
@@ -221,9 +223,20 @@ Item {
     if (message.method === "session/update") {
       const update = message.params.update;
       const role = { user_message_chunk: "user", agent_message_chunk: "agent" }[update.sessionUpdate];
+      // In a message, or in a tool's result, which is the agent's.
+      const tooled = ["tool_call", "tool_call_update"].includes(update.sessionUpdate) ? Array.from(update.content ?? []).map(item => item.content) : [];
+      const images = (role ? [update.content] : tooled).filter(block => block?.type === "image");
       // A load replays the history, which only `load` asked for; a turn's own answer is its own.
-      if (internal.replaying && role && ["text", "image"].includes(update.content?.type)) return history(role, update.content);
+      if (internal.replaying) {
+        if (role && update.content?.type === "text") history(role, update.content);
+        for (const block of images) history(role || "agent", block);
+        return;
+      }
       if (internal.prompting !== internal.current || internal.done) return;
+      for (const block of role === "user" ? [] : images) {
+        internal.spoke = true;
+        image(block);
+      }
       if (update.sessionUpdate === "agent_message_chunk" && update.content?.type === "text") {
         internal.spoke = true;
         text(update.content.text);

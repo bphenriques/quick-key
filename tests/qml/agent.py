@@ -1,6 +1,7 @@
 # The suites' stand-in ACP agent, on the SDK's agent side: argv names its session and, optionally, a behaviour; otherwise the prompt picks the answer.
 # Traces in $XDG_RUNTIME_DIR: `<session>-log` (initialize, load, resume, a permission's outcome), `trapped` when a turn is cancelled.
-# It lists two conversations, a page each; a load replays one exchange (with `image`, its question's three images), but of `gone`, which fails.
+# It lists two conversations, a page each; a load replays one exchange (`image`: its question's three images; `drawn`: `draw`'s), but of `gone`, which fails.
+# `draw` answers as omp's generate_image does: its images in a tool's result, sent twice, then in the message; asked `only`, an image alone.
 import asyncio
 import base64
 import os
@@ -30,6 +31,9 @@ RUN = os.environ["XDG_RUNTIME_DIR"]
 # A 1x1 PNG of 82 bytes.
 PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEX/AAAZ4gk3AAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg=="
 # A 2x2 SVG, which ImageMagick would decode, and which could name files or URLs.
+# 2x1 and 1x2 PNGs, of 82 and 84 bytes, an agent's drawings.
+WIDE = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABAQMAAADO7O3JAAAAA1BMVEUAAP+KeNJXAAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg=="
+TALL = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAACAQMAAACjTyRkAAAAA1BMVEUAgACc+aWRAAAADElEQVQI12NgYGAAAAAEAAEnNCcKAAAAAElFTkSuQmCC"
 SVG = "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyIiBoZWlnaHQ9IjIiPjxyZWN0IHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9InJlZCIvPjwvc3ZnPg=="
 
 
@@ -78,6 +82,9 @@ class Agent:
         await self.conn.session_update(
             session_id, acp.update_user_message_text("what was it?")
         )
+        if session_id == "drawn":
+            await self.draw(session_id)
+            return LoadSessionResponse()
         if BEHAVIOUR == "image":
             # The image it was sent, one it kept in a store of its own, as a reference, and an SVG.
             for data, mime in (
@@ -116,6 +123,19 @@ class Agent:
 
     async def say(self, session_id, text):
         await self.conn.session_update(session_id, acp.update_agent_message_text(text))
+
+    async def draw(self, session_id):
+        image = acp.tool_content(acp.image_block(WIDE, "image/png"))
+        await self.conn.session_update(
+            session_id, acp.start_tool_call("t1", "generate_image", content=[image])
+        )
+        await self.conn.session_update(
+            session_id, acp.update_tool_call("t1", status="completed", content=[image])
+        )
+        await self.say(session_id, "drawn")
+        await self.conn.session_update(
+            session_id, acp.update_agent_message(acp.image_block(TALL, "image/png"))
+        )
 
     async def prompt(self, prompt, session_id, **kwargs):
         text = " ".join(
@@ -191,6 +211,12 @@ class Agent:
                 if getattr(block, "type", "") == "image"
             ]
             await self.say(session_id, " ".join([text] + images))
+        elif BEHAVIOUR == "draw" and text == "only":
+            await self.conn.session_update(
+                session_id, acp.update_agent_message(acp.image_block(TALL, "image/png"))
+            )
+        elif BEHAVIOUR == "draw":
+            await self.draw(session_id)
         elif "table" in text:
             await self.say(session_id, "| dia | o quê |\n|---|---|\n| seg | Café |\n")
         elif text == "stream":

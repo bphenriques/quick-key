@@ -50,6 +50,7 @@ ColumnLayout {
       activity: root.model.turn?.activity ?? ""
       table: !!root.model.turn?.table
       images: root.model.turn?.images ?? []
+      replyImages: root.model.turn?.replyImages ?? []
     }
   }
 

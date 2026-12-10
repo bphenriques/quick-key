@@ -55,7 +55,7 @@ Plugin {
     { key: "Ctrl+v", what: words.image, shows: () => true, hidden: agent.started && !agent.canImage, run: () => attach() },
     { key: "Ctrl+V", what: words.dropImage, shows: () => images.length > 0, run: () => dropLast() },
     // The newest turn's first image, while the conversation has any.
-    { key: "Ctrl+i", what: words.viewImage, shows: () => exchanges.some(exchange => exchange.images?.length), run: () => view(exchanges.map(exchange => !!exchange.images?.length).lastIndexOf(true), 0) },
+    { key: "Ctrl+i", what: words.viewImage, shows: () => exchanges.some(exchange => Exchanges.shownOf(exchange).length), run: () => view(exchanges.map(exchange => Exchanges.shownOf(exchange).length > 0).lastIndexOf(true), 0) },
     { key: "Ctrl+l", what: words.newChat, shows: () => exchanges.length > 0, input: true, run: () => renew() },
     { key: "Ctrl+o", what: words.terminal, shows: () => canMove, run: () => moveToTerminal(), when: settings.open !== "" },
     { key: "Ctrl+r", what: Words.history, shows: () => recalls, run: () => recall() },
@@ -107,10 +107,10 @@ Plugin {
   property var conversations: []
   property bool listing: false
   property string failure: ""
-  // Built in place and shown once whole, its images written too: `writing` of them still under way, the load's end waiting in `loaded`.
+  // Built in place and shown once whole, its images written too: `writing` of them still under way, a load's or turn's end waiting in `closing`.
   property var recalled: []
   property int writing: 0
-  property var loaded: null
+  property var closing: null
   // Seconds the run has taken, ticking only while it runs and shows.
   property int sentAt: 0
   property int now: 0
@@ -191,21 +191,33 @@ Plugin {
     if (!outcome.loaded) session = "";
     exchanges = !outcome.loaded ? [] : recalled.map(entry => Exchanges.recovered(entry, Markup.hasTable, words.notKept));
     recalled = [];
-    loaded = null;
     sweep();
   }
 
-  // An image is written by hash as it comes (one already there costs nothing), its data dropped once written.
   function replay(role, content) {
     if (content.type === "text") return Exchanges.replayed(recalled, role, content.text);
-    if (role !== "user") return;
-    const image = Exchanges.pictured(recalled);
+    write(content, Exchanges.pictured(recalled, role));
+  }
+
+  // An image the agent made, in its place in the answer, drawn once written.
+  function made(content) {
+    if (!Exchanges.replayable(content)) return;
+    const image = { agent: true };
+    setLast({ images: (exchanges[exchanges.length - 1].images ?? []).concat([image]) });
+    write(content, image, () => {
+      if (exchanges[exchanges.length - 1]?.images?.includes(image)) setLast({});
+    });
+  }
+
+  // An image's data is written by hash into `image` as it comes (one already there costs nothing), then dropped.
+  function write(content, image, then) {
     if (!Exchanges.replayable(content)) return;
     writing++;
     call(settings.image, [settings.imageSize, store, "-", content.mimeType], (code, output) => {
       const written = code === 0 ? Exchanges.imageOf(output) : null;
       if (written) Object.assign(image, Exchanges.stored(written));
-      if (--writing === 0 && loaded) resumed(loaded);
+      if (then) then();
+      if (--writing === 0 && closing) close(closing);
     }, content.data);
   }
 
@@ -246,7 +258,8 @@ Plugin {
   // Its images as the kit draws them: each thumbnail's file and the image's pixels.
   function describe(exchange) {
     const described = Exchanges.described(exchange, exchange === exchanges[exchanges.length - 1] && stage === "working", approval, activity, words.allowQuestion);
-    return Object.assign(described, { images: described.images.map(image => ({ path: store + Exchanges.thumbnailOf(image), width: image.w, height: image.h })) });
+    const drawn = images => images.map(image => ({ path: store + Exchanges.thumbnailOf(image), width: image.w, height: image.h }));
+    return Object.assign(described, { images: drawn(described.images), replyImages: drawn(described.replyImages) });
   }
 
   // For the menu while it shows it (Plugin.turn).
@@ -317,9 +330,9 @@ Plugin {
     call(settings.image, [settings.imageSize, store, "sweep"].concat(Exchanges.named(exchanges, images.concat(sending))));
   }
 
-  // An image of the exchange at `at`, by its place there.
+  // An image of the exchange at `at`, by its place there, the question's then the answer's.
   function view(at, index) {
-    const image = exchanges[at]?.images?.[index];
+    const image = Exchanges.shownOf(exchanges[at] ?? {})[index];
     if (image) exec(settings.view, store + Exchanges.fileOf(image));
   }
 
@@ -334,13 +347,14 @@ Plugin {
     reading = false;
   }
 
+  // Once its images are written, but a stopped turn at once.
   function close(outcome) {
-    if (stage === "resuming") {
-      // Once its images are written.
-      if (writing) loaded = outcome;
-      else resumed(outcome);
+    if (writing && !(outcome.stopped && stage === "working")) {
+      closing = outcome;
       return;
     }
+    closing = null;
+    if (stage === "resuming") return resumed(outcome);
     flush();
     finish(Exchanges.closed(exchanges[exchanges.length - 1], outcome, words.noAnswer, Markup.hasTable));
   }
@@ -509,6 +523,7 @@ Plugin {
       if (root.seen(last)) root.report();
       if (root.missed(last)) root.notify(root.words.allowQuestion(title));
     }
+    onImage: content => root.made(content)
     onHistory: (role, content) => root.replay(role, content)
     onEnded: outcome => root.close(outcome)
   }

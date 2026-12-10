@@ -56,6 +56,7 @@ Scope {
     table: !!drawn.table
     steps: drawn.steps ?? []
     images: drawn.images ?? []
+    replyImages: drawn.replyImages ?? []
     copyable: true
     kept: panel.selection && panel.selection.turn === turn.at ? panel.selection : null
     onSelected: selection => panel.keep(turn.at, selection)

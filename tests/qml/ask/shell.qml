@@ -45,6 +45,8 @@ ShellRoot {
   // The thumbnail clicked, by its place.
   property int opened: -1
   property int sweepStep: 0
+  // Whether an answer's thumbnail was clicked, once C-i had opened another.
+  property bool clicked: false
   // What C-v said of an image that failed to read.
   property string noted: ""
   // Whether a sweep ran while an image was read, as `cat` finds its trace.
@@ -52,6 +54,9 @@ ShellRoot {
   // Attachments of 6, 82 and 16 bytes, as the image command prints them, the agent telling them apart by type and size.
   readonly property var jpeg: ({ hash: "a".repeat(64), mime: "image/jpeg", bytes: 6, w: 4, h: 3, data: "/9j/4AAQ" })
   readonly property var png: ({ hash: "9c39e9cf71c78f4144deb7e989757d3418e8fa59dbd7e5b42994687e6f56d579", mime: "image/png", bytes: 82, w: 1, h: 1, data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEX/AAAZ4gk3AAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg==" })
+  // The agent's drawings (agent.py's `draw`), by hash.
+  readonly property string wide: "2f7fc7910add653d462b17c3acbbdafe02aad35495c81652d25d8dfee30eb635"
+  readonly property string tall: "f63b15375d622610a2a1eb1e4bfdef73408f817666a8de0f9ec7529d2a036106"
   readonly property var webp: ({ hash: "b".repeat(64), mime: "image/webp", bytes: 16, w: 32, h: 9, data: "UklGRhAgAABXRUJQVlA4IA==" })
 
   // Once the plugin has loaded; then whether `done` holds for it.
@@ -102,6 +107,7 @@ ShellRoot {
       width: 600
       question: "these"
       images: [{ path: "/absent/a.t.jpg", width: 100, height: 400 }, { path: "/absent/b.t.jpg", width: 3200, height: 900 }, { path: "/absent/c.t.jpg", width: 1200, height: 900 }]
+      replyImages: [{ path: "/absent/d.t.jpg", width: 640, height: 480 }]
       onOpened: index => root.opened = index
     }
 
@@ -111,6 +117,7 @@ ShellRoot {
       lines: 3
       question: "these"
       images: pictured.images.slice(0, 2)
+      replyImages: pictured.replyImages
     }
 
     Exchange {
@@ -674,6 +681,64 @@ ShellRoot {
         name: "a click on a thumbnail opens that image",
         start: () => root.within(pictured, child => child.sourceWidth === 3200).activated(),
         until: () => root.opened === 1
+      },
+      {
+        name: "an answer's thumbnails sit in its bubble, a click counting past the question's; compact, they overflow",
+        start: () => root.within(pictured, child => child.sourceWidth === 640).activated(),
+        until: () => root.opened === 3 && counted.overflows && !root.within(counted, child => child.sourceWidth === 640 && child.visible)
+      },
+      {
+        name: "an agent's images, in a tool's result (sent twice) and its message, are written by hash and kept with the answer in order, once each, before it ends",
+        start: () => Plugins.get("drawer").send("draw"),
+        until: () => {
+          const ask = Plugins.get("drawer");
+          const last = ask.exchanges[0];
+          if (ask.busy || !last) return false;
+          if (root.stored === null) {
+            root.stored = "";
+            ask.call("ls", [ask.store], (code, output) => root.stored = output);
+          }
+          const drawn = ask.describe(last);
+          return last.reply === "drawn" && last.error === "" && drawn.images.length === 0
+            && JSON.stringify(drawn.replyImages.map(image => [image.path, image.width, image.height])) === JSON.stringify([[ask.store + root.wide + ".t.jpg", 2, 1], [ask.store + root.tall + ".t.jpg", 1, 2]])
+            && !JSON.stringify(ask.kept).includes("iVBOR") && root.stored === [root.wide + ".png", root.wide + ".t.jpg", root.tall + ".png", root.tall + ".t.jpg", ""].join("\n");
+        }
+      },
+      {
+        name: "an answer that is an image alone is an answer, ending once the image is written",
+        start: () => Plugins.get("drawer").send("only"),
+        until: () => {
+          const ask = Plugins.get("drawer");
+          const last = ask.exchanges[1];
+          return !ask.busy && last?.error === "" && last.reply === "" && ask.describe(last).replyImages[0]?.path === ask.store + root.tall + ".t.jpg";
+        }
+      },
+      {
+        name: "C-i opens the newest turn's first image, an answer's too, and a click on another that one",
+        start: () => Plugins.get("drawer").act("Ctrl+i"),
+        until: () => {
+          const ask = Plugins.get("drawer");
+          const viewed = Plugins.get("drawn")?.text?.trim();
+          if (viewed === ask.store + root.tall + ".png" && !root.clicked) {
+            root.clicked = true;
+            ask.view(0, 0);
+          }
+          return root.clicked && viewed === ask.store + root.tall + ".png " + ask.store + root.wide + ".png";
+        }
+      },
+      {
+        name: "resuming shows the agent's replayed images with its answer, written by hash",
+        start: () => {
+          root.stored = null;
+          Plugins.get("drawer").select("drawn");
+        },
+        until: () => {
+          const ask = Plugins.get("drawer");
+          const first = ask.exchanges[0];
+          if (ask.busy || first?.reply !== "drawn") return false;
+          return first.prompt === "what was it?" && JSON.stringify(ask.describe(first).replyImages.map(image => image.path)) === JSON.stringify([ask.store + root.wide + ".t.jpg", ask.store + root.tall + ".t.jpg"])
+            && ask.describe(first).images.length === 0 && !first.steps;
+        }
       },
       {
         name: "the default image command writes the clipboard's image in the plugin's folder by its hash, shrunk to imageSize, with a thumbnail",

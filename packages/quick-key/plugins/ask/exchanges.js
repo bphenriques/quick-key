@@ -1,6 +1,6 @@
 .pragma library
 
-// Pure, for tests/unit: each exchange { prompt, reply, error, stopped, after, input, table, steps, images }.
+// Pure, for tests/unit: each exchange { prompt, reply, error, stopped, after, input, table, steps, images }, the agent's images marked `agent`.
 
 // Asking again what failed replaces that exchange, keeping its `after`.
 // The images it carries are what `stored` keeps of each, never their data.
@@ -51,10 +51,17 @@ function sizeOf(images) {
   return bytes < 1000 ? bytes + " B" : kB < 1000 ? kB + " kB" : (bytes / 1e6).toFixed(1) + " MB";
 }
 
-// Stopped, what streamed stays, as people stop because they have read enough; answered with nothing, `none`.
+// Written ones only, the question's then the answer's, each of the agent's once: as the conversation draws them and `view` counts them.
+function shownOf(exchange) {
+  const all = (exchange.images ?? []).filter(image => image.hash);
+  const made = all.filter((image, index) => image.agent && all.findIndex(other => other.agent && other.hash === image.hash) === index);
+  return all.filter(image => !image.agent).concat(made);
+}
+
+// Stopped, what streamed stays, as people stop because they have read enough; answered with nothing, `none`, an image being something.
 function closed(last, outcome, none, hasTable) {
   const reply = outcome.answered || outcome.stopped ? last.reply : "";
-  const error = outcome.answered ? (reply ? "" : none) : outcome.error ?? "Stopped";
+  const error = outcome.answered ? (reply || shownOf(last).some(image => image.agent) ? "" : none) : outcome.error ?? "Stopped";
   return Object.assign({}, last, { reply, error, stopped: !outcome.answered && !!outcome.stopped, table: !!(outcome.answered && hasTable(reply)) });
 }
 
@@ -71,7 +78,8 @@ function described(exchange, working, approval, activity, asking) {
     activity: phase === "working" ? activity : "",
     table: !!exchange.table,
     steps: exchange.steps ?? [],
-    images: exchange.images ?? []
+    images: shownOf(exchange).filter(image => !image.agent),
+    replyImages: shownOf(exchange).filter(image => image.agent)
   };
 }
 
@@ -99,16 +107,16 @@ function replayed(history, role, chunk) {
   else history.push({ prompt: "", reply: chunk });
 }
 
-// A user's image, as `replayed` places a chunk: the object returned, empty, is the exchange's, for its file to fill once written.
-function pictured(history) {
+// An image, as `replayed` places a chunk: the object returned, empty but for an agent's mark, is the exchange's, for its file to fill once written.
+function pictured(history, role) {
   const last = history[history.length - 1];
-  const entry = last && !last.reply ? last : history[history.push({ prompt: "", reply: "" }) - 1];
-  const image = {};
+  const entry = last && (role === "agent" || !last.reply) ? last : history[history.push({ prompt: "", reply: "" }) - 1];
+  const image = role === "agent" ? { agent: true } : {};
   entry.images = (entry.images ?? []).concat([image]);
   return image;
 }
 
-// Replayed with its data, not a reference to the agent's own store (blob:, a URI), and of a type the image command decodes.
+// With its data, not a reference to the agent's own store (blob:, a URI), and of a type the image command decodes.
 function replayable(block) {
   return typeof block.data === "string" && block.data !== "" && !block.data.includes(":") && imageType.test(block.mimeType);
 }

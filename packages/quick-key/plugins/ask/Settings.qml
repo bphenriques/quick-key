@@ -33,7 +33,7 @@ PluginSettings {
   readonly property var ranges: ({ imageSize: [256, 4096] })
   // Given the session, opens it in a terminal.
   property string open
-  // Given a sent image's file, opens it.
+  // Given an image's file, opens it.
   property string view: "xdg-open"
   // The prompt's icon, its own (the agent's face) over the one every input shares (glyphs.prompt).
   property string promptIcon

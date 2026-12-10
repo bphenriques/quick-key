@@ -371,7 +371,7 @@ Given to [Ask](ask.md), the input's island is the working area and the body the 
 - The island starts at a line each and grows away from the screen's edge. It never shrinks within the visit, until `C-l` starts a new conversation and takes it back to a line, as a level opening would.
 - The prompt says what `RET` does next: "Reply...", nothing while it works, its own label after a failure.
 - While you stay on the level, the next send continues the conversation, whichever island has the cursor. Leaving or closing ends it.
-- An answer the island cannot hold (past three lines, a table, an approval) opens the whole conversation in Ask, and `ESC` there comes back. A click on the turn opens it too, where `C-C` copies the answer.
+- An answer the island cannot hold (past three lines, a table, an image, an approval) opens the whole conversation in Ask, and `ESC` there comes back. A click on the turn opens it too, where `C-C` copies the answer.
 - A failure shows in alert, what you sent faded and given back, selected: `RET` retries it, typing replaces it.
 - `C-S-RET` leaves the answer to a notification.
 
