@@ -32,7 +32,6 @@ Plugin {
     // The images the next turn carries: while the image command reads one, once read, then as a step of that turn.
     reading: "Image" + Words.ellipsis,
     attached: (count, size) => (count > 1 ? count + " images " : "Image ") + size,
-    sentImages: (count, size) => (count > 1 ? count + " images, " : "Image, ") + size,
     noImages: title => title + " takes no images",
     atMost: count => count + " images at most",
     newChat: "new",
@@ -73,14 +72,16 @@ Plugin {
   property var exchanges: []
   property alias session: agent.session
   property string draft: ""
-  // The ACP blocks the next turn from the panel carries, in attach order, never kept: only their words reach an exchange.
+  // What the next turn from the panel carries, in attach order: each as the image command prints it, its data for the agent alone.
   property var images: []
   readonly property int maxImages: 8
+  // Where the image command writes them by hash, while you are logged in; by shell, as Kept is.
+  readonly property string store: `${Quickshell.env("XDG_RUNTIME_DIR")}/quick-key/${Quickshell.shellId}/${name}/`
   // Why C-v attached none.
   property string imageNote: ""
   // While the image command runs, which takes a second as it shrinks one.
   property bool reading: false
-  // The images of the turn under way, put back with its prompt should it fail.
+  // The images of the turn under way, put back with its prompt should it fail; their data dropped as it ends.
   property var sending: []
   // What the prompt says of them on its right.
   readonly property string attached: reading ? words.reading : imageNote || (images.length ? words.attached(images.length, Exchanges.sizeOf(images)) : "")
@@ -220,8 +221,10 @@ Plugin {
     return !seen(exchange) || !displayed;
   }
 
+  // Its images as the kit draws them: each thumbnail's file and the image's pixels.
   function describe(exchange) {
-    return Exchanges.described(exchange, exchange === exchanges[exchanges.length - 1] && stage === "working", approval, activity, words.allowQuestion);
+    const described = Exchanges.described(exchange, exchange === exchanges[exchanges.length - 1] && stage === "working", approval, activity, words.allowQuestion);
+    return Object.assign(described, { images: described.images.map(image => ({ path: store + Exchanges.thumbnailOf(image), width: image.w, height: image.h })) });
   }
 
   // For the menu while it shows it (Plugin.turn).
@@ -237,7 +240,7 @@ Plugin {
     const carried = input ? [] : images;
     if (!prompt && !carried.length || busy || !settings.ask) return false;
     sending = carried;
-    exchanges = Exchanges.sent(exchanges, prompt, after, input || watched, carried.length ? words.sentImages(carried.length, Exchanges.sizeOf(carried)) : "");
+    exchanges = Exchanges.sent(exchanges, prompt, after, input || watched, carried);
     if (carried.length) dropImages();
     stage = "working";
     approval = "";
@@ -246,7 +249,7 @@ Plugin {
     streamed = "";
     sentAt = now = Math.floor(Date.now() / 1000);
     report();
-    agent.turn((prompt ? [{ type: "text", text: prompt }] : []).concat(context ? [{ type: "text", text: Exchanges.marked(context) }] : [], carried));
+    agent.turn((prompt ? [{ type: "text", text: prompt }] : []).concat(context ? [{ type: "text", text: Exchanges.marked(context) }] : [], carried.map(image => ({ type: "image", mimeType: image.mime, data: image.data }))));
     return true;
   }
 
@@ -263,13 +266,13 @@ Plugin {
       return true;
     }
     reading = true;
-    call(settings.image, [settings.imageSize], (code, output) => {
+    call(settings.image, [settings.imageSize, store], (code, output) => {
       // Dropped while it ran.
       if (!reading) return;
       reading = false;
-      const block = code === 0 ? Exchanges.imageOf(output.trim()) : null;
-      if (!block) return;
-      images = images.concat([block]);
+      const image = code === 0 ? Exchanges.imageOf(output) : null;
+      if (!image?.data) return;
+      images = images.concat([image]);
       imageNote = "";
     });
     return true;

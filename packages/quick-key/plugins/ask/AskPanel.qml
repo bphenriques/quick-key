@@ -55,6 +55,7 @@ Scope {
     activity: Words.beside([drawn.activity, panel.plugin.waited >= 2 ? panel.plugin.waited + "s" : ""])
     table: !!drawn.table
     steps: drawn.steps ?? []
+    images: drawn.images ?? []
     copyable: true
     kept: panel.selection && panel.selection.turn === turn.at ? panel.selection : null
     onSelected: selection => panel.keep(turn.at, selection)

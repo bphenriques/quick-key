@@ -173,14 +173,19 @@
       "type": "ask",
       "ask": "python3 \"$XDG_CONFIG_HOME/quick-key/agent.py\" s12 image",
       "notify": "",
-      "image": "[ \"$1\" = 1568 ] && printf %s iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEX/AAAZ4gk3AAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg==; :"
+      "image": "[ \"$1\" = 1568 ] && printf '9c39e9cf71c78f4144deb7e989757d3418e8fa59dbd7e5b42994687e6f56d579 image/png 82 1 1\\n%s' iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEX/AAAZ4gk3AAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg==; :"
     },
     "imageless": {
       "type": "ask",
       "title": "Plain",
       "ask": "python3 \"$XDG_CONFIG_HOME/quick-key/agent.py\" s13",
       "notify": "",
-      "image": "printf %s iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEX/AAAZ4gk3AAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg==; :"
+      "image": "printf '9c39e9cf71c78f4144deb7e989757d3418e8fa59dbd7e5b42994687e6f56d579 image/png 82 1 1\\n%s' iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEX/AAAZ4gk3AAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg==; :"
+    },
+    "pasted": {
+      "type": "ask",
+      "ask": "python3 \"$XDG_CONFIG_HOME/quick-key/agent.py\" s14 image",
+      "notify": ""
     }
   }
 }

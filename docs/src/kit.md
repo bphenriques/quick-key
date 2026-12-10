@@ -10,6 +10,7 @@ Reach for the kit before writing anything that draws. Most of what reads as inco
 | a colour, dimming | a `tone` (`Tone`) |
 | a size in characters or lines | `Metrics` |
 | a glyph, an image or a wait | `Icon` |
+| a picture that is the content (an image sent) | `Thumbnail` |
 | a row to click | `ListItem`, `StatusLine` in it |
 | a listed item (a task, a device) | `ListItem` |
 | keys: one, a legend, a list | `KeyHint`, `KeyLegend`, `KeyList` |
@@ -45,6 +46,7 @@ Tone goes to what reports, never to a label beside it. Outlines stay calm in `bo
   - `recolour` draws an image as drawn, in greys, or as its shape in its tone's colour (`tint`, a symbolic icon only; any other goes grey).
   - `holdsPlace` keeps its square empty without either, where the rows beside it have icons (an app's menu).
   - `busy` puts a wait in its place: the braille dots terminals turn, at their own tempo, still when animations are off.
+- **`Thumbnail`:** a picture from a local file, four lines tall and as wide as its shape between square and 16:9 (`Metrics.thumbnailWidth`), cropped. It takes its size from the pixels it is given, so nothing moves as it decodes, and is decoded no larger than it shows.
 - **`Swatch`:** a dot, or a bar when stretched, in a colour that is data (a calendar's), dimmed by its tone like the rest.
 - **`Clock`:** a date or a time said in `clock.locale`: `time`, `day`, `when`, `recent`, a day's `heading` and a month's `monthHeading` in sentence case, `stale` past `minutes`, a day `moved` by years, months and days, the files' `dayKey` and `minuteKey` and their `parse`. Pure, in `clock.js`, from a given now.
 
@@ -99,6 +101,7 @@ Tone goes to what reports, never to a label beside it. Outlines stay calm in `bo
   - Blocked shows a permission in warning, in plain text: its title is the agent's command.
   - Error is in alert, the question faded. Idle, once stopped.
   - `steps` are dim lines over the answer (an approval you gave).
+  - `images` are the question's, `Thumbnail`s under its text in the bubble, wrapping past its width; a click on one is `opened`. Compact, only their count shows, in words.
   - With `lines` it is compact, cut there, `overflows` saying what it cannot hold. Else it all shows as `Markdown`, with a copy button (`copyable`).
   - `kept` and `selected` pass its answer's selection through.
 - **`Bubble`:** a message in a conversation.

@@ -18,29 +18,39 @@ TestCase {
     compare(Exchanges.sent(failed, "again", "echo other", false)[1].after, "echo other");
     compare(Exchanges.sent(failed, "other", "", false).map(each => each.prompt), ["first", "again", "other"]);
     compare(Exchanges.sent([], "hi", "", false), [exchange({ prompt: "hi" })]);
-    compare(Exchanges.sent([], "hi", "", false, "Image, 82 B"), [exchange({ prompt: "hi", steps: ["Image, 82 B"] })]);
+    const image = { hash: "a".repeat(64), mime: "image/png", bytes: 82, w: 4, h: 3, data: "iVBOR" };
+    compare(Exchanges.sent([], "hi", "", false, [image]), [exchange({ prompt: "hi", images: [{ hash: "a".repeat(64), mime: "image/png", bytes: 82, w: 4, h: 3 }] })]);
+    compare(Exchanges.sent([], "hi", "", false, []), [exchange({ prompt: "hi" })]);
   }
 
-  // Typed by its first bytes, whatever the command says of it; anything else is no image.
+  // The command's line, then its base64 if any; a wrong hash, type or size is no image.
   function test_imageOf() {
-    compare(Exchanges.imageOf("iVBORw0KGgoAAAA"), { type: "image", mimeType: "image/png", data: "iVBORw0KGgoAAAA" });
-    compare(Exchanges.imageOf("/9j/4AAQ").mimeType, "image/jpeg");
-    compare(Exchanges.imageOf("UklGRhAgAABXRUJQVlA4IA==").mimeType, "image/webp");
-    compare(Exchanges.imageOf("UklGRhAgAABXQVZFZm10"), null);
-    compare(Exchanges.imageOf("R0lGODlh"), null);
+    const hash = "0123456789abcdef".repeat(4);
+    compare(Exchanges.imageOf(hash + " image/png 82 1568 784\niVBOR\n"), { hash, mime: "image/png", bytes: 82, w: 1568, h: 784, data: "iVBOR" });
+    compare(Exchanges.imageOf(hash + " image/webp 16 32 9\n").data, "");
+    compare(Exchanges.imageOf(hash + " image/gif 16 32 9\nR0lG"), null);
+    compare(Exchanges.imageOf("abc image/png 82 1 1\niVBOR"), null);
+    compare(Exchanges.imageOf(hash + " image/png 82 0 1\niVBOR"), null);
     compare(Exchanges.imageOf(""), null);
   }
 
-  // The bytes their base64 holds, padding off, summed and said in decimal units.
+  // Named by hash, as sent and its thumbnail.
+  function test_fileOf() {
+    const image = { hash: "a".repeat(64), mime: "image/jpeg" };
+    compare(Exchanges.fileOf(image), "a".repeat(64) + ".jpeg");
+    compare(Exchanges.thumbnailOf(image), "a".repeat(64) + ".t.jpg");
+  }
+
+  // Their bytes summed, said in decimal units.
   function test_sizeOf() {
-    const sized = (...datas) => Exchanges.sizeOf(datas.map(data => ({ data })));
-    compare(sized("iVBORw0KGgo="), "8 B");
-    compare(sized("A".repeat(1336)), "1 kB");
-    compare(sized("A".repeat(1332000)), "999 kB");
-    compare(sized("A".repeat(1332700)), "1.0 MB");
-    compare(sized("A".repeat(1600000)), "1.2 MB");
-    compare(sized("iVBORw0KGgo=", "iVBORw0KGg==", "A".repeat(1332000)), "999 kB");
-    compare(sized("A".repeat(800000), "A".repeat(800000), "A".repeat(800000)), "1.8 MB");
+    const sized = (...sizes) => Exchanges.sizeOf(sizes.map(bytes => ({ bytes })));
+    compare(sized(8), "8 B");
+    compare(sized(1000), "1 kB");
+    compare(sized(999000), "999 kB");
+    compare(sized(999500), "1.0 MB");
+    compare(sized(1200000), "1.2 MB");
+    compare(sized(8, 6, 998000), "998 kB");
+    compare(sized(600000, 600000, 600000), "1.8 MB");
   }
 
   // Answered, its reply, a table marked; stopped, what streamed; else nothing, and why.

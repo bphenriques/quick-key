@@ -38,10 +38,12 @@ ShellRoot {
   property string defaultNotify: ""
   // What the prompt said of the image as C-v ran its command.
   property string imageReading: ""
-  // Image blocks of 6, 82 and 16 bytes, the agent telling them apart by type and size.
-  readonly property var jpeg: ({ type: "image", mimeType: "image/jpeg", data: "/9j/4AAQ" })
-  readonly property var png: ({ type: "image", mimeType: "image/png", data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEX/AAAZ4gk3AAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg==" })
-  readonly property var webp: ({ type: "image", mimeType: "image/webp", data: "UklGRhAgAABXRUJQVlA4IA==" })
+  // The files in an image folder, as `ls` lists them; null until asked.
+  property var stored: null
+  // Attachments of 6, 82 and 16 bytes, as the image command prints them, the agent telling them apart by type and size.
+  readonly property var jpeg: ({ hash: "a".repeat(64), mime: "image/jpeg", bytes: 6, w: 4, h: 3, data: "/9j/4AAQ" })
+  readonly property var png: ({ hash: "9c39e9cf71c78f4144deb7e989757d3418e8fa59dbd7e5b42994687e6f56d579", mime: "image/png", bytes: 82, w: 1, h: 1, data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEX/AAAZ4gk3AAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg==" })
+  readonly property var webp: ({ hash: "b".repeat(64), mime: "image/webp", bytes: 16, w: 32, h: 9, data: "UklGRhAgAABXRUJQVlA4IA==" })
 
   // Once the plugin has loaded; then whether `done` holds for it.
   function asked(name, done) {
@@ -85,6 +87,22 @@ ShellRoot {
       text: "A paragraph long enough to wrap across this narrow turn more than once, and then some more.\n\n| a | b |\n|---|---|\n| 1 | 2 |"
     }
 
+    // Thumbnails of files that are not there, so none decodes.
+    Exchange {
+      id: pictured
+      width: 600
+      question: "these"
+      images: [{ path: "/absent/a.t.jpg", width: 100, height: 400 }, { path: "/absent/b.t.jpg", width: 3200, height: 900 }, { path: "/absent/c.t.jpg", width: 1200, height: 900 }]
+    }
+
+    Exchange {
+      id: counted
+      width: 600
+      lines: 3
+      question: "these"
+      images: pictured.images.slice(0, 2)
+    }
+
     Exchange {
       id: approving
       width: 300
@@ -113,6 +131,19 @@ ShellRoot {
     // Each case steps an agent's turns behind guards.
     wait: 5000
     cases: [
+      {
+        name: "a question's images are thumbnails in its bubble, sized from their pixels before they decode, between square and 16:9; compact, a count",
+        until: () => {
+          const line = Metrics.thumbnailHeight;
+          const sized = (width, wide) => {
+            const thumbnail = root.within(pictured, child => child.sourceWidth === width);
+            return !!thumbnail && thumbnail.visible && thumbnail.height === line && thumbnail.width === Math.round(line * wide);
+          };
+          const shown = root.within(counted, child => child.sourceWidth !== undefined && child.visible);
+          return line === Math.round(4 * Metrics.line) && sized(100, 1) && sized(3200, 16 / 9) && sized(1200, 4 / 3)
+            && !shown && !!root.within(counted, child => child.text === "these · 2 images" && child.visible);
+        }
+      },
       {
         name: "without a terminal to open, C-o keeps the conversation and is not offered",
         until: () => {
@@ -497,15 +528,16 @@ ShellRoot {
           Plugins.get("imager").act("Ctrl+v");
           root.imageReading = Plugins.get("imager").attached;
         },
-        until: () => root.imageReading === "Image..." && Plugins.get("imager").images[0]?.mimeType === "image/png" && Plugins.get("imager").attached === "Image 82 B"
+        until: () => root.imageReading === "Image..." && Plugins.get("imager").images[0]?.mime === "image/png" && Plugins.get("imager").attached === "Image 82 B"
       },
       {
-        name: "a turn carries the image as an ACP image block, then drops it; the exchange keeps only a step, nothing kept holds its data",
+        name: "a turn carries the image as an ACP image block; the exchange keeps its file by hash, never its data, dropped once the turn ends",
         start: () => Plugins.get("imager").send("what is it"),
         until: () => {
           const ask = Plugins.get("imager");
           const last = ask.exchanges[0];
-          return !ask.busy && last?.reply === "what is it image/png 82" && JSON.stringify(last.steps) === JSON.stringify(["Image, 82 B"]) && ask.images.length === 0
+          return !ask.busy && last?.reply === "what is it image/png 82" && JSON.stringify(last.images) === JSON.stringify([{ hash: "9c39e9cf71c78f4144deb7e989757d3418e8fa59dbd7e5b42994687e6f56d579", mime: "image/png", bytes: 82, w: 1, h: 1 }])
+            && !last.steps && ask.images.length === 0 && ask.sending.length === 0
             && !JSON.stringify(ask.kept).includes("iVBOR") && !JSON.stringify(Kept.value("imager")).includes("iVBOR");
         }
       },
@@ -562,13 +594,13 @@ ShellRoot {
         }
       },
       {
-        name: "a turn carries its images as blocks in the order attached, after its text, the exchange saying how many and their size",
+        name: "a turn carries its images as blocks in the order attached, after its text, the exchange keeping each in that order",
         start: () => Plugins.get("imager").images = [root.jpeg, root.png, root.webp],
         until: () => {
           const ask = Plugins.get("imager");
           if (ask.images.length === 3 && ask.exchanges.length === 2) ask.send("order");
           const last = ask.exchanges[2];
-          return !ask.busy && last?.reply === "order image/jpeg 6 image/png 82 image/webp 16" && JSON.stringify(last.steps) === JSON.stringify(["3 images, 104 B"]);
+          return !ask.busy && last?.reply === "order image/jpeg 6 image/png 82 image/webp 16" && last.images.map(image => image.mime).join() === "image/jpeg,image/png,image/webp" && !JSON.stringify(last).includes("/9j/");
         }
       },
       {
@@ -578,10 +610,25 @@ ShellRoot {
           const ask = Plugins.get("imager");
           if (ask.images.length === 2 && ask.exchanges.length === 3) ask.send("fail");
           if (ask.busy || !ask.exchanges[3]?.error) return false;
-          const back = ask.draft === "fail" && ask.images.map(image => image.mimeType).join() === "image/jpeg,image/png";
+          const back = ask.draft === "fail" && ask.images.map(image => image.mime).join() === "image/jpeg,image/png";
           ask.draft = "";
           ask.dropImages();
           return back;
+        }
+      },
+      {
+        name: "the default image command writes the clipboard's image in the plugin's folder by its hash, shrunk to imageSize, with a thumbnail",
+        start: () => Plugins.get("pasted").call("magick -size 3136x1568 xc:red \"$1/clip.png\" && mv \"$1/clip.png\" \"$1/clip\"; :", [Quickshell.env("XDG_RUNTIME_DIR")], () => Plugins.get("pasted").act("Ctrl+v")),
+        until: () => {
+          const ask = Plugins.get("pasted");
+          const image = ask.images[0];
+          if (!image) return false;
+          if (root.stored === null) {
+            root.stored = "";
+            ask.call("ls", [ask.store], (code, output) => root.stored = output);
+          }
+          return [image.mime, image.w, image.h].join() === "image/png,1568,784" && image.data.startsWith("iVBOR") && ask.store.endsWith("/quick-key/" + Quickshell.shellId + "/pasted/")
+            && root.stored === image.hash + ".png\n" + image.hash + ".t.jpg\n";
         }
       },
       {

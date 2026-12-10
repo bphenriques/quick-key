@@ -16,6 +16,13 @@ let
           # The stand-in ACP agent, in every suite's config.
           (pkgs.python3.withPackages (ps: [ ps.agent-client-protocol ]))
         ]
+        ++ pkgs.lib.optionals (name == "ask") [
+          # Ask's default image command, its clipboard an image in $XDG_RUNTIME_DIR/clip while the suite puts one there.
+          pkgs.imagemagick
+          (pkgs.writeShellScriptBin "wl-paste" ''
+            if [ "$1" = --list-types ]; then [ -e "$XDG_RUNTIME_DIR/clip" ] && echo image/png || echo text/plain; else cat "$XDG_RUNTIME_DIR/clip"; fi
+          '')
+        ]
         ++ pkgs.lib.optionals (bus name) [
           pkgs.dbus
           (pkgs.mpv.override { scripts = [ pkgs.mpvScripts.mpris ]; })

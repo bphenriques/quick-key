@@ -22,6 +22,8 @@ ColumnLayout {
   property bool copyable: false
   // What you answered on the way (an approval), dim over the answer.
   property var steps: []
+  // The question's images, each { path, width, height }: its thumbnail's file and its pixels. Compact, only their count shows.
+  property var images: []
   // Set from what holds the conversation, never from the exchange's own width.
   property real maximumWidth: Infinity
 
@@ -31,12 +33,13 @@ ColumnLayout {
   readonly property string tone: phase === "error" ? "alert" : kind === "permission" ? "warning" : phase === "idle" ? "dim" : ""
 
   signal selected(var selection)
+  // A thumbnail clicked, by its place in `images`.
+  signal opened(int index)
 
   spacing: Config.theme.spacing / 2
 
   Bubble {
-    // None for an image sent alone, its step saying so.
-    visible: root.question !== ""
+    visible: asked.text !== "" || pictures.visible
     mine: true
     // Its text is back in the prompt, to send again.
     faded: root.phase === "error"
@@ -44,13 +47,36 @@ ColumnLayout {
 
     Label {
       id: asked
+      visible: text !== ""
       Layout.fillWidth: true
       color: Config.colors.bubbleText
       // Compact, one line unwrapped: a wrapped line cut short reports the width it was cut to, and the bubble would shrink to it.
       wrapMode: root.compact ? Text.NoWrap : Text.Wrap
       elide: Text.ElideRight
       // Its line breaks as spaces, compact: unwrapped text still breaks at them, and Qt elides only a single line.
-      text: root.compact ? root.question.replace(/\s*\n\s*/g, " ") : root.question
+      text: root.compact ? Words.beside([root.question.replace(/\s*\n\s*/g, " "), Words.images(root.images.length)]) : root.question
+    }
+
+    // Under the text, wrapping past the bubble's width; as wide as they are on one line, so the bubble fits them.
+    Flow {
+      id: pictures
+      visible: !root.compact && root.images.length > 0
+      Layout.fillWidth: true
+      Layout.preferredWidth: root.images.reduce((sum, image) => sum + spacing + Metrics.thumbnailWidth(image.width, image.height), -spacing)
+      spacing: Config.theme.spacing / 2
+
+      Repeater {
+        model: pictures.visible ? root.images.length : 0
+
+        Thumbnail {
+          required property int index
+          readonly property var image: root.images[index] ?? ({})
+          path: image.path ?? ""
+          sourceWidth: image.width ?? 1
+          sourceHeight: image.height ?? 1
+          onActivated: root.opened(index)
+        }
+      }
     }
   }
 

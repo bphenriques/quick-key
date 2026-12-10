@@ -1,26 +1,43 @@
 .pragma library
 
-// Pure, for tests/unit: each exchange { prompt, reply, error, stopped, after, input, table, steps }.
+// Pure, for tests/unit: each exchange { prompt, reply, error, stopped, after, input, table, steps, images }.
 
 // Asking again what failed replaces that exchange, keeping its `after`.
-// The images it carries are told by `images`, a step's words, never their data.
+// The images it carries are what `stored` keeps of each, never their data.
 function sent(exchanges, prompt, after, input, images) {
   const last = exchanges[exchanges.length - 1];
   const retried = last && last.error && last.prompt === prompt;
   const kept = retried ? exchanges.slice(0, -1) : exchanges;
   const exchange = { prompt, reply: "", error: "", stopped: false, after: after || (retried ? last.after : ""), input };
-  return kept.concat([images ? Object.assign(exchange, { steps: [images] }) : exchange]);
+  return kept.concat([images && images.length ? Object.assign(exchange, { images: images.map(stored) }) : exchange]);
 }
 
-// Base64 as the image command prints it: an ACP image block, its type by its first bytes, else null for anything but PNG, JPEG or WebP.
-function imageOf(data) {
-  const mimeType = data.startsWith("iVBORw0KGgo") ? "image/png" : data.startsWith("/9j/") ? "image/jpeg" : /^UklGR.{6}XRUJQ/.test(data) ? "image/webp" : "";
-  return mimeType ? { type: "image", mimeType, data } : null;
+// As the image command prints it: `hash mime bytes width height`, then the base64 when it read the clipboard; null for anything else.
+function imageOf(output) {
+  const [line = "", data = ""] = output.trim().split("\n");
+  const [hash, mime, ...sizes] = line.trim().split(/\s+/);
+  const [bytes, w, h] = sizes.map(Number);
+  const valid = /^[0-9a-f]{64}$/.test(hash) && /^image\/(png|jpeg|webp)$/.test(mime) && [bytes, w, h].every(n => n > 0);
+  return valid ? { hash, mime, bytes, w, h, data: data.trim() } : null;
 }
 
-// The image blocks' bytes together, decimal as file managers say it: 640 B, 34 kB, 1.2 MB.
+// An image as an exchange keeps it, about 100 bytes: its file by hash, never its data.
+function stored(image) {
+  return { hash: image.hash, mime: image.mime, bytes: image.bytes, w: image.w, h: image.h };
+}
+
+// Its files in the image folder: as sent, and its thumbnail.
+function fileOf(image) {
+  return image.hash + "." + image.mime.split("/")[1];
+}
+
+function thumbnailOf(image) {
+  return image.hash + ".t.jpg";
+}
+
+// The images' bytes together, decimal as file managers say it: 640 B, 34 kB, 1.2 MB.
 function sizeOf(images) {
-  const bytes = images.reduce((sum, { data }) => sum + Math.floor(data.length * 3 / 4) - (data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0), 0);
+  const bytes = images.reduce((sum, image) => sum + image.bytes, 0);
   const kB = Math.round(bytes / 1000);
   return bytes < 1000 ? bytes + " B" : kB < 1000 ? kB + " kB" : (bytes / 1e6).toFixed(1) + " MB";
 }
@@ -44,7 +61,8 @@ function described(exchange, working, approval, activity, asking) {
     kind: kind,
     activity: phase === "working" ? activity : "",
     table: !!exchange.table,
-    steps: exchange.steps ?? []
+    steps: exchange.steps ?? [],
+    images: exchange.images ?? []
   };
 }
 

@@ -52,6 +52,11 @@ Singleton {
     return count + " earlier";
   }
 
+  // Images a turn carries, said where they do not show.
+  function images(count) {
+    return count > 1 ? count + " images" : count ? "Image" : "";
+  }
+
   // What a line says beside another (09:00–09:15 · Rua Augusta 120), the empty left out.
   function beside(parts) {
     return parts.filter(part => part).join(" · ");
