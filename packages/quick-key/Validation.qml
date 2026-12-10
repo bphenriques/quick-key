@@ -425,10 +425,9 @@ Singleton {
   // As renamedFields, a built-in name gone, by the field naming it.
   readonly property var renamedNames: ({ list: Object.assign(Object.create(null), { calendars: "now an action: write { action = \"calendars\"; } on the calendar's level" }) })
 
-  // As `fields` says.
-  function fieldProblems(entry, plugins, inBar, pinned) {
+  // As `fields` says, at `place` (Contract.placeOf); one refused is told nothing else.
+  function fieldProblems(entry, plugins, place) {
     const found = [];
-    const level = entry.submenu != null || entry.list != null || entry.view != null;
     for (const [field, rule] of Object.entries(fields)) {
       const value = entry[field];
       if (value == null) continue;
@@ -437,10 +436,13 @@ Singleton {
         found.push("sets " + field + " to a " + Config.kind(value) + ", not a " + kinds.join(" or a "));
         continue;
       }
-      if (rule.bar && !inBar && !(rule.pinned && pinned) || rule.level && !level || rule.needs && !rule.needs.some(other => entry[other] != null)) {
-        const needs = rule.needs ? rule.needs.join(" or ") : "";
-        const where = rule.level ? " on a level with submenu, list or view" : rule.bar ? (needs ? " on a " + needs : "") + " in a bar" + (rule.pinned ? " or pinned" : "") : " with " + needs;
-        found.push("can only set " + field + where);
+      if (rule.needs && !rule.needs.some(other => entry[other] != null)) {
+        found.push("can only set " + field + " with " + rule.needs.join(" or "));
+        continue;
+      }
+      if (!rule.on.includes(place)) {
+        found.push("sets " + field + ", which does nothing on " + Contract.placesSaid([place]) + ": it works on " + Contract.placesSaid(rule.on));
+        continue;
       }
       if (rule.names && !(value in rule.names) && !plugins.includes(value)) found.push("names " + field + " '" + value + "', " + (renamedNames[field]?.[value] ?? "neither built in nor a plugin"));
       for (const other of rule.excludes ?? []) if (entry[other] != null) found.push("cannot combine " + field + " with " + other);
@@ -454,7 +456,7 @@ Singleton {
   function entryProblems(entry, plugins, inBar, list, noInput, pinned, barred = true) {
     if (entry.spacer != null) {
       const others = Object.keys(entry).filter(key => key !== "spacer");
-      return fieldProblems({ spacer: entry.spacer }, plugins, inBar, pinned).concat(others.length ? ["sets " + others.join(", ") + " beside spacer, which draws nothing"] : []);
+      return fieldProblems({ spacer: entry.spacer }, plugins, inBar ? "bar" : "row").concat(others.length ? ["sets " + others.join(", ") + " beside spacer, which draws nothing"] : []);
     }
     const found = [];
     const unknown = Object.keys(entry).filter(key => !(key in fields) && !(key in renamedFields));
@@ -473,26 +475,24 @@ Singleton {
     if (!inBar && !keys.length) found.push("needs a key");
     // A plugin's actions are its own, known only once it runs: on a level listing one, any name may be one.
     if (entry.action != null && !action && !plugins.includes(list)) found.push("runs action '" + entry.action + "', which is neither built in nor its level's plugin's");
-    found.push(...fieldProblems(entry, plugins, inBar, pinned));
+    const place = Contract.placeOf(entry, inBar, pinned);
+    const works = field => entry[field] != null && fields[field].on.includes(place);
+    found.push(...fieldProblems(entry, plugins, place));
     if (entry.cycle != null && action && !action.choices) found.push("sets cycle, but '" + entry.action + "' has no choices");
-    // Its island draws its level alone: no row for a status, no bar.
-    if (pinned) found.push(...["bar", "layout", "status", "format"].filter(field => entry[field] != null).map(field => "is pinned, so its " + field + " shows nowhere"));
-    else if (level && Config.kind(entry.layout) === "list") found.push(...layoutProblems("sets a layout that", "sets a layout whose", entry.layout, rows, Config.kind(entry.bar) === "map" ? entry.bar : {}, "entry of its level", entry));
-    // A pinned level fits its rows, a list its limit; a keyless bar list opens no level (its +N picker is its own entry), one with a key does.
-    if (entry.height != null && pinned) found.push("sets height, but is pinned, so fits its rows");
-    const unseen = inBar && entry.list != null && !keys.length ? ["submenu", "input", "width", "height", "columns", "legend", "layout", "bar"].filter(field => entry[field] != null) : [];
-    if (unseen.length) found.push("sets " + unseen.join(", ") + ", but its list shows in the bar, opening no level");
-    if (entry.limit != null && inBar && entry.list != null && keys.length) found.push("sets limit, but its key opens its level, which lists every item");
+    if (works("layout") && Config.kind(entry.layout) === "list") found.push(...layoutProblems("sets a layout that", "sets a layout whose", entry.layout, rows, Config.kind(entry.bar) === "map" ? entry.bar : {}, "entry of its level", entry));
+    // A built-in status runs nothing, so only closing would.
+    if (works("closes") && entry.cmd == null && entry.action == null && entry.status in Statuses.builtin) found.push("sets closes, but runs nothing: '" + entry.status + "' is a built-in status, not a plugin's");
     // Only where its bar shows its level's entries: a list's, a view's or a bar alone's, on a layout with a bar, and some not on a digit.
     const alone = Config.kind(entry.layout) === "list" && !Array.from(entry.layout).includes("body");
     const shown = (entry.list != null || entry.view != null || alone) && barred && rows.some(row => ![].concat(row.key ?? []).some(key => /^[0-9]$/.test(key)));
-    if (entry.fold != null && level && !shown) found.push("sets fold, but its bar shows none of its level's entries");
+    if (works("fold") && !shown) found.push("sets fold, but its bar shows none of its level's entries");
+    if (works("legend") && !barred) found.push("sets legend, but its level's layout shows no bar");
     if (entry.hide != null && entry.list != null && entry.list !== "tray") found.push("can only set hide with list 'tray'");
     if (entry.list != null && rows.some(row => [].concat(row.key ?? []).some(key => /^[0-9]$/.test(key)))) found.push("binds a digit, reserved for its list");
     if (Array.isArray(entry.cmd) && entry.cmd.length !== keys.length) found.push("pairs keys and commands, so needs as many of each");
     if (action?.pair && keys.length !== 2) found.push("runs '" + entry.action + "' per key of a pair, so needs two keys");
-    if (entry.input != null) found.push(...inputProblems(entry, plugins));
-    if (entry.input != null && noInput) found.push("sets input, but " + noInput + " shows no input");
+    if (works("input")) found.push(...inputProblems(entry, plugins));
+    if (works("input") && noInput) found.push("sets input, but " + noInput + " shows no input");
     // Only when nothing else is wrong, which is often why it does nothing (command for cmd).
     if (!found.length && (does > 1 || does === 0 && !(inBar && entry.status != null)))
       found.push("needs one of cmd, action, submenu, list or view" + (inBar ? ", or only a status" : ""));

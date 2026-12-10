@@ -160,7 +160,7 @@ Hints show keys Emacs-style: `C-` Ctrl, `M-` Alt, `s-` Super, Shift as the capit
 
 Any key closes the list. Over open choices it lists only their keys, on their island, so the level beneath stays in sight. On a level of a bar alone, which has no body to list them in, they show on an island of their own right above the bar. Every bar but the filter's shows `? keys`, as every surface with such a list shows its key there. With `menu.keysHint` off the bars leave it out and the keys still act.
 
-A level's `legend` names those of its keys to show in its bar too (`[ "Ctrl+Up" ]`), as which matter is yours to say.
+A level's `legend` names those of its keys to show in its bar too (`[ "Ctrl+Up" ]`), as which matter is yours to say. The check refuses one on a layout without a bar.
 
 ### From a binding or a script
 
@@ -187,7 +187,7 @@ One of:
 - `action`: a built-in action ([Built-in names](#built-in-names)), or one of the plugin its level lists (the tasks' `sort`).
 - `submenu`, `list` or `view`: a level.
 
-A command closes the menu, as it acts elsewhere; a pair, a toggle (`activeWhen`), every action and a plugin's `activate` keep it open, as they change what it shows. `closes` says otherwise.
+A command closes the menu, as it acts elsewhere; a pair, a toggle (`activeWhen`), every action and a plugin's `activate` keep it open, as they change what it shows. `closes` says otherwise, on an entry that runs a command, an action or a plugin's `activate`.
 
 ### Actions
 
@@ -257,7 +257,7 @@ A plugin's panel sits where the menu does. Nothing else moves while a level is o
 - A pinned level belongs to the level that pins it, as its row did. It shows there only, steps aside on every level opened from it, and comes back with `ESC`.
 - It is as wide as its entry's `width`, else `menu.width`. It never shrinks while it shows, its rows staying at the top as a list shortens.
 - A pinned list shows up to its `limit` items on digits (nine unset). Past that, a thumb on its right shows the share its rows hold, and `0` lists them all in the body.
-- Its `status`, `format`, `bar` and `layout` would show nowhere, so the check refuses them.
+- Its `icon`, `activeWhen`, `status`, `format`, `bar`, `layout` and `height` would do nothing, so the check refuses them.
 
 ### A level's own layout
 
@@ -299,7 +299,7 @@ A state its status's glyph already shows takes no text there (Bluetooth off), un
 
 ### A list in a bar
 
-An entry with a `list` shows each item. The tray shows each app's icon, up to its `limit` (nine at most). Past that, `+N` on `C-0` shows them all on a level of their own.
+An entry with a `list` shows each item. The tray shows each app's icon, up to its `limit` (nine at most). Past that, `+N` on `C-0` shows them all on a level of their own. Without a key it takes only `desc`, `list`, `limit`, `pins` and `hide`, and the check refuses the rest.
 
 - With a `key` the entry shows as one item instead, opening its level (`{ key = "b"; desc = "Bluetooth"; status = "bluetooth"; list = "bluetooth"; }` on `C-b`).
 - Its `hide` leaves out the apps it names by their tray id (`[ "blueman" ]`), for one whose state the bar already shows.
