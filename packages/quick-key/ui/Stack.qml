@@ -148,7 +148,7 @@ Scope {
         // On whole pixels, so a layer inside (a faded conversation) is not resampled.
         x: hangs ? besideX : Math.round((frame.width - width) / 2)
         y: hangs ? anchor.y : Math.round(place.y)
-        width: modelData.width < 0 ? root.room : Math.min(modelData.width, frame.width - 2 * (root.home?.edgeMargin ?? 0))
+        width: modelData.fits ? Math.min(Math.ceil(content.implicitWidth) + 2 * side, root.room) : modelData.width < 0 ? root.room : Math.min(modelData.width, frame.width - 2 * (root.home?.edgeMargin ?? 0))
         // Hanging, it runs down past its anchor as far as the screen's margin.
         height: hangs ? Math.min(natural, frame.height - (root.home?.edgeMargin ?? 0) - y) : place.height
         clip: own > height

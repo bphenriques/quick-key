@@ -122,7 +122,7 @@ Tone goes to what reports, never to a label beside it. Outlines stay calm in `bo
   - One is open at a time, dismissed by a click anywhere else. The island `focus` names has the keys, and keys it leaves reach `keyPressed`.
   - It has a window per screen, made at start and kept ([A surface's life](#a-surfaces-life)). `screenHeight` is the height its islands stack within.
 - **`Island`:** one surface of a `Stack`, `empty` when its content has nothing to show.
-  - Its `content` is as wide as its `width` (else the `Stack`'s), with `padding` above and below and the theme's padding plus `inset` on its sides (a row's, so key columns line up).
+  - Its `content` is as wide as its `width` (else the `Stack`'s, or its own with `fits`), with `padding` above and below and the theme's padding plus `inset` on its sides (a row's, so key columns line up).
   - It is at least `minimumHeight` tall. While `holdKey` stays set it is the tallest it has been, its content against the screen's edge when shorter, or at its top with `fromTop`.
   - When `split`, a surface sits behind each item its content lists in `parts` instead (a bar as islands).
   - Its outline is in its `tone`, for a state (the island with the cursor). Whether it is `raised` follows what it is, never the cursor: the menu raises choices, never the body or a pinned level.

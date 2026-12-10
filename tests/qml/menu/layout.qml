@@ -44,6 +44,24 @@ Fixture {
         }
       },
       {
+        name: "? on a level of a bar alone lists its keys on an island right above the bar, gone as it closes; a level with a body lists them there",
+        until: () => {
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { fold: "name", layout: ["bar"], submenu: [{ key: "f", desc: "Full width", icon: "x", cmd: "true" }] } });
+          menu.dispatch("?");
+          const apart = menu.layout.join() === "keys,bar" && menu.hints.some(hint => hint.desc === "Full width");
+          menu.dispatch("x");
+          const closed = menu.layout.join() === "bar";
+          menu.push({ kind: "entry", entry: { submenu: [{ key: "f", desc: "Full width", icon: "x", cmd: "true" }] } });
+          menu.dispatch("?");
+          const body = menu.layout.join() === "input,body,bar" && menu.hinted === menu.body;
+          if (!apart || !closed || !body) console.info("# " + [apart, closed, body, menu.layout.join()].join(" | "));
+          menu.hide();
+          return apart && closed && body;
+        }
+      },
+      {
         name: "a layout without an input shows no level's input and filters nothing",
         until: () => {
           menu.hide();

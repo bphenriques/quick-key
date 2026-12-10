@@ -12,7 +12,7 @@ Scope {
   id: root
 
   readonly property MenuModel menu: MenuModel {}
-  readonly property var islands: menu.layout.map(name => ({ input: inputIsland, body: bodyIsland, bar: barIsland, [menu.choices.island]: choicesIsland })[name] ?? Array.from(pinnedIslands.instances).find(island => island.name === name)).filter(island => island)
+  readonly property var islands: menu.layout.map(name => ({ input: inputIsland, body: bodyIsland, bar: barIsland, keys: keysIsland, [menu.choices.island]: choicesIsland })[name] ?? Array.from(pinnedIslands.instances).find(island => island.name === name)).filter(island => island)
 
   function modifier(event) {
     if (event.key === Qt.Key_Control) return "Ctrl";
@@ -167,6 +167,30 @@ Scope {
     content: MenuBody {
       menu: root.menu
       level: root.menu.choices
+    }
+  }
+
+  // A held key's list where the body draws nowhere (MenuModel.hintsApart); each still runs on a click.
+  Island {
+    id: keysIsland
+    name: "keys"
+    fits: true
+    empty: root.menu.hints.length === 0
+    content: ColumnLayout {
+      spacing: 0
+
+      Repeater {
+        model: root.menu.hints.length
+
+        MenuRow {
+          required property int index
+          item: root.menu.hints[index] ?? ({})
+          menu: root.menu
+          level: root.menu.body
+          Layout.fillWidth: true
+          chars: root.menu.keyChars(root.menu.hints)
+        }
+      }
     }
   }
 

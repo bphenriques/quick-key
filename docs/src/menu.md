@@ -158,7 +158,7 @@ Hints show keys Emacs-style: `C-` Ctrl, `M-` Alt, `s-` Super, Shift as the capit
 - `ESC`: Clear while there is text to clear, else Back;
 - `TAB` and `C-S-RET`, where an input shows and `TAB` reaches it.
 
-Any key closes the list. Over open choices it lists only their keys, on their island, so the level beneath stays in sight. Every bar but the filter's shows `? keys`, as every surface with such a list shows its key there. With `menu.keysHint` off the bars leave it out and the keys still act.
+Any key closes the list. Over open choices it lists only their keys, on their island, so the level beneath stays in sight. On a level of a bar alone, which has no body to list them in, they show on an island of their own right above the bar. Every bar but the filter's shows `? keys`, as every surface with such a list shows its key there. With `menu.keysHint` off the bars leave it out and the keys still act.
 
 A level's `legend` names those of its keys to show in its bar too (`[ "Ctrl+Up" ]`), as which matter is yours to say.
 

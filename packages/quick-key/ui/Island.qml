@@ -10,6 +10,8 @@ QtObject {
   property bool empty: false
   // Its own width, no wider than the screen leaves; unset (-1), the Stack's.
   property real width: -1
+  // As wide as its content, no wider than the Stack, over `width`.
+  property bool fits: false
   // Its sides take the theme's padding plus `inset`, so a row's content lines up across islands.
   property real padding: Config.theme.padding
   property real inset: 0
