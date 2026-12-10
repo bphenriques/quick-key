@@ -5,7 +5,7 @@ config=$(realpath "${2:-$config_home/quick-key/config.json}")
 : "${WAYLAND_DISPLAY:?run inside a Wayland session}"
 
 work=$(mktemp -d)
-trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$work"; [ -n "${display:-}" ] && rm -f "${XDG_RUNTIME_DIR:-/tmp}/quick-key-$display.sock"' EXIT
+trap 'kill $(jobs -p) 2>/dev/null; wait; rm -rf "$work"; [ -n "${shell_id:-}" ] && rm -rf "$XDG_RUNTIME_DIR/quick-key/$shell_id" "$XDG_RUNTIME_DIR/quick-key/$shell_id.json"; [ -n "${display:-}" ] && rm -f "${XDG_RUNTIME_DIR:-/tmp}/quick-key-$display.sock"' EXIT
 
 # Your config, for fonts and icons, and the shell's folder (themes, plugins) with this config.json in place of its own.
 mkdir "$work/config" "$work/config.shell"
@@ -56,6 +56,8 @@ if [ -n "${3:-}" ]; then
   shot() { sleep "${2:-0.8}"; grim "$1.png"; }
   sleep 5
   kill -0 "$shell_pid" 2>/dev/null || { cat "$work/quickshell.log" >&2; exit 1; }
+  # The copy is a new shell each run: what it keeps (Kept, Ask's images) goes with it.
+  shell_id=$(quickshell list --all -j | jq -r --argjson pid "$shell_pid" '.[] | select(.pid == $pid) | .shell_id')
   # wtype drops the first key it sends.
   wtype -k Shift_L
   # shellcheck source=/dev/null

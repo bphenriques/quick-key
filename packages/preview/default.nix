@@ -8,6 +8,10 @@
   wtype,
   wlrctl,
   grim,
+  jq,
+  wl-clipboard,
+  imagemagick,
+  xdg-utils,
 }:
 let
   clock = runCommandCC "quick-key-preview-clock" { } ''
@@ -24,6 +28,11 @@ writeShellApplication {
     wtype
     wlrctl
     grim
+    jq
+    # Ask's default image and view commands, as the module adds them.
+    wl-clipboard
+    imagemagick
+    xdg-utils
   ];
   runtimeEnv = {
     PREVIEW_NIRI_CONFIG = ./niri.kdl;
