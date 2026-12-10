@@ -127,12 +127,16 @@ Singleton {
     return found;
   }
 
+  function onDigit(row) {
+    return [].concat(row.key ?? []).some(key => /^[0-9]$/.test(key));
+  }
+
   // Without a body, a level's entries are its bar's actions: what only the body draws has nowhere to show.
   function barOnlyProblems(said, entry, layout, given) {
     const shows = shownBy(layout, said);
     if (!shows.bar) return [said + " shows neither body nor bar, so its entries show nowhere: add \"bar\" to it"];
     const drawn = ["list", "view", "height", "columns"].filter(field => entry[field] != null);
-    const rows = Array.from(given).filter(row => Config.kind(row) === "map" && [].concat(row.key ?? []).some(key => /^[0-9]$/.test(key)));
+    const rows = Array.from(given).filter(row => Config.kind(row) === "map" && onDigit(row));
     return (drawn.length ? [said + " shows no body, which its " + drawn.join(", ") + (drawn.length > 1 ? " need: add \"body\" to it, or drop them" : " needs: add \"body\" to it, or drop it")] : [])
       .concat(pinsOf(layout).length ? [said + " shows no body, which a pinned level sits beside: add \"body\" to it"] : [])
       // Its levels open in the layout it opened from, input included, so its own input would stay empty.
@@ -493,12 +497,12 @@ Singleton {
     // A built-in status runs nothing, so only closing would.
     if (works("closes") && entry.cmd == null && entry.action == null && entry.status in Statuses.builtin) found.push("sets closes, but runs nothing: '" + entry.status + "' is a built-in status, not a plugin's");
     // Only where its bar shows its level's entries: a list's, a view's or a bar alone's, on a layout with a bar, and some not on a digit.
-    const onBar = (entry.list != null || entry.view != null || !shown.body) && shown.bar && rows.some(row => ![].concat(row.key ?? []).some(key => /^[0-9]$/.test(key)));
+    const onBar = (entry.list != null || entry.view != null || !shown.body) && shown.bar && rows.some(row => !onDigit(row));
     if (works("fold") && !onBar) found.push("sets fold, but its bar shows none of its level's entries");
     else if (works("fold") && entry.fold === "name" && shown.body) found.push("sets fold to 'name', which only a level of a bar alone takes: here its bar would show neither its entries nor its name");
     if (works("legend") && !shown.bar) found.push("sets legend, but its level's layout shows no bar");
     if (entry.hide != null && entry.list != null && entry.list !== "tray") found.push("can only set hide with list 'tray'");
-    if (entry.list != null && rows.some(row => [].concat(row.key ?? []).some(key => /^[0-9]$/.test(key)))) found.push("binds a digit, reserved for its list");
+    if (entry.list != null && rows.some(onDigit)) found.push("binds a digit, reserved for its list");
     if (Array.isArray(entry.cmd) && entry.cmd.length !== keys.length) found.push("pairs keys and commands, so needs as many of each");
     if (action?.pair && keys.length !== 2) found.push("runs '" + entry.action + "' per key of a pair, so needs two keys");
     if (works("input")) found.push(...inputProblems(entry, plugins));
