@@ -18,7 +18,9 @@ Item {
   property bool canLoad: false
   property bool canResume: false
   property bool canList: false
-  // Until then, what it can do (canList) is not known.
+  // ACP's promptCapabilities.image: a turn may carry an image block.
+  property bool canImage: false
+  // Until then, what it can do (canList, canImage) is not known.
   readonly property bool started: internal.ready
 
   signal text(string chunk)
@@ -165,6 +167,7 @@ Item {
         canLoad = !!result.agentCapabilities?.loadSession;
         canResume = !!result.agentCapabilities?.sessionCapabilities?.resume;
         canList = !!result.agentCapabilities?.sessionCapabilities?.list;
+        canImage = !!result.agentCapabilities?.promptCapabilities?.image;
       }
       for (const waiter of queued) problem ? waiter.failed(problem) : waiter.then();
     });
@@ -195,6 +198,8 @@ Item {
   }
 
   function ask(live, blocks) {
+    // ACP has the client send only what the agent declared.
+    if (!canImage && blocks.some(block => block.type === "image")) return fail(name + " takes no images");
     internal.prompting = internal.current;
     request("session/prompt", { sessionId: session, prompt: blocks }, (error, result) => {
       internal.prompting = 0;

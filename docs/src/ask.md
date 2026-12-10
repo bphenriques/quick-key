@@ -46,10 +46,19 @@ Other ACP agents (Claude through `claude-agent-acp`, Codex through `codex-acp`, 
 - `C-l` starts a new conversation, `C-o` moves it to a terminal, and `C-r`, between turns, lists past conversations.
 - `C-t`, with two agents or more, opens another in this one's place ([Several agents](#several-agents)).
 - `C-C` (Shift with `C-c`, as terminals copy) copies the last answer.
+- `C-v` attaches the clipboard's image to the next turn ([Images](#images)). Text pastes as ever.
 - `PgUp` and `PgDn` scroll the conversation.
 - `C-?` lists the rest in the conversation's place: `?` with Ctrl, since the prompt has the keys. Any key closes the list.
 
 The prompt keeps the keys throughout, and the bar shows only those that act now. The plugin's `legend` setting names keys of the `C-?` list to show in the bar too (`[ "Page_Up" "Page_Down" ]`).
+
+## Images
+
+`C-v` attaches the clipboard's image when the clipboard holds no text. The prompt names it on its right (`Image 1.2 MB · Qwen`) and the turn sends it. A turn carries one image: `C-v` again replaces it, and `ESC` drops it with the draft.
+
+- The key shows while the agent may take images: before it starts, then only if it says it does (ACP's `promptCapabilities.image`). For one that does not, `C-v` says so ("Qwen takes no images"), and a turn carrying an image attached before it started fails with the same words. A model that cannot read images fails the turn with the agent's own error.
+- The `image` setting reads the clipboard: a command printing the image as base64, given `imageSize`. The default takes a PNG, JPEG or WebP from `wl-paste` and shrinks it with ImageMagick to fit 1568 pixels a side, the size Claude scales a larger image down to. A 4K screenshot then goes as 1.3 MB rather than 4.7 MB, and an 8K one holds the panel 20 ms rather than 0.4 s as it is sent. The module puts both tools on the shell's `PATH`.
+- Nothing keeps the image. The conversation shows a dim line under the question ("Image, 1.2 MB"), the agent keeps its own history, and a resumed conversation leaves the image out. omp keeps images in its own blob store, whatever `--session-dir` says.
 
 ## Answers while the panel is hidden
 

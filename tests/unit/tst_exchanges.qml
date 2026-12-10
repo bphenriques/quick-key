@@ -18,6 +18,26 @@ TestCase {
     compare(Exchanges.sent(failed, "again", "echo other", false)[1].after, "echo other");
     compare(Exchanges.sent(failed, "other", "", false).map(each => each.prompt), ["first", "again", "other"]);
     compare(Exchanges.sent([], "hi", "", false), [exchange({ prompt: "hi" })]);
+    compare(Exchanges.sent([], "hi", "", false, "Image, 82 B"), [exchange({ prompt: "hi", steps: ["Image, 82 B"] })]);
+  }
+
+  // Typed by its first bytes, whatever the command says of it; anything else is no image.
+  function test_imageOf() {
+    compare(Exchanges.imageOf("iVBORw0KGgoAAAA"), { type: "image", mimeType: "image/png", data: "iVBORw0KGgoAAAA" });
+    compare(Exchanges.imageOf("/9j/4AAQ").mimeType, "image/jpeg");
+    compare(Exchanges.imageOf("UklGRhAgAABXRUJQVlA4IA==").mimeType, "image/webp");
+    compare(Exchanges.imageOf("UklGRhAgAABXQVZFZm10"), null);
+    compare(Exchanges.imageOf("R0lGODlh"), null);
+    compare(Exchanges.imageOf(""), null);
+  }
+
+  // The bytes base64 holds, padding off, said in decimal units.
+  function test_sizeOf() {
+    compare(Exchanges.sizeOf("iVBORw0KGgo="), "8 B");
+    compare(Exchanges.sizeOf("A".repeat(1336)), "1 kB");
+    compare(Exchanges.sizeOf("A".repeat(1332000)), "999 kB");
+    compare(Exchanges.sizeOf("A".repeat(1332700)), "1.0 MB");
+    compare(Exchanges.sizeOf("A".repeat(1600000)), "1.2 MB");
   }
 
   // Answered, its reply, a table marked; stopped, what streamed; else nothing, and why.

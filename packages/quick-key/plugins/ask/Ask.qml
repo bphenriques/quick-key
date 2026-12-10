@@ -27,6 +27,11 @@ Plugin {
     // An agent that could not carry on the conversation, starting a new one.
     restarted: "Started a new conversation",
     stop: "stop",
+    image: "image",
+    // The image the next turn carries, then as a step of that turn.
+    attached: size => "Image " + size,
+    sentImage: size => "Image, " + size,
+    noImages: title => title + " takes no images",
     newChat: "new",
     terminal: "terminal" + Words.ellipsis,
     helpBreak: "Break the line",
@@ -40,6 +45,9 @@ Plugin {
     { key: "Ctrl+c", what: words.stop, shows: () => busy, run: () => stop() },
     // Shift with C-c, as terminals copy.
     { key: "Ctrl+C", what: Words.copy, shows: () => !busy && !!exchanges[exchanges.length - 1]?.reply, run: () => copy() },
+    // Offered while the agent may take one; once it has said it takes none, C-v says so.
+    { key: "Ctrl+v", what: words.image, shows: () => !agent.started || agent.canImage, run: () => attach() },
+    { key: "Ctrl+v", hidden: true, shows: () => true, run: () => attach() },
     { key: "Ctrl+l", what: words.newChat, shows: () => exchanges.length > 0, input: true, run: () => reset() },
     { key: "Ctrl+o", what: words.terminal, shows: () => canMove, run: () => moveToTerminal(), when: settings.open !== "" },
     { key: "Ctrl+r", what: Words.history, shows: () => recalls, run: () => recall() },
@@ -54,7 +62,7 @@ Plugin {
     { key: "Page_Up", desc: words.helpScrollUp },
     { key: "Page_Down", desc: words.helpScrollDown },
     { key: "Ctrl+Shift+Return", desc: Words.helpSendLeave },
-    { key: "Escape", desc: draft ? Words.helpClear : Words.helpBack }
+    { key: "Escape", desc: draft || attached ? Words.helpClear : Words.helpBack }
   ]
   property bool helping: false
 
@@ -62,6 +70,12 @@ Plugin {
   property var exchanges: []
   property alias session: agent.session
   property string draft: ""
+  // The ACP block the next turn from the panel carries, never kept: only its words reach an exchange.
+  property var image: null
+  // Why C-v attached none.
+  property string imageNote: ""
+  // What the prompt says of either on its right.
+  readonly property string attached: image ? words.attached(Exchanges.sizeOf(image.data)) : imageNote
   readonly property bool shown: Panels.top === root
   onShownChanged: helping = false
   property bool unread: false
@@ -212,7 +226,10 @@ Plugin {
   function send(prompt, after = "", input = false, context = "") {
     prompt = prompt.trim();
     if (!prompt || busy || !settings.ask) return false;
-    exchanges = Exchanges.sent(exchanges, prompt, after, input || watched);
+    // Attached in the panel, so an input's question never carries it.
+    const carried = input ? null : image;
+    exchanges = Exchanges.sent(exchanges, prompt, after, input || watched, carried ? words.sentImage(Exchanges.sizeOf(carried.data)) : "");
+    if (carried) dropImage();
     stage = "working";
     approval = "";
     activity = "";
@@ -220,8 +237,29 @@ Plugin {
     streamed = "";
     sentAt = now = Math.floor(Date.now() / 1000);
     report();
-    agent.turn([{ type: "text", text: prompt }].concat(context ? [{ type: "text", text: Exchanges.marked(context) }] : []));
+    agent.turn([{ type: "text", text: prompt }].concat(context ? [{ type: "text", text: Exchanges.marked(context) }] : [], carried ? [carried] : []));
     return true;
+  }
+
+  // Only an image: text in the clipboard pastes as ever. The command runs apart, so a large one never holds the panel.
+  function attach() {
+    if (Quickshell.clipboardText !== "") return false;
+    if (agent.started && !agent.canImage) {
+      imageNote = words.noImages(title);
+      return true;
+    }
+    call(settings.image, [settings.imageSize], (code, output) => {
+      const block = code === 0 ? Exchanges.imageOf(output.trim()) : null;
+      if (!block) return;
+      image = block;
+      imageNote = "";
+    });
+    return true;
+  }
+
+  function dropImage() {
+    image = null;
+    imageNote = "";
   }
 
   function close(outcome) {
@@ -315,8 +353,13 @@ Plugin {
     }
     // Tab would type a tab.
     if (key === "Tab" || key === "Backtab") return true;
-    const entry = keys.find(entry => entry.key === key);
-    return !!entry && entry.shows() && entry.run() !== false;
+    // Escape drops the image with the draft, stepping back only once both are gone.
+    if (key === "Escape" && attached) {
+      dropImage();
+      return !draft;
+    }
+    const entry = keys.find(entry => entry.key === key && entry.shows());
+    return !!entry && entry.run() !== false;
   }
 
   // The agent loads the conversation again on its next turn.

@@ -24,6 +24,11 @@ PluginSettings {
   }
   // Given a title and a text, tells of an answer while the panel is hidden, replacing the last tagged {name} (the plugin's, quoted); printing `default` shows it.
   property string notify: "notify-send --app-name=\"$1\" --action=default=Open --hint=string:x-dunst-stack-tag:{name} --"
+  // Given imageSize, prints the clipboard's image (PNG, JPEG or WebP) as base64, shrunk to fit that square; nothing when it holds none.
+  // It ends in `:`, which takes the argument appended to it.
+  property string image: "t=$(wl-paste --list-types | grep -m1 -xE 'image/(png|jpeg|webp)') && wl-paste --type \"$t\" | magick - -resize \"$1x$1>\" - | base64 -w0; :"
+  // Pixels the longest side of an image is shrunk to before it is sent; models scale larger ones down anyway (Claude to 1568).
+  property int imageSize: 1568
   // Given the session, opens it in a terminal.
   property string open
   // The prompt's icon, its own (the agent's face) over the one every input shares (glyphs.prompt).

@@ -58,6 +58,8 @@ let
         ++ [
           pkgs.util-linux
           pkgs.libnotify
+          pkgs.wl-clipboard
+          pkgs.imagemagick
         ]
       )
     }''${PATH:+:$PATH}

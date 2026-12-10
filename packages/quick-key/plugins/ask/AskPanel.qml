@@ -149,8 +149,8 @@ Scope {
           // Until a turn says what Return does next, as the menu's input does.
           readonly property string own: panel.plugin.settings.placeholder.replace(/\{title\}/g, panel.plugin.title)
           placeholder: panel.last ? Words.next(panel.last.phase, own) : own
-          // The agent it asks, named while a draft or a turn hides the placeholder too.
-          keys: [{ key: "", what: panel.plugin.title }]
+          // The agent it asks, named while a draft or a turn hides the placeholder too, after the image the next turn carries.
+          keys: [{ key: "", what: Words.beside([panel.plugin.attached, panel.plugin.title]) }]
           keysWidth: panel.plugin.titleChars * Metrics.cell + 2 * Metrics.itemPaddingX
           onBack: Panels.back()
           onTextChanged: panel.plugin.keepDraft(text)
@@ -199,7 +199,7 @@ Scope {
           KeyLegend {
             id: legend
             keys: panel.plugin.keys.filter(entry => entry.shows() && !entry.hidden).map(entry => ({ key: entry.key, what: entry.what, clickable: true }))
-              .concat(panel.plugin.draft ? [{ key: "Escape", what: Words.clear, clickable: true }] : [], MenuKeys.pick(panel.plugin.help, panel.plugin.settings.legend))
+              .concat(panel.plugin.draft || panel.plugin.attached ? [{ key: "Escape", what: Words.clear, clickable: true }] : [], MenuKeys.pick(panel.plugin.help, panel.plugin.settings.legend))
             onPicked: key => panel.plugin.act(key) || panel.escaped()
           }
 

@@ -2,6 +2,7 @@
 # Traces in $XDG_RUNTIME_DIR: `<session>-log` (initialize, load, resume, a permission's outcome), `trapped` when a turn is cancelled.
 # It lists two conversations, a page each; a load replays one exchange, but of `gone`, which fails.
 import asyncio
+import base64
 import os
 import sys
 
@@ -13,6 +14,7 @@ from acp.schema import (
     LoadSessionResponse,
     NewSessionResponse,
     PermissionOption,
+    PromptCapabilities,
     PromptResponse,
     ResumeSessionResponse,
     SessionCapabilities,
@@ -51,6 +53,8 @@ class Agent:
             # `resume` resumes but cannot load.
             agent_capabilities=AgentCapabilities(
                 load_session=BEHAVIOUR != "resume",
+                # `image` takes images, answering with each one's type and size.
+                prompt_capabilities=PromptCapabilities(image=BEHAVIOUR == "image"),
                 session_capabilities=SessionCapabilities(
                     list=SessionListCapabilities(),
                     resume=SessionResumeCapabilities()
@@ -163,6 +167,13 @@ class Agent:
             await self.cancelled.wait()
             write("trapped", "stopped")
             return PromptResponse(stop_reason="cancelled")
+        elif BEHAVIOUR == "image":
+            images = [
+                f"{block.mime_type} {len(base64.b64decode(block.data))}"
+                for block in prompt
+                if getattr(block, "type", "") == "image"
+            ]
+            await self.say(session_id, " ".join([text] + images))
         elif "table" in text:
             await self.say(session_id, "| dia | o quê |\n|---|---|\n| seg | Café |\n")
         elif text == "stream":

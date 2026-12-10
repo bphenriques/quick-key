@@ -480,6 +480,54 @@ ShellRoot {
         }
       },
       {
+        name: "C-v with text in the clipboard pastes it, attaching nothing",
+        start: () => Quickshell.clipboardText = "words",
+        until: () => !Plugins.get("imager").act("Ctrl+v") && Plugins.get("imager").image === null && Plugins.get("imager").attached === ""
+      },
+      {
+        name: "C-v with only an image attaches what the image command prints, given imageSize, the prompt saying its size",
+        start: () => {
+          Quickshell.clipboardText = "";
+          Plugins.get("imager").act("Ctrl+v");
+        },
+        until: () => Plugins.get("imager").image?.mimeType === "image/png" && Plugins.get("imager").attached === "Image 82 B"
+      },
+      {
+        name: "a turn carries the image as an ACP image block, then drops it; the exchange keeps only a step, nothing kept holds its data",
+        start: () => Plugins.get("imager").send("what is it"),
+        until: () => {
+          const ask = Plugins.get("imager");
+          const last = ask.exchanges[0];
+          return !ask.busy && last?.reply === "what is it image/png 82" && JSON.stringify(last.steps) === JSON.stringify(["Image, 82 B"]) && ask.image === null
+            && !JSON.stringify(ask.kept).includes("iVBOR") && !JSON.stringify(Kept.value("imager")).includes("iVBOR");
+        }
+      },
+      {
+        name: "Escape drops the image with the draft, leaving the draft to the prompt, and steps back only once both are gone",
+        start: () => Plugins.get("imager").act("Ctrl+v"),
+        until: () => {
+          const ask = Plugins.get("imager");
+          if (!ask.image) return false;
+          const image = ask.image;
+          ask.draft = "typed";
+          const withDraft = !ask.act("Escape") && ask.image === null;
+          ask.draft = "";
+          ask.image = image;
+          return withDraft && ask.act("Escape") && ask.image === null && !ask.act("Escape");
+        }
+      },
+      {
+        name: "an image attached before the agent said it takes none fails that turn, saying so; then C-v, off the bar, says so too",
+        start: () => Plugins.get("imageless").act("Ctrl+v"),
+        until: () => {
+          const ask = Plugins.get("imageless");
+          if (ask.image && !ask.exchanges.length) ask.send("hello");
+          if (ask.busy || ask.exchanges[0]?.error !== "Plain takes no images") return false;
+          const offered = ask.keys.some(key => key.key === "Ctrl+v" && key.shows() && !key.hidden);
+          return !offered && ask.act("Ctrl+v") && ask.image === null && ask.attached === "Plain takes no images";
+        }
+      },
+      {
         name: "its status shows its icon only while it has something to report",
         until: () => Plugins.get("idle")?.icon === "" && Plugins.get("idle").settings.icon !== ""
       }
