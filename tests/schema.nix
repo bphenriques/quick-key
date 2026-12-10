@@ -2,10 +2,13 @@
 { pkgs, self }:
 let
   system = pkgs.stdenv.hostPlatform.system;
-  schema = "${self.packages.${system}.quick-key}/share/quick-key/config.schema.json";
+  schema = self.packages.${system}.docs.schema;
   json = pkgs.formats.json { };
   starter = json.generate "starter.json" (
-    { "$schema" = "./config.schema.json"; } // pkgs.lib.importJSON "${self}/packages/quick-key/menu.json"
+    {
+      "$schema" = "https://bphenriques.github.io/quick-key/config.schema.json";
+    }
+    // pkgs.lib.importJSON "${self}/packages/quick-key/menu.json"
   );
   keyless = json.generate "keyless.json" {
     menu.bar.right = [

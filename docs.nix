@@ -33,6 +33,16 @@ let
         ) opt.declarations;
       };
   };
+
+  # config.json's JSON Schema, from the tables the check reads, published beside the book; the tests check configs against it.
+  schema = pkgs.runCommand "quick-key-config.schema.json" { nativeBuildInputs = [ pkgs.quickshell ]; } ''
+    export HOME=$TMPDIR XDG_CONFIG_HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR QT_QPA_PLATFORM=offscreen LC_ALL=C.UTF-8
+    cp -r --no-preserve=mode ${shell}/share/quick-key shell
+    cp ${./docs/schema.qml} shell/schema.qml
+    cp ${./docs/schema.js} shell/schema.js
+    OUT=$PWD/schema.json timeout 60 qs -p shell/schema.qml
+    mv schema.json $out
+  '';
 in
 pkgs.runCommand "quick-key-docs"
   {
@@ -40,6 +50,7 @@ pkgs.runCommand "quick-key-docs"
       pkgs.mdbook
       pkgs.quickshell
     ];
+    passthru = { inherit schema; };
   }
   ''
     cp -r --no-preserve=mode ${./docs} book
@@ -56,4 +67,5 @@ pkgs.runCommand "quick-key-docs"
       cat ${optionsDoc.optionsCommonMark}
     } >> book/src/options.md
     mdbook build book -d $out
+    cp ${schema} $out/config.schema.json
   ''

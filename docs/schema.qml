@@ -4,7 +4,7 @@ import Quickshell.Io
 import qs
 import "schema.js" as Schema
 
-// config.json's JSON Schema to $OUT, from the tables the check reads; the package's build runs it (docs/src/configuration.md).
+// config.json's JSON Schema to $OUT, from the tables the check reads; docs.nix runs it in the shell's root (docs/src/configuration.md).
 ShellRoot {
   id: root
 

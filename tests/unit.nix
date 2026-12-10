@@ -11,6 +11,7 @@ pkgs.runCommand "quick-key-unit"
     export QML_IMPORT_PATH=${pkgs.qt6.qtdeclarative}/${pkgs.qt6.qtbase.qtQmlPrefix} QT_PLUGIN_PATH=${pkgs.qt6.qtbase}/${pkgs.qt6.qtbase.qtPluginPrefix}
     mkdir tests
     find ${self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key}/share/quick-key -name '*.js' -exec cp {} tests \;
+    cp ${self}/docs/schema.js tests
     cp ${./unit}/tst_*.qml tests
     qmltestrunner -input tests
     touch $out

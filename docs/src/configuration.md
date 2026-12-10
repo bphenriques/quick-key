@@ -34,10 +34,10 @@ Without a display, as in CI or over SSH, run the check with `QT_QPA_PLATFORM=off
 
 For a config written by hand or a package of your own, `nix run github:bphenriques/quick-key#check -- config.json` runs the same check on any file, with the `plugins` and `themes` folders beside it, printing each problem. The module does not need it: its build runs the check.
 
-`config.schema.json`, a JSON Schema in the package's `share/quick-key`, suits an editor or a validator such as `check-jsonschema`. The schema holds the structure alone: each setting's kind and bounds, and which fields an entry takes where its place shows in the file. What it cannot see, such as a name that must exist, two things on one key, or a pinned level, only the check finds, so the check is the one to trust. An editor reads the schema for completion and inline errors when the file names it:
+[`config.schema.json`](https://bphenriques.github.io/quick-key/config.schema.json), a JSON Schema published with these docs, suits an editor or a validator such as `check-jsonschema`. The schema holds the structure alone: each setting's kind and bounds, and which fields an entry takes where its place shows in the file. What it cannot see, such as a name that must exist, two things on one key, or a pinned level, only the check finds, so the check is the one to trust. An editor reads the schema for completion and inline errors when the file names it:
 
 ```json
-{ "$schema": "/path/to/share/quick-key/config.schema.json", "theme": { "name": "nord" } }
+{ "$schema": "https://bphenriques.github.io/quick-key/config.schema.json", "theme": { "name": "nord" } }
 ```
 
 The shell ignores `$schema`.
