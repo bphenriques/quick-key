@@ -70,3 +70,11 @@ function lists(tasks, named, hidden) {
 function flip(hidden, name) {
   return hidden.includes(name) ? hidden.filter(other => other !== name) : hidden.concat([name]);
 }
+
+// A new task's text, split and never read: a leading `!` marks it high, the text after the last ` @` is its due as typed, `at` where that `@` sits (-1 for none).
+function split(text) {
+  const at = text.lastIndexOf(" @");
+  const head = (at < 0 ? text : text.slice(0, at)).trim();
+  const high = head.startsWith("!");
+  return { title: (high ? head.slice(1) : head).trim(), due: at < 0 ? "" : text.slice(at + 2).trim(), high, at: at < 0 ? -1 : at + 1 };
+}
