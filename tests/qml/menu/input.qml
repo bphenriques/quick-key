@@ -194,12 +194,16 @@ Fixture {
         }
       },
       {
-        name: "ESC in it clears the text, then leaves the input",
+        name: "ESC in it clears the text, then leaves the input; the failed text cleared stays gone on its key",
         until: () => {
           root.inputPrompt().stepBack();
           const cleared = root.inputPrompt().text === "" && menu.asking !== null;
           root.inputPrompt().stepBack();
-          return cleared && menu.asking === null && !menu.inputFocused;
+          const left = menu.asking === null && !menu.inputFocused;
+          menu.dispatch("n");
+          const gone = menu.asking !== null && root.inputPrompt().text === "";
+          root.inputPrompt().stepBack();
+          return cleared && left && gone && menu.asking === null;
         }
       },
       {

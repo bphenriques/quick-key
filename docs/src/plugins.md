@@ -188,7 +188,7 @@ With `multiple: true` its choices are toggles, each `active` while on, a checkbo
 An action that takes text has `prompt(typed)` and `send(text)` in place of `run`, the twin of one with choices (the tasks' `add`).
 
 - Its key opens the menu's [input](menu.md#input) for it, with an input's keys and draft.
-- `prompt` returns `{ desc, glyphs, swatch, given }` for what is typed: the placeholder, icons and a colour on the input's right, and text given back (a failed add), which fills the input selected while it is empty.
+- `prompt` returns `{ desc, glyphs, swatch, given }` for what is typed: the placeholder, icons and a colour on the input's right, and text given back (a failed add), which fills the empty input selected until cleared.
 - `send` returning `false` keeps the text in the input.
 - It dims where the layout shows no input.
 
