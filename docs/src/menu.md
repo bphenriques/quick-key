@@ -258,7 +258,7 @@ Nothing else moves while a level is open.
 
 - A docked level belongs to the level that docks it, as its row did. It shows there only, steps aside on every level opened from it, and comes back with `ESC`.
 - It is as wide as its entry's `width`, else `menu.width`. It never shrinks while it shows, its rows staying at the top as a list shortens.
-- A docked list shows up to its `limit` items on digits (nine unset). Past that, a thumb on its right shows the share its rows hold, and `0` lists them all in the body.
+- A docked list shows up to its `limit` items on digits (nine unset). Past that, a thumb on its right shows the share its rows hold, and `0` lists them all in the body. Its legend offers both: `/ 1-5 of 14 0 Show all`.
 - Its `icon`, `activeWhen`, `status`, `format`, `bar`, `layout` and `height` would do nothing, so the check refuses them.
 
 ### A level's own layout
@@ -376,7 +376,7 @@ What the reference's one line each leaves out:
 
 ## Lists
 
-A level lists up to nine items on fixed digits. A list holding more than it shows says so: by a range in the legend (`/ 1-9 of 14`), by a docked list's `0` (`0 Show all`), or by a `+N` item in a slot of icons (the tray). An empty list says why: off, or nothing found.
+A level lists up to nine items on fixed digits. A list holding more than it shows says so: by a range in the legend (`/ 1-9 of 14`), a docked list's beside `0 Show all`, or by a `+N` item in a slot of icons (the tray). An empty list says why: off, or nothing found.
 
 ### Filtering
 
