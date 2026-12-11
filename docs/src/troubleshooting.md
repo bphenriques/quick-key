@@ -10,7 +10,7 @@ To check `config.json` without restarting, run `qs -p <the shell's folder>/check
 
 ## The check refuses the config
 
-The message names the setting or entry and what is wrong with it: an unknown name, a value of another kind or out of range, two things on one key. A setting or field renamed since your config was written says what to write instead.
+The message names the setting or entry and what is wrong with it: an unknown name, a value of another kind or out of range, two things on one key.
 
 With Nix this fails the build, so the running session keeps its last good config.
 

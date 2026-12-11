@@ -353,10 +353,6 @@ ShellRoot {
         name: "an entry with a desc but no key is said to need only a key",
         timeout: 0,
         until: () => Validation.check(root.menu([{ desc: "Lock", icon: "x", cmd: "true" }])).join() === "menu: 'Lock' in the top level needs a key"
-      },
-      {
-        name: "a key renamed is named with what to write instead, and one not set is not",
-        until: () => Validation.renames({ clock: { fmt: "x" } }, { "clock.fmt": "now clock.format", "audio.top": "now audio.max" }).join() === "clock.fmt is now clock.format"
       }
     ].concat(root.wrong.map(([what, config, problem]) => ({
       name: what + " is named, and nothing else",

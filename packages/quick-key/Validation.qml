@@ -48,14 +48,12 @@ Singleton {
 
   readonly property var reservedKeys: ["Escape", "?", "Tab", "Backtab"]
 
-  // Renamed keys say what to write instead, beside every other problem; checks after the kinds read a value of another kind as unset.
+  // Checks after the kinds read a value of another kind as unset.
   function check(json) {
-    const moved = renames(json, Config.renamed);
-    if (moved.length) json = without(json, Object.keys(Config.renamed));
     const kinds = Config.undeclared(json);
     const removed = mistyped(json);
     json = without(json, removed);
-    const values = moved.concat(kinds, settingProblems(json, removed), colourProblems(json.theme ?? {}), operatorProblems(json));
+    const values = kinds.concat(settingProblems(json, removed), colourProblems(json.theme ?? {}), operatorProblems(json));
     const plugins = Object.keys(json.plugins ?? {});
     // The starter's slots included.
     const bar = Object.assign({}, json.menu?.bar);
@@ -213,10 +211,6 @@ Singleton {
     return found;
   }
 
-  function renames(json, renamed) {
-    return Object.keys(renamed).filter(path => at(json, path) !== undefined).map(path => path + " is " + renamed[path]);
-  }
-
   // A group given a value included.
   function mistyped(json, kinds = Config.declaredKinds, path = "") {
     return Object.keys(json).filter(key => key in kinds).reduce((paths, key) => {
@@ -315,7 +309,7 @@ Singleton {
         continue;
       }
       const given = Config.pluginSettings(defaults, plugin);
-      found.push(...given.unknown.map(key => at + "." + key + (key in Config.renamedPluginSettings ? " is " + Config.renamedPluginSettings[key] : " is not a setting")));
+      found.push(...given.unknown.map(key => at + "." + key + " is not a setting"));
       found.push(...given.mistyped.map(problem => at + "." + problem));
       for (const key of Object.keys(given.values)) found.push(...endsInOperator(at + "." + key, plugin[key]));
       defaults.destroy();
@@ -424,11 +418,6 @@ Singleton {
   // As contract.js says.
   readonly property var fields: Contract.fields({ states: States.builtin, lists: Lists.builtin, views: Views.builtin, statuses: Statuses.builtin, columns: ranges["menu.columns"], kind: Config.kind, legend: legendProblem })
 
-  // As Config.renamed names settings: an entry still setting one is told what to write instead.
-  readonly property var renamedFields: Object.create(null)
-  // As renamedFields, a built-in name gone, by the field naming it.
-  readonly property var renamedNames: Object.create(null)
-
   // As `fields` says, at `place` (Contract.placeOf); one refused is told nothing else.
   function fieldProblems(entry, plugins, place) {
     const found = [];
@@ -448,7 +437,7 @@ Singleton {
         found.push("sets " + field + ", which does nothing on " + Contract.placesSaid([place]) + ": it works on " + Contract.placesSaid(rule.on));
         continue;
       }
-      if (rule.names && !(value in rule.names) && !plugins.includes(value)) found.push("names " + field + " '" + value + "', " + (renamedNames[field]?.[value] ?? "neither built in nor a plugin"));
+      if (rule.names && !(value in rule.names) && !plugins.includes(value)) found.push("names " + field + " '" + value + "', neither built in nor a plugin");
       for (const other of rule.excludes ?? []) if (entry[other] != null) found.push("cannot combine " + field + " with " + other);
       found.push(...Contract.valueProblems("sets " + field + " to ", value, rule));
       if (rule.invalid && rule.invalid(value)) found.push(rule.invalid(value));
@@ -463,7 +452,7 @@ Singleton {
       return fieldProblems({ spacer: entry.spacer }, plugins, inBar ? "bar" : "row").concat(others.length ? ["sets " + others.join(", ") + " beside spacer, which draws nothing"] : []);
     }
     const found = [];
-    const unknown = Object.keys(entry).filter(key => !(key in fields) && !(key in renamedFields));
+    const unknown = Object.keys(entry).filter(key => !(key in fields));
     const keys = [].concat(entry.key ?? []);
     const rows = Config.kind(entry.submenu) === "list" ? Array.from(entry.submenu).filter(row => Config.kind(row) === "map") : [];
     if (Config.kind(entry.key) === "list" && !keys.every(key => typeof key === "string")) found.push("sets key to no key names");
@@ -471,7 +460,6 @@ Singleton {
     const level = entry.submenu != null || entry.list != null || entry.view != null;
     const does = [entry.cmd != null, entry.action != null, level].filter(set => set).length;
     if (unknown.length) found.push("sets " + unknown.join(", ") + ", which no entry takes");
-    found.push(...Object.keys(entry).filter(key => key in renamedFields).map(key => "sets " + key + ", " + renamedFields[key]));
     const status = Statuses.builtin[entry.status];
     const named = status && typeof entry.format === "string" ? (entry.format.match(/\{\w+\}/g) ?? []).filter(name => !status.names.includes(name.slice(1, -1))) : [];
     if (named.length) found.push("formats " + named.join(", ") + ", which " + entry.status + " has not (" + (status.names.map(name => "{" + name + "}").join(", ") || "none") + ")");
