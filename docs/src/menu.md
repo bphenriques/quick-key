@@ -82,7 +82,7 @@ The check refuses two things on one key on one screen:
 
 ### The cursor
 
-One island has the cursor: the body, or a docked level once its key (on the level that docks it), a click or a new row of its own (`+` from the body) gives it the cursor. The arrows, `RET` and `M-RET` act there, and the other islands show no cursor.
+One island has the cursor: the body, or a docked level once its key (on the level that docks it), a click or an action of its own taking text (`+` from the body) gives it the cursor. The arrows, `RET` and `M-RET` act there, and the other islands show no cursor.
 
 - A docked level with the cursor is outlined in the primary tone. The body never is, so nothing is outlined as the menu opens. The input and the bar mark the cursor themselves, with a caret and a lit stop.
 - The input and the bar are those of the island with the cursor. The bar holds that island's actions and legend, then its level's slots, so a docked level's bar is its keys alone. `?` lists every key on screen.
@@ -134,7 +134,7 @@ Two keys with a command or action each (`[ "Left" "Right" ]`) share a row, named
 `ESC` is the one way back, as in a launcher. Each press does the first of these that applies:
 
 1. Clears what you typed.
-2. Leaves an input, a new task's row or the bar for its island.
+2. Leaves an input or the bar for its island.
 3. Closes the filter or a focused event.
 4. Gives the cursor back to the body from a docked level.
 5. Returns to the level above.
@@ -330,7 +330,7 @@ An entry's `input` gives its level a line of text on the input island. A bar ent
   input = { desc = "Add a note..."; cmd = ''printf '%s\n' "$1" >> ~/notes.md''; }; }
 ```
 
-The island shows the input of the island with the cursor. With none, it shows its prompt's glyph dimmed between two islands that show, and stays out at the layout's end ([Layout](#layout)). Empty, an input shows its `desc`, which ends in `...`, as what waits on you does.
+The island shows the input of the island with the cursor, or of an action taking text while you type it. With none, it shows its prompt's glyph dimmed between two islands that show, and stays out at the layout's end ([Layout](#layout)). Empty, an input shows its `desc`, which ends in `...`, as what waits on you does.
 
 ### Its keys
 
@@ -345,7 +345,7 @@ Focused, the input shows its keys on its right. While it or a filter has the car
 
 ### Where the text goes
 
-The text goes to `cmd` as `$1`. The config says where text goes. How the write is done (order, retries, reporting) is the command's, never a new field. Tasks take a new one in a row of their own ([A new task](tasks.md#a-new-task)). A command runs what follows it (`&&`) and reports its own failure (`notify-send`).
+The text goes to `cmd` as `$1`. The config says where text goes. How the write is done (order, retries, reporting) is the command's, never a new field. A plugin's action may take text in the input too, as Tasks' `add` does ([A new task](tasks.md#a-new-task)). A command runs what follows it (`&&`) and reports its own failure (`notify-send`).
 
 An input writes, never filters.
 
