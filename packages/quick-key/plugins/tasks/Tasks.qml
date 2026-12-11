@@ -103,7 +103,7 @@ Plugin {
       choose: id => Kept.set(root.name + ".hiddenLists", Lib.flip(root.hiddenLists, id))
     },
     add: {
-      // None, so the bar keeps every label (docs/src/menu.md, a level with content); `+` reads as one.
+      // None, so the bar keeps every label (docs/src/menu-detail.md#a-crowded-bar); `+` reads as one.
       icon: () => "",
       available: () => !!root.settings.add,
       prompt: typed => ({ desc: root.words.draft, glyphs: root.high(Lib.split(typed)), swatch: root.swatch, given: root.givenBack }),

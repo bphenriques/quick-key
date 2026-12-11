@@ -9,6 +9,7 @@
 
 - [Configuration](configuration.md)
 - [Menu](menu.md)
+- [Menu in detail](menu-detail.md)
 - [Calendar](calendar.md)
 - [Tasks](tasks.md)
 - [niri](niri.md)

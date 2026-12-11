@@ -1,6 +1,6 @@
 .pragma library
 
-// What a crowded bar folds and cuts, and a bar alone's width, pure, given the widths its layout draws, so the cursor never folds or moves them (menu.md).
+// What a crowded bar folds and cuts, and a bar alone's width, pure, given the widths its layout draws, so the cursor never folds or moves them (menu-detail.md).
 
 // The room a bar takes whole: a bar alone's name (`head`), its actions `gap` apart, the widest legend the level can show, the slots each `slotGap` before it.
 // `at`: { head, actions: their widths, gap, legends: each legend's width, slots: visible slots' widths, slotGap }.

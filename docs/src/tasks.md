@@ -30,7 +30,7 @@ A ticked task keeps its digit, dim and struck through, so the same key unticks i
 
 ## A new task
 
-The `add` action opens the input, where `/` filters, and nothing else moves. `t +` opens the menu on it. It takes keys as an [input](menu.md#its-keys) does: every other key dims while it has the caret, and the bar shows `RET add` and `ESC clear`. Without the `add` command, or in a layout without an input, the action dims; leave its entry out for a list you only read. The action has no glyph, so a [crowded bar](menu.md#a-level-with-content) keeps the level's labels.
+The `add` action opens the input, where `/` filters, and nothing else moves. `t +` opens the menu on it. It takes keys as an [input](menu.md#input) does: every other key dims while it has the caret, and the bar shows `RET add` and `ESC clear`. Without the `add` command, or in a layout without an input, the action dims; leave its entry out for a list you only read. The action has no glyph, so a [crowded bar](menu-detail.md#a-crowded-bar) keeps the level's labels.
 
 - `RET` adds the task and leaves the input empty for the next. `C-S-RET` adds it and closes the menu.
 - `ESC` clears the input, then leaves it.
