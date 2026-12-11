@@ -291,7 +291,7 @@ The bar island shows the bar of the island with the cursor. A docked level has n
 A bar never widens the menu. Short of room, it does these in order:
 
 1. It shortens its text, the longest first and never the clock, so a short value stays whole beside a long one. A cut value shows whole on hover and under the cursor.
-2. It shows actions by their glyphs alone, named with their value on hover, if every action has one; else they keep their labels, which shorten as text does. The value stays while it warns or counts a hidden list.
+2. It shows actions by their glyphs alone, named with their value on hover, if every action has one; else they keep their labels, which shorten only once the values are short. The value stays while it warns or counts a hidden list.
 3. It runs past the menu. The log says how wide the bar needs the menu, the widest legend counted.
 
 ### An entry in a bar

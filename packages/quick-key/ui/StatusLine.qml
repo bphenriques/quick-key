@@ -32,8 +32,11 @@ RowLayout {
   }
   // What a crowded bar leaves each value (a crowded bar's share), so a short one stays whole beside a long one.
   property real keeps: 0
-  // The whole widths `keeps` holds to: text and detail, but a strong value kept whole.
-  readonly property var values: [textLabel.visible && !(strong && keepsStrong) ? textLabel : null, detailLabel.visible ? detailLabel : null]
+  // A bar's action: untitled, its text is its label, whole while `keeps` leaves each value past its floor in `least`, so values give way first.
+  property bool holdsLabel: false
+  readonly property bool labelHeld: holdsLabel && !titled
+  // The whole widths `keeps` holds to: text and detail, but a strong value kept whole and a held label.
+  readonly property var values: [textLabel.visible && !(strong && keepsStrong) && !labelHeld ? textLabel : null, detailLabel.visible ? detailLabel : null]
     .filter(label => label).map(label => Math.ceil(label.implicitWidth))
   // The volume or brightness (0 to 1); below 0, none.
   property real meter: -1
@@ -94,7 +97,7 @@ RowLayout {
     Layout.fillWidth: true
     Layout.maximumWidth: root.packed ? Math.ceil(implicitWidth) : Number.POSITIVE_INFINITY
     // A short value (80%, EN) stays whole: only a longer one gives way.
-    Layout.minimumWidth: root.strong && root.keepsStrong ? Math.ceil(implicitWidth) : root.least(textLabel, 2)
+    Layout.minimumWidth: root.strong && root.keepsStrong || root.labelHeld && root.keeps >= 6 * Metrics.cell ? Math.ceil(implicitWidth) : root.least(textLabel, 2)
     horizontalAlignment: root.titled && !root.packed ? Text.AlignRight : Text.AlignLeft
     elide: Text.ElideRight
     font.strikeout: root.struck

@@ -79,5 +79,7 @@ TestCase {
     compare(Fit.waterline([90, 600], 100), 50);
     compare(Fit.waterline([90, 600], 690), Number.POSITIVE_INFINITY);
     compare(Fit.waterline([], 0), Number.POSITIVE_INFINITY);
+    // None to give way, a crowded bar keeps none, so its labels shorten.
+    compare(Fit.waterline([], -10), 0);
   }
 }

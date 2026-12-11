@@ -77,8 +77,9 @@ RowLayout {
       + ": widen menu.width or the level's width, or list fewer items")
   }
 
-  // Short values last: the slots' values share the room past the actions (the widest legend at least, as `needed` counts), the gaps and their items' rest.
-  readonly property var values: [leftSlot, centreSlot, rightSlot].reduce((all, slot) => slot.visible ? all.concat(slot.values) : all, [])
+  // Short values last: the actions' and slots' values share the room past the labels (the widest legend at least, as `needed` counts), the gaps and the rest.
+  readonly property var values: [leftSlot, centreSlot, rightSlot].reduce((all, slot) => slot.visible ? all.concat(slot.values) : all,
+    Array.from(actions.children).reduce((all, row) => row.visible && row.values ? all.concat(row.values) : all, []))
   readonly property real keeps: Fit.waterline(values, values.reduce((sum, width) => sum + width, room - slotWidths.reduce((sum, width) => sum + width + spacing, 0)
     - (actions.visible ? Math.max(actions.implicitWidth, legendRoom + headRoom) : -spacing)))
 
@@ -144,6 +145,7 @@ RowLayout {
         yielded: level.yielded(item)
         hugs: true
         compact: bar.compact
+        keeps: bar.keeps
         // Folded, as wide as it draws a value kept beside its glyph (Fit.keepsValue).
         readonly property real kept: (compact ? measured.folded : bar.labelledWidths)[index] ?? own
         readonly property real own: Math.ceil(implicitWidth)

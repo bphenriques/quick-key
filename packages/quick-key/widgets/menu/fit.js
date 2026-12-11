@@ -36,7 +36,7 @@ function details(detail, choices, shownOf) {
   return each.includes(detail) ? [detail].concat(each.filter(other => other !== detail)) : [detail];
 }
 
-// What each value in a crowded bar's slots keeps, so the longest give way first and a short one only once they are as short; Infinity while all fit.
+// What each value in a crowded bar keeps, so the longest give way first and a short one only once they are as short; Infinity while all fit, 0 when none can give.
 // `values`: each value's whole width; `room`: what they share.
 function waterline(values, room) {
   const sorted = Array.from(values ?? [], width => width || 0).sort((a, b) => a - b);
@@ -46,5 +46,5 @@ function waterline(values, room) {
     if (sorted[i] * rest > left) return Math.max(0, left / rest);
     left -= sorted[i];
   }
-  return Number.POSITIVE_INFINITY;
+  return left < 0 ? 0 : Number.POSITIVE_INFINITY;
 }

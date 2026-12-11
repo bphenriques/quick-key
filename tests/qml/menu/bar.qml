@@ -600,6 +600,34 @@ Fixture {
         }
       },
       {
+        name: "a crowded bar whose actions keep their labels cuts their long value, never a label",
+        start: () => {
+          root.acted = { step: 0 };
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "s", desc: "Sort...", cmd: "true" }, { key: "n", desc: "New task...", cmd: "true" },
+            { key: "y", desc: "Sync", status: "calendar", format: root.neighbour, cmd: "true" }] } });
+        },
+        until: () => {
+          const at = root.acted;
+          if (at.passed !== undefined) return at.passed;
+          if (at.step === 1) {
+            bar.room = bar.implicitWidth - 15 * Metrics.cell;
+            bar.width = bar.room;
+          }
+          if (++at.step <= 3) return false;
+          const seen = Array.from(bar.parts[0].children).filter(child => child instanceof MenuRow)
+            .map(row => Array.from(row.content).find(child => child instanceof MenuStatus)).map(status => status.title + status.text + (status.cut ? " cut" : ""));
+          at.passed = !bar.compact && seen.join() === "Sort...,New task...,Sync" + root.neighbour + " cut";
+          if (!at.passed) console.info("# " + seen.join(" | "));
+          bar.room = 300;
+          bar.width = Qt.binding(() => bar.implicitWidth);
+          menu.hide();
+          if (at.passed) root.acted = null;
+          return at.passed;
+        }
+      },
+      {
         name: "a crowded bar shows an action by its glyph alone, its name and value in its tip",
         until: () => {
           const status = Array.from(compactRow.content).find(child => child instanceof MenuStatus);
