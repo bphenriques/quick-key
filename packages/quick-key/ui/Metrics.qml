@@ -26,12 +26,6 @@ Singleton {
   readonly property int osdLength: Math.round(160 * Config.theme.fontSize / 11)
   readonly property int osdIconSize: Math.round(28 * Config.theme.fontSize / 11)
 
-  // A picture in a conversation: four lines tall, as wide as its shape between square and 16:9, so it is sized before it decodes.
-  readonly property real thumbnailHeight: Math.round(4 * line)
-  function thumbnailWidth(width, height) {
-    return Math.round(thumbnailHeight * Math.min(Math.max(width / height || 1, 1), 16 / 9));
-  }
-
   // Its ink, whatever cell its font gives it; reading the font keeps a binding on it.
   function glyphWidth(glyph, size) {
     return glyphMetrics.tightBoundingRect(glyph).width * size * 0.75 / glyphMetrics.font.pointSize;

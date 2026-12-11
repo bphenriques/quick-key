@@ -18,11 +18,6 @@ RowLayout {
   property alias maxLines: area.maxLines
   // A legend on its right, as KeyLegend takes it; a click is `picked`.
   property var keys: []
-  // Kept for the legend however little it says, so a change to it never moves the text.
-  property real keysWidth: 0
-  // The legend held at its widest while there is text, so a note that changes (an image attached) never re-wraps a draft.
-  property bool holdsKeys: false
-  property real keysHeld: 0
   // As wide as the key's name (TAB), so the text holds still as it takes the keys, or an owner's column (a card's icon).
   property real slot: Math.max(Metrics.line, keyHint.implicitWidth)
   // Return sends (`sent`), in the background with Ctrl+Shift, Shift+Return breaking the line; off, Return reaches `keyPressed` (a filter's).
@@ -51,7 +46,6 @@ RowLayout {
   }
 
   spacing: Config.theme.spacing
-  onTextChanged: keysHeld = holdsKeys && text !== "" ? Math.max(keysHeld, legend.implicitWidth) : 0
 
   Item {
     Layout.alignment: Qt.AlignTop
@@ -116,8 +110,6 @@ RowLayout {
     Layout.topMargin: root.margin
     verticalPadding: 0
     visible: root.keys.length > 0
-    Layout.preferredWidth: Math.max(implicitWidth, root.keysWidth, root.keysHeld)
-    onImplicitWidthChanged: if (root.holdsKeys && root.text !== "") root.keysHeld = Math.max(root.keysHeld, implicitWidth)
     keys: root.keys
     onPicked: key => root.picked(key)
   }

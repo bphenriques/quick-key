@@ -1139,28 +1139,6 @@ ShellRoot {
           Plugins.get("chooser").select("c");
         },
         until: () => Plugins.get("choseA").text === "picked" && Plugins.get("choseB").text === "picked" && Plugins.get("choseC").text === "picked"
-      },
-      {
-        name: "the only Ask agent offers no C-t, which then does nothing, so the prompt keeps it",
-        until: () => {
-          const ask = Plugins.get("lone");
-          return ask?.agents.length === 1 && !ask.keys.some(key => key.key === "Ctrl+t") && !ask.act("Ctrl+t");
-        }
-      },
-      {
-        name: "the top input on the only Ask agent offers no C-t, which then does nothing",
-        until: () => {
-          const ask = Plugins.get("lone");
-          if (!ask) return false;
-          menu.hide();
-          Config.menu.input = { desc: "Ask", plugin: "lone" };
-          menu.show();
-          menu.focusOn("input");
-          const none = menu.inputFocused && menu.input.plugin === ask && !menu.input.keys.some(key => key.key === "Ctrl+t") && !menu.dispatch("Ctrl+t");
-          menu.hide();
-          Config.menu.input = null;
-          return none;
-        }
       }
     ]
   }

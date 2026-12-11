@@ -301,7 +301,7 @@ Singleton {
         property var height: null
         // Draws the bar's actions and slots apart, each on an island of its own, rather than on one bar.
         property bool splitBar: false
-        // Shows the key listing the rest on the bars that have one (`? keys`, Ask's `C-? keys`); off, the key still acts.
+        // Shows the key listing the rest on the bars that have one (`? keys`); off, the key still acts.
         property bool keysHint: true
       }
 

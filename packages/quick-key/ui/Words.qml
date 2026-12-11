@@ -8,17 +8,9 @@ Singleton {
   // What opens a picker or an app, what is under way, what waits on you.
   readonly property string ellipsis: "..."
 
-  // A conversation's phases, as its answer and the prompt under it say them.
-  readonly property string replyPrompt: "Reply" + ellipsis
-  readonly property string thinking: "Thinking"
   readonly property string running: "running" + ellipsis
   // A picker's filter, empty and when it leaves nothing.
   readonly property string filterPrompt: "Filter" + ellipsis
-
-  // What Return does after a turn in `phase`: nothing while it works (typing ahead is free) or waits on an approval (the bar's keys); after a failure, `own`.
-  function next(phase, own) {
-    return phase === "working" || phase === "blocked" ? "" : phase === "error" ? own : replyPrompt;
-  }
 
   // Rows shown of all there are, from the first shown (2-10 of 14).
   function rangeOf(first, count, total) {
@@ -55,11 +47,6 @@ Singleton {
   // Today's events that are over, folded into one line.
   function earlier(count) {
     return count + " earlier";
-  }
-
-  // Images a turn carries, said where they do not show.
-  function images(count) {
-    return count > 1 ? count + " images" : count ? "Image" : "";
   }
 
   // What a line says beside another (09:00–09:15 · Rua Augusta 120), the empty left out.
@@ -116,7 +103,6 @@ Singleton {
 
   // What a key does, in a legend: a lowercase word or two, or a phrase `?` says too.
   readonly property string clear: "clear"
-  readonly property string copy: "copy"
   readonly property string details: "details"
   readonly property string event: "event"
   readonly property string events: "events"

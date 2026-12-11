@@ -139,7 +139,7 @@ ColumnLayout {
     }
   }
 
-  // A glyph as Ask's error has, so the fault does not rest on colour alone.
+  // A glyph, so the fault does not rest on colour alone.
   RowLayout {
     Layout.fillWidth: true
     Layout.leftMargin: Metrics.itemPaddingX

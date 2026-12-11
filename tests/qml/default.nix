@@ -13,16 +13,9 @@ let
         nativeBuildInputs = [
           pkgs.quickshell
           self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key-send
-          # The stand-in ACP agent, in every suite's config.
-          (pkgs.python3.withPackages (ps: [ ps.agent-client-protocol ]))
         ]
-        ++ pkgs.lib.optionals (name == "ask") [
-          # Ask's default image command, its clipboard an image in $XDG_RUNTIME_DIR/clip while the suite puts one there.
-          pkgs.imagemagick
-          (pkgs.writeShellScriptBin "wl-paste" ''
-            if [ "$1" = --list-types ]; then [ -e "$XDG_RUNTIME_DIR/clip" ] && echo image/png || echo text/plain; else cat "$XDG_RUNTIME_DIR/clip"; fi
-          '')
-        ]
+        # The menu suites' list of ten thousand items.
+        ++ pkgs.lib.optionals (folder == "menu") [ pkgs.python3 ]
         ++ pkgs.lib.optionals (bus name) [
           pkgs.dbus
           (pkgs.mpv.override { scripts = [ pkgs.mpvScripts.mpris ]; })
@@ -34,7 +27,6 @@ let
         mkdir -p $XDG_RUNTIME_DIR $TMPDIR/home
         cp -r ${./. + "/${folder}"} $TMPDIR/home/quick-key
         chmod u+w $TMPDIR/home/quick-key
-        cp ${./agent.py} $TMPDIR/home/quick-key/agent.py
         cp -r ${self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key}/share/quick-key shell
         chmod -R u+w shell
         cp ${./Suite.qml} shell/Suite.qml
@@ -49,8 +41,6 @@ in
 pkgs.lib.genAttrs' [
   "plugins"
   "calendar"
-  "ask"
-  "markup"
   "check"
   "load"
   "music"

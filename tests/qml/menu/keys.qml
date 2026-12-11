@@ -154,7 +154,7 @@ Fixture {
         }
       },
       {
-        name: "Escape on an empty filter gives the level back at rest; a level opened to pick goes back to the input it came from, focused, or to the panel it opened over",
+        name: "Escape on an empty filter gives the level back at rest; a level opened to pick goes back to the input it came from, focused",
         until: () => {
           menu.hide();
           menu.show();
@@ -169,14 +169,7 @@ Fixture {
           menu.stepBack();
           const refocused = menu.levels.length === 1 && menu.inputFocused;
           menu.hide();
-          // The suite stands in for a plugin's panel the picker opens over.
-          Panels.open(root);
-          Picker.pick("devices");
-          const fromPanel = menu.open && menu.levels.length === 1 && menu.body.filtering;
-          menu.stepBack();
-          const shownAgain = !menu.open && Panels.top === root;
-          Panels.close();
-          return filtered && rest && picking && refocused && fromPanel && shownAgain;
+          return filtered && rest && picking && refocused;
         }
       },
       {
@@ -706,7 +699,7 @@ Fixture {
         until: () => {
           if (root.acted === null) {
             if (Plugins.get("picked")?.text !== "none") return false;
-            Config.menu.input = { desc: "Ask", cmd: "true" };
+            Config.menu.input = { desc: "Note", cmd: "true" };
             menu.hide();
             menu.show();
             menu.focusOn("input");

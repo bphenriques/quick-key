@@ -2,7 +2,7 @@
 
 // Key names and labels, pure, so a unit test reads them without a shell (tests/unit); MenuKeys hands them on.
 
-// Keys named past their character: the pages move a list or an answer, Space is only a compositor's (Mod+Space).
+// Keys named past their character: the pages move a list, Space is only a compositor's (Mod+Space).
 var named = Object.assign(Object.create(null), {
   Up: { code: Qt.Key_Up, label: "↑" }, Down: { code: Qt.Key_Down, label: "↓" }, Left: { code: Qt.Key_Left, label: "←" }, Right: { code: Qt.Key_Right, label: "→" },
   Page_Up: { code: Qt.Key_PageUp, label: "PgUp", bindable: false }, Page_Down: { code: Qt.Key_PageDown, label: "PgDn", bindable: false },

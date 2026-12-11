@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Choices kept by key while you are logged in (keep awake, a draft, a list's order, a conversation), over a reload or a restart (a deploy).
+// Choices kept by key while you are logged in (keep awake, a draft, a list's order), over a reload or a restart (a deploy).
 // A binding reads one through a KeptValue, which wakes only when its own key changes.
 Singleton {
   signal changed(string key)
@@ -21,7 +21,7 @@ Singleton {
     else internal.save();
   }
 
-  // Written at once, then at most twice a second: a choice survives a restart, and typing or a streamed answer costs a write per half second.
+  // Written at once, then at most twice a second: a choice survives a restart, and typing costs a write per half second.
   Timer {
     id: write
     interval: 500

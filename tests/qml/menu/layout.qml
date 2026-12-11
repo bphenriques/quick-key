@@ -253,7 +253,7 @@ Fixture {
       {
         name: "TAB visits the input of the island with the cursor, then each other on screen top to bottom, then the rows it left; S-TAB the reverse",
         until: () => {
-          Config.menu.input = { desc: "Ask", plugin: "agent" };
+          Config.menu.input = { desc: "Note", cmd: "true" };
           const pin = root.pinning(2);
           const tab = { key: Qt.Key_Tab, modifiers: Qt.NoModifier, text: "\t" };
           const backtab = { key: Qt.Key_Backtab, modifiers: Qt.ShiftModifier, text: "" };
@@ -262,8 +262,8 @@ Fixture {
           menu.dispatch("t");
           const fromPin = [tab, tab, tab].map(key => menu.handleKey(key) && at());
           Config.menu.input = null;
-          if (steps.join() !== "Ask,Add a task...,body,Add a task...,Ask,body" || fromPin.join() !== "Add a task...,Ask,t") console.info("# " + steps.join() + " / " + fromPin.join());
-          return steps.join() === "Ask,Add a task...,body,Add a task...,Ask,body" && fromPin.join() === "Add a task...,Ask,t" && pin.focused && root.unpinning();
+          if (steps.join() !== "Note,Add a task...,body,Add a task...,Note,body" || fromPin.join() !== "Add a task...,Note,t") console.info("# " + steps.join() + " / " + fromPin.join());
+          return steps.join() === "Note,Add a task...,body,Add a task...,Note,body" && fromPin.join() === "Add a task...,Note,t" && pin.focused && root.unpinning();
         }
       },
       {

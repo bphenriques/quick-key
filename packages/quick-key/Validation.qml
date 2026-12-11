@@ -319,7 +319,6 @@ Singleton {
       found.push(...given.unknown.map(key => at + "." + key + (key in Config.renamedPluginSettings ? " is " + Config.renamedPluginSettings[key] : " is not a setting")));
       found.push(...given.mistyped.map(problem => at + "." + problem));
       for (const key of Object.keys(given.values)) found.push(...endsInOperator(at + "." + key, plugin[key]));
-      if ("legend" in defaults && Config.kind(plugin.legend) === "list" && legendProblem(plugin.legend)) found.push(at + "." + legendProblem(plugin.legend));
       defaults.destroy();
       // So every problem shows at once, not one build at a time.
       const object = settings.createObject(null, given.values);

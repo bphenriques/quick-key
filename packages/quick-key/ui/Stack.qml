@@ -152,7 +152,7 @@ Scope {
           regions: parts.regions
         }
         visible: frame.shown[frame.surfaces.indexOf(island)] ?? false
-        // On whole pixels, so a layer inside (a faded conversation) is not resampled.
+        // On whole pixels, so a layer inside is not resampled.
         x: hangs ? besideX : Math.round((frame.width - width) / 2)
         y: hangs ? anchor.y : Math.round(place.y)
         width: modelData.fits ? Math.min(Math.ceil(content.implicitWidth) + 2 * side, root.room) : modelData.width < 0 ? root.room : Math.min(modelData.width, frame.width - 2 * (root.home?.edgeMargin ?? 0))

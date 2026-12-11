@@ -430,15 +430,8 @@ Scope {
     internal.stays = entry.closes === false;
   }
 
-  // Over a plugin panel it is the only level, so Escape shows the panel again.
   function pickList(list, hide, pins) {
-    const over = !open;
-    if (over) {
-      Panels.remove(root);
-      show();
-    }
     push({ kind: "entry", entry: { list: list, hide: hide, pins: pins }, picking: true, width: Config.menu.width });
-    if (over) base = levels.length;
     body.filterSlots = 9;
   }
 
@@ -614,14 +607,6 @@ Scope {
 
     function onStopsChanged() {
       if (root.bar.stops.length === 0) internal.cursorOnBar = false;
-    }
-  }
-
-  Connections {
-    target: Picker
-
-    function onRequested(list) {
-      root.pickList(list);
     }
   }
 

@@ -50,7 +50,7 @@ ShellRoot {
     ["a layout with two bodies", { menu: { layout: ["body", "body", "bar"] } }, "menu.layout shows body more than once"],
     ["a layout with two inputs", { menu: { layout: ["input", "body", "input"] } }, "menu.layout shows input more than once"],
     ["a layout with two bars", { menu: { layout: ["bar", "body", "bar"] } }, "menu.layout shows bar more than once"],
-    ["a top-level input on a layout without one", { plugins: { agent: { type: "ask", ask: "true" } }, menu: { input: { desc: "Ask", plugin: "agent" }, layout: ["body", "bar"] } }, "menu.input is set, but menu.layout shows no input"],
+    ["a top-level input on a layout without one", { menu: { input: { desc: "Note", cmd: "true" }, layout: ["body", "bar"] } }, "menu.input is set, but menu.layout shows no input"],
     ["a level's input on a layout without one", { menu: { layout: ["body", "bar"], entries: [{ key: "x", desc: "X", icon: "x", list: "tray", submenu: [{ key: "y", desc: "Y", icon: "x", submenu: [], input: { desc: "Add", cmd: "true" } }] }] } }, "'Y' (y) in the top level > X sets input, but menu.layout shows no input"],
     ["a level's input under an entry's layout without one", menu([{ key: "x", desc: "X", icon: "x", submenu: [{ key: "y", desc: "Y", icon: "x", submenu: [], input: { desc: "Add", cmd: "true" } }], layout: ["body"] }]),
       "'Y' (y) in the top level > X sets input, but its level's layout shows no input"],
@@ -107,6 +107,7 @@ ShellRoot {
     ["a plugin type that is no name", { plugins: { x: { type: 5 } } }, "x.type takes a plugin's name or path"],
     ["a plugin without a type, its name no shipped one", { plugins: { vpn: { read: "x" } } }, "names type 'vpn', which is neither shipped nor in " + Config.configDir + "/plugins; for a command plugin, set type = \"command\""],
     ["a plugin type that does not exist", { plugins: { x: { type: "niriMinmap" } } }, "names type 'niriMinmap', which is neither shipped"],
+    ["the Ask plugin, which no longer ships", { plugins: { agent: { type: "ask", ask: "true" } } }, "plugins.agent names type 'ask', which is neither shipped"],
     ["a key no keyboard sends", { menu: { entries: [{ key: "Esc", desc: "X", cmd: "true", icon: "x" }] } }, "keys the menu does not take (an arrow"],
     ["keys a keyboard sends that the menu does not take", menu(["F1", "Home", "Delete"].map(key => ({ key, desc: key, cmd: "true", icon: "x" }))), "keys the menu does not take (an arrow"],
     ["Ctrl with a symbol", { menu: { entries: [{ key: "Ctrl+.", desc: "X", cmd: "true", icon: "x" }] } }, "keys the menu does not take (an arrow"],
@@ -146,7 +147,7 @@ ShellRoot {
     ["a plugin with two sources", { plugins: { x: { type: "command", watch: "a", read: "b" } } }, "more than one of watch, read and file"],
     ["a plugin with a built-in name", { plugins: { sink: { type: "command" } } }, "takes a built-in name"],
     ["a plugin named after the menu's IPC target", { plugins: { menu: { type: "command" } } }, "plugins.menu takes a built-in name"],
-    ["a plugin named after the inputs' kept drafts", { plugins: { drafts: { type: "ask", ask: "true" } } }, "plugins.drafts takes a built-in name"],
+    ["a plugin named after the inputs' kept drafts", { plugins: { drafts: { type: "command" } } }, "plugins.drafts takes a built-in name"],
     ["a name in a bar neither a status nor a plugin", { menu: { bar: { left: ["nope"] } } }, "'nope' in the top level's bar is neither a status ("],
     ["a list's name in a bar, as a status's would be", { menu: { bar: { right: ["tray"] } } }, "nor a plugin under plugins: it is a list, so write { desc = \"Tray\"; list = \"tray\"; }"],
     ["a pop-up that is neither a status nor a plugin", { popups: { show: ["nope"] } }, "popups.show"],
@@ -202,7 +203,6 @@ ShellRoot {
       ["'X' (x) in the top level sets closes, which does nothing on a row opening a level: it works on a row or bar entry opening no level",
         "'Battery' in the top level's bar sets closes, but runs nothing: 'battery' is a built-in status, not a plugin's"]],
     ["a shortcut on a row", menu([{ key: "x", desc: "X", icon: "x", cmd: "true", shortcut: "Mod+X" }]), "sets shortcut, which does nothing on a row opening no level: it works on a bar entry"],
-    ["an ask legend naming no key", { plugins: { a: { type: "ask", ask: "true", legend: ["PgDn"] } } }, "plugins.a.legend names no key as ? names them (Ctrl+Up, Page_Down): PgDn"],
     ["a legend on a plugin without a panel listing keys", { plugins: { x: { type: "command", legend: ["PgDn"] } } }, "plugins.x.legend is not a setting"],
     ["a reserved key", menu([{ key: "Escape", desc: "X", icon: "x", cmd: "true" }]), "keys reserved for the menu in the top level: Escape"],
     ["a key bound twice", menu([{ key: "x", desc: "X", icon: "x", cmd: "true" }, { key: "x", desc: "Y", icon: "x", cmd: "true" }]), "menu: the top level puts two things on x: 'X' and 'Y'"],
@@ -218,8 +218,6 @@ ShellRoot {
     ["an input giving its text to both a command and a plugin", { plugins: { p: { type: "command" } }, menu: { entries: [{ key: "x", desc: "X", icon: "x", list: "tray", input: { desc: "Add", cmd: "true", plugin: "p" } }] } }, "to both input.cmd and input.plugin"],
     ["an input naming a plugin that is not one", menu([{ key: "x", desc: "X", icon: "x", list: "tray", input: { desc: "Add", plugin: "nope" } }]), "plugin 'nope', which is not one"],
     ["an input context given to a command", menu([{ key: "x", desc: "X", icon: "x", list: "tray", input: { desc: "Add", cmd: "true", context: "Tasks" } }]), "sets input.context, which only a plugin is told"],
-    ["an ask plugin without its command", { plugins: { a: { type: "ask" } } }, "plugins.a needs ask"],
-    ["an ask imageSize past its range", { plugins: { a: { type: "ask", ask: "true", imageSize: 8000 } } }, "plugins.a.imageSize is 8000, not "],
     ["a plugin setting its plugin does not declare", { plugins: { d: { type: "dunst", activat: "x" } } }, "plugins.d.activat is not a setting"],
     ["a plugin setting of another kind", { plugins: { t: { type: "tasks", syncAfter: "5" } } }, "plugins.t.syncAfter takes a number"],
     ["a glyph that does not exist", { glyphs: { wifii: "x" } }, "glyphs.wifii is not a glyph"],
@@ -234,7 +232,6 @@ ShellRoot {
     ["a format naming a field its status has not", menu([{ key: "a", desc: "Audio", icon: "x", status: "sink", format: "{device}|{volme}", cmd: "true" }]), "formats {volme}, which sink has not ({device}, {volume})"],
     ["a volume past what speakers take", { audio: { max: 500 } }, "audio.max is 500, not 1 to 150"],
     ["a glyph named after what every object inherits", { glyphs: { objectName: "x" } }, "glyphs.objectName is not a glyph"],
-    ["an ask toolMatch that is not a pattern", { plugins: { a: { type: "ask", ask: "true", toolMatch: "([(" } } }, "plugins.a sets toolMatch to what is not a regular expression"],
     ["a music title pattern that is not one", { music: { titleMatch: "([(" } }, "music.titleMatch: '([(' is no regular expression"],
     ["a look that is not one", { plugins: { x: { type: "command", show: { "true": "x" } } } }, "plugins.x.show.true takes a map"],
     ["an item without a string id", { plugins: { x: { type: "command", items: [{ id: 1 }] } } }, "plugins.x.items[0] takes a map with a string id"],
@@ -266,14 +263,14 @@ ShellRoot {
         }
       },
       {
-        name: "an input handing a plugin its text and context, on a view in a bar has nothing wrong",
+        name: "an input handing a command its text, on a view in a bar, has nothing wrong",
         timeout: 0,
-        until: () => root.names({ plugins: { agent: { type: "ask", ask: "true" } }, menu: { bar: { left: [{ key: "c", desc: "Calendar", status: "clock", view: "calendar", input: { desc: "Add an event", plugin: "agent", context: "Calendar", after: "true" } }] } } }, [])
+        until: () => root.names({ menu: { bar: { left: [{ key: "c", desc: "Calendar", status: "clock", view: "calendar", input: { desc: "Add an event", cmd: "true", after: "true" } }] } } }, [])
       },
       {
-        name: "a top-level input handing a plugin its text has nothing wrong",
+        name: "a top-level input handing a command its text has nothing wrong",
         timeout: 0,
-        until: () => root.names({ plugins: { agent: { type: "ask", ask: "true" } }, menu: { input: { desc: "Ask", plugin: "agent" } } }, [])
+        until: () => root.names({ menu: { input: { desc: "Note", cmd: "true" } } }, [])
       },
       {
         name: "a layout in any order, or without an input or a bar, has nothing wrong",
@@ -334,9 +331,9 @@ ShellRoot {
         until: () => root.names({ menu: { bar: { left: [{ key: "x", desc: "Lock", cmd: "true" }] } } }, [])
       },
       {
-        name: "a plugin's own settings, an ask legend included, have nothing wrong",
+        name: "a plugin's own settings have nothing wrong",
         timeout: 0,
-        until: () => root.names({ plugins: { t: { type: "tasks", add: "true", sync: "true" }, a: { type: "ask", ask: "true", legend: ["Page_Up", "Page_Down"] } } }, [])
+        until: () => root.names({ plugins: { t: { type: "tasks", add: "true", sync: "true" } } }, [])
       },
       {
         name: "a plugin's icon and classes on its looks and items have nothing wrong",

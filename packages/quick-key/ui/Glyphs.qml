@@ -51,11 +51,8 @@ Singleton {
     low: "\u{F013C}" // md-chevron_double_down
   }, Config.glyphs.priorities ?? {})
   readonly property string submenu: Config.glyphs.submenu ?? "\u{F0142}" // md-chevron_right
-  // What marks a prompt: an input with the keys, and what was asked in Ask.
+  // What marks a prompt: an input with the keys.
   readonly property string prompt: Config.glyphs.prompt ?? "\u{F0142}" // md-chevron_right
-  // A past conversation, as Ask lists them.
-  readonly property string conversation: Config.glyphs.conversation ?? "\u{F0EDE}" // md-chat_outline
-  readonly property string copy: Config.glyphs.copy ?? "\u{F0C5}" // fa-copy
   readonly property string failed: Config.glyphs.failed ?? "\u{F05D6}" // md-alert_circle_outline
   // A power profile by its name.
   readonly property var powerProfiles: Object.assign({

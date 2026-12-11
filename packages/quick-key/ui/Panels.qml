@@ -3,11 +3,10 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// The keyboard's surfaces, a stack of owners (the menu, a plugin) whose top shows; also the menu's right slot, for a plugin panel's bar.
+// The keyboard's surfaces, a stack of owners whose top shows.
 Singleton {
   property var owners: []
   readonly property var top: owners[owners.length - 1] ?? null
-  property Component statuses: null
 
   // Over the others, or back on top, closing what covered it.
   function open(owner) {
@@ -21,10 +20,5 @@ Singleton {
 
   function close() {
     owners = [];
-  }
-
-  // Wherever it is, as when it opens again on top.
-  function remove(owner) {
-    owners = owners.filter(each => each !== owner);
   }
 }

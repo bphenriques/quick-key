@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs
@@ -18,23 +17,6 @@ Scope {
     if (event.key === Qt.Key_Control) return "Ctrl";
     if (event.key === Qt.Key_Super_L || event.key === Qt.Key_Super_R || event.key === Qt.Key_Meta) return "Super";
     return "";
-  }
-
-  Component {
-    id: statuses
-
-    BarSlot {
-      implicitWidth: Layout.preferredWidth
-      menu: root.menu
-      alignment: Qt.AlignRight
-      items: root.menu.bar.barOf(root.menu.bar.top.right)
-    }
-  }
-
-  Binding {
-    target: Panels
-    property: "statuses"
-    value: statuses
   }
 
   // By name, for IPC and the socket.
