@@ -133,7 +133,7 @@ Folded to icons, an entry shows a spinner while its status works, and its hover 
 
 - A bar entry and a docked level take an `input` too.
 - With no input to show, the island shows its prompt's icon dimmed between two islands that show, and stays out at the layout's end.
-- Empty, an input shows its `desc`, which ends in `...`, as what waits on you does.
+- Empty, an entry's `input` shows its `desc`, which ends in `...`, as what waits on you does. An action's prompt shows its syntax instead.
 - `S-TAB` goes round the inputs the other way.
 - Focused, the input shows its keys on its right.
 - The config says where text goes. How the write is done (order, retries, reporting) is the command's, never a new field. A command runs what follows it (`&&`).

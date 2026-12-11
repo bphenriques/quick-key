@@ -14,7 +14,7 @@ The chapters use these words one way:
 - **Body:** the island that draws the level. It holds one thing: the level's entries, or its content, which is a list or a view such as the calendar.
 - **Bar:** the island with a level's actions and legend on its left and what you glance at on its right.
 - **Legend:** the keys a level takes beyond its rows, named on its bar.
-- **Input:** a line of text a level sends to a command ([Input](#input)).
+- **Input:** a line of text a level sends to a command, or an action takes ([Input](#input)).
 - **Docked level:** a level drawn on an island of its own, beside the level that docks it ([Layout](#layout)).
 - **List:** items found at runtime, on digits. An entry's **pins** keep chosen items on their digits.
 - **Status:** live state, on the right of a row or in a bar.
