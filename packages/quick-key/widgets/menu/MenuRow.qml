@@ -24,6 +24,7 @@ ListItem {
   // Its key reaches nothing now (LevelModel.yielded): dimmed, it takes no click.
   property bool yielded: false
   // A bar's action: its values' whole widths and what a crowded bar leaves each, its label held (StatusLine).
+  property bool inBar: false
   readonly property var values: status.visible ? status.values : []
   property alias keeps: status.keeps
   // A glyph to fold to (Fit.glyphsAlone).
@@ -72,7 +73,8 @@ ListItem {
     labelShown: !row.compact || !row.folds
     glyphOnly: !labelShown && !Fit.keepsValue(ownValueTone, row.item.hides)
     packed: inLevel && !row.hugs
-    holdsLabel: keeps > 0
+    inBar: row.inBar
+    holdsLabel: row.inBar
     // As a bar item's glyph does; a label shown says it in its value.
     busy: (row.item.busy ?? false) || glyphOnly && statusBusy
   }

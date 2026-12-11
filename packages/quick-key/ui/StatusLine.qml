@@ -32,6 +32,8 @@ RowLayout {
   }
   // What a crowded bar leaves each value (a crowded bar's share), so a short one stays whole beside a long one.
   property real keeps: 0
+  // In a bar its detail shortens to `least`; a row's stays whole, its title giving way.
+  property bool inBar: false
   // A bar's action: untitled, its text is its label, whole while `keeps` leaves each value past its floor in `least`, so values give way first.
   property bool holdsLabel: false
   readonly property bool labelHeld: holdsLabel && !titled
@@ -122,7 +124,7 @@ RowLayout {
     visible: root.detail !== ""
     Layout.fillWidth: true
     Layout.maximumWidth: Math.ceil(implicitWidth)
-    Layout.minimumWidth: root.least(detailLabel, 4)
+    Layout.minimumWidth: root.inBar ? root.least(detailLabel, 4) : Math.ceil(implicitWidth)
     elide: Text.ElideRight
     horizontalAlignment: Text.AlignRight
     tone: root.valueTone

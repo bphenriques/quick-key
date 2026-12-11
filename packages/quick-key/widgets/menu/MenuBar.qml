@@ -146,6 +146,7 @@ RowLayout {
         hugs: true
         compact: bar.compact
         keeps: bar.keeps
+        inBar: true
         // Folded, as wide as it draws a value kept beside its glyph (Fit.keepsValue).
         readonly property real kept: (compact ? measured.folded : bar.labelledWidths)[index] ?? own
         readonly property real own: Math.ceil(implicitWidth)

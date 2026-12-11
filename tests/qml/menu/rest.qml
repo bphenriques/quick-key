@@ -239,6 +239,19 @@ Fixture {
         until: () => !filledRow.cut && root.tipOf(filledRow) === ""
       },
       {
+        name: "a row's long label gives way to its detail, which stays whole",
+        start: () => {
+          filledRow.width = 240;
+          filledRow.item = { key: "1", desc: root.neighbour, detail: "tomorrow", icon: Glyphs.search };
+        },
+        until: () => {
+          const labels = root.findAll(filledRow, child => child instanceof Label && child.visible);
+          const whole = labels.some(label => label.text === "tomorrow" && !label.truncated) && labels.some(label => label.text === root.neighbour && label.truncated);
+          if (whole) filledRow.item = { key: "1", desc: "x", icon: Glyphs.search };
+          return whole;
+        }
+      },
+      {
         name: "a plugin's tooltip is its status's hover text on a bar and a row, over the one either gives, on several lines",
         start: () => {
           barItem.item = { desc: "T", icon: Glyphs.search, status: "tooltipped" };

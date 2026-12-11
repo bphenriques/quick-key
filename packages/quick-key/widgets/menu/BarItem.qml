@@ -49,6 +49,7 @@ ListItem {
     visible: !!root.item.status
     item: root.item
     quiet: true
+    inBar: true
     keeps: root.keeps
     // Kept while it warns or counts what is hidden (Fit.keepsValue), so colour is not all that says so.
     glyphOnly: !!root.item.icon && !shape.brief && !Fit.keepsValue(barTone, root.item.hides)
