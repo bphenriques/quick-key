@@ -346,7 +346,7 @@ def "main create" [calendars_file: path, events_file: path, title: string, due: 
   let state = $events_file | path dirname
   let flags = (if $due != "" { [--due $due] } else { [] }) ++ (if $priority != "" { [--priority $priority] } else { [] })
   let run = ^todo --config (todoman-config $state) new ...$flags -- $title | complete
-  if $run.exit_code != 0 { refuse ($run.stderr | str trim | lines | last | str replace --regex '^Error: ' '') }
+  if $run.exit_code != 0 { refuse ($run.stderr | str trim | lines | last | default "" | str replace --regex '^Error: ' '') }
   touch ($state | path join changed)
   # Said, so a retry does not add it twice.
   try { write-tasks (task-lists $calendars_file) $state } catch {|e| refuse $"added, but the tasks file was not written: ($e.msg)" }
