@@ -202,6 +202,34 @@ Fixture {
         }
       },
       {
+        name: "a bar with no slots keeps its labels in room for them and the widest legend alone, its empty sides taking none",
+        start: () => {
+          const plugin = Plugins.get("keyed");
+          root.acted = { step: 0, was: plugin.items };
+          plugin.items = [{ id: "a", verb: "tick" }, { id: "b", verb: "untick" }];
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", icon: "x", cmd: "true" }, { key: "s", desc: "Speakers and headphones", icon: "x", cmd: "true" }] } });
+        },
+        until: () => {
+          const at = root.acted;
+          if (at.passed !== undefined) return at.passed;
+          if (at.step === 1) {
+            bar.room = bar.labelledWidths.reduce((sum, width) => sum + width, 0) + (bar.labelledWidths.length - 1) * bar.parts[0].spacing + Math.max(...bar.legendWidths) + bar.parts[0].spacing;
+            bar.width = bar.room;
+          }
+          if (++at.step <= 3) return false;
+          at.passed = bar.labelledWidths.length === 2 && bar.slotWidths.length === 0 && !bar.compact;
+          if (!at.passed) console.info("# " + [bar.slotWidths, bar.compact].join(" | "));
+          bar.room = 300;
+          bar.width = Qt.binding(() => bar.implicitWidth);
+          menu.hide();
+          Plugins.get("keyed").items = at.was;
+          if (at.passed) root.acted = null;
+          return at.passed;
+        }
+      },
+      {
         name: "a crowded bar with an action that has no glyph keeps every label, its text giving way instead",
         start: () => {
           root.acted = { step: 0 };

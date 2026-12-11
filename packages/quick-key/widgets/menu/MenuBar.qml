@@ -190,6 +190,8 @@ RowLayout {
 
   BarSlot {
     id: leftSlot
+    // Empty, a side takes no room or gap unless it keeps a centre centred.
+    visible: items.length > 0 || centreSlot.visible
     menu: bar.menu
     menuBar: true
     keeps: bar.keeps
@@ -209,6 +211,7 @@ RowLayout {
 
   BarSlot {
     id: rightSlot
+    visible: items.length > 0 || centreSlot.visible
     menu: bar.menu
     menuBar: true
     keeps: bar.keeps

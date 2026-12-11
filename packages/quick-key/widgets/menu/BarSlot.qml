@@ -26,7 +26,7 @@ Item {
   // Its items take the cursor (BarItem).
   property bool menuBar: false
 
-  visible: !centre || slot.items.length > 0
+  visible: slot.items.length > 0
   Layout.fillWidth: true
   Layout.minimumWidth: centre ? contentMinimum : sideMinimum
   Layout.preferredWidth: centre || !centred ? row.implicitWidth : sideMinimum
