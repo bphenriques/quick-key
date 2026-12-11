@@ -9,7 +9,7 @@ plugins.tasks = {
   sort = "due";
   completed = "hidden";
 };
-menu.entries = [ { key = "k"; desc = "Tasks"; status = "tasks"; list = "tasks"; submenu = [
+menu.entries = [ { key = "t"; desc = "Tasks"; status = "tasks"; list = "tasks"; submenu = [
   { key = "s"; desc = "Sort..."; action = "sort"; }
   { key = "d"; desc = "Done..."; action = "completed"; }
   { key = "l"; desc = "Lists..."; action = "lists"; }
@@ -27,7 +27,7 @@ A ticked task keeps its digit, dim and struck through, so the same key unticks i
 
 ## A new task
 
-The `add` action opens an empty row above the tasks, on no digit, so no task or digit moves. The level grows by that row and each sent task's, unless it has spare rows, and holds its tallest until you leave the row. `k n` opens the menu on the row. The row takes keys as an [input](menu.md#its-keys) does: every other key dims while it has the caret. Without the `add` command the action dims; leave its entry out for a list you only read. The action has no glyph, so a [crowded bar](menu.md#a-level-with-content) keeps the level's labels.
+The `add` action opens an empty row above the tasks, on no digit, so no task or digit moves. The level grows by that row and each sent task's, unless it has spare rows, and holds its tallest until you leave the row. `t n` opens the menu on the row. The row takes keys as an [input](menu.md#its-keys) does: every other key dims while it has the caret. Without the `add` command the action dims; leave its entry out for a list you only read. The action has no glyph, so a [crowded bar](menu.md#a-level-with-content) keeps the level's labels.
 
 - `RET` adds the task and leaves the row empty for the next. `C-S-RET` adds it and closes the menu.
 - `ESC` clears the row, then leaves it.
@@ -66,7 +66,7 @@ The status counts the late tasks beside an alarm, in the warning tone, when ther
 - `shown` shows them.
 - `only` shows only them, each with when it was done in place of its due date.
 
-The plugin's `sort` and `completed` actions open these as choices on digits (`By due date`, `Hide done`), the one in use marked, beside the tasks ([Actions](menu.md#actions)). A digit picks one, kept over a restart, and the tasks beneath reorder: `k s 2` always sorts by priority. The arrows or the pointer on one show it in the tasks beneath without keeping it, and `ESC` puts back the one in use. With `cycle = true` on its entry, `k s` steps to the next one instead, past the last to the first.
+The plugin's `sort` and `completed` actions open these as choices on digits (`By due date`, `Hide done`), the one in use marked, beside the tasks ([Actions](menu.md#actions)). A digit picks one, kept over a restart, and the tasks beneath reorder: `t s 2` always sorts by priority. The arrows or the pointer on one show it in the tasks beneath without keeping it, and `ESC` puts back the one in use. With `cycle = true` on its entry, `t s` steps to the next one instead, past the last to the first.
 
 The one in use shows beside the action (`Sort... by due date`, `Done... hidden`) and as its icon (`sortIcons` and `completedIcons`, by value).
 
