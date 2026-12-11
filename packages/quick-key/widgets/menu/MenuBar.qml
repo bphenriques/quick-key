@@ -77,11 +77,11 @@ RowLayout {
       + ": widen menu.width or the level's width, or list fewer items")
   }
 
-  // Short values last: the actions' and slots' values share the room past the labels (the widest legend at least, as `needed` counts), the gaps and the rest.
+  // Short values last: the actions' and slots' values share the room past their own widths, the widest legend whether it shows or not, the gaps and the rest.
   readonly property var values: [leftSlot, centreSlot, rightSlot].reduce((all, slot) => slot.visible ? all.concat(slot.values) : all,
     Array.from(actions.children).reduce((all, row) => row.visible && row.values ? all.concat(row.values) : all, []))
   readonly property real keeps: Fit.waterline(values, values.reduce((sum, width) => sum + width, room - slotWidths.reduce((sum, width) => sum + width + spacing, 0)
-    - (actions.visible ? Math.max(actions.implicitWidth, legendRoom + headRoom) : -spacing)))
+    - (actions.visible ? Fit.wants({ head: headRoom, actions: compact ? measured.folded : labelledWidths, gap: actions.spacing, legends: legendWidths }) : -spacing)))
 
   // With `menu.splitBar`, each island draws its part apart.
   readonly property var parts: [actions, leftSlot.content, centreSlot.content, rightSlot.content]
@@ -161,7 +161,10 @@ RowLayout {
     }
 
     KeyLegend {
-      visible: bar.menu.bar.legend.length > 0
+      // Its text cut, a bar holds the widest legend's room, so the cursor coming and going cuts nothing more or less.
+      readonly property real held: bar.keeps < Number.POSITIVE_INFINITY ? Math.max(0, ...bar.legendWidths) : 0
+      visible: bar.menu.bar.legend.length > 0 || held > 0
+      Layout.minimumWidth: held
       keys: bar.menu.bar.legend
       onPicked: key => bar.picked(key)
     }

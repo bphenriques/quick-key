@@ -668,6 +668,40 @@ Fixture {
       root.keptLabels("a crowded bar's labels hold while its long value gives down to two characters", 6, { list: "refusing", submenu: [{ key: "s", desc: "Sort...", action: "sort" },
         { key: "d", desc: "Done...", action: "completed" }, { key: "n", desc: "New task...", action: "add" }] }, "Sort...by due date cut,Done...hidden,New task..."),
       {
+        name: "a list level's bar whose actions fit only without the legend cuts the same text at rest, with the cursor on a row and on the bar",
+        start: () => {
+          const plugin = Plugins.get("keyed");
+          root.acted = { step: 0, seen: [], was: plugin.items };
+          plugin.items = [{ id: "a", verb: "tick" }, { id: "b", verb: "untick" }];
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "n", desc: "New task...", cmd: "true" },
+            { key: "y", desc: "Sync", status: "calendar", format: root.neighbour, cmd: "true" }] } });
+        },
+        // A step a poll, as the bar lays itself out between them: room for the actions alone, then ↓ onto each row and the bar.
+        until: () => {
+          const at = root.acted;
+          if (at.passed !== undefined) return at.passed;
+          if (at.step === 1) {
+            bar.room = bar.labelledWidths.reduce((sum, width) => sum + width, 0) + (bar.labelledWidths.length - 1) * bar.parts[0].spacing
+              + bar.slotWidths.reduce((sum, width) => sum + width + bar.spacing, 0);
+            bar.width = bar.room;
+          }
+          if (at.step > 2 && at.step < 7) at.seen.push(Array.from(bar.parts[0].children).filter(child => child instanceof MenuRow)
+            .map(row => Array.from(row.content).find(child => child instanceof MenuStatus)).map(status => status.text + status.detail + ":" + Math.round(status.width)).join());
+          if (at.step > 2 && at.step < 6) menu.dispatch("Down");
+          if (++at.step <= 7) return false;
+          at.passed = menu.cursorOnBar && at.seen.length === 4 && at.seen.every(seen => seen === at.seen[0]) && at.seen[0].includes(root.neighbour);
+          if (!at.passed) console.info("# " + [menu.cursorOnBar, at.seen.join(" | ")].join(" | "));
+          bar.room = 300;
+          bar.width = Qt.binding(() => bar.implicitWidth);
+          menu.hide();
+          Plugins.get("keyed").items = at.was;
+          if (at.passed) root.acted = null;
+          return at.passed;
+        }
+      },
+      {
         name: "a crowded bar shows an action by its glyph alone, its name and value in its tip",
         until: () => {
           const status = Array.from(compactRow.content).find(child => child instanceof MenuStatus);
