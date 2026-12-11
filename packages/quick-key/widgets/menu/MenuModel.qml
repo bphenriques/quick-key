@@ -566,7 +566,7 @@ Scope {
       if (!dispatch(name, false)) return false;
     }
     base = levels.length;
-    // Opened for the path, the menu closes after the action it ends on, unless that opened a picker or another surface.
+    // Opened for the path, the menu closes after the action it ends on, unless that opened choices or another surface.
     if (closed && internal.ran && !internal.stays && open && !focused.filtering) hide();
     return true;
   }

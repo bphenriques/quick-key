@@ -27,7 +27,7 @@ function beside(right, width, screen, margin, gap) {
   return right + gap + width <= screen - margin ? right + gap : -1;
 }
 
-// A picker's width: its widest label past `chrome` (key, icons, padding), at least `floor` of label, at most `cap`, the floor winning.
+// The width of an action's choices: its widest label past `chrome` (key, icons, padding), at least `floor` of label, at most `cap`, the floor winning.
 function fitted(widest, chrome, floor, cap) {
   return Math.ceil(Math.max(chrome + floor, Math.min(chrome + widest, cap)));
 }

@@ -4,7 +4,7 @@ Short configs for the common shapes, each to adapt. They are written for `progra
 
 ## Extend the starter
 
-Each recipe adds to the starter menu. Setting `menu.entries` replaces the starter's entries whole, as setting a bar slot replaces its items, so begin from the starter's, read from the flake's source:
+Each recipe adds to the starter menu. Setting `menu.entries` replaces the starter's entries whole, as setting the bar's left, center or right replaces its items, so begin from the starter's, read from the flake's source:
 
 ```nix
 { inputs, lib, ... }:
@@ -209,7 +209,7 @@ Mod+R { spawn "quick-key-send" "menu" "press" "d r"; }
 Mod+R { spawn "${config.programs.quick-key.exec.send}" "menu" "press" "d r"; }
 ```
 
-Clicks pass through to the windows behind while it is open, and `ESC` leaves. `fold = "icons"` on the level shows its entries by key and glyph, and `?` lists the keys.
+Clicks pass through to the windows behind while it is open, and `ESC` leaves. `fold = "icons"` on the level shows its entries by key and icon, and `?` lists the keys.
 
 ### Show and hide calendars
 
@@ -427,7 +427,7 @@ For a key, `{ key = "v"; desc = "VPN"; status = "vpn"; }` in its place runs it o
 
 The sky and the temperature in the bar's centre.
 
-![The weather in the bar's centre, its glyph the sky's](images/weather.png)
+![The weather in the bar's centre, its icon the sky's](images/weather.png)
 
 ```nix
 plugins.weather = {
@@ -442,7 +442,7 @@ menu.bar.center = [ "weather" ];
 
 **Needs:** `curl`, `jq`.
 
-`show` gives wttr.in's [symbols](https://github.com/chubin/wttr.in/blob/master/internal/renderer/oneline/constants.go) their glyphs, `icon` standing alone with no network; without the place (`wttr.in/?format=...`), wttr.in guesses it from your address.
+`show` gives wttr.in's [symbols](https://github.com/chubin/wttr.in/blob/master/internal/renderer/oneline/constants.go) their icons, `icon` standing alone with no network; without the place (`wttr.in/?format=...`), wttr.in guesses it from your address.
 
 ### An external monitor's brightness
 
@@ -484,7 +484,7 @@ plugins.focus = {
 menu.bar.center = [ { key = "f"; desc = "Focus"; status = "focus"; } ];
 ```
 
-The bar counts down from the file and shows the glyph alone once the loop empties it.
+The bar counts down from the file and shows the icon alone once the loop empties it.
 
 ## The bar
 
@@ -505,7 +505,7 @@ Any `command` plugin shows the same way; for a key, `{ key = "d"; desc = "Do not
 
 ### Text of your own in the bar
 
-The last line a command prints, beside a glyph in the bar.
+The last line a command prints, beside an icon in the bar.
 
 ![The uptime in the bar's centre](images/uptime.png)
 
@@ -522,7 +522,7 @@ For text a script writes, give `file` instead ([State a script writes](#state-a-
 
 ### A bar as islands
 
-Each of the bar's slots on an island of its own.
+The bar's left, center and right, each on an island of its own.
 
 ![The menu's bar split into islands over the body](images/islands.png)
 
@@ -565,6 +565,6 @@ theme = {
 };
 ```
 
-The [reference](options.md) lists the theme's sizes and opacities, each bounded by the check.
+The [reference](options.md) lists the theme's sizes and opacities, each bounded by [the check](configuration.md#checking-a-config).
 
 **Where next?** [Menu](menu.md) for entries and keys, [Plugins](plugins.md) for sources and the state line, [Configuration](configuration.md) for themes, and the [reference](options.md) for every setting.

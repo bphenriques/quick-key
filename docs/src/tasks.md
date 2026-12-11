@@ -22,15 +22,15 @@ menu.entries = [ { key = "t"; desc = "Tasks"; list = "tasks"; submenu = [
 
 ## A task's row
 
-A task's due date is on its right, whole, a long title shortening instead. Before it sits its priority as a glyph (the glyphs `priorities`: `high` for 1 to 4, `low` for 6 to 9, as iCalendar groups them; medium, 5, shows none). After it sits its list's colour as a dot, while the file holds more than one list.
+A task's due date is on its right, whole, a long title shortening instead. Before it sits its priority as an icon (the `glyphs` setting's `priorities`: `high` for 1 to 4, `low` for 6 to 9, as iCalendar groups them; medium, 5, shows none). After it sits its list's colour as a dot, while the file holds more than one list.
 
-A task is late once its time has passed, or the day after its date when it has no time. A late task shows in the warning tone, with an alarm before its date.
+A task is late once its time has passed, or the day after its date when it has no time. A late task shows in the warning colour, with an alarm before its date.
 
 A ticked task keeps its digit, dim and struck through, so the same key unticks it. With no tasks, the level says so.
 
 ## A new task
 
-The `add` action opens the input, where `/` filters, and nothing else moves. `t +` opens the menu on it. It takes keys as an [input](menu.md#input) does: every other key dims while it has the caret, and the bar shows `RET add` and `ESC clear`. Without the `add` command, or in a layout without an input, the action dims; leave its entry out for a list you only read. The action has no glyph, so a [crowded bar](menu-detail.md#a-crowded-bar) keeps the level's labels.
+The `add` action opens the input, where `/` filters, and nothing else moves. `t +` opens the menu on it. It takes keys as an [input](menu.md#input) does: every other key dims while it has the text, and the bar shows `RET add` and `ESC clear`. Without the `add` command, or in a layout without an input, the action dims; leave its entry out for a list you only read. The action has no icon, so a [crowded bar](menu-detail.md#a-crowded-bar) keeps the level's labels.
 
 - `RET` adds the task and leaves the input empty for the next. `C-S-RET` adds it and closes the menu.
 - `ESC` clears the input, then leaves it.
@@ -38,7 +38,7 @@ The `add` action opens the input, where `/` filters, and nothing else moves. `t 
 
 quick-key splits the text and never reads a date:
 
-- A leading `!` marks the task high, its glyph showing on the input's right as you type it. With several lists, the first one's colour shows beside it, where the task lands.
+- A leading `!` marks the task high, its icon showing on the input's right as you type it. With several lists, the first one's colour shows beside it, where the task lands.
 - The text after the last ` @` is its due, as typed (`Pay rent @fri 18:00`). A title holding ` @word` ends with ` @` (`Ping @maria about rent @`).
 
 `add` is given the title, the due as typed (empty without one) and `high` (else empty). The command reads the date: an `add` that reads only its title drops it. A text with no title is not sent.
@@ -59,7 +59,7 @@ When a command fails:
 
 ## The status
 
-The status counts the late tasks beside an alarm, in the warning tone, when there are any. Otherwise it counts the open tasks due by today, up to `9+`. Its fields are `title` (the most urgent: late first, then by due, whatever the sort), `count` and `updated`.
+The status counts the late tasks beside an alarm, in the warning colour, when there are any. Otherwise it counts the open tasks due by today, up to `9+`. Its fields are `title` (the most urgent: late first, then by due, whatever the sort), `count` and `updated`.
 
 ## Sort and done
 

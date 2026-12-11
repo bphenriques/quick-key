@@ -5,11 +5,11 @@ import Quickshell
 
 // One word per meaning, so a state or a key is never named two ways (DESIGN.md: labels, keys).
 Singleton {
-  // What opens a picker or an app, what is under way, what waits on you.
+  // What opens choices or an app, what is under way, what waits on you.
   readonly property string ellipsis: "..."
 
   readonly property string running: "running" + ellipsis
-  // A picker's filter, empty and when it leaves nothing.
+  // A list's filter, empty and when it leaves nothing.
   readonly property string filterPrompt: "Filter" + ellipsis
 
   // Rows shown of all there are, from the first shown (2-10 of 14).

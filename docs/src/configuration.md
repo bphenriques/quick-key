@@ -31,7 +31,7 @@ The defaults are a suggested setup. A size in pixels that you leave unset follow
 
 The check bounds each value, and the layout keeps every surface within its screen: no margin past a quarter of it, no menu taller, no more columns than its width holds. So no setting breaks the menu or its keys.
 
-`menu.splitBar` draws each bar slot on its own island. The gaps take width, so a crowded bar needs a wider menu.
+`menu.splitBar` draws the bar's left, center and right each on its own island. The gaps take width, so a crowded bar needs a wider menu.
 
 ## Checking a config
 
@@ -94,7 +94,7 @@ Do-not-disturb (the `dunst` or `mako` plugin, or your own) and display layouts a
 
 `popups.show` lists what pops up as it changes, so another on-screen display can take any of it over.
 
-- A plugin pops up as a pill with its glyph and text on every change of its text. List only plugins that change rarely (not a recording's timer).
+- A plugin pops up as a pill with its icon and text on every change of its text. List only plugins that change rarely (not a recording's timer).
 - No pop-up shows while a menu or panel is open, since that shows the value itself.
 - A pop-up shows on the focused output. Brightness's shows on the panel it lights (`brightness.panel`) while that is a screen, wherever the focus is.
 

@@ -30,7 +30,7 @@ The check refuses two things on one key on one screen:
 - each docked level's key;
 - the arrows, where they move a cursor;
 - `RET`, on a menu's rows;
-- `M-1`, while an item has its own menu;
+- `M-1`, while an item has a menu;
 - `ESC`: Clear while there is text to clear, else Back;
 - `TAB` and `C-S-RET`, where an input shows and `TAB` reaches it.
 

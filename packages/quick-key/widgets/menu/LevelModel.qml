@@ -25,7 +25,7 @@ Scope {
   // Made as a level first shows it.
   readonly property var viewModel: viewModelOf(level?.entry?.view)
   readonly property var view: viewModel ? Views.builtin[level.entry.view] : null
-  // A level opened to pick (Picker, a bar +N).
+  // A level opened only to pick from its list (a bar's +N), so it opens filtering.
   property bool filterOn: false
   readonly property bool filtering: (filterOn || !!level?.picking) && !!level?.entry?.list
   // While filtering, so the body keeps its height.

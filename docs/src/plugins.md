@@ -18,7 +18,7 @@ plugins.doNotDisturb = {
 };
 ```
 
-For a fixed set of choices, `items` lists them, for an entry whose `list` is the plugin's name. The source's value names the one in use. `select` runs with the chosen `id`, and `run` with an item's `id` and the key of an action from its own menu.
+For a fixed set of choices, `items` lists them, for an entry whose `list` is the plugin's name. The source's value names the one in use. `select` runs with the chosen `id`, and `run` with an item's `id` and the key of an action from its menu.
 
 ```nix
 plugins.displayLayout = {
@@ -74,7 +74,7 @@ Each item is `{ id, desc, icon, glyphs, detail, swatch, dot, active, enabled, do
 - `swatch`, a colour that is data (`#ff8c00`, a task's list, written as a theme colour is), is a dot at the end of its row.
 - `dot`, a colour that names the item (a calendar's), is a dot between its icon and label, close to both.
 - `verb` names what choosing it does, on `RET` in the legend (`tick`), and `closes` hides the menu first.
-- `actions`, `[{ key, desc, icon, closes }]`, are its own menu (`M-` and its digit, `M-RET` while filtering). Each runs `run` with the item's id and the action's key.
+- `actions`, `[{ key, desc, icon, closes }]`, are its menu (`M-` and its digit, `M-RET` while filtering). Each runs `run` with the item's id and the action's key.
 
 ## Coming from Waybar
 
@@ -89,7 +89,7 @@ A Waybar custom module is a command plugin: its script's output works as the sta
 | `tooltip`, `tooltip-format` | the line's `tooltip` |
 | `percentage` | the meter |
 | `on-click` | `activate`, or the entry's `cmd` or `action` |
-| `on-click-right` | an item's own menu (`actions`), which a right click opens |
+| `on-click-right` | an item's menu (`actions`), which a right click opens |
 | `on-scroll-up`, `on-scroll-down` | a pair (`key = [ "Left" "Right" ]`), which the wheel steps |
 | `signal` | `qs -c quick-key ipc call <name> refresh` |
 | `hide-empty-text` | an empty line clears the state, and a status with nothing to show leaves the bar |
@@ -165,7 +165,7 @@ A plugin that needs behaviour (a timer, a surface, a protocol) is a folder, foun
 ### What a plugin gets
 
 - `name`, `settings` (its part of the config), and `state` (the state line, with `show` and `items` applied).
-- Commands, each named by a setting. The check fails a command setting that ends in `;`, `&` or `|`.
+- Commands, each named by a setting. [The check](configuration.md#checking-a-config) fails a command setting that ends in `;`, `&` or `|`.
   - `exec(setting, ...args)` runs one, its arguments as `$1`, `$2` after its text.
   - `call(setting, args, then)` runs one and always answers `then(code, output)` once done (127 when unset), so a second call never drops one still running. One that exits non-zero is logged with its last line on stderr.
   - `commandLine(setting, ...args)` builds one for a `Process`.
@@ -179,9 +179,9 @@ A plugin that needs behaviour (a timer, a surface, a protocol) is a folder, foun
 
 As a status:
 
-- `icon`, `text`, `detail`, `glyphs` (before the detail, in its tone), `active` and `tone`, shown wherever its name is a `status`, and `fields` by name for an entry's `format`.
+- `icon`, `text`, `detail`, `glyphs` (before the detail, in its colour), `active` and `tone`, shown wherever its name is a `status`, and `fields` by name for an entry's `format`.
 - `tooltip`: its status's hover text, by default its state's own `tooltip`.
-- `fieldTones`: a tone per field, kept when a `format` shows it (`{ updated: "warning" }` on an old sync).
+- `fieldTones`: a colour per field, kept when a `format` shows it (`{ updated: "warning" }` on an old sync).
 - `meter`: 0 to 1, below 0 for none. By default its state's `percentage` over 100.
 - `error`: why its source or its last action failed, by default its state's own `error`. A level listing it shows it beside its keys, in `alert`.
 - `activate()` for a click on it in a bar, and `refresh()`, called as the menu opens.
@@ -190,7 +190,7 @@ As a status:
 
 As a list:
 
-- `items`, `select(id)` and `run(id, key)` (an action from an item's own menu) for an entry whose `list` is its name. An item may bring a `meter` (0 to 1).
+- `items`, `select(id)` and `run(id, key)` (an action from an item's menu) for an entry whose `list` is its name. An item may bring a `meter` (0 to 1).
 - `empty`: why its list is empty, shown in its place. By default its state's own `empty`.
 - `actions`: actions by name, as the built-in ones (`{ icon, detail, available, run }`), which an entry of a level listing it names in its `action` (the tasks' `sort`). Two states are a toggle that lights, three or more are `choices` ([below](#choices)), and one taking text has `prompt` ([below](#prompt)).
 
@@ -238,7 +238,7 @@ lists: {
 An action that takes text has `prompt(typed)` and `send(text)` in place of `run`, the twin of one with choices (the tasks' `add`).
 
 - Its key opens the menu's input for it, where `/` filters, its draft kept as an input's. `RET` sends and leaves the input open and empty for the next, `C-S-RET` sends and closes the menu, `ESC` clears, then leaves. The bar shows the input's keys alone.
-- `prompt` returns `{ desc, glyphs, swatch, given }` for what is typed: the placeholder, glyphs and a colour on the input's right, and text given back (a failed add), which fills the input selected while it is empty.
+- `prompt` returns `{ desc, glyphs, swatch, given }` for what is typed: the placeholder, icons and a colour on the input's right, and text given back (a failed add), which fills the input selected while it is empty.
 - `send` returning `false` keeps the text in the input.
 - It dims where the layout shows no input.
 
