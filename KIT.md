@@ -83,10 +83,10 @@ Tone goes to what reports, never to a label beside it. Outlines stay calm in `bo
 
 ## Text to send
 
-- **`TextArea`:** text typed in, plain and wrapped, with a dim `placeholder` while empty. It grows to `maxLines`, then scrolls to the cursor. Its keys reach `keyPressed` first.
+- **`TextArea`:** a line of text typed in, plain, with a dim `placeholder` while empty. It scrolls to the cursor. Its keys reach `keyPressed` first.
 - **`Prompt`:** a line of text to send.
   - A column as wide as its `key`'s name holds the key, dim, while it waits (`TAB` for a level's input), else a glyph on the column's left edge.
-  - Then a `TextArea`, one line `Metrics.prompt` tall, more growing by lines.
+  - Then a `TextArea`, `Metrics.prompt` tall. No key breaks its line.
   - `RET` sends its text (`sent`), in the background with `C-S-RET`, unless `sends` is off (a filter).
   - A click while waiting reaches `tapped`.
   - `keys` is a legend on its right (`picked`), a filter's range among them.

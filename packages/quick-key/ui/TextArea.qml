@@ -1,13 +1,12 @@
 import QtQuick
 import qs
 
-// Grows to `maxLines`, then scrolls; keys reach `keyPressed` first, so the owner can take some.
+// One line, scrolling to the caret; keys reach `keyPressed` first, so the owner can take some.
 Flickable {
   id: root
 
   property alias text: field.text
   property string placeholder: ""
-  property int maxLines: 4
   property alias activeFocusOnPress: field.activeFocusOnPress
 
   signal keyPressed(var event)
@@ -24,7 +23,7 @@ Flickable {
     else if (field.selectionStart !== field.length || field.selectionEnd !== field.length) field.cursorPosition = field.length;
   }
 
-  implicitHeight: Math.min(field.contentHeight, maxLines * Metrics.line)
+  implicitHeight: Math.min(field.contentHeight, Metrics.line)
   contentHeight: field.contentHeight
   clip: true
   boundsBehavior: Flickable.StopAtBounds

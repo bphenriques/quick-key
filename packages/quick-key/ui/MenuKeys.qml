@@ -15,7 +15,7 @@ Singleton {
     return (event.modifiers & Qt.ControlModifier ? "Ctrl+" : "") + (event.modifiers & Qt.AltModifier ? "Alt+" : "") + key;
   }
 
-  // How Return sends an input's text: "foreground" plain, "background" with Ctrl+Shift; "" for any other key, Shift+Return breaking the line.
+  // How Return sends an input's text: "foreground" plain, "background" with Ctrl+Shift; "" for any other key.
   function sends(event) {
     if (event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter) return "";
     const modifiers = event.modifiers & (Qt.ShiftModifier | Qt.ControlModifier | Qt.AltModifier);

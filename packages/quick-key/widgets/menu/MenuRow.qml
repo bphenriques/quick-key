@@ -92,7 +92,6 @@ ListItem {
       Component.onCompleted: set(given, row.item.selected)
       onTextChanged: row.item.edit(text)
       slot: Config.theme.iconSize
-      maxLines: 1
       placeholder: row.item.detail ?? ""
       keys: text !== "" ? [{ key: "Escape", what: Words.clear, clickable: true }] : []
       onPicked: stepBack()

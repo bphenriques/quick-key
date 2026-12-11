@@ -26,7 +26,6 @@ ColumnLayout {
     // Filtering, its range; else Escape while it clears.
     keys: filter ? root.menu.focused.filter.range : root.menu.inputFocused && text !== "" ? [{ key: "Escape", what: Words.clear, clickable: true }] : []
     onPicked: stepBack()
-    maxLines: 1
     onTapped: if (root.model.input) root.menu.focusOn("input")
     onBack: root.menu.stepBack()
     // As it opens or moves to another input; filtering, the filter's.

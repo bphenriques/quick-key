@@ -185,15 +185,16 @@ Fixture {
         }
       },
       {
-        name: "a one-line prompt's island is as tall as the bar's, and three lines grow it by two",
+        name: "a prompt's island is as tall as the bar's, and three lines of text keep it one line tall",
         timeout: 5000,
         until: () => {
           // As Menu pads islands: half the theme's padding for the input, a quarter for the bar; once laid out at the font the case before restored.
           if (!root.promptLine && iconItem.implicitHeight === Metrics.row && linePrompt.implicitHeight + Config.theme.padding === iconItem.implicitHeight + Config.theme.padding / 2) {
             root.promptLine = linePrompt.implicitHeight;
             linePrompt.text = "one\ntwo\nthree";
+            return false;
           }
-          return root.promptLine > 0 && Math.abs(linePrompt.implicitHeight - root.promptLine - 2 * Math.ceil(Metrics.line)) < 1;
+          return root.promptLine > 0 && linePrompt.text.startsWith("one") && linePrompt.implicitHeight === root.promptLine;
         }
       },
       {
@@ -235,6 +236,26 @@ Fixture {
             Config.menu.input = null;
           }
           return settled;
+        }
+      },
+      {
+        name: "S-RET in the input breaks no line and sends nothing",
+        until: () => {
+          menu.hide();
+          Config.menu.input = { desc: "Note", cmd: "true" };
+          menu.show();
+          menu.focusOn("input");
+          const prompt = root.inputPrompt();
+          prompt.set("a line");
+          // An object, as a key event is: a plain one reaches the handler copied.
+          const event = Qt.createQmlObject("import QtQuick; QtObject { property int key: Qt.Key_Return; property int modifiers: Qt.ShiftModifier; property bool accepted }", root);
+          Array.from(prompt.children).find(child => child instanceof TextArea).keyPressed(event);
+          const kept = event.accepted && prompt.text === "a line" && menu.inputFocused;
+          if (!kept) console.info("# " + [event.accepted, prompt.text, menu.inputFocused].join(" | "));
+          prompt.clear();
+          menu.hide();
+          Config.menu.input = null;
+          return kept;
         }
       },
       {

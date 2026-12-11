@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs
 
-// A line to send: its key while waiting, else a glyph, then text growing to `maxLines`; Escape the owner leaves clears it, then emits `back`.
+// A line to send: its key while waiting, else a glyph, then its text; Escape the owner leaves clears it, then emits `back`.
 RowLayout {
   id: root
 
@@ -14,14 +14,13 @@ RowLayout {
   property string glyph: Glyphs.prompt
   property alias text: area.text
   property alias placeholder: area.placeholder
-  property alias maxLines: area.maxLines
   // A legend on its right, as KeyLegend takes it; a click is `picked`.
   property var keys: []
   // As wide as the key's name (TAB), so the text holds still as it takes the keys, or an owner's column (a row's icon).
   property real slot: Math.max(Metrics.line, keyHint.implicitWidth)
-  // Return sends (`sent`), in the background with Ctrl+Shift, Shift+Return breaking the line; off, Return reaches `keyPressed` (a filter's).
+  // Return sends (`sent`), in the background with Ctrl+Shift; off, Return reaches `keyPressed` (a filter's).
   property bool sends: true
-  // So one line is `Metrics.prompt` tall and more grow by lines.
+  // So its line is `Metrics.prompt` tall.
   readonly property real margin: (Metrics.prompt - Math.ceil(Metrics.line)) / 2
 
   signal sent(bool background)
@@ -87,10 +86,9 @@ RowLayout {
         return;
       }
       root.keyPressed(event);
-      if (!event.accepted && event.key === Qt.Key_Escape) {
-        root.stepBack();
-        event.accepted = true;
-      }
+      if (!event.accepted && event.key === Qt.Key_Escape) root.stepBack();
+      // One line: a Return it does not send (S-RET) breaks none.
+      if (!event.accepted && [Qt.Key_Escape, Qt.Key_Return, Qt.Key_Enter].includes(event.key)) event.accepted = true;
     }
 
     // Over the text, which takes the press itself: focused, it hands the text the pointer again.
