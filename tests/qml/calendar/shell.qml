@@ -230,6 +230,14 @@ ShellRoot {
         }
       },
       {
+        name: "the calendar status's more says how many more start today",
+        start: () => {
+          const at = minutes => Clock.minuteKey(new Date(Date.now() + minutes * 60000));
+          write({ events: [{ uid: "first", title: "First", start: at(5), end: at(5) }, { uid: "second", title: "Second", start: at(10), end: at(10) }] });
+        },
+        until: () => Calendar.next?.title === "First" && Statuses.builtin.calendar.fields().more === "+1 today"
+      },
+      {
         name: "today opens under its heading when its events fit, those all day and over in view above what is next",
         // Today: one all day, one over at its first minute, one ahead at its last; then days enough to scroll past it.
         start: () => {

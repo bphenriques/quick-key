@@ -99,7 +99,7 @@ Singleton {
       output: () => Brightness.panel,
       ready: () => Brightness.ready
     },
-    // When the next event in calendar.file is; `more` is how many more start today (`+2`), `updated` how old the events are.
+    // When the next event in calendar.file is; `more` is how many more start today (`+2 today`), `updated` how old the events are.
     calendar: {
       names: ["title", "when", "more", "updated"],
       glyph: () => Glyphs.calendar,
@@ -234,6 +234,6 @@ Singleton {
     // An all-day event under way is today's, a timed one says when it ends.
     const when = next.allDay ? Clock.day(next.start < Clock.date ? Clock.date : next.start)
       : next.start <= Clock.date ? Words.until(Clock.when(next.end, true)) : Clock.when(next.start, true);
-    return { title: next.title, when, more: Calendar.more ? "+" + Calendar.more : "", updated };
+    return { title: next.title, when, more: Calendar.more ? "+" + Calendar.more + " today" : "", updated };
   }
 }

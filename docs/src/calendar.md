@@ -37,7 +37,7 @@ Each day heads its events, with its year when not this one.
 The `calendar` status shows when the next event is. Timed events come first, so a daily all-day event does not hold it. One under way says when it ends (`to 12:00`). Its fields:
 
 - `title` and `when`.
-- `more`: how many timed events start later today besides it (`+2`, empty with none).
+- `more`: how many timed events start later today besides it (`+2 today`, empty with none).
 - `updated`: how old the events are, or `running...` while a sync runs.
 
 Once something writes `calendar.file`, put the status in the top bar beside the clock, so the next event shows without opening the month. Setting `menu.bar.left` replaces the starter's clock, so name the clock too:
