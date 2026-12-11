@@ -204,7 +204,7 @@ An action with choices does one of two things on its key:
 
 Some actions' choices are toggles (the tasks' `lists`). Each row is a checkbox, a digit flips one and the choices stay open. `cycle` does nothing on one, which the log says once.
 
-Choices open on an island of their own, beside the island of the level they act on, on its right, top edges level. They hang outside the stack, so opening them moves nothing. That level keeps drawing, so a pick shows there at once: a sort reorders the tasks, a hidden list's tasks leave.
+Open choices are a list: rows on digits, drawn and picked as a list level's items. They open on an island of their own, beside the island of the level they act on, on its right, top edges level. They hang outside the stack, so opening them moves nothing. That level keeps drawing, so a pick shows there at once: a sort reorders the tasks, a hidden list's tasks leave.
 
 - They take the cursor, the digits and the arrows. The keys beneath dim, and nothing beneath, a view included, takes a click or the wheel, so no key reaches two things. `Ctrl` still reaches the bar's keys.
 - The input stays where it was, its key dimmed, and an answer shown above it stays.
