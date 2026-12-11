@@ -18,6 +18,8 @@ ShellRoot {
   // The minute the timed task was last written as due.
   property string dueMinute: ""
   property string rows: ""
+  // The rows shown as an add is sent.
+  property int shownRows: 0
   // After a burst of presses; null outside it.
   property var burst: null
   // The entries and the body's height as an action's choices open over it; null before.
@@ -916,9 +918,8 @@ ShellRoot {
         }
       },
       {
-        name: "the add action opens an empty draft row above the tasks, on no digit, the digits as they were; a key path stays open on it and every row's key dims",
+        name: "the add action opens the input for it, the rows as they were; a key path stays open in it and every row's key dims",
         start: () => {
-          Kept.set("tasks.draft", "");
           Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "n", desc: "New task...", action: "add" }] }];
           menu.hide();
         },
@@ -928,14 +929,10 @@ ShellRoot {
           menu.hide();
           const pressed = menu.press("k n");
           const rows = menu.body.rows;
-          const opened = pressed && menu.open && menu.editor === menu.body && rows[0].draft && rows[0].key === "" && rows[0].desc === ""
-            && rows.slice(1).map(row => row.key).join() === keys && menu.body.yielded(rows[1]) && !menu.dispatch("1");
-          // Left, the body drops the row it grew by.
-          const held = menu.body.minRows === rows.length;
-          Plugins.get("tasks").edit(null);
-          const left = held && menu.editor === null && menu.body.rows.length === rows.length - 1 && menu.body.minRows < rows.length - 1;
+          const opened = pressed && menu.open && menu.inputFocused && menu.input.input?.action === Plugins.get("tasks").actions.add
+            && rows.map(row => row.key).join() === keys && menu.body.yielded(rows[0]) && !menu.dispatch("1");
           menu.hide();
-          return opened && left && menu.body.minRows === 0;
+          return opened;
         }
       },
       {
@@ -943,68 +940,60 @@ ShellRoot {
         until: () => Plugins.get("tasks").actions.add.icon() === "" && Plugins.get("tasks").actions.sort.icon() !== ""
       },
       {
-        name: "a leading ! shows the high glyph on the draft row as typed, beside the first list's swatch, where a task's glyphs sit",
-        start: () => {
-          Plugins.get("tasks").editing = true;
-          Plugins.get("tasks").edit("! Pay rent @fri 18:00");
-        },
+        name: "a leading ! shows the high glyph on the input's right as typed, beside the first list's swatch, where the task lands",
         until: () => {
-          const tasks = Plugins.get("tasks");
-          const typed = tasks.items[0].draft && tasks.items[0].glyphs.join() === Glyphs.priorities.high && tasks.items[0].swatch === "#ff8c00";
-          tasks.edit("Pay rent!");
-          const plain = tasks.items[0].glyphs.length === 0;
-          tasks.edit("");
-          return typed && plain;
+          const add = Plugins.get("tasks").actions.add;
+          const typed = add.prompt("! Pay rent @fri 18:00");
+          return typed.glyphs.join() === Glyphs.priorities.high && typed.swatch === "#ff8c00" && add.prompt("Pay rent!").glyphs.length === 0;
         }
       },
       {
-        name: "a sent task stays at the top, busy and on no digit, under the draft row, before its command has written the file",
+        name: "a sent task stays at the top, busy and on no digit, before its command has written the file, taking a slot of the list's limit",
         start: () => {
           menu.press("k n");
-          Plugins.get("tasks").submit("! New @fri 18:00");
+          root.shownRows = menu.body.rows.length;
+          menu.body.limit = menu.body.rows.length;
+          Plugins.get("tasks").actions.add.send("! New @fri 18:00");
         },
         until: () => {
           const tasks = Plugins.get("tasks");
-          return tasks.items[0].draft && !tasks.items[0].busy && tasks.items[1].draft && tasks.items[1].busy && tasks.items[1].desc === "New"
-            && tasks.items[1].detail === "fri 18:00" && tasks.items[1].glyphs.join() === Glyphs.priorities.high && tasks.items[1].id === undefined
+          const rows = menu.body.rows;
+          const held = rows.length === root.shownRows && rows[1].key === "1";
+          menu.body.limit = 9;
+          return held && tasks.items[0].draft && tasks.items[0].busy && tasks.items[0].desc === "New" && rows[0].key === ""
+            && tasks.items[0].detail === "fri 18:00" && tasks.items[0].glyphs.join() === Glyphs.priorities.high && tasks.items[0].id === undefined
             && !Array.from(tasks.state.tasks).some(task => task.title === "New");
         }
       },
       {
-        name: "once the file lists it, it shows first till the menu opens again, the command given the title, the due as typed and high; the body holds its tallest till the row is left",
+        name: "once the file lists it, it shows first till the menu opens again, the command given the title, the due as typed and high",
         timeout: 5000,
         until: () => {
           const tasks = Plugins.get("tasks");
           // Shut once checked: a retry fails.
           if (!menu.open || tasks.sent.length > 0 ||!tasks.items.some(item => item.id === "New") || Plugins.get("added")?.text !== "New|fri 18:00|high") return false;
           const first = menu.body.rows.find(row => row.key === "1")?.id === "New";
-          const rows = menu.body.rows.length;
-          const held = menu.body.minRows >= rows;
-          tasks.edit(null);
-          const released = menu.body.minRows < rows - 1;
           menu.hide();
           tasks.refresh();
-          return first && held && released && tasks.tasks[0].id !== "New";
+          return first && tasks.tasks[0].id !== "New";
         }
       },
       {
-        name: "a text without a title is refused, so the row keeps it",
+        name: "a text without a title is refused, so the input keeps it",
         until: () => Plugins.get("tasks").submit("! @fri") === false && Plugins.get("tasks").sent.length === 0
       },
       {
-        name: "an add whose command fails drops its row and gives its text back to the draft row, saying which failed and why",
+        name: "an add whose command fails drops its row and gives its text back to the input, saying which failed and why",
         start: () => Plugins.get("tasks").submit("Fail @someday"),
         until: () => {
           const tasks = Plugins.get("tasks");
-          return tasks.sent.length === 0 && tasks.queue.length === 0 && tasks.editing && tasks.draft === "Fail @someday" && tasks.error === "Could not add Fail: no such day"
+          return tasks.sent.length === 0 && tasks.queue.length === 0 && tasks.actions.add.prompt("").given === "Fail @someday" && tasks.error === "Could not add Fail: no such day"
             && Plugins.get("added")?.text === "Fail|someday|";
         }
       },
       {
         name: "an add shows the first list the file names as it is asked, if hidden, so its task does not vanish as it lands; another hidden list stays so",
         start: () => {
-          Plugins.get("tasks").edit("");
-          Plugins.get("tasks").editing = false;
           Kept.set("tasks.hiddenLists", ["home", "work"]);
           Plugins.get("tasks").submit("Homed");
         },

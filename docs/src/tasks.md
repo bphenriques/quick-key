@@ -1,6 +1,6 @@
 # Tasks
 
-The `tasks` plugin lists tasks on digits. A digit ticks one off or unticks it. Its `add` action writes a new task in a row of its own, to the first list.
+The `tasks` plugin lists tasks on digits. A digit ticks one off or unticks it. Its `add` action writes a new task in the menu's input, to the first list.
 
 ```nix
 plugins.tasks = {
@@ -27,20 +27,20 @@ A ticked task keeps its digit, dim and struck through, so the same key unticks i
 
 ## A new task
 
-The `add` action opens an empty row above the tasks, on no digit, so no task or digit moves. The level grows by that row and each sent task's, unless it has spare rows, and holds its tallest until you leave the row. `t n` opens the menu on the row. The row takes keys as an [input](menu.md#its-keys) does: every other key dims while it has the caret. Without the `add` command the action dims; leave its entry out for a list you only read. The action has no glyph, so a [crowded bar](menu.md#a-level-with-content) keeps the level's labels.
+The `add` action opens the input, where `/` filters, and nothing else moves. `t n` opens the menu on it. It takes keys as an [input](menu.md#its-keys) does: every other key dims while it has the caret, and the bar shows `RET add` and `ESC clear`. Without the `add` command, or in a layout without an input, the action dims; leave its entry out for a list you only read. The action has no glyph, so a [crowded bar](menu.md#a-level-with-content) keeps the level's labels.
 
-- `RET` adds the task and leaves the row empty for the next. `C-S-RET` adds it and closes the menu.
-- `ESC` clears the row, then leaves it.
-- Unsent text stays over closing the menu, and comes back with the action.
+- `RET` adds the task and leaves the input empty for the next. `C-S-RET` adds it and closes the menu.
+- `ESC` clears the input, then leaves it.
+- Unsent text stays over closing the menu and over filtering, and comes back with the action.
 
 quick-key splits the text and never reads a date:
 
-- A leading `!` marks the task high, its glyph showing as you type it, where the task's will sit. With several lists, the row shows the first one's colour, where it lands.
+- A leading `!` marks the task high, its glyph showing on the input's right as you type it. With several lists, the first one's colour shows beside it, where the task lands.
 - The text after the last ` @` is its due, as typed (`Pay rent @fri 18:00`). A title holding ` @word` ends with ` @` (`Ping @maria about rent @`).
 
 `add` is given the title, the due as typed (empty without one) and `high` (else empty). The command reads the date: an `add` that reads only its title drops it. A text with no title is not sent.
 
-A sent task stays at the top, with a spinner, until its command is done and the file lists it. It then takes the first digit, with the date the command read, and moves to its place as the menu next opens, so a short docked list never hides it.
+A sent task stays at the top, with a spinner and no digit, until its command is done and the file lists it. It takes a row of the list's limit, the last task leaving, so the list never grows past it. It then takes the first digit, with the date the command read, and moves to its place as the menu next opens, so a short docked list never hides it.
 
 A task is never edited or deleted here. Tick a mistyped add off, or fix it in your calendar app or task tool.
 
@@ -51,7 +51,7 @@ A tick shows at once. Each command runs after the ones before it. A press while 
 When a command fails:
 
 - The level shows the file's state again and says so, with the last line the command wrote to stderr, until the menu next opens.
-- A failed add gives its text back to the row, selected, unless you are typing another. Failing after the menu closed (`C-S-RET`), its reason and row stay over the next opening.
+- A failed add gives its text back to the input, selected, unless you are typing another. Failing after the menu closed (`C-S-RET`), its reason and text stay over the next opening.
 - A tick the file still does not have five seconds after its command shows the file's state again too.
 
 ## The status

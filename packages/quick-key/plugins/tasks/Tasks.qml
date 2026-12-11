@@ -50,13 +50,10 @@ Plugin {
   property var queue: []
   // Until the next one or opening: it shows above the file's own error.
   property string failure: ""
-  // The new task's row (the `add` action) shows until left or the menu opens again; its text is kept as drafts are.
-  property bool editing: false
-  // An add failed with the menu closed (C-S-RET): its failure and row stay over the next opening.
+  // An add failed with the menu closed (C-S-RET): its failure and text stay over the next opening.
   property bool unseen: false
-  // A failed add's text the row took back, selected in it until typed over.
+  // A failed add's text, back in the input (`add`'s text) until the next add or opening.
   property string givenBack: ""
-  readonly property string draft: keptDraft.value ?? ""
   // Each a busy row at the top until its command is done and the file lists its title: Lib.split's, its text and `running`.
   property var sent: []
   // Titles landed in the visit, first where their sent rows stood, so a task never lands past a docked list's limit.
@@ -74,6 +71,8 @@ Plugin {
   readonly property var reminded: keptReminded.value
   // With one list, its colour shows on no row.
   readonly property bool manyLists: new Set(tasks.map(task => task.list)).size > 1
+  // The first list's, where an add lands, so a new task's glyphs line up with the tasks'.
+  readonly property string swatch: manyLists ? state.lists?.[0]?.color ?? "" : ""
 
   text: ""
   empty: completedShown === "only" ? words.noneDone : lists.some(list => !list.active) ? words.noneShown : words.none
@@ -107,7 +106,8 @@ Plugin {
       // None, so the bar keeps every label (docs/src/menu.md, a level with content); `+` reads as one.
       icon: () => "",
       available: () => !!root.settings.add,
-      run: () => root.editing = true
+      prompt: typed => ({ desc: root.words.draft, glyphs: root.high(Lib.split(typed)), swatch: root.swatch, given: root.givenBack }),
+      send: text => root.submit(text)
     }
   })
   // At most two characters, so the row holds still.
@@ -124,11 +124,7 @@ Plugin {
   items: {
     const [day, completed, settled, manyLists] = [root.day, root.completedShown, root.settled, root.manyLists];
     const lateIds = new Set(JSON.parse(root.lateIds));
-    const high = add => add.high ? [Glyphs.priorities.high] : [];
-    // The first list's, where an add lands, so their glyphs line up with the tasks'.
-    const swatch = manyLists ? root.state.lists?.[0]?.color ?? "" : "";
-    const drafts = (root.editing ? [{ draft: true, desc: root.draft, detail: words.draft, glyphs: high(Lib.split(root.draft)), selected: root.draft === root.givenBack, swatch }] : [])
-      .concat(root.sent.map(add => ({ draft: true, busy: true, desc: add.title, detail: add.due, glyphs: high(add), swatch })));
+    const drafts = root.sent.map(add => ({ draft: true, busy: true, desc: add.title, detail: add.due, glyphs: root.high(add), swatch: root.swatch }));
     // A task the file lists while its add runs stays behind its busy row, so it lands once, where that row stood.
     const sending = new Set(root.sent.map(add => add.title));
     return drafts.concat(tasks.filter(task => !sending.has(task.title)).map(task => {
@@ -149,6 +145,11 @@ Plugin {
         verb: task.done ? "untick" : "tick"
       };
     }));
+  }
+
+  // A new task's glyphs, Lib.split's: the high one for a leading `!`.
+  function high(add) {
+    return add.high ? [Glyphs.priorities.high] : [];
   }
 
   // A setting's values as an action's choices, the one in use active.
@@ -176,17 +177,12 @@ Plugin {
     return queue.some(job => ticks(job, id)) || toggler.running && ticks(toggler.job, id);
   }
 
-  // The new task's row: its text as typed, null as it is left.
-  function edit(text) {
-    if (text === null) editing = false;
-    else Kept.set(name + ".draft", text);
-  }
-
-  // Busy at the top until the file lists it; refused without a title, so the row keeps the text.
+  // Busy at the top until the file lists it; refused without a title, so the input keeps the text.
   function submit(text) {
     const add = Object.assign({ text, running: true }, Lib.split(text));
     if (!add.title) return false;
     failure = "";
+    givenBack = "";
     // An add goes to the first list (Settings.add), shown if hidden, else the task would vanish as it lands; only a file naming its lists says which.
     const first = state.lists?.[0]?.name;
     if (hiddenLists.includes(first)) Kept.set(name + ".hiddenLists", Lib.flip(hiddenLists, first));
@@ -231,7 +227,7 @@ Plugin {
   // A sync when the file is old (syncAfter), and what is done by then hides; a failed tick is old news by then.
   function refresh() {
     failure = unseen ? failure : "";
-    editing = unseen && editing;
+    givenBack = unseen ? givenBack : "";
     unseen = false;
     if (added.size > 0) added = new Set();
     const done = Lib.settle(tasks, settled);
@@ -260,11 +256,6 @@ Plugin {
   KeptValue {
     id: keptHidden
     key: root.name + ".hiddenLists"
-  }
-
-  KeptValue {
-    id: keptDraft
-    key: root.name + ".draft"
   }
 
   KeptValue {
@@ -302,14 +293,9 @@ Plugin {
         root.arrived();
         settle.restart();
       } else if (job.add) {
-        // Its text back in the row, unless another is being typed: the row shows first, so the text comes to it selected.
         root.sent = root.sent.filter(add => add !== job.add);
         root.failure = root.words.addFailed(job.add.title, toggler.complaint);
-        root.editing = true;
-        if (root.draft === "") {
-          root.givenBack = job.add.text;
-          root.edit(job.add.text);
-        }
+        root.givenBack = job.add.text;
         root.unseen = Panels.top === null;
       } else {
         // Its queued reverse goes too, which would run against the file's state and fail again.

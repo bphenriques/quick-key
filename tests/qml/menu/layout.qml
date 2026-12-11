@@ -375,15 +375,15 @@ Fixture {
         }
       },
       {
-        name: "a docked list's + from the body gives it the cursor with its new row, outlined, as t + does",
+        name: "a docked list's + from the body gives it the cursor with the input for its new task, as t + does",
         start: () => {
           root.pinning(2, [{ key: "n", desc: "Notes", list: "refusing", submenu: [{ key: "+", desc: "New task...", action: "add" }] }]);
           menu.dispatch("+");
         },
         until: () => {
           const pin = menu.modelOf("n");
-          const moved = !!pin && menu.editor === pin && menu.focused === pin && menu.outlined === pin;
-          if (moved) Plugins.get("refusing").edit(null);
+          const moved = !!pin && menu.focused === pin && menu.inputFocused && menu.asking?.island === "n" && !menu.inputEmpty;
+          if (moved) menu.stepBack();
           return moved && root.unpinning();
         }
       },

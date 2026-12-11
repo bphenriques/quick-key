@@ -156,49 +156,46 @@ Fixture {
         }
       },
       {
-        name: "a new task's row has the keys, and a failed add gives its text back to it selected, the level saying which failed",
+        name: "a new task is typed in the input, and a failed add gives its text back to it selected, the level saying which failed",
         start: () => {
           menu.levels = [];
           menu.push({ kind: "entry", entry: { list: "refusing", submenu: [{ key: "n", desc: "New task...", action: "add" }] } });
           menu.dispatch("n");
-          const row = root.findIn(root.bodyView, child => child instanceof Prompt);
-          row.text = "Buy milk";
-          row.sent(false);
+          root.inputPrompt().text = "Buy milk";
+          root.inputPrompt().sent(false);
         },
         until: () => {
-          const row = root.findIn(root.bodyView, child => child instanceof Prompt);
-          return root.fieldOf(row).activeFocus && row.text === "Buy milk" && root.fieldOf(row).selectedText === "Buy milk" && Plugins.get("refusing").error.startsWith("Could not add Buy milk");
+          const field = root.fieldOf(root.inputPrompt());
+          return menu.inputFocused && field.text === "Buy milk" && field.selectedText === "Buy milk" && Plugins.get("refusing").error.startsWith("Could not add Buy milk");
         }
       },
       {
-        name: "ESC in it clears the text, then leaves the row",
+        name: "ESC in it clears the text, then leaves the input",
         until: () => {
-          const row = root.findIn(root.bodyView, child => child instanceof Prompt);
-          row.stepBack();
-          const cleared = row.text === "" && Plugins.get("refusing").draft === "" && menu.editor === menu.body;
-          row.stepBack();
-          return cleared && menu.editor === null && !root.findIn(root.bodyView, child => child instanceof Prompt);
+          root.inputPrompt().stepBack();
+          const cleared = root.inputPrompt().text === "" && menu.asking !== null;
+          root.inputPrompt().stepBack();
+          return cleared && menu.asking === null && !menu.inputFocused;
         }
       },
       {
-        name: "an add failing with the menu closed keeps its reason and row over the next opening, its text selected; the opening after clears them",
+        name: "an add failing with the menu closed keeps its reason and text over the next opening, its text selected; the opening after clears them",
         start: () => {
           menu.dispatch("n");
-          const row = root.findIn(root.bodyView, child => child instanceof Prompt);
-          row.text = "Buy eggs";
-          row.sent(true);
+          root.inputPrompt().text = "Buy eggs";
+          root.inputPrompt().sent(true);
         },
         until: () => {
           const refusing = Plugins.get("refusing");
           if (refusing.error === "") return false;
           menu.show();
-          menu.push({ kind: "entry", entry: { list: "refusing" } });
-          const row = root.findIn(root.bodyView, child => child instanceof Prompt);
-          const kept = !!row && root.fieldOf(row).selectedText === "Buy eggs" && refusing.error.startsWith("Could not add Buy eggs");
+          menu.push({ kind: "entry", entry: { list: "refusing", submenu: [{ key: "n", desc: "New task...", action: "add" }] } });
+          menu.dispatch("n");
+          const kept = root.fieldOf(root.inputPrompt()).selectedText === "Buy eggs" && refusing.error.startsWith("Could not add Buy eggs");
+          root.inputPrompt().clear();
           menu.hide();
           menu.show();
-          const cleared = refusing.error === "" && !refusing.editing;
-          refusing.edit("");
+          const cleared = refusing.error === "" && refusing.givenBack === "";
           menu.hide();
           return kept && cleared;
         }

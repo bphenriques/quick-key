@@ -233,11 +233,12 @@ Scope {
     return pinned.concat(rest);
   }
 
-  // A hidden item shows only when filtering; drafts above the digits, on none.
+  // A hidden item shows only when filtering; drafts above the digits, on none, each taking a slot of the limit, so the list never grows past it.
   function numbered(list, pins, items = Lists.items(list)) {
     const shown = Array.from(items).filter(item => !item.hidden);
-    return shown.filter(item => item.draft).map(item => Object.assign({}, item, { key: "", listed: true }))
-      .concat(ordered(list, pins, shown.filter(item => !item.draft)).slice(0, limit).map((item, i) => Object.assign({}, item, { key: String(i + 1), listed: true })));
+    const drafts = shown.filter(item => item.draft);
+    return drafts.map(item => Object.assign({}, item, { key: "", listed: true }))
+      .concat(ordered(list, pins, shown.filter(item => !item.draft)).slice(0, Math.max(0, limit - drafts.length)).map((item, i) => Object.assign({}, item, { key: String(i + 1), listed: true })));
   }
 
   // A listed item by its id, a row by its first key, else its label.
