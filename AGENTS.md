@@ -33,4 +33,5 @@ The design language is [DESIGN.md](DESIGN.md); the code map and the rules the co
 
 - `nix build .#docs` builds the mdBook in `docs/`. Chapters in `docs/src/`, ordered by `SUMMARY.md`. `docs.nix` generates the reference by running `docs/reference.qml` in the shell, headless: the settings, an entry's fields and the built-in names as the shell declares them, each described by the comment above it, then the module's options. A setting or field without a comment shows none there. Preview with `mdbook serve docs`.
 - Chapters explain the model, never the options.
-- Update the chapter in the same change as the behaviour.
+- A behaviour change updates its chapter in the same change: the guide only when it changes what a user does; an edge rule goes to Menu in detail as one line; behaviour a test owns and no user needs goes in no chapter.
+- Guide chapters keep their word budgets (`tests/docs.nix`); to add, cut or move first.
