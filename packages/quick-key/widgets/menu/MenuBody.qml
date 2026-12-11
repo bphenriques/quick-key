@@ -48,7 +48,7 @@ ColumnLayout {
     implicitHeight: body.level.filtering ? body.level.filterSlots * Metrics.row : rowsColumn.implicitHeight
     visible: !body.hinting && (body.level.rows.length > 0 || body.level.filtering || body.level.emptyText !== "")
 
-    // Centred in the island's right padding (the theme's, on a pinned island).
+    // Centred in the island's right padding (the theme's, on a docked island).
     ScrollHint {
       fraction: body.level.shownFraction
       x: parent.width + Config.theme.padding / 2 - width / 2

@@ -11,7 +11,7 @@ https://github.com/user-attachments/assets/be428798-f3ad-4674-a9d7-cbf17f1de909
 
 | Menu | Audio output |
 |---|---|
-| ![The top level: the input, tasks pinned on their own island, then fixed labels with their status on the right, over the bar](docs/src/images/menu.png) | ![Audio output: the devices by digit, each with its volume, over volume and mute](docs/src/images/speakers.png) |
+| ![The top level: the input, tasks docked on their own island, then fixed labels with their status on the right, over the bar](docs/src/images/menu.png) | ![Audio output: the devices by digit, each with its volume, over volume and mute](docs/src/images/speakers.png) |
 | **Calendar** | **Ask** |
 | ![The month and its events](docs/src/images/calendar.png) | ![A quick turn with an agent](docs/src/images/ask.png) |
 

@@ -154,7 +154,7 @@ function overlaps(bindings) {
   return Array.from(by).filter(([, held]) => held.length > 1).map(([key, held]) => ({ key, held }));
 }
 
-// The keys a level of the config puts on screen at once, for the check: rows, fine steps, view keys, pinned entries' rows, list digits and view keys, the bar's.
+// The keys a level of the config puts on screen at once, for the check: rows, fine steps, view keys, docked entries' rows, list digits and view keys, the bar's.
 // `level`: { entries, pinned: the keys its layout pins, bar: its entries, view, list }; `views`: Views.builtin; `actions`: Actions.builtin; `words`: Words.
 function ofLevel(level, views, actions, words) {
   const entries = Array.from(level.entries ?? []).filter(entry => entry && typeof entry === "object");
@@ -164,7 +164,7 @@ function ofLevel(level, views, actions, words) {
   const digits = (list, limit, desc) => list ? Array.from({ length: Math.min(9, limit ?? 9) }, (_, i) => ({ key: String(i + 1), desc })) : [];
   const stepping = entry => actions?.[entry.action]?.fine ? Object.assign({ fine: true, paired: true }, entry) : entry;
   const rows = entry => Array.from(entry.submenu ?? []).filter(row => row && typeof row === "object").map(stepping).concat(digits(entry.list, entry.limit, entry.desc));
-  // Its own list's digits only beside a pin: a row of its own on a digit is its entry's problem ("binds a digit").
+  // Its own list's digits only beside a docked level: a row of its own on a digit is its entry's problem ("binds a digit").
   const body = entries.filter(entry => !pins.includes(entry)).map(stepping).concat(pins.length ? digits(level.list, 9, level.list) : []);
   const islands = [{ name: "body", focused: true, items: body, pins: pins.map(entry => ({ key: entry.key, desc: entry.desc })), view: viewOf(level.view) }]
     .concat(pins.map(entry => ({ name: entry.key, items: rows(entry), view: viewOf(entry.view) })));

@@ -60,7 +60,7 @@ Tone goes to what reports, never to a label beside it. Outlines stay calm in `bo
   - Its text names a state (`off`, `muted`) only when there is no value.
 - **`ListItem`:** a row with hover, click, right click and wheel, highlighted while `current` (a selected day, an event in focus). It dims itself when disabled. It takes no click while `dim`, its key unable to run now. It shows its `tip` as `Tip` does, and while `current` too when `cut`.
 - **`Meter`:** a thin level bar.
-- **`ScrollHint`:** a thumb down its parent's side from the top, as long as the `fraction` of a list shown (a pinned list past its `limit`), a line at least, in the dim tone. None while all of it shows.
+- **`ScrollHint`:** a thumb down its parent's side from the top, as long as the `fraction` of a list shown (a docked list past its `limit`), a line at least, in the dim tone. None while all of it shows.
 - **`Divider`:** a line between two parts of one content (the calendar's month and events), in the theme's `border`. Never between content and its actions.
 - **`Tip`:** names what the pointer rests on (an icon alone), or shows text cut to fit whole, above it, after a moment.
 - **`WheelSteps`:** a pointer area that turns the wheel into one step per notch.
@@ -128,7 +128,7 @@ Tone goes to what reports, never to a label beside it. Outlines stay calm in `bo
   - Its `content` is as wide as its `width` (else the `Stack`'s, or its own with `fits`), with `padding` above and below and the theme's padding plus `inset` on its sides (a row's, so key columns line up).
   - It is at least `minimumHeight` tall. While `holdKey` stays set it is the tallest it has been, its content against the screen's edge when shorter, or at its top with `fromTop`.
   - When `split`, a surface sits behind each item its content lists in `parts` instead (a bar as islands).
-  - Its outline is in its `tone`, for a state (the island with the cursor). Whether it is `raised` follows what it is, never the cursor: the menu raises choices, never the body or a pinned level.
+  - Its outline is in its `tone`, for a state (the island with the cursor). Whether it is `raised` follows what it is, never the cursor: the menu raises choices, never the body or a docked level.
   - With `beside` naming another island, it hangs on that island's right, top edges level, outside the stack, so nothing else moves, and runs down to the screen's margin. Where the screen has no room there, it stacks in its place in the list (pure, in `places.js`).
   - A click on it reaches `clicked`, a right click `secondaryClicked`.
 - **`Panels`:** the surfaces the keyboard opens, as one stack of their owners. The top one shows, `open` covers or brings one back, `back` shows what it covered, and `close` hides them all. It also holds the top level's right slot, which a plugin's panel's bar repeats.

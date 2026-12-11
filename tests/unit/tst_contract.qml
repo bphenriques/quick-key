@@ -44,8 +44,8 @@ TestCase {
     compare(Contract.placesSaid(["row", "level", "bar", "barLevel"]), "a row or bar entry");
     compare(Contract.placesSaid(["row", "bar"]), "a row or bar entry opening no level");
     compare(Contract.placesSaid(["bar", "barLevel"]), "a bar entry");
-    compare(Contract.placesSaid(["level", "pinned", "barLevel", "barList"]), "a row or bar entry opening a level, a pinned level or a keyless list in a bar");
-    compare(Contract.placesSaid(["pinned"]), "a pinned level");
+    compare(Contract.placesSaid(["level", "pinned", "barLevel", "barList"]), "a row or bar entry opening a level, a docked level or a keyless list in a bar");
+    compare(Contract.placesSaid(["pinned"]), "a docked level");
   }
 
   // Deny by default: every field says where it works, each a place there is.

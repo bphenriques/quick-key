@@ -54,7 +54,7 @@ Scope {
       root.calls.toggle();
     }
 
-    // Opens the top level's row, pinned level or bar entry on that key, or closes it.
+    // Opens the top level's row, docked level or bar entry on that key, or closes it.
     function toggleEntry(key: string): void {
       root.calls.toggleEntry(key);
     }

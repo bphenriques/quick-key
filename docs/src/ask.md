@@ -65,7 +65,7 @@ The prompt keeps the keys throughout, and the bar shows only those that act now.
 
 ## Answers while the panel is hidden
 
-An answer that comes while the panel is hidden arrives as a notification, unless the menu shows it above the input that sent it. A pinned level taking the cursor, or a panel covering the menu, hides that input, so the answer is notified then. It is read once the input shows it again, within the visit that sent it.
+An answer that comes while the panel is hidden arrives as a notification, unless the menu shows it above the input that sent it. A docked level taking the cursor, or a panel covering the menu, hides that input, so the answer is notified then. It is read once the input shows it again, within the visit that sent it.
 
 In the `notify` command, `{image}` is the file of the answer's first image, empty when it has none. With notify-send, `--hint=string:image-path:{image}` shows that image in the notification.
 

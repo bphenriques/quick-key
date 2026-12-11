@@ -1,8 +1,8 @@
 # Menu
 
-![The menu as four islands, top to bottom: an input, a pinned tasks level, the body and the bar](images/anatomy.png)
+![The menu as four islands, top to bottom: an input, a docked tasks level, the body and the bar](images/anatomy.png)
 
-From the top: the input, a pinned level (the tasks), the body and the bar, as `menu.layout = [ "input" { level = "t"; } "body" "bar" ]` lists them. In the body, each row has its key on its left and its status on its right. The bar has its legend on its left and statuses on its right.
+From the top: the input, a docked level (the tasks), the body and the bar, as `menu.layout = [ "input" { level = "t"; } "body" "bar" ]` lists them. In the body, each row has its key on its left and its status on its right. The bar has its legend on its left and statuses on its right.
 
 ## The parts
 
@@ -15,7 +15,7 @@ The chapters use these words one way:
 - **Bar:** the island with a level's actions and legend on its left and what you glance at on its right.
 - **Legend:** the keys a level takes beyond its rows, named on its bar.
 - **Input:** a line of text a level sends to a command or a plugin ([Input](#input)).
-- **Pinned level:** a level drawn on an island of its own, beside the level that pins it ([Layout](#layout)).
+- **Docked level:** a level drawn on an island of its own, beside the level that docks it ([Layout](#layout)).
 - **List:** items found at runtime, on digits. An entry's **pins** keep chosen items on their digits.
 - **Status:** live state, on the right of a row or in a bar.
 - **Action:** something built in, or a plugin's, that an entry runs. Some offer **choices**.
@@ -75,19 +75,19 @@ The islands on screen hold one key map, with no key on two of them. A key goes t
 
 The check refuses two things on one key on one screen:
 
-- two lists (both pinned, or one pinned on a level that lists);
-- a pinned level's letter on one of the body's;
-- a pinned level's row on a bar key with Ctrl;
-- a key the view takes, on a row or a pinned level.
+- two lists (both docked, or one docked on a level that lists);
+- a docked level's letter on one of the body's;
+- a docked level's row on a bar key with Ctrl;
+- a key the view takes, on a row or a docked level.
 
 ### The cursor
 
-One island has the cursor: the body, or a pinned level once its key (on the level that pins it) or a click gives it the cursor. The arrows, `RET` and `M-RET` act there, and the other islands show no cursor.
+One island has the cursor: the body, or a docked level once its key (on the level that docks it) or a click gives it the cursor. The arrows, `RET` and `M-RET` act there, and the other islands show no cursor.
 
-- A pinned level with the cursor is outlined in the primary tone. The body never is, so nothing is outlined as the menu opens. The input and the bar mark the cursor themselves, with a caret and a lit stop.
-- The input and the bar are those of the island with the cursor. The bar holds that island's actions and legend, then its level's slots, so a pinned level's bar is its keys alone. `?` lists every key on screen.
-- `/` filters a pinned list and gives it the cursor, as the filter is typed in the input.
-- What a pinned level opens (an item's own menu, `0`) opens in the body. Stepping back puts the cursor back where it was.
+- A docked level with the cursor is outlined in the primary tone. The body never is, so nothing is outlined as the menu opens. The input and the bar mark the cursor themselves, with a caret and a lit stop.
+- The input and the bar are those of the island with the cursor. The bar holds that island's actions and legend, then its level's slots, so a docked level's bar is its keys alone. `?` lists every key on screen.
+- `/` filters a docked list and gives it the cursor, as the filter is typed in the input.
+- What a docked level opens (an item's own menu, `0`) opens in the body. Stepping back puts the cursor back where it was.
 
 On a level whose entries leave the arrows free, they move the cursor:
 
@@ -114,7 +114,7 @@ Digits keep their items, and a key path never moves the cursor.
 
 ### The bar's keys
 
-`Ctrl` reaches the bar of the body's level, wherever the keys are: on a pinned level too, and in an input or a filter where its text leaves the key. What the bar draws follows the cursor. Its keys never do.
+`Ctrl` reaches the bar of the body's level, wherever the keys are: on a docked level too, and in an input or a filter where its text leaves the key. What the bar draws follows the cursor. Its keys never do.
 
 - A bar entry with `key = "c"` runs on `C-c`.
 - A list in the bar takes `C-1` to `C-9`, and `C-M-1` opens an item's own menu.
@@ -136,7 +136,7 @@ Two keys with a command or action each (`[ "Left" "Right" ]`) share a row, named
 1. Clears what you typed.
 2. Leaves an input or the bar for its island.
 3. Closes the filter or a focused event.
-4. Gives the cursor back to the body from a pinned level.
+4. Gives the cursor back to the body from a docked level.
 5. Returns where you came from: the level above, or the panel or input that opened this one.
 6. At the root, closes the menu.
 
@@ -153,7 +153,7 @@ Hints show keys Emacs-style: `C-` Ctrl, `M-` Alt, `s-` Super, Shift as the capit
 `?` lists the keys no row of any island shows, where they act:
 
 - each hold, while it lists something;
-- each pinned level's key;
+- each docked level's key;
 - the arrows, where they move a cursor;
 - `RET`, on a menu's rows;
 - `M-1`, while an item has its own menu;
@@ -173,11 +173,11 @@ The menu's IPC calls reach the same keys ([Bind a key](getting-started.md#bind-a
 - A key that closes the menu ends the path.
 - A path that opened the menu closes it after the action it ends on, unless that entry sets `closes = false`.
 - A digit is the same item only while it is in `pins`.
-- A path runs the same through a pinned level (`t 2`), and its keys need no path through it (`2`).
+- A path runs the same through a docked level (`t 2`), and its keys need no path through it (`2`).
 
 `menu keys` prints every path as Markdown.
 
-`menu toggleEntry <key>` opens a top-level entry, in the body or the bar, for a compositor shortcut. It closes the menu while what it opened shows (its level, an action's choices), as `ESC` there does. A pinned level it gives the cursor, closing the menu if the level has it.
+`menu toggleEntry <key>` opens a top-level entry, in the body or the bar, for a compositor shortcut. It closes the menu while what it opened shows (its level, an action's choices), as `ESC` there does. A docked level it gives the cursor, closing the menu if the level has it.
 
 `keepAwake toggle` switches keep awake without the menu, and `keepAwake enable` turns it on, for a script.
 
@@ -239,7 +239,7 @@ A level is as wide as its entry's `width`, else `menu.width`, except a level of 
 
 Make the menu wider before adding columns or truncating.
 
-A level's body fits what it shows. Its entry's `height`, else `menu.height`, gives it at least that many rows (`height = 5`): as tall as five of its rows, its far side left blank, and taller only for more. A body that fits moves what lies farther from the edge as levels change, and a height holds it still. A view fits, and a pinned level fits its rows.
+A level's body fits what it shows. Its entry's `height`, else `menu.height`, gives it at least that many rows (`height = 5`): as tall as five of its rows, its far side left blank, and taller only for more. A body that fits moves what lies farther from the edge as levels change, and a height holds it still. A view fits, and a docked level fits its rows.
 
 ## Layout
 
@@ -252,20 +252,20 @@ The menu sits at the bottom of the screen, centred. `menu.layout` lists its isla
 
 A plugin's panel sits where the menu does. Nothing else moves while a level is open.
 
-### Pinned levels
+### Docked levels
 
-`{ level = "t"; }` makes the top-level entry on `t` a pinned level, drawn on its island, its row leaving the body. `[ "input" { level = "t"; } "body" "bar" ]` keeps your tasks above the top level's rows.
+`{ level = "t"; }` makes the top-level entry on `t` a docked level, drawn on its island, its row leaving the body. `[ "input" { level = "t"; } "body" "bar" ]` keeps your tasks above the top level's rows.
 
-- A pinned level belongs to the level that pins it, as its row did. It shows there only, steps aside on every level opened from it, and comes back with `ESC`.
+- A docked level belongs to the level that docks it, as its row did. It shows there only, steps aside on every level opened from it, and comes back with `ESC`.
 - It is as wide as its entry's `width`, else `menu.width`. It never shrinks while it shows, its rows staying at the top as a list shortens.
-- A pinned list shows up to its `limit` items on digits (nine unset). Past that, a thumb on its right shows the share its rows hold, and `0` lists them all in the body.
+- A docked list shows up to its `limit` items on digits (nine unset). Past that, a thumb on its right shows the share its rows hold, and `0` lists them all in the body.
 - Its `icon`, `activeWhen`, `status`, `format`, `bar`, `layout` and `height` would do nothing, so the check refuses them.
 
 ### A level's own layout
 
 An entry's `layout` is its level's, as `menu.layout` is the top's. When `ESC` leaves that level, the layout before it comes back, and the cursor returns to the island that had it. An entry without one opens in the body of the layout showing, or of the nearest it was opened from with a body.
 
-A pinned level in an entry's `layout` names a key of that entry's level. So a pinned level below the top is declared in its own level's `layout` (`layout = [ "input" { level = "e"; } "body" "bar" ];`).
+A docked level in an entry's `layout` names a key of that entry's level. So a docked level below the top is declared in its own level's `layout` (`layout = [ "input" { level = "e"; } "body" "bar" ];`).
 
 ### A bar alone
 
@@ -273,7 +273,7 @@ A pinned level in an entry's `layout` names a key of that entry's level. So a pi
 
 - It is as wide as all its bar shows (its name, entries, legend and any `bar` items), at least twelve characters and at most `menu.width`, unless its entry's `width` says otherwise. The bar keeps the widest it has shown, and its status's value the room of the widest value, so a changing value never resizes the bar or moves what follows.
 - A level, picker or item menu opened from it opens in the nearest layout it was opened from that has a body. An action's choices stack right above the bar.
-- What only the body draws has nowhere to show, so the check refuses it: a `list`, a `view`, `height`, `columns`, a pinned level, the input and an entry on a digit. It also refuses a level with no entries, whose bar would show only its name.
+- What only the body draws has nowhere to show, so the check refuses it: a `list`, a `view`, `height`, `columns`, a docked level, the input and an entry on a digit. It also refuses a level with no entries, whose bar would show only its name.
 
 ## Bars
 
@@ -284,7 +284,7 @@ menu.bar.left = [ { key = "c"; desc = "Calendar"; status = "clock"; view = "cale
 menu.bar.right = [ "battery" "spacer" { desc = "Tray"; list = "tray"; limit = 5; } ];
 ```
 
-The bar island shows the bar of the island with the cursor. A pinned level has none of its own, so with the cursor on your tasks the bar holds their keys and legend alone, and the clock and the rest come back with the cursor. The bar shows empty only while no island the cursor may be on has anything for it, so moving the cursor never adds or removes it.
+The bar island shows the bar of the island with the cursor. A docked level has none of its own, so with the cursor on your tasks the bar holds their keys and legend alone, and the clock and the rest come back with the cursor. The bar shows empty only while no island the cursor may be on has anything for it, so moving the cursor never adds or removes it.
 
 ### A crowded bar
 
@@ -323,7 +323,7 @@ Short names are cut to three letters where that still tells them apart (Sep, not
 
 ## Input
 
-An entry's `input` gives its level a line of text on the input island. A bar entry and a pinned level take one too. `menu.input` gives the top level's, a catch-all for what belongs to no level (`menu.input = { desc = "Ask..."; plugin = "assistant"; }`).
+An entry's `input` gives its level a line of text on the input island. A bar entry and a docked level take one too. `menu.input` gives the top level's, a catch-all for what belongs to no level (`menu.input = { desc = "Ask..."; plugin = "assistant"; }`).
 
 ```nix
 { key = "k"; desc = "Tasks"; status = "tasks"; list = "tasks"; input = { desc = "Add a task..."; }; }
@@ -416,7 +416,7 @@ While filtering:
 - While more match than show, the filter's range sits on its right, beside the key that pages to the rest (`PgDn 1-9 of 14`, then `PgUp 10-14 of 14`).
 - `ESC` clears the filter, then closes it, and with it a level opened only to filter. The cursor stays on the row its arrows moved to.
 
-Neither the legend nor `?` offers `/` where it cannot filter: the level binds `/` itself, the list is empty, or the layout has no input. A pinned list's `0` still opens all of it, its range in the legend.
+Neither the legend nor `?` offers `/` where it cannot filter: the level binds `/` itself, the list is empty, or the layout has no input. A docked list's `0` still opens all of it, its range in the legend.
 
 A level's other pickers take any free key (`.` or a letter), their labels ending in `...`.
 

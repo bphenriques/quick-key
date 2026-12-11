@@ -19,10 +19,10 @@ function valueProblems(subject, value, rule) {
     rule.choices && !rule.choices.includes(value) ? "one of " + rule.choices.join(", ") : ""].filter(why => why).map(why => said + why);
 }
 
-// Where an entry sits, as a field's `on` lists them: a row or a bar entry, opening a level or not, a pinned level, a list in a bar without a key.
+// Where an entry sits, as a field's `on` lists them: a row or a bar entry, opening a level or not, a docked level, a list in a bar without a key.
 const places = ["row", "level", "pinned", "bar", "barLevel", "barList"];
 
-// One pinned that opens no level is the layout's problem, so it checks as a row.
+// One docked that opens no level is the layout's problem, so it checks as a row.
 function placeOf(entry, inBar, pinned) {
   const level = entry.submenu != null || entry.list != null || entry.view != null;
   if (pinned && level) return "pinned";
@@ -34,7 +34,7 @@ function placeOf(entry, inBar, pinned) {
 // The widest first, so a field taking both rows and bar entries says so once.
 const groups = [[["row", "level", "bar", "barLevel"], "a row or bar entry"], [["row", "level"], "a row"], [["bar", "barLevel"], "a bar entry"],
   [["row", "bar"], "a row or bar entry opening no level"], [["level", "barLevel"], "a row or bar entry opening a level"], [["row"], "a row opening no level"],
-  [["level"], "a row opening a level"], [["pinned"], "a pinned level"], [["bar"], "a bar entry opening no level"], [["barLevel"], "a bar entry opening a level"],
+  [["level"], "a row opening a level"], [["pinned"], "a docked level"], [["bar"], "a bar entry opening no level"], [["barLevel"], "a bar entry opening a level"],
   [["barList"], "a keyless list in a bar"]];
 
 // As the check and the reference join alternatives: "a, b or c".
@@ -60,7 +60,7 @@ function placesSaid(given) {
 function fields(given) {
   const entries = ["row", "level", "bar", "barLevel"];
   const levels = ["level", "pinned", "barLevel"];
-  // By role: an entry that runs something, one opening a level, a pinned level aside, and a level or bar list listing items.
+  // By role: an entry that runs something, one opening a level, a docked level aside, and a level or bar list listing items.
   const runs = ["row", "bar"];
   const opens = ["level", "barLevel"];
   const lists = levels.concat("barList");
@@ -112,7 +112,7 @@ function fields(given) {
     spacer: { kind: "number", on: ["bar"], range: [1], whole: true },
     // Its compositor key (Mod+N), only a label: shown while Super is held.
     shortcut: { kind: "string", on: ["bar", "barLevel"] },
-    // The most items of its list a bar shows (without a key) or its pinned level; past it, the rest on 0.
+    // The most items of its list a bar shows (without a key) or its docked level; past it, the rest on 0.
     limit: { kind: "number", on: ["pinned", "barList"], needs: ["list"], range: [1, 9], whole: true },
     // A line of text over its level, given to a command or a plugin: { desc ({title} its plugin's), cmd or plugin, context, after }.
     input: { kind: "map", on: levels },

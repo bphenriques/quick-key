@@ -618,7 +618,7 @@ ShellRoot {
         }
       },
       {
-        name: "over a pinned level, an action's choices hang beside it, the pin and the body beneath keeping their keys dimmed; ESC gives the pin the cursor back, and a key path through it picks the same each time",
+        name: "over a docked level, an action's choices hang beside it, the pin and the body beneath keeping their keys dimmed; ESC gives the pin the cursor back, and a key path through it picks the same each time",
         until: () => {
           const tasks = Plugins.get("tasks");
           const entries = Config.menu.entries;
@@ -651,7 +651,7 @@ ShellRoot {
         }
       },
       {
-        name: "a pinned level's choices opened with the cursor on the body hang beside the pin, and ESC gives the cursor back to the body",
+        name: "a docked level's choices opened with the cursor on the body hang beside the pin, and ESC gives the cursor back to the body",
         until: () => {
           const entries = Config.menu.entries;
           Kept.set("tasks.sort", "due");

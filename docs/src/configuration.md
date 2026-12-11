@@ -49,7 +49,7 @@ For a config written by hand or a package of your own, `nix run github:bphenriqu
 
 `catppuccin-latte` is the one light preset. Nothing follows the desktop's light or dark preference. To switch, change `theme.name`, or have a script rewrite a theme file, which applies on save.
 
-`raised` sets an action's choices, such as a filter or a sort, apart from the menu beneath: it is their background, where the body and pinned levels keep `background`. Unset, it is the background; the presets set their palette's next shade. Only the background changes, so the outline stays the one sign of the cursor.
+`raised` sets an action's choices, such as a filter or a sort, apart from the menu beneath: it is their background, where the body and docked levels keep `background`. Unset, it is the background; the presets set their palette's next shade. Only the background changes, so the outline stays the one sign of the cursor.
 
 `glyphs` overrides any icon by its name in the kit's `Glyphs`, in the shape of its default: one glyph, a list (`batteryLevels`, one per 10%), or a map (`{ "audioDevices": { "headset": "󰋎" } }`).
 

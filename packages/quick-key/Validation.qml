@@ -102,11 +102,11 @@ Singleton {
     return Config.kind(layout) === "list" ? Array.from(layout).filter(island => Config.kind(island) === "map") : [];
   }
 
-  // Each entry with a level pinned at most once; `said` names it, `whose` its own, `where` what it pins, `entry` its level (none at the top).
+  // Each entry with a level docked at most once; `said` names it, `whose` its own, `where` what it docks, `entry` its level (none at the top).
   function layoutProblems(said, whose, layout, given, bar, where, entry = null) {
     layout = Array.from(layout);
     const found = layout.filter(island => !islands.includes(island) && Config.kind(island) !== "map")
-      .map(island => typeof island === "string" ? said + " names '" + island + "', none of " + islands.join(", ") : said + " holds a " + Config.kind(island) + ", not an island's name or a pinned level");
+      .map(island => typeof island === "string" ? said + " names '" + island + "', none of " + islands.join(", ") : said + " holds a " + Config.kind(island) + ", not an island's name or a docked level");
     if (!shownBy(layout, said).body) found.push(...(entry ? barOnlyProblems(said, entry, layout, given) : [said + " shows no body, where levels draw"]));
     found.push(...islands.filter(name => layout.filter(island => island === name).length > 1).map(name => said + " shows " + name + " more than once"));
     const entries = Array.from(given).filter(entry => Config.kind(entry) === "map");
@@ -114,13 +114,13 @@ Singleton {
     const keys = pinsOf(layout).map(pin => pin.level);
     for (const [i, pin] of pinsOf(layout).entries()) {
       const entry = entries.find(entry => entry.key === pin.level);
-      const pins = said + " pins '" + pin.level + "'";
+      const pins = said + " docks '" + pin.level + "'";
       const unknown = Object.keys(pin).filter(field => field !== "level");
       const named = typeof pin.level === "string";
-      if (unknown.length) found.push(whose + " pin " + (named ? "on '" + pin.level + "'" : i + 1) + " sets " + unknown.join(", ") + ", which a pin does not take" + (named ? ": set it on its entry" : ""));
-      if (!named) found.push(whose + " pin " + (i + 1) + " takes a key: { level = \"t\"; } pins the " + where + " on t");
-      else if (/\s/.test(pin.level)) found.push(pins + ", a key path: a pinned level takes the key of one " + where);
-      else if (!entry) found.push(pins + (barred.some(part => part?.key === pin.level) ? ", a bar entry: a pinned level takes one " + where : ", which no " + where + " binds"));
+      if (unknown.length) found.push(whose + " docked level " + (named ? "on '" + pin.level + "'" : i + 1) + " sets " + unknown.join(", ") + ", which a docked level does not take" + (named ? ": set it on its entry" : ""));
+      if (!named) found.push(whose + " docked level " + (i + 1) + " takes a key: { level = \"t\"; } docks the " + where + " on t");
+      else if (/\s/.test(pin.level)) found.push(pins + ", a key path: a docked level takes the key of one " + where);
+      else if (!entry) found.push(pins + (barred.some(part => part?.key === pin.level) ? ", a bar entry: a docked level takes one " + where : ", which no " + where + " binds"));
       else if (entry.submenu == null && entry.list == null && entry.view == null) found.push(pins + ", which opens no level");
       else if (keys.indexOf(pin.level) < i) found.push(pins + " more than once");
     }
@@ -138,7 +138,7 @@ Singleton {
     const drawn = ["list", "view", "height", "columns"].filter(field => entry[field] != null);
     const rows = Array.from(given).filter(row => Config.kind(row) === "map" && onDigit(row));
     return (drawn.length ? [said + " shows no body, which its " + drawn.join(", ") + (drawn.length > 1 ? " need: add \"body\" to it, or drop them" : " needs: add \"body\" to it, or drop it")] : [])
-      .concat(pinsOf(layout).length ? [said + " shows no body, which a pinned level sits beside: add \"body\" to it"] : [])
+      .concat(pinsOf(layout).length ? [said + " shows no body, which a docked level sits beside: add \"body\" to it"] : [])
       // Its levels open in the layout it opened from, input included, so its own input would stay empty.
       .concat(shows.input ? [said + " shows no body, so its input shows nothing: drop \"input\" from it"] : [])
       .concat(entry.list == null && entry.view == null && !given.length && !barParts(entry.bar).length ? [said + " shows its bar alone, which shows only its name, as its level has no entries"] : [])
@@ -335,7 +335,7 @@ Singleton {
   }
 
   // A level's shape, its keys in its body and its bar, then each entry and the level under it.
-  // `layout`: what the layout its entries open in shows (shownBy), a body always; `pinned`: the keys of its entries the layout pins; `view`: what it shows.
+  // `layout`: what the layout its entries open in shows (shownBy), a body always; `pinned`: the keys of its entries the layout docks; `view`: what it shows.
   function levelProblems(path, given, bar, plugins, list, layout, pinned = [], view = "") {
     if (Config.kind(given) !== "list") return ["menu: " + path + " takes a list of entries"];
     const entries = Array.from(given).filter(entry => Config.kind(entry) === "map");
@@ -359,10 +359,10 @@ Singleton {
     const wrong = (which, why) => {
       if (which.length) found.push("menu: " + why + " in " + path + ": " + [...new Set(which)].join(", "));
     };
-    // Two things on one key on one screen (keymap.js); one pinned level's own are its level's to name.
+    // Two things on one key on one screen (keymap.js); one docked level's own are its level's to name.
     const clashes = new Map();
     const owner = binding => (binding.what === "view" ? binding.label : "'" + (binding.label ?? binding.key) + "'")
-      + (binding.island === "bar" ? " on the bar" : binding.island === "body" ? "" : " on pinned " + binding.island);
+      + (binding.island === "bar" ? " on the bar" : binding.island === "body" ? "" : " on docked " + binding.island);
     for (const { key, held } of Keymap.overlaps(Keymap.ofLevel({ entries, pinned, bar: barEntries, view, list }, Views.builtin, Actions.builtin, Words))) {
       const owners = held.map(owner).join(" and ");
       if (!held.every(binding => binding.island === held[0].island && !["body", "bar"].includes(binding.island))) clashes.set(owners, (clashes.get(owners) ?? []).concat(key));

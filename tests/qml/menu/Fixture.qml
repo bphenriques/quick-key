@@ -61,7 +61,7 @@ ShellRoot {
   // Those of config.json, while a case pins others.
   property var entries: null
 
-  // A top level whose list on t, Tasks, is pinned between the input and the body, showing `limit` of its items.
+  // A top level whose list on t, Tasks, is docked between the input and the body, showing `limit` of its items.
   function pinning(limit, more = []) {
     menu.hide();
     if (!root.entries) root.entries = Config.menu.entries;
@@ -72,7 +72,7 @@ ShellRoot {
     return menu.modelOf("t");
   }
 
-  // Tasks pinned on t, Audio opening in the body, and Calendar, on c and on Tasks' o, with a layout of its own pinning its Events on e.
+  // Tasks docked on t, Audio opening in the body, and Calendar, on c and on Tasks' o, with a layout of its own docking its Events on e.
   function routing() {
     const calendar = { key: "c", desc: "Calendar", layout: ["input", { level: "e" }, "body", "bar"], submenu: [{ key: "e", desc: "Events", list: "devices", limit: 2,
       input: { desc: "Add an event...", cmd: "true" }, submenu: [{ key: "g", desc: "Go", cmd: "true" }] }, { key: "d", desc: "Day", submenu: [] }] };

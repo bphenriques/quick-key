@@ -32,7 +32,7 @@ Scope {
   // The level's own layout, else the nearest it opened from with a body, where it opens; null for menu.layout's.
   readonly property var home: levels.filter(level => level.kind !== "choices" && Config.kind(level.entry?.layout) === "list" && (level === under || Array.from(level.entry.layout).includes("body"))).pop() ?? null
   readonly property var homeLayout: layoutOf(home)
-  // A pinned level shows on its declaring level only, stepping aside on those opened from it.
+  // A docked level shows on its declaring level only, stepping aside on those opened from it.
   readonly property var levelLayout: under === home ? homeLayout : homeLayout.filter(name => Validation.islands.includes(name))
   readonly property var pinnedKeys: pinsOf(levelLayout)
   // The island open choices act on, theirs while it shows, else the body; they hang beside it (Island.beside), none while closed.
@@ -51,7 +51,7 @@ Scope {
     const at = Math.max(0, levelLayout.indexOf(actedOn));
     return levelLayout.slice(0, at).concat(["choices"], levelLayout.slice(at));
   }
-  // A pinned level never shrinks within it; the input's visit is a level's within it (InputModel.settle).
+  // A docked level never shrinks within it; the input's visit is a level's within it (InputModel.settle).
   readonly property string visit: inStack ? JSON.stringify(homeLayout) : ""
   readonly property var level: levels[levels.length - 1] ?? null
   // An action's choices open over the level they act on, which the body keeps showing.
@@ -77,7 +77,7 @@ Scope {
     level: root.choosing ? root.level : ({ kind: "choices", entry: {}, action: { choices: () => [] } })
     island: "choices"
   }
-  // The body, or a pinned level; one leaving the layout gives them back to the body. Open choices keep it till they close.
+  // The body, or a docked level; one leaving the layout gives them back to the body. Open choices keep it till they close.
   readonly property LevelModel focused: choosing ? choices : modelOf(internal.island) ?? body
   // An arrow past the island above, a click, or Escape back from a level opened there puts it there; its keys act as ever.
   readonly property bool cursorOnBar: internal.cursorOnBar && bar.stops.length > 0
@@ -184,7 +184,7 @@ Scope {
     return at ? Array.from(at.entry.submenu ?? []) : entries;
   }
 
-  // Top to bottom, each once, a pinned level by its entry's key (Validation names what else is wrong).
+  // Top to bottom, each once, a docked level by its entry's key (Validation names what else is wrong).
   function layoutOf(at) {
     return Array.from(at ? at.entry.layout : Config.menu.layout)
       .map(part => typeof part === "string" ? part : entriesAt(at).some(entry => entry.key === part?.level && (entry.submenu || entry.list || entry.view)) ? part.level : "")
@@ -199,7 +199,7 @@ Scope {
     return name === "body" ? body : name === choices.island ? (choosing ? choices : null) : pinnedLevels.find(model => model.island === name) ?? null;
   }
 
-  // Kept by key while its declaring level is open, so it comes back as it was; a reload, or another layout pinning that key, makes it anew.
+  // Kept by key while its declaring level is open, so it comes back as it was; a reload, or another layout docking that key, makes it anew.
   Variants {
     id: pinnedModels
     model: root.pinsOf(root.homeLayout)
@@ -234,7 +234,7 @@ Scope {
     else show();
   }
 
-  // A row, pinned level or bar entry by its top-level key (without Ctrl), as a compositor shortcut opens it; a pinned level takes the cursor.
+  // A row, docked level or bar entry by its top-level key (without Ctrl), as a compositor shortcut opens it; a docked level takes the cursor.
   function toggleEntry(key) {
     // Whichever layout shows.
     const pins = pinsOf(layoutOf(null));
@@ -440,12 +440,12 @@ Scope {
     body.filterSlots = 9;
   }
 
-  // Once the input is cleared: an input or the bar gives the keys back to its island first, as a card's reply does, and a pinned level to the body.
+  // Once the input is cleared: an input or the bar gives the keys back to its island first, as a card's reply does, and a docked level to the body.
   function stepBack() {
     if (focused.filtering && !focused.level.picking) return focused.stopFilter();
     if (inputFocused) return focusOn("body");
     if (cursorOnBar) return focusIsland(focused.island);
-    // As a pin gives the keys back, closing the menu only where a shortcut or path opened them.
+    // As a docked level gives the keys back, closing the menu only where a shortcut or path opened them.
     if (choosing) return levels.length > base ? back() : Panels.back();
     if (focused.viewModel && focused.viewModel.stepBack()) return;
     if (focused !== body) return focusIsland("body");
@@ -559,7 +559,7 @@ Scope {
     return dispatch(name);
   }
 
-  // As typing it from the top level at rest would, the same through a pinned level: what a binding reaches.
+  // As typing it from the top level at rest would, the same through a docked level: what a binding reaches.
   function press(path) {
     const closed = !open;
     reset();

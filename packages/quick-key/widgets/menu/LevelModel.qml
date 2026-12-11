@@ -13,9 +13,9 @@ Scope {
   required property MenuModel menu
   // Null at the top.
   required property var level
-  // The body, or a pinned level by its key.
+  // The body, or a docked level by its key.
   property string island: "body"
-  // On digits: a pinned level's `limit`.
+  // On digits: a docked level's `limit`.
   property int limit: 9
   readonly property bool focused: menu.cursorAt === root
   readonly property var input: level === null ? Config.menu.input ?? null : level.entry?.input ?? null
@@ -197,7 +197,7 @@ Scope {
     return [level.entry.desc ?? "", value].filter(part => part).join(" ");
   }
 
-  // A pinned entry's row leaves the level declaring the layout for its island.
+  // A docked entry's row leaves the level declaring the layout for its island.
   function itemsOf(level) {
     const items = level === null ? menu.entries.map(itemOf) : kinds[level.kind].items(level);
     return level === menu.home ? items.filter(item => !item.entry || !menu.pinnedKeys.includes(item.entry.key)) : items;

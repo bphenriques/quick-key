@@ -219,7 +219,7 @@ Fixture {
         }
       },
       {
-        name: "a picker says its range beside PgDn: on a layout without an input in its legend, as a pinned list's 0 does, else in the input",
+        name: "a picker says its range beside PgDn: on a layout without an input in its legend, as a docked list's 0 does, else in the input",
         until: () => {
           if (Plugins.get("many")?.items.length !== 10000) return false;
           const range = () => menu.body.legend.find(hint => hint.key === "Page_Down")?.what ?? "";
@@ -239,7 +239,7 @@ Fixture {
         }
       },
       {
-        name: "↑ past the body's first row lands on the pinned level's last row, ↓ past its last back on the body's first; nothing lies above it, and ←→ never cross",
+        name: "↑ past the body's first row lands on the docked level's last row, ↓ past its last back on the body's first; nothing lies above it, and ←→ never cross",
         until: () => {
           const pin = root.pinning(2);
           const key = code => menu.handleKey({ key: code, modifiers: Qt.NoModifier, text: "" });
@@ -267,7 +267,7 @@ Fixture {
         }
       },
       {
-        name: "the whole list a pinned list's 0 or a bar's +N opens names its pins by their labels",
+        name: "the whole list a docked list's 0 or a bar's +N opens names its pins by their labels",
         until: () => {
           if (Lists.items("devices").length !== 2) return false;
           const pins = [{ match: "b-*", desc: "Bee" }];
@@ -287,7 +287,7 @@ Fixture {
         }
       },
       {
-        name: "a key path through a pinned entry runs what it runs unpinned, closing the menu it opened",
+        name: "a key path through a docked entry runs what it runs undocked, closing the menu it opened",
         start: () => {
           root.pinning(2);
           menu.hide();
@@ -297,7 +297,7 @@ Fixture {
         until: () => root.pathRan && root.pathClosed && Plugins.get("picked")?.text === "b-2" && root.unpinning()
       },
       {
-        name: "a pinned entry leaves the top level's rows for its island: its key gives it the cursor, where a digit runs its item",
+        name: "a docked entry leaves the top level's rows for its island: its key gives it the cursor, where a digit runs its item",
         start: () => {
           const pin = root.pinning(2);
           const left = !menu.body.items.some(item => item.key === "t") && pin.rows.length === 2 && pin.rows[1].key === "2";
@@ -307,7 +307,7 @@ Fixture {
         until: () => root.acted && Plugins.get("picked")?.text === "a-1" && root.unpinning()
       },
       {
-        name: "with a level pinned, its digit at open runs its item, the cursor staying in the body",
+        name: "with a level docked, its digit at open runs its item, the cursor staying in the body",
         start: () => {
           root.acted = null;
           Quickshell.execDetached(["sh", "-c", "echo none > \"$XDG_RUNTIME_DIR/picked\""]);
@@ -323,7 +323,7 @@ Fixture {
         }
       },
       {
-        name: "a key goes to the island holding it wherever the cursor is: the pin's action from the body, the body's letter from the pin",
+        name: "a key goes to the island holding it wherever the cursor is: the docked level's action from the body, the body's letter from the docked level",
         until: () => {
           const plugin = Plugins.get("devices");
           if (!plugin) return false;
@@ -340,7 +340,7 @@ Fixture {
         }
       },
       {
-        name: "a key path's digit runs the pinned level's item, as the path through it does",
+        name: "a key path's digit runs the docked level's item, as the path through it does",
         start: () => {
           root.acted = null;
           Quickshell.execDetached(["sh", "-c", "echo none > \"$XDG_RUNTIME_DIR/picked\""]);
@@ -357,7 +357,7 @@ Fixture {
         }
       },
       {
-        name: "on a calendar pinning a list, the bar names the view's RET only while the body has the cursor, the list's once it does",
+        name: "on a calendar docking a list, the bar names the view's RET only while the body has the cursor, the list's once it does",
         until: () => {
           menu.hide();
           if (!root.entries) root.entries = Config.menu.entries;
@@ -374,7 +374,7 @@ Fixture {
         }
       },
       {
-        name: "/ from the body filters the pinned list, which takes the cursor, as its filter is typed in the input",
+        name: "/ from the body filters the docked list, which takes the cursor, as its filter is typed in the input",
         until: () => {
           const pin = root.pinning(2);
           const filtering = menu.handleKey({ key: Qt.Key_Slash, modifiers: Qt.NoModifier, text: "/" }) && menu.focused === pin && pin.filtering && !menu.inputEmpty;
@@ -383,7 +383,7 @@ Fixture {
         }
       },
       {
-        name: "? lists the keys no row shows on every island: the pinned list's / beside the body's arrows, and the key of each pinned level",
+        name: "? lists the keys no row shows on every island: the docked list's / beside the body's arrows, and the key of each docked level",
         until: () => {
           root.pinning(2);
           const listed = menu.help.map(key => [].concat(key.key).join()).join(" ");
@@ -391,7 +391,7 @@ Fixture {
         }
       },
       {
-        name: "Escape leaves a pin's input for its island, its filter, then the pin for the body, then closes; the keys moving stop a filter",
+        name: "Escape leaves a docked level's input for its island, its filter, then the docked level for the body, then closes; the keys moving stop a filter",
         until: () => {
           const pin = root.pinning(2);
           menu.dispatch("t");
@@ -414,7 +414,7 @@ Fixture {
         }
       },
       {
-        name: "the bar is the cursor island's: its actions and legend, then its level's slots, so a pin's is its keys alone; Ctrl still reaches the body's bar, and a pin's actions act from the body as ? lists them",
+        name: "the bar is the cursor island's: its actions and legend, then its level's slots, so a docked level's is its keys alone; Ctrl still reaches the body's bar, and a docked level's actions act from the body as ? lists them",
         until: () => {
           const plugin = Plugins.get("devices");
           if (!plugin) return false;
@@ -456,7 +456,7 @@ Fixture {
         }
       },
       {
-        name: "under [ body {t} bar ] ↓ past the pin's last row enters its bar, its keys alone, and Escape gives the cursor back to the pin, then to the body",
+        name: "under [ body {t} bar ] ↓ past the docked level's last row enters its bar, its keys alone, and Escape gives the cursor back to the docked level, then to the body",
         until: () => {
           root.pinning(2);
           menu.hide();
@@ -475,11 +475,11 @@ Fixture {
         }
       },
       {
-        name: "an island with nothing shows empty while one farther from the edge shows: a pinned level stays put over an empty input as the keys move, and a filter fills the input",
+        name: "an island with nothing shows empty while one farther from the edge shows: a docked level stays put over an empty input as the keys move, and a filter fills the input",
         until: () => {
           root.pinning(2);
           const shown = () => Places.shown(menu.layout.map(island => island === "input" ? menu.inputEmpty : island === "bar" ? menu.bar.empty : false));
-          // Each island as tall whichever has the keys, so only which show moves the pin.
+          // Each island as tall whichever has the keys, so only which show moves the docked level.
           const pinY = () => Places.of([30, 60, 200, 40], shown(), menu.layout.indexOf("body"), 1000, 35, 4)[menu.layout.indexOf("t")].y;
           menu.hide();
           Config.menu.layout = [{ level: "t" }, "input", "body", "bar"];
@@ -496,7 +496,7 @@ Fixture {
         }
       },
       {
-        name: "a right click on a pin's row gives the pin the keys, so stepping back from the item's menu returns to it",
+        name: "a right click on a docked level's row gives the docked level the keys, so stepping back from the item's menu returns to it",
         until: () => {
           const pin = root.pinning(2);
           pinRow.level = pin;
@@ -510,7 +510,7 @@ Fixture {
         }
       },
       {
-        name: "a pinned list setting no limit shows nine items, 0 listing the rest",
+        name: "a docked list setting no limit shows nine items, 0 listing the rest",
         start: () => root.pinning(2, [{ key: "m", desc: "Many", list: "many" }]),
         until: () => {
           const pin = menu.modelOf("m");
@@ -518,7 +518,7 @@ Fixture {
         }
       },
       {
-        name: "a pinned list past its limit shows its thumb beside rows as wide as its island, no hint among them; within it, nothing moves",
+        name: "a docked list past its limit shows its thumb beside rows as wide as its island, no hint among them; within it, nothing moves",
         start: () => {
           root.acted = null;
           root.pinning(2, [{ key: "k", desc: "Keyed", list: "keyed", limit: 3 }]);
@@ -550,7 +550,7 @@ Fixture {
         }
       },
       {
-        name: "a pinned list's thumb stays a line long, from the top, however long the list",
+        name: "a docked list's thumb stays a line long, from the top, however long the list",
         start: () => {
           root.acted = null;
           root.pinning(2, [{ key: "k", desc: "Keyed", list: "keyed", limit: 3 }]);
@@ -573,7 +573,7 @@ Fixture {
         }
       },
       {
-        name: "past a pin's limit 0 lists the rest in the body, the pin stepping aside, and Escape gives the keys back to the pin",
+        name: "past a docked level's limit 0 lists the rest in the body, the docked level stepping aside, and Escape gives the keys back to the docked level",
         until: () => {
           const pin = root.pinning(1);
           menu.dispatch("t");
@@ -585,7 +585,7 @@ Fixture {
         }
       },
       {
-        name: "while a pin shows, the level island with the cursor is outlined only if a pin: none at rest, the pin after its key, none on the input or a level opened from it",
+        name: "while a docked level shows, the level island with the cursor is outlined only if a docked level: none at rest, the docked level after its key, none on the input or a level opened from it",
         until: () => {
           const pin = root.pinning(2);
           const rest = menu.focused === menu.body && menu.outlined === null;
@@ -605,7 +605,7 @@ Fixture {
         }
       },
       {
-        name: "toggleEntry on a pinned entry gives its island the keys, and hides the menu once it has them",
+        name: "toggleEntry on a docked entry gives its island the keys, and hides the menu once it has them",
         until: () => {
           const pin = root.pinning(2);
           menu.hide();
@@ -616,7 +616,7 @@ Fixture {
         }
       },
       {
-        name: "a pinned Wi-Fi list scans while the menu shows, and a pin leaving the layout gives the keys back to the body",
+        name: "a docked Wi-Fi list scans while the menu shows, and a docked level leaving the layout gives the keys back to the body",
         until: () => {
           root.pinning(2, [{ key: "w", desc: "Wi-Fi", list: "wifi" }]);
           const scanning = Lists.scanning;
@@ -626,7 +626,7 @@ Fixture {
         }
       },
       {
-        name: "an entry without a layout opens in the body, the pins stepping aside until Escape brings them back as they were; one with a layout replaces the islands until Escape, which restores them and the island with the keys",
+        name: "an entry without a layout opens in the body, the docked levels stepping aside until Escape brings them back as they were; one with a layout replaces the islands until Escape, which restores them and the island with the keys",
         until: () => {
           const tasks = root.routing();
           const aside = menu.dispatch("a") && menu.level?.entry?.desc === "Audio" && menu.layout.join() === "input,body,bar" && menu.pinnedLevels.length === 0 && !menu.modelOf("t");
@@ -701,7 +701,7 @@ Fixture {
         }
       },
       {
-        name: "a pin in an entry's layout shows on that level only, leaving its rows, taking the keys on its key there and showing its input; a level under it shows none, and Escape brings it back",
+        name: "a docked level in an entry's layout shows on that level only, leaving its rows, taking the keys on its key there and showing its input; a level under it shows none, and Escape brings it back",
         until: () => {
           root.routing();
           menu.dispatch("c");
@@ -719,7 +719,7 @@ Fixture {
         }
       },
       {
-        name: "reopened from the input of a pinned level, the menu rests on the body, its height before a held key its own",
+        name: "reopened from the input of a docked level, the menu rests on the body, its height before a held key its own",
         start: () => {
           const tasks = root.pinning(2);
           menu.focusIsland(tasks.island);

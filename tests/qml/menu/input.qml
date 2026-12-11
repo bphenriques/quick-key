@@ -250,7 +250,7 @@ Fixture {
         }
       },
       {
-        name: "opening a level ends the input's visit, where the keys moving to a pin and back do not",
+        name: "opening a level ends the input's visit, where the keys moving to a docked level and back do not",
         until: () => {
           const agent = Plugins.get("agent");
           if (!agent) return false;
@@ -331,7 +331,7 @@ Fixture {
         }
       },
       {
-        name: "an answer finishing while a pin has the keys is notified and marked unread, and shows above the input, read, once Escape gives the body the keys",
+        name: "an answer finishing while a docked level has the keys is notified and marked unread, and shows above the input, read, once Escape gives the body the keys",
         start: () => {
           Config.menu.input = { desc: "Ask", plugin: "agent" };
           root.pinning(2);
@@ -368,7 +368,7 @@ Fixture {
         }
       },
       {
-        name: "a level opened from a pin whose input asks ends its visit",
+        name: "a level opened from a docked level whose input asks ends its visit",
         until: () => {
           const agent = Plugins.get("agent");
           if (!agent) return false;
@@ -384,7 +384,7 @@ Fixture {
         }
       },
       {
-        name: "the keys moving to a pin and back, and Ask's panel opening over the menu and closing, end no visit",
+        name: "the keys moving to a docked level and back, and Ask's panel opening over the menu and closing, end no visit",
         until: () => {
           const agent = Plugins.get("agent");
           if (!agent) return false;

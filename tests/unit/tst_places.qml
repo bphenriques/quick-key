@@ -41,7 +41,7 @@ TestCase {
     compare(places[0].y, 35);
   }
 
-  // Held taller than its content: the content against the edge, or at the top (a pinned list's rows, the blank below them).
+  // Held taller than its content: the content against the edge, or at the top (a docked list's rows, the blank below them).
   function test_offset() {
     compare(Places.offset(100, 60, false), 20);
     compare(Places.offset(100, 60, true), -20);

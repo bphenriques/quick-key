@@ -8,7 +8,7 @@ TestCase {
   readonly property var words: ({ helpMove: "Move", helpRun: "Run", helpBack: "Back", helpClear: "Clear", helpTab: "Tab", helpFilter: "Filter", helpMore: "More", helpItemMenu: "Menu", helpBarItemMenu: "Bar menu", helpBarKeys: "Bar", helpSendLeave: "Send", helpRecall: "Recall" })
   readonly property var letters: ["a", "A", "b", "d", "w", "m"].map(key => ({ key, desc: key }))
   readonly property var tasks: [{ key: "s", desc: "Sort" }, { key: "c", desc: "Done" }, { key: "y", desc: "Sync" }].concat([1, 2, 3].map(i => ({ key: String(i), desc: "Task " + i, listed: true })))
-  // The owner's: Ask on top, Tasks pinned on t (Sort, Done, Sync; three items, more on 0), the top level's letters with the cursor, the bar's Ctrl keys.
+  // The owner's: Ask on top, Tasks docked on t (Sort, Done, Sync; three items, more on 0), the top level's letters with the cursor, the bar's Ctrl keys.
   readonly property var owner: Keymap.rest({
     islands: [
       { name: "t", items: tasks, more: true, filters: true, onBar: true },
@@ -179,7 +179,7 @@ TestCase {
     compare(listed(Keymap.typing({ tab: true, clears: true, words })).pop(), "Escape Clear");
   }
 
-  // The check: a pin's letter on a body letter, two pinned lists, a bar key the body binds with Ctrl, a view's key on a pin.
+  // The check: a docked level's letter on a body letter, two docked lists, a bar key the body binds with Ctrl, a view's key on a docked level.
   function test_overlaps() {
     const clash = Keymap.overlaps(Keymap.ofLevel({
       entries: [
@@ -195,10 +195,10 @@ TestCase {
       ["c:body Calendar+t Done", "Ctrl+x:body Cut+bar X", "1:t Tasks+n Notes", "2:t Tasks+n Notes"]);
     const viewed = Keymap.overlaps(Keymap.ofLevel({ entries: [{ key: "t", desc: "Tasks", list: "tasks" }], pinned: ["t"], view: "calendar" }, { calendar: { keys: calendar } }));
     compare(viewed.map(overlap => overlap.key + ":" + overlap.held.map(binding => binding.label).join("+")), ["t:the calendar view+Tasks"]);
-    // A pinned list on a level whose body lists too.
+    // A docked list on a level whose body lists too.
     const lists = Keymap.overlaps(Keymap.ofLevel({ entries: [{ key: "e", desc: "Events", list: "events", limit: 2 }], pinned: ["e"], list: "wifi" }, {}));
     compare(lists.map(overlap => overlap.key + ":" + overlap.held.map(binding => binding.island).join("+")), ["1:body+e", "2:body+e"]);
-    // A second entry on a pinned key stays a row of the body.
+    // A second entry on a docked key stays a row of the body.
     const twice = Keymap.overlaps(Keymap.ofLevel({ entries: [{ key: "t", desc: "Tasks", list: "tasks" }, { key: "t", desc: "Tea", cmd: "true" }], pinned: ["t"] }, {}));
     compare(twice.map(overlap => overlap.key + ":" + overlap.held.map(binding => binding.what + " " + binding.label).join("+")), ["t:row Tea+pin Tasks"]);
   }

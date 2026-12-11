@@ -14,7 +14,7 @@ QtObject {
   readonly property var top: ({ left: Config.barSlot("left"), center: Config.barSlot("center"), right: Config.barSlot("right") })
   // The body's level's, which Ctrl reaches wherever the cursor is: what the bar draws follows the cursor, its keys never.
   readonly property var keyed: itemsOf(slotsAt(menu.body))
-  // The cursor island's bar: its actions and legend, then its level's slots, a pinned level having none.
+  // The cursor island's bar: its actions and legend, then its level's slots, a docked level having none.
   readonly property var slots: slotsAt(menu.focused)
   readonly property var items: itemsOf(slots)
   // Other islands' keys act unlisted (`?` lists them); filtering, the filter's keys alone.
