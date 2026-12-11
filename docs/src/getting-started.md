@@ -116,3 +116,4 @@ With Nix, the module that configures a tool can add that tool's entries beside i
 - [Configuration](configuration.md): themes, defaults and what is kept.
 - [niri](niri.md): the binds and layer rules to add to niri.
 - [Plugins](plugins.md): status and actions from any command.
+- [Calendar](calendar.md) and [Tasks](tasks.md): the month, the next event in the bar, your tasks docked.
