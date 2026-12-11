@@ -324,6 +324,31 @@ Fixture {
         }
       },
       {
+        name: "a text longer than the input stays one line, the caret in view at its end and at its start",
+        start: () => {
+          menu.hide();
+          Config.menu.input = { desc: "Note", cmd: "true" };
+          menu.show();
+          menu.focusOn("input");
+          root.inputPrompt().set("a much longer line of text ".repeat(20));
+        },
+        // In view at its end, the caret moves to the start, which must come into view too.
+        until: () => {
+          const field = root.fieldOf(root.inputPrompt());
+          const area = field.parent.parent;
+          const caret = field.cursorRectangle;
+          const inView = field.lineCount === 1 && caret.x >= area.contentX && caret.right <= area.contentX + area.width;
+          if (inView && field.cursorPosition === field.length) field.cursorPosition = 0;
+          else if (inView && field.cursorPosition === 0) {
+            field.clear();
+            menu.hide();
+            Config.menu.input = null;
+            return true;
+          }
+          return false;
+        }
+      },
+      {
         name: "S-RET in the input breaks no line and sends nothing",
         until: () => {
           menu.hide();

@@ -1,7 +1,7 @@
 import QtQuick
 import qs
 
-// One line, scrolling to the caret; keys reach `keyPressed` first, so the owner can take some.
+// One line, scrolling to the caret, a pixel past the text so the clip spares it at the end; keys reach `keyPressed` first, so the owner can take some.
 Flickable {
   id: root
 
@@ -24,13 +24,13 @@ Flickable {
   }
 
   implicitHeight: Math.min(field.contentHeight, Metrics.line)
-  contentHeight: field.contentHeight
+  contentWidth: field.contentWidth + 1
   clip: true
   boundsBehavior: Flickable.StopAtBounds
 
   TextEdit {
     id: field
-    width: root.width
+    width: Math.max(root.width, root.contentWidth)
     focus: true
     color: Tone.color("normal")
     Behavior on color {
@@ -45,10 +45,9 @@ Flickable {
     font.family: Config.theme.monospaceFont
     font.pointSize: Config.theme.fontSize
     textFormat: TextEdit.PlainText
-    wrapMode: TextEdit.Wrap
     onCursorRectangleChanged: {
-      if (root.contentY >= cursorRectangle.y) root.contentY = cursorRectangle.y;
-      else if (root.contentY + root.height <= cursorRectangle.y + cursorRectangle.height) root.contentY = cursorRectangle.y + cursorRectangle.height - root.height;
+      if (root.contentX >= cursorRectangle.x) root.contentX = cursorRectangle.x;
+      else if (root.contentX + root.width <= cursorRectangle.right) root.contentX = cursorRectangle.right - root.width;
     }
     Keys.onPressed: event => root.keyPressed(event)
 
