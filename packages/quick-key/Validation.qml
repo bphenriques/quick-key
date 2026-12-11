@@ -498,7 +498,6 @@ Singleton {
     // Only where its bar shows its level's entries: a list's, a view's or a bar alone's, on a layout with a bar, and some not on a digit.
     const onBar = (entry.list != null || entry.view != null || !shown.body) && shown.bar && rows.some(row => !onDigit(row));
     if (works("fold") && !onBar) found.push("sets fold, but its bar shows none of its level's entries");
-    else if (works("fold") && entry.fold === "name" && shown.body) found.push("sets fold to 'name', which only a level of a bar alone takes: here its bar would show neither its entries nor its name");
     if (works("legend") && !shown.bar) found.push("sets legend, but its level's layout shows no bar");
     if (entry.hide != null && entry.list != null && entry.list !== "tray") found.push("can only set hide with list 'tray'");
     if (entry.list != null && rows.some(onDigit)) found.push("binds a digit, reserved for its list");

@@ -118,8 +118,8 @@ function fields(given) {
     input: { kind: "map", on: levels },
     // Its level's islands, as menu.layout, until ESC; unset, it opens in the nearest layout with a body.
     layout: { kind: "list", on: opens },
-    // Its level's entries on its bar: unset, labelled till crowded; "icons", key and icon; "name", on a bar alone, the level's name alone, their keys still acting.
-    fold: { kind: "string", on: levels, choices: ["icons", "name"] },
+    // Its level's entries on its bar: unset, labelled till crowded; "icons", key and icon.
+    fold: { kind: "string", on: levels, choices: ["icons"] },
     // Keys of its level's `?` list to show in its bar too, where its layout shows a bar, after the bar's own: ["Ctrl+Up"].
     legend: { kind: "list", on: levels, invalid: names => given.legend(names) }
   });

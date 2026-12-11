@@ -209,7 +209,7 @@ Mod+R { spawn "quick-key-send" "menu" "press" "d r"; }
 Mod+R { spawn "${config.programs.quick-key.exec.send}" "menu" "press" "d r"; }
 ```
 
-Clicks pass through to the windows behind while it is open, and `ESC` leaves. `fold = "icons"` or `"name"` on the level shows less, and `?` lists the keys.
+Clicks pass through to the windows behind while it is open, and `ESC` leaves. `fold = "icons"` on the level shows its entries by key and glyph, and `?` lists the keys.
 
 ### Show and hide calendars
 

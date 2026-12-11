@@ -72,9 +72,9 @@ Fixture {
           if (at.step === 4) {
             at.held = at.grown > 0 && menu.body.width === at.grown;
             value.text = Qt.binding(() => value.state.text ?? "");
-            // Its name alone, short of twelve characters.
+            // Its name and one glyph, short of twelve characters.
             Config.menu.keysHint = false;
-            menu.push({ kind: "entry", entry: { desc: "X", fold: "name", layout: ["bar"], submenu: [{ key: "f", desc: "F", icon: "x", cmd: "true" }] } });
+            menu.push({ kind: "entry", entry: { desc: "X", fold: "icons", layout: ["bar"], submenu: [{ key: "f", desc: "F", icon: "x", cmd: "true" }] } });
           }
           if (at.step === 6) {
             at.floor = bar.wanted < 12 * Metrics.cell && menu.body.width === 2 * Config.theme.padding + 12 * Metrics.cell;
@@ -143,7 +143,7 @@ Fixture {
         until: () => {
           menu.hide();
           menu.show();
-          menu.push({ kind: "entry", entry: { fold: "name", layout: ["bar"], submenu: [{ key: "f", desc: "Full width", icon: "x", cmd: "true" }] } });
+          menu.push({ kind: "entry", entry: { fold: "icons", layout: ["bar"], submenu: [{ key: "f", desc: "Full width", icon: "x", cmd: "true" }] } });
           menu.dispatch("?");
           const apart = menu.layout.join() === "keys,bar" && menu.hints.some(hint => hint.desc === "Full width");
           menu.dispatch("x");
