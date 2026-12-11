@@ -375,6 +375,19 @@ Fixture {
         }
       },
       {
+        name: "a docked list's + from the body gives it the cursor with its new row, outlined, as t + does",
+        start: () => {
+          root.pinning(2, [{ key: "n", desc: "Notes", list: "refusing", submenu: [{ key: "+", desc: "New task...", action: "add" }] }]);
+          menu.dispatch("+");
+        },
+        until: () => {
+          const pin = menu.modelOf("n");
+          const moved = !!pin && menu.editor === pin && menu.focused === pin && menu.outlined === pin;
+          if (moved) Plugins.get("refusing").edit(null);
+          return moved && root.unpinning();
+        }
+      },
+      {
         name: "/ from the body filters the docked list, which takes the cursor, as its filter is typed in the input",
         until: () => {
           const pin = root.pinning(2);

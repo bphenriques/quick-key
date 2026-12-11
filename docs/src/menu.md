@@ -82,7 +82,7 @@ The check refuses two things on one key on one screen:
 
 ### The cursor
 
-One island has the cursor: the body, or a docked level once its key (on the level that docks it) or a click gives it the cursor. The arrows, `RET` and `M-RET` act there, and the other islands show no cursor.
+One island has the cursor: the body, or a docked level once its key (on the level that docks it), a click or a new row of its own (`+` from the body) gives it the cursor. The arrows, `RET` and `M-RET` act there, and the other islands show no cursor.
 
 - A docked level with the cursor is outlined in the primary tone. The body never is, so nothing is outlined as the menu opens. The input and the bar mark the cursor themselves, with a caret and a lit stop.
 - The input and the bar are those of the island with the cursor. The bar holds that island's actions and legend, then its level's slots, so a docked level's bar is its keys alone. `?` lists every key on screen.

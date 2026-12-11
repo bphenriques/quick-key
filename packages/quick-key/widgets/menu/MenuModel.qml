@@ -109,6 +109,13 @@ Scope {
   readonly property var typing: Keymap.typing({ tab: input.input !== null, bar: bar.keyed, clears: inputFocused && input.draft !== "" || focused.filtering && focused.filter.query !== "", words: Words })
   // The island whose draft row has the caret (LevelModel.editing), typed into as an input is, wherever the cursor is.
   readonly property var editor: live.find(model => model.editing) ?? null
+  // A docked level's `+` pressed from the body gives that island the cursor, its outline and bar going with the caret, as `t +` does.
+  // Later, as moving the cursor while the rows that made the editor settle loops their binding.
+  onEditorChanged: Qt.callLater(followEditor)
+
+  function followEditor() {
+    if (editor && editor !== focused) focusIsland(editor.island);
+  }
   // What acts beneath `?`'s list, which any key closes; what dims follows it, so rows under open choices stay dim while it shows.
   readonly property var acting: editor ? Keymap.typing({ bar: bar.keyed, clears: true, words: Words }) : focused.filtering ? Keymap.filtering({ island: focused.island, rows: focused.filter.rows, item: focused.filter.item, bar: bar.keyed }) : inputFocused ? typing : rest
   readonly property var bindings: held === "Help" ? Keymap.helping() : acting
