@@ -1,6 +1,6 @@
 # Tasks
 
-The `tasks` plugin lists tasks on digits. A digit ticks one off or unticks it. A level's `input` adds a task by its title, raw, to the first list (see [Input](menu.md#input)).
+The `tasks` plugin lists tasks on digits. A digit ticks one off or unticks it. Its `add` action writes a new task in a row of its own, to the first list.
 
 ```nix
 plugins.tasks = {
@@ -13,6 +13,7 @@ menu.entries = [ { key = "k"; desc = "Tasks"; status = "tasks"; list = "tasks"; 
   { key = "s"; desc = "Sort..."; action = "sort"; }
   { key = "d"; desc = "Done..."; action = "completed"; }
   { key = "l"; desc = "Lists..."; action = "lists"; }
+  { key = "n"; desc = "New task..."; action = "add"; }
 ]; } ];
 ```
 
@@ -24,16 +25,31 @@ A task is late once its time has passed, or the day after its date when it has n
 
 A ticked task keeps its digit, dim and struck through, so the same key unticks it. With no tasks, the level says so.
 
-## Ticking and adding
+## A new task
 
-A tick shows at once. An added task shows at once in the input, with a spinner until its command is done, so a command that reads a date out of the text (an agent) shows it is working. No row moves under the keys meanwhile.
+The `add` action opens an empty row above the tasks, on no digit, so no task or digit moves. The level grows by that row once, unless it has a spare one, and holds that height until you leave it. `k n` opens the menu on the row. The row takes keys as an [input](menu.md#its-keys) does: every other key dims while it has the caret.
 
-Each command runs after the ones before it. A press while its task's command waits takes that command back, so a task has at most one command running and one waiting.
+- `RET` adds the task and leaves the row empty for the next. `C-S-RET` adds it and closes the menu.
+- `ESC` clears the row, then leaves it.
+- Unsent text stays over closing the menu, and comes back with the action.
+
+quick-key splits the text and never reads a date:
+
+- A leading `!` marks the task high, its glyph showing as you type it.
+- The text after the last ` @` is its due, as typed, in the primary tone (`Pay rent @fri 18:00`).
+
+`add` is given the title, the due as typed (empty without one) and `high` (else empty). The command reads the date: an `add` that reads only its title drops it. A text with no title is not sent.
+
+A sent task stays at the top, with a spinner, until its command is done and the file lists it. It then shows in its place, with the date the command read.
+
+## Ticking
+
+A tick shows at once. Each command runs after the ones before it. A press while its task's command waits takes that command back, so a task has at most one command running and one waiting.
 
 When a command fails:
 
 - The level shows the file's state again and says so, as a failed sync does, until the menu next opens.
-- A failed add gives its text back to the input, selected, as a failed Ask turn does.
+- A failed add gives its text back to the row, selected, unless you are typing another.
 - A tick the file still does not have five seconds after its command shows the file's state again too.
 
 ## The status
@@ -62,7 +78,7 @@ The `lists` action shows the lists the file names, in its order, each with its c
 - While some are hidden, the action says how many show (`Lists... 2/3`), on the bar too while its choices are open, and an empty level says `No tasks in the lists shown`.
 - With one list, shown, the action dims.
 - Only the first nine lists show, with no paging; the log says so once.
-- An add from the input shows the first list again if hidden, so the task does not vanish as it lands, when the file names its lists.
+- An add shows the first list again if hidden, so the task does not vanish as it lands, when the file names its lists.
 - A task added elsewhere, an agent's included, stays hidden with its list.
 
 A file naming no lists gives the lists its tasks name, by name, each with its colour when a task gives one. Such a list shows only while a task names it:

@@ -49,6 +49,12 @@ Scope {
   readonly property var bodyActions: actionsOnBar ? [] : actions.map(marked)
   readonly property var barActions: actionsOnBar && !filtering ? actions : []
   readonly property var rows: filtering ? filter.rows : items.filter(item => item.listed).map(marked)
+  // A draft row not busy has the caret, its keys an input's (MenuModel.editor).
+  readonly property bool editing: !filtering && rows.some(row => row.draft && !row.busy)
+  // The rows as one first showed, held till the level changes, so leaving it moves nothing.
+  property int editedRows: 0
+  onEditingChanged: if (editing) editedRows = Math.max(editedRows, rows.length)
+  onLevelChanged: editedRows = 0
   // At rest the arrows move over a list level's rows, or a menu's grid, by the pairs its rows leave free (DESIGN.md, keys); `press` never reaches it.
   readonly property var cursorRows: filtering || viewModel || barOnly ? [] : content ? items.filter(item => item.listed && item.id !== undefined) : actions
   readonly property Cursor cursor: Cursor {
@@ -62,7 +68,7 @@ Scope {
   // A bar alone's, once its bar has measured it (BarModel.fit).
   readonly property int width: level?.width ?? (barOnly && menu.bar.fitted?.level === level ? menu.bar.fitted.width : Config.menu.width)
   // A view fitting; the body beneath open choices, as many as it had (MenuModel.openChoices).
-  readonly property int minRows: level?.entry?.view ? 0 : Math.max(level?.entry?.height ?? Config.menu.height ?? 0, root === menu.body && menu.choosing ? menu.level.heldRows ?? 0 : 0)
+  readonly property int minRows: level?.entry?.view ? 0 : Math.max(level?.entry?.height ?? Config.menu.height ?? 0, editedRows, root === menu.body && menu.choosing ? menu.level.heldRows ?? 0 : 0)
   // The body beneath open choices shows the rows it had as they opened, the rest out of sight until they close, so it never grows either.
   readonly property int shownRows: root === menu.body && menu.choosing && !filtering ? Math.min(rows.length, Math.max(1, menu.level.heldRows ?? 0)) : rows.length
   // As MenuBody lays them out, numbered rows apart from letters by its spacing, so a level of that many is as tall.
@@ -72,7 +78,7 @@ Scope {
   readonly property string emptyText: level?.entry?.list && rows.length === 0 ? (filtering && filter.emptyText) || Lists.empty(level.entry.list) : ""
   // Only with something to filter, hidden items included; the legend and `?` both read it.
   readonly property bool slashFilters: levelList.length > 0 && !menu.find(items, "/") && menu.layout.includes("input")
-  readonly property int unhidden: levelList.filter(item => !item.hidden).length
+  readonly property int unhidden: levelList.filter(item => !item.hidden && !item.draft).length
   // 0 lists the rest on a level of their own, as a bar's +N does.
   readonly property bool more: island !== "body" && unhidden > limit
   // A thumb draws it when short of all.
@@ -225,9 +231,11 @@ Scope {
     return pinned.concat(rest);
   }
 
-  // A hidden item shows only when filtering.
+  // A hidden item shows only when filtering; drafts above the digits, on none.
   function numbered(list, pins, items = Lists.items(list)) {
-    return ordered(list, pins, Array.from(items).filter(item => !item.hidden)).slice(0, limit).map((item, i) => Object.assign({}, item, { key: String(i + 1), listed: true }));
+    const shown = Array.from(items).filter(item => !item.hidden);
+    return shown.filter(item => item.draft).map(item => Object.assign({}, item, { key: "", listed: true }))
+      .concat(ordered(list, pins, shown.filter(item => !item.draft)).slice(0, limit).map((item, i) => Object.assign({}, item, { key: String(i + 1), listed: true })));
   }
 
   // A listed item by its id, a row by its first key, else its label.

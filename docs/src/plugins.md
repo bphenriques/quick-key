@@ -64,12 +64,13 @@ An object's fields, each optional:
 
 ### An item's fields
 
-Each item is `{ id, desc, icon, glyphs, detail, swatch, dot, active, enabled, done, hidden, busy, class, verb, closes, actions }`:
+Each item is `{ id, desc, icon, glyphs, detail, swatch, dot, active, enabled, done, hidden, busy, draft, class, verb, closes, actions }`:
 
 - `done` dims it, struck through. It can still be picked.
 - `hidden` leaves the rows. Filtering (`/`) finds it.
 - `class` (`warning`) marks one that needs attention, with `glyphs` before its detail so colour is not all that says so.
 - `busy` shows a spinner for its icon while it is being made.
+- `draft` is text not yet an item, above the digits on none (the tasks' new row). Not `busy`, it is typed into as an input: its `desc` the text, its `detail` shown while empty, its `glyphs` on its right. Typing calls `edit(text)`, `RET` calls `submit(text)`, and `ESC` on an empty row calls `edit(null)`. `accentOf(text)` says where the text turns primary, -1 for nowhere.
 - `swatch`, a colour that is data (`#ff8c00`, a task's list, written as a theme colour is), is a dot at the end of its row.
 - `dot`, a colour that names the item (a calendar's), is a dot between its icon and label, close to both.
 - `verb` names what choosing it does in the picker's legend (`tick`), and `closes` hides the menu first.
@@ -201,7 +202,7 @@ On a surface of its own:
 
 For an input's text:
 
-- `submit(text, after, context)` takes the text when the input sets no `cmd`, and runs `after` once done. `context` is the input's, for an agent to be told beside the text. It answers false when it does not take the text, which the input then keeps.
+- `submit(text, after, context)` takes the text when the input sets no `cmd`, and runs `after` once done (a draft row gives only `text`). `context` is the input's, for an agent to be told beside the text. It answers false when it does not take the text, which the input then keeps.
 - `busy`, while it takes no text, shows a spinner in the input. A plugin sets its `phase` to working or blocked rather than `busy`.
 - `watched` is set while the menu shows an input giving it text, as a visit starts. `visitEnded` (through `endVisit()`) is sent as the visit ends: the menu leaves the level or closes. The keys moving between islands end none.
 - `displayed` is set while it is watched and its input is the one on screen. It is false while the keys are on a docked level, whose input shows instead, or a panel covers the menu. Ask notifies an answer that comes then, and marks it read once its input shows it.

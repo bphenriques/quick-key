@@ -13,12 +13,12 @@ Plugin {
   words: ({
     none: "No tasks",
     noneShown: "No tasks in the lists shown",
-    adding: "Adding" + Words.ellipsis,
     noneDone: "No completed tasks",
     sort: { due: "By due date", priority: "By priority", title: "By title", list: "By list" },
     completed: { hidden: "Hide done", shown: "Show done", only: "Only done" },
     // How an action's detail reads while that choice is current, its label reading alone.
     briefs: { completed: { hidden: "hidden", shown: "shown", only: "only" } },
+    draft: "Title, ! first for high, @ before its due",
     addFailed: what => "Could not add " + what,
     tickFailed: what => "Could not tick off " + what,
     reopenFailed: what => "Could not reopen " + what
@@ -37,9 +37,6 @@ Plugin {
   }
   readonly property var hiddenLists: Array.from(keptHidden.value ?? [])
   readonly property var lists: Lib.lists(Array.from(state.tasks ?? []), state.lists ? Array.from(state.lists) : undefined, hiddenLists)
-  // Shown as a turn, so no row moves under the keys until it is listed; a failed add gives its text back to the input.
-  turn: adding.length > 0 ? { question: adding.join(" · "), text: "", phase: "working", activity: words.adding }
-    : refused ? { question: refused, text: failure, phase: "error" } : null
   // Kept over a reload or a restart once the level's actions step it.
   readonly property string sort: keptSort.value ?? settings.sort
   readonly property string completed: keptCompleted.value ?? settings.completed
@@ -49,12 +46,14 @@ Plugin {
   readonly property string completedShown: previewing.completed ?? completed
   // Not in the file yet; their commands run one at a time.
   property var pending: ({})
-  property var adding: []
   property var queue: []
   // Until the next one or opening: it shows above the file's own error.
   property string failure: ""
-  // While its failure shows.
-  property string refused: ""
+  // The new task's row (the `add` action) shows until left or the menu opens again; its text is kept as drafts are.
+  property bool editing: false
+  readonly property string draft: keptDraft.value ?? ""
+  // Each a busy row at the top until its command is done and the file lists its title: Lib.split's, its text and `running`.
+  property var sent: []
   readonly property var due: tasks.filter(task => !task.done && task.due && task.due.slice(0, 10) <= today)
   readonly property var late: due.filter(task => Lib.isLate(task, root.now, root.today))
   // A string notifies only when it changes: the rows rebuild as a task turns late, never on a minute alone.
@@ -96,6 +95,11 @@ Plugin {
       multiple: true,
       choices: () => root.lists,
       choose: id => Kept.set(root.name + ".hiddenLists", Lib.flip(root.hiddenLists, id))
+    },
+    add: {
+      icon: () => root.settings.addIcon,
+      available: () => !!root.settings.add,
+      run: () => root.editing = true
     }
   })
   // At most two characters, so the row holds still.
@@ -105,14 +109,17 @@ Plugin {
   }
   tone: late.length > 0 ? "warning" : ""
   glyphs: late.length > 0 ? [Glyphs.late] : []
-  error: [refused ? "" : failure, state.error ?? ""].filter(line => line).join("\n")
+  error: [failure, state.error ?? ""].filter(line => line).join("\n")
   // Whatever the order chosen: late first, then by due.
   fields: ({ title: (late.length > 0 ? late : due).slice().sort((a, b) => Lib.order(a.due, b.due))[0]?.title ?? "", count: detail, updated: updated ? Words.updated(Clock.when(updated, true)) : "" })
   fieldTones: ({ updated: Clock.stale(updated, settings.staleAfter) ? "warning" : "" })
   items: {
     const [day, completed, settled, manyLists] = [root.day, root.completedShown, root.settled, root.manyLists];
     const lateIds = new Set(JSON.parse(root.lateIds));
-    return tasks.map(task => {
+    const high = add => add.high ? [Glyphs.priorities.high] : [];
+    const drafts = (root.editing ? [{ draft: true, desc: root.draft, detail: words.draft, glyphs: high(Lib.split(root.draft)) }] : [])
+      .concat(root.sent.map(add => ({ draft: true, busy: true, desc: add.title, detail: add.due, glyphs: high(add) })));
+    return drafts.concat(tasks.map(task => {
       const late = lateIds.has(task.id);
       const priority = Lib.priorityOf(task);
       return {
@@ -129,7 +136,7 @@ Plugin {
         class: late ? "warning" : "",
         verb: task.done ? "untick" : "tick"
       };
-    });
+    }));
   }
 
   // A setting's values as an action's choices, the one in use active.
@@ -143,14 +150,13 @@ Plugin {
     const task = tasks.find(task => task.id === id);
     if (!task) return;
     failure = "";
-    refused = "";
     pending = Object.assign({}, pending, { [id]: !task.done });
-    queue = queue.some(job => ticks(job, id)) ? queue.filter(job => !ticks(job, id)) : queue.concat([{ verb: task.done ? "reopen" : "done", arg: id, title: task.title }]);
+    queue = queue.some(job => ticks(job, id)) ? queue.filter(job => !ticks(job, id)) : queue.concat([{ verb: task.done ? "reopen" : "done", arg: id, title: task.title, args: [id, task.title] }]);
     next();
   }
 
   function ticks(job, id) {
-    return job.verb !== "add" && job.arg === id;
+    return !job.add && job.arg === id;
   }
 
   // A tick stays shown while its task has a command queued or running.
@@ -158,23 +164,35 @@ Plugin {
     return queue.some(job => ticks(job, id)) || toggler.running && ticks(toggler.job, id);
   }
 
-  // Dim until the file has it.
-  function submit(text, after) {
+  // The new task's row: its text as typed, null as it is left.
+  function edit(text) {
+    if (text === null) editing = false;
+    else Kept.set(name + ".draft", text);
+  }
+
+  function accentOf(text) {
+    return Lib.split(text).at;
+  }
+
+  // Busy at the top until the file lists it; refused without a title, so the row keeps the text.
+  function submit(text) {
+    const add = Object.assign({ text, running: true }, Lib.split(text));
+    if (!add.title) return false;
     failure = "";
-    refused = "";
     // An add goes to the first list (Settings.add), shown if hidden, else the task would vanish as it lands; only a file naming its lists says which.
     const first = state.lists?.[0]?.name;
     if (hiddenLists.includes(first)) Kept.set(name + ".hiddenLists", Lib.flip(hiddenLists, first));
-    adding = adding.concat([text]);
-    queue = queue.concat([{ verb: "add", arg: text, after: after }]);
+    sent = sent.concat([add]);
+    queue = queue.concat([{ verb: "add", add, args: [add.title, add.due, add.high ? "high" : ""] }]);
     next();
+    return true;
   }
 
   function next() {
     if (toggler.running || queue.length === 0) return;
     toggler.job = queue[0];
     queue = queue.slice(1);
-    toggler.command = commandLine(settings[toggler.job.verb], toggler.job.arg, ...("title" in toggler.job ? [toggler.job.title] : []));
+    toggler.command = commandLine(settings[toggler.job.verb], ...toggler.job.args);
     toggler.running = true;
   }
 
@@ -183,8 +201,15 @@ Plugin {
     pending = kept((id, done) => ticking(id) || Array.from(state.tasks ?? []).find(task => task.id === id)?.done !== done);
   }
 
+  // A sent task leaves the top once its command is done and the file lists its title.
+  function arrived() {
+    const titles = new Set(Array.from(state.tasks ?? []).map(task => task.title));
+    sent = sent.filter(add => add.running || !titles.has(add.title));
+  }
+
   onStateChanged: {
     landed();
+    arrived();
     // Once `tasks` has the change: a task the file adds already due reminds without waiting for the minute.
     Qt.callLater(root.remind);
   }
@@ -196,7 +221,7 @@ Plugin {
   // A sync when the file is old (syncAfter), and what is done by then hides; a failed tick is old news by then.
   function refresh() {
     failure = "";
-    refused = "";
+    editing = false;
     const done = Lib.settle(tasks, settled);
     if (done !== settled) settled = done;
     if (!updated || Clock.stale(updated, settings.syncAfter)) exec(settings.sync);
@@ -226,6 +251,11 @@ Plugin {
   }
 
   KeptValue {
+    id: keptDraft
+    key: root.name + ".draft"
+  }
+
+  KeptValue {
     id: keptReminded
     key: root.name + ".reminded"
   }
@@ -242,27 +272,30 @@ Plugin {
   Timer {
     id: settle
     interval: 5000
-    onTriggered: root.pending = root.kept(id => root.ticking(id))
+    onTriggered: {
+      root.pending = root.kept(id => root.ticking(id));
+      root.sent = root.sent.filter(add => add.running);
+    }
   }
 
   // In turn; the sync after the last takes them to the server.
   CommandProcess {
     id: toggler
-    // { verb, arg, title, after }: done or reopen with an id and its title, or add with a title and what runs once added.
+    // { verb, args }: done or reopen with `arg` its id and `title`, or add with `add`, its row's.
     property var job: null
     onExited: code => {
-      // Over as its command is, whatever title the file gave it (a command may read a date out of it).
-      if (job.verb === "add") root.adding = root.adding.filter(title => title !== job.arg);
       if (code === 0) {
-        if (job.verb === "add") root.refused = "";
-        root.exec(job.after);
+        if (job.add) job.add.running = false;
         root.landed();
+        root.arrived();
         settle.restart();
-      }
-      if (code !== 0 && job.verb === "add") {
-        root.failure = root.words.addFailed(job.arg);
-        root.refused = job.arg;
-      } else if (code !== 0) {
+      } else if (job.add) {
+        // Its text back in the row, unless another is being typed: the row shows first, so the text comes to it selected.
+        root.sent = root.sent.filter(add => add !== job.add);
+        root.failure = root.words.addFailed(job.add.title);
+        root.editing = true;
+        if (root.draft === "") root.edit(job.add.text);
+      } else {
         // Its queued reverse goes too, which would run against the file's state and fail again.
         root.queue = root.queue.filter(other => !root.ticks(other, job.arg));
         root.pending = root.kept(id => id !== job.arg);

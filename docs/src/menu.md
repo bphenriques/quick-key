@@ -326,7 +326,8 @@ Short names are cut to three letters where that still tells them apart (Sep, not
 An entry's `input` gives its level a line of text on the input island. A bar entry and a docked level take one too. `menu.input` gives the top level's, a catch-all for what belongs to no level (`menu.input = { desc = "Ask..."; plugin = "assistant"; }`).
 
 ```nix
-{ key = "k"; desc = "Tasks"; status = "tasks"; list = "tasks"; input = { desc = "Add a task..."; }; }
+{ key = "o"; desc = "Notes"; submenu = [ { key = "e"; desc = "Edit"; cmd = "xdg-open ~/notes.md"; } ];
+  input = { desc = "Add a note..."; cmd = ''printf '%s\n' "$1" >> ~/notes.md''; }; }
 ```
 
 The island shows the input of the island with the cursor. With none, it shows its prompt's glyph dimmed. Empty, an input shows its `desc`, which ends in `...`, as what waits on you does; `{title}` there names the plugin it gives the text to.
@@ -344,11 +345,11 @@ Focused, the input shows its keys on its right. While it or a filter has the car
 
 ### Where the text goes
 
-The text goes to `cmd` as `$1`, else to `plugin`, else to the plugin the level lists (tasks adds it as a task). The config says where text goes. How the write is done (order, retries, reporting) is the command's, never a new field.
+The text goes to `cmd` as `$1`, else to `plugin`, else to the plugin the level lists. The config says where text goes. How the write is done (order, retries, reporting) is the command's, never a new field. Tasks take a new one in a row of their own ([A new task](tasks.md#a-new-task)).
 
-- What a plugin makes of the text shows on the input island until done (a task until its command is). The island never shrinks within the visit.
+- What a plugin makes of the text shows on the input island until done. The island never shrinks within the visit.
 - `context` is what a plugin is told beside each message, on a line of its own. The conversation shows the text as typed. Word it as where the text comes from, not as an order, since a reply to the agent's question carries it too.
-- `after` runs, given nothing, once the write is done: `cmd` exiting 0, a task added, Ask answering.
+- `after` runs, given nothing, once the write is done: `cmd` exiting 0, Ask answering.
 - A command reports its own failure (`notify-send`).
 
 An input writes, never filters. Put an agent's input only on a level showing what it changes:

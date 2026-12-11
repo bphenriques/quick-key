@@ -9,7 +9,7 @@ PluginSettings {
   property string done
   // Given a task's id and title, unticks it and writes the file again.
   property string reopen
-  // Given a title, adds a task to the first list and writes the file again.
+  // Given a title, the due as typed and `high` or nothing, adds a task to the first list and writes the file again.
   property string add
   // Syncs, as the menu opens on a file `syncAfter` minutes old, and after a tick.
   property string sync
@@ -36,6 +36,8 @@ PluginSettings {
   })
   // The `lists` action's icon.
   property string listsIcon: "\u{F0279}" // md-format_list_bulleted
+  // The `add` action's icon.
+  property string addIcon: "\u{F0415}" // md-plus
   // Given a title and a time, as a timed task falls due; unset, no reminders.
   property string remind
   // What sort and completed take, in the order their actions list them.

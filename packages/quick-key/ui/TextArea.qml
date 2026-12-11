@@ -9,6 +9,8 @@ Flickable {
   property string placeholder: ""
   property int maxLines: 4
   property alias activeFocusOnPress: field.activeFocusOnPress
+  // From this index on the text shows in primary (a new task's due), drawn over its own from where it starts.
+  property int accentFrom: -1
 
   signal keyPressed(var event)
 
@@ -57,6 +59,19 @@ Flickable {
       visible: field.text === "" && root.placeholder !== ""
       tone: "dim"
       text: root.placeholder
+    }
+
+    Label {
+      // Read again as the text changes, which moves it.
+      readonly property rect start: {
+        void field.text;
+        return field.positionToRectangle(Math.max(0, root.accentFrom));
+      }
+      visible: root.accentFrom >= 0
+      x: start.x
+      y: start.y
+      tone: "primary"
+      text: field.text.slice(Math.max(0, root.accentFrom))
     }
   }
 }

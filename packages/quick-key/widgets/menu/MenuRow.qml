@@ -1,5 +1,9 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
+import qs
+import qs.services
 import qs.ui
 import "fit.js" as Fit
 
@@ -25,6 +29,8 @@ ListItem {
   readonly property real heldWidth: holds ? Math.max(implicitWidth, widest) : implicitWidth
   readonly property string heldKey: row.item.key ?? ""
   readonly property var heldLevel: row.level?.level ?? null
+  // A plugin's draft row with the caret (LevelModel.editing): a prompt in place of its label.
+  readonly property bool editing: !!row.item.draft && !row.item.busy
 
   function release() {
     widest = 0;
@@ -37,6 +43,8 @@ ListItem {
   onCompactChanged: release()
 
   enabled: row.item.enabled !== false
+  // As tall as any row: the prompt is a little taller than a label.
+  verticalPadding: editing ? (Metrics.row - Metrics.prompt) / 2 : Metrics.itemPaddingY
   dim: row.yielded
   current: !!row.item.current
   cut: status.cut
@@ -56,6 +64,7 @@ ListItem {
 
   MenuStatus {
     id: status
+    visible: !row.editing
     Layout.fillWidth: true
     item: row.item
     labelShown: !row.compact || !row.folds
@@ -63,5 +72,50 @@ ListItem {
     packed: inLevel && !row.hugs
     // As a bar item's glyph does; a label shown says it in its value.
     busy: (row.item.busy ?? false) || glyphOnly && statusBusy
+  }
+
+  // Its plugin's draft, typed as the input is: RET sends and stays, C-S-RET sends and closes, ESC clears, then leaves the row.
+  Loader {
+    active: row.editing
+    visible: active
+    focus: active
+    Layout.fillWidth: true
+
+    sourceComponent: Prompt {
+      id: prompt
+      readonly property var plugin: Plugins.get(row.level.level?.entry?.list ?? "")
+      // Given back by its plugin (a failed add), selected, so RET retries it and typing replaces it.
+      readonly property string given: row.item.desc ?? ""
+      onGivenChanged: if (given !== text) set(given, true)
+      Component.onCompleted: set(given)
+      onTextChanged: plugin?.edit(text)
+      slot: Config.theme.iconSize
+      maxLines: 1
+      placeholder: row.item.detail ?? ""
+      accentFrom: plugin?.accentOf(text) ?? -1
+      keys: text !== "" ? [{ key: "Escape", what: Words.clear, clickable: true }] : []
+      onPicked: stepBack()
+      onBack: plugin?.edit(null)
+      // A row has no input to go to.
+      onKeyPressed: event => event.accepted = ["Tab", "Backtab"].includes(MenuKeys.name(event))
+      onSent: background => {
+        const sent = text;
+        clear();
+        if (plugin?.submit(sent) === false) set(sent);
+        else if (background) row.menu.hide();
+      }
+    }
+  }
+
+  // Its glyphs as typed (a leading ! for high), where a task's sit.
+  Repeater {
+    model: row.editing ? Array.from(row.item.glyphs ?? []).length : 0
+
+    Icon {
+      required property int index
+      size: Metrics.line
+      tone: "dim"
+      glyph: row.item.glyphs[index] ?? ""
+    }
   }
 }

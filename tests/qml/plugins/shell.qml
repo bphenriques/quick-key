@@ -916,53 +916,102 @@ ShellRoot {
         }
       },
       {
-        name: "an added task shows at once in the input, as a working turn, no row moving, before its command has written the file, its after waiting for it",
-        start: () => Plugins.get("tasks").submit("New", "echo added > \"$XDG_RUNTIME_DIR/added\""),
-        until: () => Plugins.get("tasks").turn?.question === "New" && Plugins.get("tasks").turn?.phase === "working" && !Plugins.get("tasks").items.some(item => item.desc === "New")
-          && !Array.from(Plugins.get("tasks").state.tasks).some(task => task.title === "New")
-          && Plugins.get("added")?.text !== "added"
+        name: "the add action opens an empty draft row above the tasks, on no digit, the digits as they were; a key path stays open on it and every row's key dims",
+        start: () => {
+          Kept.set("tasks.draft", "");
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "n", desc: "New task...", action: "add" }] }];
+          menu.hide();
+        },
+        until: () => {
+          menu.press("k");
+          const keys = menu.body.rows.map(row => row.key).join();
+          menu.hide();
+          const pressed = menu.press("k n");
+          const rows = menu.body.rows;
+          const opened = pressed && menu.open && menu.editor === menu.body && rows[0].draft && rows[0].key === "" && rows[0].desc === ""
+            && rows.slice(1).map(row => row.key).join() === keys && menu.body.yielded(rows[1]) && !menu.dispatch("1");
+          // Left, the body holds the row it grew by till the level changes.
+          Plugins.get("tasks").edit(null);
+          const left = menu.editor === null && menu.body.rows.length === rows.length - 1 && menu.body.minRows === rows.length;
+          menu.hide();
+          return opened && left && menu.body.minRows === 0;
+        }
       },
       {
-        name: "once the file has it, it runs like the rest, and its after has run",
+        name: "a leading ! shows the high glyph on the draft row as typed, and the due after the last @ starts at that @",
+        start: () => {
+          Plugins.get("tasks").editing = true;
+          Plugins.get("tasks").edit("! Pay rent @fri 18:00");
+        },
+        until: () => {
+          const tasks = Plugins.get("tasks");
+          const typed = tasks.items[0].draft && tasks.items[0].glyphs.join() === Glyphs.priorities.high && tasks.accentOf(tasks.items[0].desc) === 11;
+          tasks.edit("Pay rent!");
+          const plain = tasks.items[0].glyphs.length === 0 && tasks.accentOf("Pay rent!") === -1;
+          tasks.edit("");
+          return typed && plain;
+        }
+      },
+      {
+        name: "a sent task stays at the top, busy and on no digit, under the draft row, before its command has written the file",
+        start: () => Plugins.get("tasks").submit("! New @fri 18:00"),
+        until: () => {
+          const tasks = Plugins.get("tasks");
+          return tasks.items[0].draft && !tasks.items[0].busy && tasks.items[1].draft && tasks.items[1].busy && tasks.items[1].desc === "New"
+            && tasks.items[1].detail === "fri 18:00" && tasks.items[1].glyphs.join() === Glyphs.priorities.high && tasks.items[1].id === undefined
+            && !Array.from(tasks.state.tasks).some(task => task.title === "New");
+        }
+      },
+      {
+        name: "once the file lists it, it shows in its place, the command given the title, the due as typed and high",
         timeout: 5000,
-        until: () => Plugins.get("tasks").turn === null && Plugins.get("tasks").items.some(item => item.desc === "New") && Plugins.get("tasks").adding.length === 0 && Plugins.get("added")?.text === "added"
+        until: () => Plugins.get("tasks").sent.length === 0 && Plugins.get("tasks").items.some(item => item.id === "New") && Plugins.get("added")?.text === "New|fri 18:00|high"
       },
       {
-        name: "an add whose command fails drops it, says so in its turn alone, and skips its after",
-        start: () => Plugins.get("tasks").submit("Fail", "echo wrong > \"$XDG_RUNTIME_DIR/added\""),
-        until: () => !Plugins.get("tasks").items.some(item => item.desc === "Fail") && Plugins.get("tasks").queue.length === 0
-          && Plugins.get("tasks").turn?.text === "Could not add Fail" && Plugins.get("tasks").error === "" && Plugins.get("added")?.text === "added"
+        name: "a text without a title is refused, so the row keeps it",
+        until: () => Plugins.get("tasks").submit("! @fri") === false && Plugins.get("tasks").sent.length === 0
+      },
+      {
+        name: "an add whose command fails drops its row and gives its text back to the draft row, saying which failed",
+        start: () => Plugins.get("tasks").submit("Fail @someday"),
+        until: () => {
+          const tasks = Plugins.get("tasks");
+          return tasks.sent.length === 0 && tasks.queue.length === 0 && tasks.editing && tasks.draft === "Fail @someday" && tasks.error === "Could not add Fail"
+            && Plugins.get("added")?.text === "Fail|someday|";
+        }
       },
       {
         name: "an add shows the first list the file names as it is asked, if hidden, so its task does not vanish as it lands; another hidden list stays so",
         start: () => {
+          Plugins.get("tasks").edit("");
+          Plugins.get("tasks").editing = false;
           Kept.set("tasks.hiddenLists", ["home", "work"]);
-          Plugins.get("tasks").submit("Homed", "");
+          Plugins.get("tasks").submit("Homed");
         },
-        until: () => Plugins.get("tasks").hiddenLists.join() === "work" && Plugins.get("tasks").turn?.phase === "working"
+        until: () => Plugins.get("tasks").hiddenLists.join() === "work" && Plugins.get("tasks").sent.length === 1
       },
       {
         name: "and the task lands in it",
         timeout: 5000,
         until: () => {
           const tasks = Plugins.get("tasks");
-          const held = tasks.turn === null && tasks.items.some(item => item.desc === "Homed");
+          const held = tasks.sent.length === 0 && tasks.items.some(item => item.desc === "Homed");
           if (held) Kept.set("tasks.hiddenLists", []);
           return held;
         }
       },
       {
-        name: "a task of an add's title a sync writes while it runs leaves its turn working",
+        name: "a task of an add's title a sync writes while it runs leaves its row busy",
         start: () => {
-          Plugins.get("tasks").submit("Twin", "");
+          Plugins.get("tasks").submit("Twin");
           root.tasks("twin", "Twin");
         },
-        until: () => Array.from(Plugins.get("tasks").state.tasks).some(task => task.id === "synced") && Plugins.get("tasks").turn?.question === "Twin"
+        until: () => Array.from(Plugins.get("tasks").state.tasks).some(task => task.id === "synced") && Plugins.get("tasks").items[0]?.desc === "Twin" && Plugins.get("tasks").items[0]?.busy
       },
       {
         name: "and its command's exit ends it",
         timeout: 5000,
-        until: () => Plugins.get("tasks").turn === null && Plugins.get("tasks").items.some(item => item.id === "Twin")
+        until: () => Plugins.get("tasks").sent.length === 0 && Plugins.get("tasks").items.some(item => item.id === "Twin")
       },
       {
         name: "a timed task reminds as it falls due",

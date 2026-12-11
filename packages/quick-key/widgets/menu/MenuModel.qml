@@ -110,8 +110,10 @@ Scope {
   // Every island's at rest, the input's while typing, the filter's while filtering, any key closing `?`'s list.
   readonly property var rest: Keymap.rest({ islands: live.map(islandOf).concat([{ name: bar.island, focused: cursorOnBar, free: bar.cursor.free, takes: bar.takes, cursorItem: bar.cursorItem }]), bar: bar.keyed, holds: { Ctrl: holds.Ctrl.length > 0, Super: holds.Super.length > 0 }, tab: inputs.length > 0, words: Words })
   readonly property var typing: Keymap.typing({ tab: input.input !== null, recalls: input.recalls, keys: input.keys.map(entry => entry.key), bar: bar.keyed, clears: inputFocused && input.draft !== "" || focused.filtering && focused.filter.query !== "", words: Words })
+  // The island whose draft row has the caret (LevelModel.editing), typed into as an input is, wherever the cursor is.
+  readonly property var editor: live.find(model => model.editing) ?? null
   // What acts beneath `?`'s list, which any key closes; what dims follows it, so rows under open choices stay dim while it shows.
-  readonly property var acting: focused.filtering ? Keymap.filtering({ island: focused.island, rows: focused.filter.rows, item: focused.filter.item, bar: bar.keyed }) : inputFocused ? typing : rest
+  readonly property var acting: editor ? Keymap.typing({ bar: bar.keyed, clears: true, words: Words }) : focused.filtering ? Keymap.filtering({ island: focused.island, rows: focused.filter.rows, item: focused.filter.item, bar: bar.keyed }) : inputFocused ? typing : rest
   readonly property var bindings: held === "Help" ? Keymap.helping() : acting
   // Keys no row shows: at rest, then in the input while Tab reaches one (not under open choices).
   readonly property var unlisted: inputs.length ? rest.filter(binding => binding.what !== "back").concat(typing) : rest
@@ -390,7 +392,7 @@ Scope {
   // So its key dims: a pair the bar's cursor takes, or one reaching nothing on `model`'s island while text has the caret (the input, a filter) or choices are open.
   function yields(item, model) {
     return cursorOnBar && bar.takes.some(name => MenuKeys.matches(item.key ?? "", name))
-      || (inputFocused || focused.filtering || choosing) && Keymap.yields(acting, item.key ?? "", model.island);
+      || (inputFocused || focused.filtering || choosing || editor !== null) && Keymap.yields(acting, item.key ?? "", model.island);
   }
 
   // What acts elsewhere closes the menu: a lone cmd. A pair, a toggle, an action and a plugin's activate change what it shows. `closes` overrides.
@@ -572,8 +574,8 @@ Scope {
       if (!dispatch(name, false)) return false;
     }
     base = levels.length;
-    // Opened for the path, the menu closes after the action it ends on, unless that opened a picker or another surface.
-    if (closed && internal.ran && !internal.stays && open && !focused.filtering) hide();
+    // Opened for the path, the menu closes after the action it ends on, unless that opened a picker, a draft row or another surface.
+    if (closed && internal.ran && !internal.stays && open && !focused.filtering && !editor) hide();
     return true;
   }
 

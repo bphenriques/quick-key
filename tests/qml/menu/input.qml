@@ -103,15 +103,29 @@ Fixture {
         }
       },
       {
-        name: "a task whose add fails gives its text back to the input, selected, as a failed turn does",
+        name: "a new task's row has the keys, and a failed add gives its text back to it selected, the level saying which failed",
         start: () => {
           menu.levels = [];
-          menu.push({ kind: "entry", entry: { list: "refusing", input: { desc: "Add" } } });
-          menu.handleKey({ key: Qt.Key_Tab, modifiers: Qt.NoModifier, text: "\t" });
-          root.inputPrompt().text = "Buy milk";
-          root.inputPrompt().sent(false);
+          menu.push({ kind: "entry", entry: { list: "refusing", submenu: [{ key: "n", desc: "New task...", action: "add" }] } });
+          menu.dispatch("n");
+          const row = root.findIn(root.bodyView, child => child instanceof Prompt);
+          row.text = "Buy milk";
+          row.sent(false);
         },
-        until: () => Plugins.get("refusing")?.turn?.phase === "error" && root.inputPrompt().text === "Buy milk" && root.fieldOf(root.inputPrompt()).selectedText === "Buy milk" && Plugins.get("refusing").error === ""
+        until: () => {
+          const row = root.findIn(root.bodyView, child => child instanceof Prompt);
+          return root.fieldOf(row).activeFocus && row.text === "Buy milk" && root.fieldOf(row).selectedText === "Buy milk" && Plugins.get("refusing").error.startsWith("Could not add Buy milk");
+        }
+      },
+      {
+        name: "ESC in it clears the text, then leaves the row",
+        until: () => {
+          const row = root.findIn(root.bodyView, child => child instanceof Prompt);
+          row.stepBack();
+          const cleared = row.text === "" && Plugins.get("refusing").draft === "" && menu.editor === menu.body;
+          row.stepBack();
+          return cleared && menu.editor === null && !root.findIn(root.bodyView, child => child instanceof Prompt);
+        }
       },
       {
         name: "in the body Tab and Shift+Tab both move to a level's one input, and back",

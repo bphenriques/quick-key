@@ -72,7 +72,7 @@ Singleton {
   })
 
   // A plugin's item's fields that take a default, each when it sets none (docs/src/plugins.md).
-  readonly property var itemDefaults: ({ icon: "", detail: "", active: false, enabled: true, done: false, hidden: false, busy: false, swatch: "", dot: "", verb: "", closes: false })
+  readonly property var itemDefaults: ({ icon: "", detail: "", active: false, enabled: true, done: false, hidden: false, busy: false, draft: false, swatch: "", dot: "", verb: "", closes: false })
 
   // `id` is what pins match, `select` what its digit runs, `actions` its own menu; `hide`, the ids its entry leaves out (the tray's).
   function items(list, hide) {

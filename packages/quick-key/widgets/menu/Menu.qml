@@ -86,7 +86,7 @@ Scope {
     shown: root.menu.open
     namespace: "menu"
     width: root.menu.body.width
-    focus: root.menu.inputFocused || root.menu.focused.filtering ? "input" : "body"
+    focus: root.menu.editor?.island ?? (root.menu.inputFocused || root.menu.focused.filtering ? "input" : "body")
     // A level of a bar alone leaves the screen free, so a click past its islands reaches the window behind; what opens over it changes nothing.
     passesClicks: root.menu.barOnly
     onDismissed: root.menu.hide()
