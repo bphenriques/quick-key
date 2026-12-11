@@ -2,9 +2,9 @@
 
 ## The idea
 
-quick-key is a keyboard menu for the controls every desktop has: audio, network, Bluetooth, power, outputs, the tray, music, the calendar. A key summons it and a few keys act.
+quick-key is a which-key style keyboard menu: a key path reaches each row, and its live value sits on its right. Summoned, it is also your bar, with tasks and the calendar one key away.
 
-It sits beside the bar, launcher and notification daemon you run, and replaces none of them. Its bar takes entries much as Waybar takes modules, so keeping Waybar is your choice. What it shows and does comes from your config.
+Its bar takes entries much as Waybar takes modules, so keeping Waybar is your choice. What it shows and does comes from your config.
 
 ## Principles
 
@@ -13,7 +13,7 @@ It sits beside the bar, launcher and notification daemon you run, and replaces n
 - **Layout is predictable.** The menu stacks at the bottom of the screen in the order you list its parts; an action's choices hang beside the part they act on, outside the stack, so opening them moves nothing. Sizes come from your config, never from what is showing, except a picker or a bar alone, which fit what they show; nothing moves or resizes while the menu is open.
 - **Labels hold.** Sentence case. A row's label never changes; what it reports sits on its right. Every row carries an icon. An ellipsis marks what opens a picker or an app, is under way, or waits on you. What ends the session takes Shift.
 - **State is visible.** The menu shows state, the pop-up shows changes. A value sits on its row's right, in a column; an action's value follows its label. Colour is never the only sign. What cannot run now dims.
-- **Plain text, one font, one size.** Emphasis comes from tone, weight and space. Text from apps is shown as written, never as markup; an agent's answer is the one exception, drawn in the menu's terms. A picture shows only where it is the content (a tray icon, an image in a conversation), from a local file, at a size counted in lines.
+- **Plain text, one font, one size.** Emphasis comes from tone, weight and space. Text from apps is shown as written, never as markup. A picture shows only where it is the content (a tray icon), from a local file, at a size counted in lines.
 - **Fast and idle.** A key acts at once and nothing waits on an animation. A closed menu costs nothing.
 - **A small core.** The core is what every desktop has. Anything tied to one tool or taste is a plugin, off until listed and held to these principles.
 
@@ -21,7 +21,7 @@ It sits beside the bar, launcher and notification daemon you run, and replaces n
 
 - The mouse and the wheel reach what the keys do.
 - A pop-up for changes made outside the menu (volume, brightness).
-- Plugins for one tool: do-not-disturb for mako or dunst, tasks, an agent to ask.
+- Plugins for one tool: do-not-disturb for mako or dunst, tasks.
 - Themes: presets, a theme file, stylix.
 - Recipes that show a setup working.
 
