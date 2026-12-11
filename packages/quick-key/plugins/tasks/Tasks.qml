@@ -54,7 +54,7 @@ Plugin {
   property bool unseen: false
   // A failed add's text, back in the input (`add`'s text) until the next add or opening.
   property string givenBack: ""
-  // Each a busy row at the top until its command is done and the file lists its title: Lib.split's, its text and `running`.
+  // Each a busy row at the top until its command is done and the file lists its title once more: Lib.split's, its text, `running` and `listed`.
   property var sent: []
   // Titles landed in the visit, first where their sent rows stood, so a task never lands past a docked list's limit.
   property var added: new Set()
@@ -181,6 +181,7 @@ Plugin {
   function submit(text) {
     const add = Object.assign({ text, running: true }, Lib.split(text));
     if (!add.title) return false;
+    add.listed = listed(add.title);
     failure = "";
     givenBack = "";
     // An add goes to the first list (Settings.add), shown if hidden, else the task would vanish as it lands; only a file naming its lists says which.
@@ -205,12 +206,15 @@ Plugin {
     pending = kept((id, done) => ticking(id) || Array.from(state.tasks ?? []).find(task => task.id === id)?.done !== done);
   }
 
-  // A sent task leaves the top once its command is done and the file lists its title.
+  function listed(title) {
+    return Array.from(state.tasks ?? []).filter(task => task.title === title).length;
+  }
+
+  // A sent task leaves the top once its command is done and the file lists its title once more, a title already listed included.
   function arrived() {
-    const titles = new Set(Array.from(state.tasks ?? []).map(task => task.title));
-    const landed = sent.filter(add => !add.running && titles.has(add.title)).map(add => add.title);
-    if (landed.length > 0) added = new Set([...added, ...landed]);
-    sent = sent.filter(add => add.running || !titles.has(add.title));
+    const landed = sent.filter(add => !add.running && listed(add.title) > add.listed);
+    if (landed.length > 0) added = new Set([...added, ...landed.map(add => add.title)]);
+    sent = sent.filter(add => !landed.includes(add));
   }
 
   onStateChanged: {

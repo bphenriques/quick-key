@@ -1024,6 +1024,20 @@ ShellRoot {
         until: () => Plugins.get("tasks").sent.length === 0 && Plugins.get("tasks").items.some(item => item.id === "Twin")
       },
       {
+        name: "an add of a title already listed stays busy past its command's exit till the file lists the title once more",
+        start: () => {
+          root.tasks("stick");
+          Plugins.get("tasks").submit("Later");
+        },
+        until: () => {
+          const tasks = Plugins.get("tasks");
+          const busy = Array.from(tasks.state.tasks).filter(task => task.title === "Later").length === 1 && tasks.sent.length === 1 && !tasks.sent[0].running && tasks.items[0].busy;
+          // The file never lists it: dropped here, not by the settle timer in the next case.
+          if (busy) tasks.sent = [];
+          return busy;
+        }
+      },
+      {
         name: "a timed task reminds as it falls due",
         // Due this minute only for a minute: written again as the case starts, and again should the minute turn before it is read.
         timeout: 5000,
