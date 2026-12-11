@@ -14,7 +14,7 @@ The chapters use these words one way:
 - **Body:** the island that draws the level. It holds one thing: the level's entries, or its content, which is a list or a view such as the calendar.
 - **Bar:** the island with a level's actions and legend on its left and what you glance at on its right.
 - **Legend:** the keys a level takes beyond its rows, named on its bar.
-- **Input:** a line of text a level sends to a command or a plugin ([Input](#input)).
+- **Input:** a line of text a level sends to a command ([Input](#input)).
 - **Docked level:** a level drawn on an island of its own, beside the level that docks it ([Layout](#layout)).
 - **List:** items found at runtime, on digits. An entry's **pins** keep chosen items on their digits.
 - **Status:** live state, on the right of a row or in a bar.
@@ -134,13 +134,13 @@ Two keys with a command or action each (`[ "Left" "Right" ]`) share a row, named
 `ESC` is the one way back, as in a launcher. Each press does the first of these that applies:
 
 1. Clears what you typed.
-2. Leaves an input or the bar for its island.
+2. Leaves an input, a new task's row or the bar for its island.
 3. Closes the filter or a focused event.
 4. Gives the cursor back to the body from a docked level.
-5. Returns where you came from: the level above, or the input that opened this one.
+5. Returns to the level above.
 6. At the root, closes the menu.
 
-It never stops or answers anything. `DEL` only deletes. A level opened on its own, by a shortcut or a key path, is a root.
+`DEL` only deletes. A level opened on its own, by a shortcut or a key path, is a root.
 
 ### Modifiers and hints
 
@@ -207,7 +207,7 @@ Some actions' choices are toggles (the tasks' `lists`). Each row is a checkbox, 
 Open choices are a list: rows on digits, drawn and picked as a list level's items. They open on an island of their own, beside the island of the level they act on, on its right, top edges level. They hang outside the stack, so opening them moves nothing. That level keeps drawing, so a pick shows there at once: a sort reorders the tasks, a hidden list's tasks leave.
 
 - They take the cursor, the digits and the arrows. The keys beneath dim, and nothing beneath, a view included, takes a click or the wheel, so no key reaches two things. `Ctrl` still reaches the bar's keys.
-- The input stays where it was, its key dimmed, and an answer shown above it stays.
+- The input stays where it was, its key dimmed.
 - A plugin's choices may preview (the tasks' `sort`): the level beneath shows the one the cursor is on, moved by the arrows or the pointer, before a pick. Closing them without a pick puts back the one in use. A key path picks without previewing.
 - `ESC` closes them and gives the cursor back to the level beneath, or closes the menu when a compositor shortcut opened them. A key path stays the same (`t s 2` sorts by priority and comes back).
 - They are as wide as their entry's `width`, else as their longest label past their icons, at least twelve characters of label and at most a third of `menu.width`. Taller than that level, they run down beside the islands below it, to the screen's margin. The body keeps the rows it had as they opened, while others replace them too: a toggle that leaves fewer leaves space, and a preview that shows more (done tasks) keeps the rest out of sight behind a scroll hint until they close.
