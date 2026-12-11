@@ -18,7 +18,7 @@ Plugin {
     completed: { hidden: "Hide done", shown: "Show done", only: "Only done" },
     // How an action's detail reads while that choice is current, its label reading alone.
     briefs: { completed: { hidden: "hidden", shown: "shown", only: "only" } },
-    draft: "Title @due, ! first for high",
+    prompt: "Title @due, ! first for high",
     // Each with its command's last line on stderr, the reason, when it gave one.
     addFailed: (what, why) => "Could not add \"" + what + "\"" + (why ? ": " + why : ""),
     tickFailed: (what, why) => "Could not tick off \"" + what + "\"" + (why ? ": " + why : ""),
@@ -106,7 +106,7 @@ Plugin {
       // None, so the bar keeps every label (docs/src/menu-detail.md#a-crowded-bar); `+` reads as one.
       icon: () => "",
       available: () => !!root.settings.add,
-      prompt: typed => ({ desc: root.words.draft, glyphs: root.high(Lib.split(typed)), swatch: root.swatch, given: root.givenBack }),
+      prompt: typed => ({ desc: root.words.prompt, glyphs: root.high(Lib.split(typed)), swatch: root.swatch, given: root.givenBack }),
       send: text => root.submit(text)
     }
   })
