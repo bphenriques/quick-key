@@ -7,7 +7,7 @@
 
 quick-key is a keyboard menu for [Quickshell](https://quickshell.org) in the style of [`wlr-which-key`](https://github.com/MaxVerevkin/wlr-which-key): a key path (`a 2`) reaches each row, and each row's live value sits on its right. Summoned, it is also your bar, with tasks and the calendar one key away. See the [docs](https://bphenriques.github.io/quick-key).
 
-https://github.com/user-attachments/assets/be428798-f3ad-4674-a9d7-cbf17f1de909
+https://github.com/user-attachments/assets/aced5662-68a7-4da6-a7a3-cb960217ec7e
 
 | Menu | Audio output |
 |---|---|
