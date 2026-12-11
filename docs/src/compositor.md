@@ -25,7 +25,7 @@ What the compositor is told (keys, layer rules, outputs) lives in the Nix module
 Each surface is a layer of its own namespace, for the compositor's layer rules (blur, a block on screen capture):
 
 - `quick-key-menu`
-- `quick-key-<name>`, a plugin's panel (Ask's is `quick-key-ask`)
+- `quick-key-<name>`, a plugin's panel
 - `quick-key-osd`
 - `quick-key-recording-indicator` and `quick-key-dictation-indicator`
 - `quick-key-minimap`

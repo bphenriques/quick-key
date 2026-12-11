@@ -11,7 +11,6 @@
 - [Menu](menu.md)
 - [Calendar](calendar.md)
 - [Tasks](tasks.md)
-- [Ask](ask.md)
 - [niri](niri.md)
 
 # Extending

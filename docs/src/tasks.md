@@ -79,7 +79,7 @@ The `lists` action shows the lists the file names, in its order, each with its c
 - With one list, shown, the action dims.
 - Only the first nine lists show, with no paging; the log says so once.
 - An add shows the first list again if hidden, so the task does not vanish as it lands, when the file names its lists.
-- A task added elsewhere, an agent's included, stays hidden with its list.
+- A task added elsewhere stays hidden with its list.
 
 A file naming no lists gives the lists its tasks name, by name, each with its colour when a task gives one. Such a list shows only while a task names it:
 
@@ -134,4 +134,4 @@ A tick acts on the one task the file lists with its title, open for a tick and d
 
 Tick those in your calendar app, which keeps a series whole.
 
-Next: [Ask](ask.md), or [Plugins](plugins.md) to write your own.
+Next: [Plugins](plugins.md) to write your own.

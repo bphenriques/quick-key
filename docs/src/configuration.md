@@ -12,7 +12,7 @@ Everything is optional. `$XDG_CONFIG_HOME/quick-key/config.json` holds what you 
 
 The shell reloads the file on save. A save that is not JSON (a typo, a write caught halfway) leaves the running config in place, and the menu's top level says so.
 
-What you choose while logged in is kept over a reload or a restart: keep awake, unsent drafts, a list's order, an open conversation.
+What you choose while logged in is kept over a reload or a restart: keep awake, unsent drafts, a list's order.
 
 The clock takes strftime's `%a %A %b %B %d %m %y %Y %H %I %M %p %%`, `%-d` unpadded, and `%o` for the English ordinal (`1st`). It ticks by the minute, so it has no `%S`. The check refuses a code it does not take.
 
@@ -36,7 +36,7 @@ For a config written by hand or a package of your own, `nix run github:bphenriqu
 
 ## Themes
 
-`theme.name` picks a theme: a file of yours, else a shipped preset. A theme holds five colours, and optionally `border`, `bubble`, `bubbleText` and `raised`:
+`theme.name` picks a theme: a file of yours, else a shipped preset. A theme holds five colours, and optionally `border` and `raised`:
 
 ```json
 { "background": "#2e3440", "foreground": "#d8dee9", "primary": "#88c0d0", "alert": "#bf616a", "warning": "#ebcb8b" }
@@ -78,7 +78,6 @@ Volume, mute, Wi-Fi and Bluetooth power, and playback are built-in actions that 
 | Session | `loginctl`, `systemctl` |
 | Calendar reminders | `notify-send` |
 | Battery warnings | `notify-send` |
-| The `ask` plugin's notifications | `notify-send` |
 
 Do-not-disturb (the `dunst` or `mako` plugin, or your own) and display layouts are plugins you list ([Plugins](plugins.md)).
 

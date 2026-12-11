@@ -40,10 +40,6 @@ The app gives its icon by name and no pixmap, and the tray fails to draw it. Sol
 
 A file rewritten in place (`>`) can be read while empty, and a second write right after is then missed. Write a temporary file and rename it over the old one (see [Sources](plugins.md#sources)).
 
-## Ask does not answer
-
-A failed turn ends in alert and says why. The agent's stderr goes to the journal, so the shell's log shows why it failed to start or answer. Check that the plugin's `ask` command runs on its own and speaks ACP on stdio (see [Ask](ask.md)).
-
 ## The calendar says "Not synced"
 
 The day lies outside the range the events file covers (calendarSync writes 62 days back and a year ahead), or no sync has written it yet.

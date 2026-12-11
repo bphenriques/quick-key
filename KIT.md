@@ -10,14 +10,12 @@ Reach for the kit before writing anything that draws. Most of what reads as inco
 | a colour, dimming | a `tone` (`Tone`) |
 | a size in characters or lines | `Metrics` |
 | a glyph, an image or a wait | `Icon` |
-| a picture that is the content (an image sent) | `Thumbnail` |
 | a row to click | `ListItem`, `StatusLine` in it |
 | a listed item (a task, a device) | `ListItem` |
 | a listed item to type in (a new task) | an item with `draft` ([plugins.md](docs/src/plugins.md#an-items-fields)) |
-| keys: one, a legend, a list | `KeyHint`, `KeyLegend`, `KeyList` |
+| keys: one, a legend | `KeyHint`, `KeyLegend` |
 | arrows over rows, a list or a grid | `Cursor` |
 | text to type or send | `TextArea`, `Prompt` |
-| a conversation (`qs.ui.conversation`) | a `Thread` of `Exchange`s, `Bubble` and `Markdown` in each; an answer's Markdown read through `Markup` |
 | a surface the keyboard opens | a `Stack` of `Island`s |
 | an outline | `Surface`, `Pill`, `Divider` |
 
@@ -25,15 +23,16 @@ A `Stack` places its islands against the screen's edge. Each `Island` is one sur
 
 ## Tone
 
-`alert` is only for what needs attention: critical battery, recording, a failed sync or reply. A state you chose (keep awake, do-not-disturb) is `primary`.
+`alert` is only for what needs attention: critical battery, recording, a failed sync. A state you chose (keep awake, do-not-disturb) is `primary`.
 
-Tone goes to what reports, never to a label beside it. Outlines stay calm in `border`, and tint is for state. Wrapped prose is spaced at `theme.lineHeight`, and rows keep their own padding.
+Tone goes to what reports, never to a label beside it. Outlines stay calm in `border`, and tint is for state.
 
 ## Text and colour
 
 - **`Label`:** all text, coloured by `tone`: `normal`, `dim`, `primary`, `warning` or `alert`. It is bold when `strong`, for the one to find first (a heading, the clock, the item in use).
 - **`Tone`:** the colour of each tone, `dim` being the normal colour at reduced alpha. Also a panel's background, and a tone washed behind something (a highlight, a track).
-- **`Words`:** the words the surfaces share, one per meaning: the one ellipsis, a conversation's phases as its answer and prompt say them, what a key does in a legend, how many of a show-or-hide list show (`shownOf`: `2/3`, nothing while all do), and what an empty list giving no reason says (`emptyList`).
+- **`Phase`:** work as Rex's Program Status Protocol names it, one vocabulary for every surface: `idle`, `working`, `blocked` on you, `done`, `error`. `of` reads one a source gave, and `tone` draws it (blocked warns, error alerts, done is lit).
+- **`Words`:** the words the surfaces share, one per meaning: the one ellipsis, what a key does in a legend, how many of a show-or-hide list show (`shownOf`: `2/3`, nothing while all do), and what an empty list giving no reason says (`emptyList`).
 - **`Metrics`:** sizes given in characters, lines or rows.
   - The font's character width (`cell`) and line height (`line`).
   - A glyph's ink width (`glyphWidth`) and its font's line (`glyphLine`).
@@ -47,7 +46,6 @@ Tone goes to what reports, never to a label beside it. Outlines stay calm in `bo
   - `recolour` draws an image as drawn, in greys, or as its shape in its tone's colour (`tint`, a symbolic icon only; any other goes grey).
   - `holdsPlace` keeps its square empty without either, where the rows beside it have icons (an app's menu).
   - `busy` puts a wait in its place: the braille dots terminals turn, at their own tempo, still when animations are off.
-- **`Thumbnail`:** a picture from a local file, four lines tall and as wide as its shape between square and 16:9 (`Metrics.thumbnailWidth`), cropped. It takes its size from the pixels it is given, so nothing moves as it decodes, and is decoded no larger than it shows.
 - **`Swatch`:** a dot, or a bar when stretched, in a colour that is data (a calendar's), dimmed by its tone like the rest.
 - **`Clock`:** a date or a time said in `clock.locale`: `time`, `day`, `when`, `recent`, a day's `heading` and a month's `monthHeading` in sentence case, `stale` past `minutes`, a day `moved` by years, months and days, the files' `dayKey` and `minuteKey` and their `parse`. Pure, in `clock.js`, from a given now.
 
@@ -73,7 +71,6 @@ Tone goes to what reports, never to a label beside it. Outlines stay calm in `bo
   - It holds only the keys the state changes, each while it applies. The fixed ones are `?`'s, unless a `legend` names them.
   - Each key shows as `KeyHint` shows it, then what it does in a lowercase word or two (`today`, `terminal...`).
   - An entry with no key (a range nothing pages) shows only its words.
-- **`KeyList`:** keys and what each does, a row each.
 - **`MenuKeys`:** key names as entries declare them (`Ctrl+Left`) and their hints.
   - The gutter a key column takes (`gutter`, a character past a letter).
   - Keys for an app's own menu, keeping letters from the labels its app supplies.
@@ -88,34 +85,11 @@ Tone goes to what reports, never to a label beside it. Outlines stay calm in `bo
 
 - **`TextArea`:** text typed in, plain and wrapped, with a dim `placeholder` while empty. It grows to `maxLines`, then scrolls to the cursor. Its keys reach `keyPressed` first.
 - **`Prompt`:** a line of text to send.
-  - A column as wide as its `key`'s name holds the key, dim, while it waits (`TAB` for a level's input), else a glyph on the column's left edge. A spinner takes their place while `busy` (what it sends to takes no text).
+  - A column as wide as its `key`'s name holds the key, dim, while it waits (`TAB` for a level's input), else a glyph on the column's left edge.
   - Then a `TextArea`, one line `Metrics.prompt` tall, more growing by lines.
   - `RET` sends its text (`sent`), in the background with `C-S-RET`, unless `sends` is off (a filter).
   - A click while waiting reaches `tapped`.
   - `keys` is a legend on its right (`picked`), a filter's range among them.
-
-## A conversation
-
-- **`Thread`:** a conversation's turns, its `delegate` each, built only where they show and laid out from the newest up, so it rests at its end. What scrolled away above fades out. `page` scrolls most of a view up or down. Empty, it says `emptyText` in `emptyTone`.
-- **`Exchange`:** one turn of a conversation: the `question` a `Bubble` on the right, the answer (`text`, Markdown) plain on the left, drawn by its `phase` (`Phase`) and `kind`.
-  - Working shows a spinner and `activity` until the answer streams in, then a spinner where its copy button goes until done.
-  - Blocked shows a permission in warning, in plain text: its title is the agent's command.
-  - Error is in alert, the question faded. Idle, once stopped.
-  - `steps` are dim lines over the answer (an approval you gave).
-  - `images` are the question's, `Thumbnail`s under its text in the bubble, wrapping past its width; a click on one is `opened`. Compact, only their count shows, in words.
-  - With `lines` it is compact, cut there, `overflows` saying what it cannot hold. Else it all shows as `Markdown`, with a copy button (`copyable`).
-  - `kept` and `selected` pass its answer's selection through.
-- **`Bubble`:** a message in a conversation.
-  - Yours (`mine`) sits on the right in the theme's `bubble` colour with `bubbleText`. The other's is plain on the left.
-  - It never holds glyphs, and its text sits on the keys' edge.
-  - It is as wide as its content up to `maximumWidth`, or all of it when `full` (text cut at a line count cannot size it).
-  - `faded` is for one that did not go through.
-- **`Markdown`:** an agent's answer rendered from its Markdown (`markdown`) by `Markup` a piece at a time, so a stream redraws only its last. A selection, within a piece, is copied and reported (`selected`), and `kept` shows it again as its piece is rebuilt.
-- **`Markup`:** what the kit reads in an agent's Markdown, in one place.
-  - Its `plain` lines (compact), its pieces (`split`, whole blocks gathered to a size), each one's `html` for `Markdown`, and whether it `hasTable`.
-  - The html is rich text of the kit's own making: the text escaped, an image or a link shown by its text, so nothing is fetched and no HTML runs.
-  - A table's header is bold over one divider, code sits on a faint wash, a quote is dim behind a rule, a heading is bold at the body size (as the calendar's month), and prose is at `theme.lineHeight`.
-- **`Phase`:** work as Rex's Program Status Protocol names it, one vocabulary for every surface: `idle`, `working`, `blocked` on you, `done`, `error`. `of` reads one a source gave, and `tone` draws it (blocked warns, error alerts, done is lit).
 
 ## Surfaces
 
@@ -132,7 +106,7 @@ Tone goes to what reports, never to a label beside it. Outlines stay calm in `bo
   - Its outline is in its `tone`, for a state (the island with the cursor). Whether it is `raised` follows what it is, never the cursor: the menu raises choices, never the body or a docked level.
   - With `beside` naming another island, it hangs on that island's right, top edges level, outside the stack, so nothing else moves, and runs down to the screen's margin. Where the screen has no room there, it stacks in its place in the list (pure, in `places.js`).
   - A click on it reaches `clicked`, a right click `secondaryClicked`.
-- **`Panels`:** the surfaces the keyboard opens, as one stack of their owners. The top one shows, `open` covers or brings one back, `back` shows what it covered, and `close` hides them all. It also holds the top level's right slot, which a plugin's panel's bar repeats.
+- **`Panels`:** the surfaces the keyboard opens, as one stack of their owners. The top one shows, `open` covers or brings one back, `back` shows what it covered, and `close` hides them all.
 - **`PlacedRegion`:** a blur or input region over an item at a place its holder gives, for an item that what holds it moves (a part of a split island). Empty while the item hides.
 - **`Fade`:** fades a surface in and out over `theme.animationDuration`. `loaded` holds a `LazyLoader` until it has faded out. The menu appears and closes at once, since its background blur cannot fade with it and a fade-out would hold the keyboard.
 

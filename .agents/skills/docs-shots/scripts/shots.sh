@@ -1,4 +1,4 @@
-# The docs' images from a second shell instance on the live niri desktop, with made-up events and a canned agent. Usage: shots.sh <images dir> [shell dir]
+# The docs' images from a second shell instance on the live niri desktop, with made-up events. Usage: shots.sh <images dir> [shell dir]
 set -euo pipefail
 pgrep -x hyprlock >/dev/null && { echo "Session locked: unlock first." >&2; exit 1; }
 
@@ -10,11 +10,10 @@ export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
 export WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-1}
 NIRI_SOCKET=${NIRI_SOCKET:-$(ls "$XDG_RUNTIME_DIR"/niri.*.sock | head -1)}
 export NIRI_SOCKET
-python=$(nix build --no-link --print-out-paths --impure --expr '(builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}.python3.withPackages (ps: [ ps.agent-client-protocol ])')/bin/python3
 
 jq -f "$here/../../record-tour/scripts/events.jq" "$here/../../record-tour/scripts/events.json" > "$work/events.json"
 
-# The live config with those events and made-up tasks, minus Wi-Fi and the tray (they name your network and apps), the agent renamed, sized for the frames below.
+# The live config with those events and made-up tasks, minus Wi-Fi and the tray (they name your network and apps), sized for the frames below.
 mkdir -p "$work/config/quick-key"
 ln -s "${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig" "$work/config/fontconfig"
 today=$(date +%Y-%m-%d)
@@ -24,12 +23,11 @@ printf '{"updated":"%sT09:00","tasks":[%s,%s,%s,%s]}\n' "$today" \
   "{\"id\":\"Review the budget\",\"done\":false,\"title\":\"Review the budget\",\"list\":\"work\",\"due\":\"$(date -d tomorrow +%Y-%m-%d)\"}" \
   "{\"id\":\"Book the dentist\",\"done\":false,\"title\":\"Book the dentist\",\"list\":\"home\"}" > "$work/tasks.json"
 
-jq --arg file "$work/events.json" --arg tasks "$work/tasks.json" --arg agent "$python $here/agent.py" '
+jq --arg file "$work/events.json" --arg tasks "$work/tasks.json" '
   .menu.width = 960 | .theme.edgeMargin = 35
   | if .plugins.tasks then .plugins.tasks += { file: $tasks, done: "true", reopen: "true", add: "true", sync: "true" } else . end
   | .calendar.file = $file | del(.calendar.remind) | .menu.entries |= map(select(.list != "wifi"))
   | .menu.bar.right |= map(select(. != "tray" and (type != "object" or .list != "tray")))
-  | .plugins.ask = { ask: $agent, title: "Assistant" } | if .menu.input then .menu.input.desc = "Ask Assistant..." else . end
 ' "${XDG_CONFIG_HOME:-$HOME/.config}/quick-key/config.json" > "$work/config/quick-key/config.json"
 
 output=$(niri msg --json focused-output)
@@ -38,7 +36,7 @@ name=$(jq -r .name <<<"$output")
 back=$(niri msg --json workspaces | jq '.[] | select(.is_focused) | .idx')
 empty=$(niri msg --json workspaces | jq --arg o "$name" '[.[] | select(.output == $o and .active_window_id == null)] | max_by(.idx) | .idx')
 
-# A copy, whose path keys a saved state of its own, so no earlier run's conversation shows.
+# A copy, whose path keys a saved state of its own, so no earlier run's drafts show.
 cp -r --no-preserve=mode "$shell" "$work/shell"
 XDG_CONFIG_HOME=$work/config quickshell -p "$work/shell" > "$work/qs.log" 2>&1 &
 pid=$!
@@ -59,9 +57,4 @@ ipc() { quickshell ipc --pid "$pid" call "$@"; }
 ipc menu toggle; shot menu 1008 430; ipc menu toggle; sleep 0.5
 ipc menu toggleEntry a; shot speakers 768 309; ipc menu toggleEntry a; sleep 0.5
 ipc menu toggleEntry c; shot calendar 1008 450; ipc menu toggleEntry c; sleep 0.5
-ipc ask activate; sleep 1
-wtype -k Shift_L
-wtype "What's on this week?"; wtype -k Return
-shot ask 1008 488
-ipc ask activate
 ls "$out"

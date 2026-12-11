@@ -142,7 +142,6 @@ List one by name to use it: `plugins.niriMinimap = { };`.
 - **`dictation`:** a pill while dictating, a spinner while transcribing. Its source gives `recording`, `transcribing` or anything else for idle, as its value or as the `stage` its `show` gives (`show.streaming.stage = "recording"`).
 - **`niriMinimap`:** a minimap of niri's workspaces as you move between them.
 - **`tasks`:** tasks to tick off, from a tasks file (see [Tasks](tasks.md)).
-- **`ask`:** a panel for quick turns with an agent (see [Ask](ask.md)). With Nix, listing one adds wl-clipboard, imagemagick and xdg-utils to the service's `PATH`, for its default `image` and `view` commands.
 - **`colorScheme`:** light or dark, as GNOME's `color-scheme` setting says, which GTK and the desktop portal pass on to apps. A moon, lit, while dark, else a sun. A click, or an entry showing it with no `cmd`, switches it. Needs `gsettings` on `PATH` (with Nix, add glib to `extraPackages`).
 
 `colorScheme` in the bar, `C-d` switching it:
@@ -159,7 +158,7 @@ A plugin that needs behaviour (a timer, a surface, a protocol) is a folder, foun
 - `<Name>.qml`, rooted at `Plugin`: its state and actions. It never draws.
 - `Settings.qml`, rooted at `PluginSettings`: every setting it takes, with its default and a one-line comment, which is its entry in the reference. It is read as the configuration builds, so it must stay declarative. The shell creates it once to check the config and once to run the plugin.
 - One file per view it draws, listed in `views` (`["Minimap.qml"]`). Each is given the plugin as `plugin` and only reads it.
-- A type of its own it uses by name (Ask's `Acp`), listed in a `qmldir` beside it (`Acp 1.0 Acp.qml`), since the shipped folders resolve no type without one.
+- A type of its own it uses by name, listed in a `qmldir` beside it (`Piece 1.0 Piece.qml`), since the shipped folders resolve no type without one.
 
 `import qs` brings `Plugin`, `PluginSettings` and `Config`, `qs.ui` the kit and `qs.services` the services. The smallest to start from is [`plugins/dunst/`](https://github.com/bphenriques/quick-key/tree/main/packages/quick-key/plugins/dunst), all of it settings.
 
@@ -171,9 +170,8 @@ A plugin that needs behaviour (a timer, a surface, a protocol) is a folder, foun
   - `call(setting, args, then, input)` runs one and always answers `then(code, output)` once done (127 when unset), so a second call never drops one still running. Given `input`, the command reads it on stdin. One that exits non-zero is logged with its last line on stderr.
   - `commandLine(setting, ...args)` builds one for a `Process`.
 - The theme (`Config.theme`), the menu's settings (`Config.menu`) and the [kit](https://github.com/bphenriques/quick-key/blob/main/KIT.md).
-- `Plugins.get(name)`, a loaded plugin by name, else null. Those of `Config.plugins` whose `folder` is its own are its siblings of one type (Ask's agents, which `C-t` steps through).
+- `Plugins.get(name)`, a loaded plugin by name, else null.
 - The services: `Audio`, `Network`, `Bluez`, `Power`, `Brightness`, `Music`, `Tray`, `Compositor`, and `Niri` for niri's own events, read only while `Compositor.backend === "niri"`.
-- `Picker`: `pick(list)` shows a list by name, filtered, on a menu level of its own over the plugin's panel, which `ESC` shows again.
 - `Panels`, the stack of surfaces: `top` is the one showing, `open(owner)` shows a plugin's panel on top, `back()` closes it to show what it covered, and `close()` hides them all.
 - `Kept`, what is kept by key over a reload or a restart: `set(key, value)` writes one, and a `KeptValue { key }` binds to its `value`.
 
@@ -195,21 +193,6 @@ As a list:
 - `items`, `select(id)` and `run(id, key)` (an action from an item's own menu) for an entry whose `list` is its name, `edit(text)` and `submit(text)` for a `draft` item. An item may bring a `meter` (0 to 1).
 - `empty`: why its list is empty, shown in its place. By default its state's own `empty`.
 - `actions`: actions by name, as the built-in ones (`{ icon, detail, available, run }`), which an entry of a level listing it names in its `action` (the tasks' `sort`). Two states are a toggle that lights, and three or more are `choices` ([below](#choices)).
-
-On a surface of its own:
-
-- `keys`: its own surfaces' keys, each `{ key, what, shows, run }`. An input giving it text offers one marked `input` in its legend and on its key while it shows a turn and `shows()` holds, unless the bar holds that key.
-
-For an input's text:
-
-- `submit(text, after, context)` takes the text when the input sets no `cmd`, and runs `after` once done (a draft row gives only `text`). `context` is the input's, for an agent to be told beside the text. It answers false when it does not take the text, which the input then keeps.
-- `busy`, while it takes no text, shows a spinner in the input. A plugin sets its `phase` to working or blocked rather than `busy`.
-- `watched` is set while the menu shows an input giving it text, as a visit starts. `visitEnded` (through `endVisit()`) is sent as the visit ends: the menu leaves the level or closes. The keys moving between islands end none.
-- `displayed` is set while it is watched and its input is the one on screen. It is false while the keys are on a docked level, whose input shows instead, or a panel covers the menu. Ask notifies an answer that comes then, and marks it read once its input shows it.
-- `turn` is the conversation's turn as the menu draws it while watched, null before the first: `{ question, text, phase, kind, activity, table, steps, images, replyImages }`. `phase` is a state line's: `working` (with `activity`), `done`, `blocked` (`kind` `permission`), `error` (the input getting the text back), or `idle` once stopped. `steps` are what you answered on the way (an approval). `images` are the question's, each `{ path, width, height }` (a thumbnail and the image's pixels), which the menu counts in words. `replyImages` are the answer's, alike: with any, the menu calls `expand()` once the answer ends, as for a table.
-- `recall()` shows its past conversations filtered in the menu, for `C-r` in `menu.input` giving it text, while `recalls`. The picker opens over what asked for it.
-- `agents`, the names of it and its siblings in config order, and `nextAgent`, the plugin after it there: with two or more, `menu.input` offers `C-t`, asking `nextAgent` from then on, kept over a close and a reload.
-- `expand()` shows the conversation in its own panel over the menu, when the answer over the input cannot fit it. Stepping back shows the menu again where it was, the visit going on. It answers false without a panel.
 
 ### Choices
 

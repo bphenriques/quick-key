@@ -33,11 +33,11 @@ With Nix, call the socket's client instead, which reaches the menu about 50 ms s
 
 Each surface is a layer surface of its own namespace, which a layer rule matches ([Surfaces](compositor.md#surfaces) lists them). `niri msg layers` lists those running.
 
-Keep the menu and Ask's conversation out of screencasts:
+Keep the menu out of screencasts:
 
 ```kdl
 layer-rule {
-    match namespace="^quick-key-(menu|ask)$"
+    match namespace="^quick-key-menu$"
     block-out-from "screencast"
 }
 ```

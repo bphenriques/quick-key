@@ -19,12 +19,11 @@ printf '{"updated":"%sT09:00","tasks":[%s,%s,%s]}\n' "$today" \
   "{\"id\":\"Call the plumber\",\"done\":false,\"title\":\"Call the plumber\",\"list\":\"home\",\"due\":\"$today\"}" \
   "{\"id\":\"Review the budget\",\"done\":false,\"title\":\"Review the budget\",\"list\":\"work\",\"due\":\"$(date -d tomorrow +%Y-%m-%d)\"}" > "$work/tasks.json"
 
-# The live config with those events and made-up tasks, minus Wi-Fi and the tray (they name your network and apps), the agent renamed.
+# The live config with those events and made-up tasks, minus Wi-Fi and the tray (they name your network and apps).
 jq --arg file "$work/events.json" --arg tasks "$work/tasks.json" '
   if .plugins.tasks then .plugins.tasks += { file: $tasks, done: "true", reopen: "true", add: "true", sync: "true" } else . end
   | .calendar.file = $file | del(.calendar.remind) | .menu.entries |= map(select(.list != "wifi"))
   | .menu.bar.right |= map(select(. != "tray" and (type != "object" or .list != "tray")))
-  | if .plugins.ask then .plugins.ask.title = "Assistant" else . end | if .menu.input then .menu.input.desc = "Ask Assistant..." else . end
 ' "$cfg" > "$work/config.json"
 
 output=$(niri msg --json focused-output)

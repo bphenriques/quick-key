@@ -137,7 +137,7 @@ Two keys with a command or action each (`[ "Left" "Right" ]`) share a row, named
 2. Leaves an input or the bar for its island.
 3. Closes the filter or a focused event.
 4. Gives the cursor back to the body from a docked level.
-5. Returns where you came from: the level above, or the panel or input that opened this one.
+5. Returns where you came from: the level above, or the input that opened this one.
 6. At the root, closes the menu.
 
 It never stops or answers anything. `DEL` only deletes. A level opened on its own, by a shortcut or a key path, is a root.
@@ -250,7 +250,7 @@ The menu sits at the bottom of the screen, centred. `menu.layout` lists its isla
 - Leave out `bar` and no level shows its bar, though its keys still act.
 - An island with nothing to show (a level without an input, a bar without content) shows empty and holds its place between two that show. At either end it stays out, since nothing lies beyond it (a level with no keys to show has no bar).
 
-A plugin's panel sits where the menu does. Nothing else moves while a level is open.
+Nothing else moves while a level is open.
 
 ### Docked levels
 
@@ -323,14 +323,14 @@ Short names are cut to three letters where that still tells them apart (Sep, not
 
 ## Input
 
-An entry's `input` gives its level a line of text on the input island. A bar entry and a docked level take one too. `menu.input` gives the top level's, a catch-all for what belongs to no level (`menu.input = { desc = "Ask..."; plugin = "assistant"; }`).
+An entry's `input` gives its level a line of text on the input island. A bar entry and a docked level take one too. `menu.input` gives the top level's, a catch-all for what belongs to no level.
 
 ```nix
 { key = "o"; desc = "Notes"; submenu = [ { key = "e"; desc = "Edit"; cmd = "xdg-open ~/notes.md"; } ];
   input = { desc = "Add a note..."; cmd = ''printf '%s\n' "$1" >> ~/notes.md''; }; }
 ```
 
-The island shows the input of the island with the cursor. With none, it shows its prompt's glyph dimmed. Empty, an input shows its `desc`, which ends in `...`, as what waits on you does; `{title}` there names the plugin it gives the text to.
+The island shows the input of the island with the cursor. With none, it shows its prompt's glyph dimmed. Empty, an input shows its `desc`, which ends in `...`, as what waits on you does.
 
 ### Its keys
 
@@ -345,26 +345,12 @@ Focused, the input shows its keys on its right. While it or a filter has the car
 
 ### Where the text goes
 
-The text goes to `cmd` as `$1`, else to `plugin`, else to the plugin the level lists. The config says where text goes. How the write is done (order, retries, reporting) is the command's, never a new field. Tasks take a new one in a row of their own ([A new task](tasks.md#a-new-task)).
+The text goes to `cmd` as `$1`. The config says where text goes. How the write is done (order, retries, reporting) is the command's, never a new field. Tasks take a new one in a row of their own ([A new task](tasks.md#a-new-task)).
 
-- What a plugin makes of the text shows on the input island until done. The island never shrinks within the visit.
-- `context` is what a plugin is told beside each message, on a line of its own. The conversation shows the text as typed. Word it as where the text comes from, not as an order, since a reply to the agent's question carries it too.
-- `after` runs, given nothing, once the write is done: `cmd` exiting 0, Ask answering.
+- `after` runs, given nothing, once `cmd` exits 0.
 - A command reports its own failure (`notify-send`).
 
-An input writes, never filters.
-
-### An input given to Ask
-
-Given to [Ask](ask.md), the input's island is the working area and the body the committed one.
-
-- The turn shows above the prompt: what you sent as a bubble on the right, the answer as text on the left, with a spinner while it works. Then the level redraws with what happened.
-- The island starts at a line each and grows away from the screen's edge. It never shrinks within the visit, until `C-l` starts a new conversation and takes it back to a line, as a level opening would.
-- The prompt says what `RET` does next: "Reply...", nothing while it works, its own label after a failure.
-- While you stay on the level, the next send continues the conversation, whichever island has the cursor. Leaving or closing ends it.
-- An answer the island cannot hold (past three lines, a table, an image, an approval) opens the whole conversation in Ask, and `ESC` there comes back. A click on the turn opens it too, where `C-C` copies the answer.
-- A failure shows in alert, what you sent faded and given back, selected: `RET` retries it, typing replaces it.
-- `C-S-RET` leaves the answer to a notification.
+An input writes, never filters. An agent is best run in a terminal of its own, which `cmd` can hand the typed text to.
 
 ## Mouse
 
@@ -411,4 +397,4 @@ Neither the legend nor `?` offers `/` where it cannot filter: the level binds `/
 
 A level's other pickers take any free key (`.` or a letter), their labels ending in `...`.
 
-Next: [Calendar](calendar.md), [Tasks](tasks.md) and [Ask](ask.md), the levels that come with it, or [Plugins](plugins.md) to add your own.
+Next: [Calendar](calendar.md) and [Tasks](tasks.md), the levels that come with it, or [Plugins](plugins.md) to add your own.

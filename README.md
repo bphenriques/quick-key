@@ -5,22 +5,22 @@
 [![Status](https://img.shields.io/badge/status-unstable-orange)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-quick-key is a keyboard menu for [Quickshell](https://quickshell.org) in the style of [`wlr-which-key`](https://github.com/MaxVerevkin/wlr-which-key): a key path (`a 2`) reaches each row, and each row's live value sits on its right. Summoned, it is also your bar, with tasks, the calendar and an agent prompt one key away. See the [docs](https://bphenriques.github.io/quick-key).
+quick-key is a keyboard menu for [Quickshell](https://quickshell.org) in the style of [`wlr-which-key`](https://github.com/MaxVerevkin/wlr-which-key): a key path (`a 2`) reaches each row, and each row's live value sits on its right. Summoned, it is also your bar, with tasks and the calendar one key away. See the [docs](https://bphenriques.github.io/quick-key).
 
 https://github.com/user-attachments/assets/be428798-f3ad-4674-a9d7-cbf17f1de909
 
 | Menu | Audio output |
 |---|---|
 | ![The top level: the input, tasks docked on their own island, then fixed labels with their status on the right, over the bar](docs/src/images/menu.png) | ![Audio output: the devices by digit, each with its volume, over volume and mute](docs/src/images/speakers.png) |
-| **Calendar** | **Ask** |
-| ![The month and its events](docs/src/images/calendar.png) | ![A quick turn with an agent](docs/src/images/ask.png) |
+| **Calendar** | |
+| ![The month and its events](docs/src/images/calendar.png) | |
 
 I built it for my own [desktop](https://github.com/bphenriques/dotfiles). If it interests you, let me know! I am enjoying it and will keep polishing it. It stays `0.x` until it gets more interest. Out of scope:
 - **Launcher**: There are great ones already, and one would not fit this project's minimalism.
 - **Settings**: YAGNI, since I use Nix. Might be a good one if there is interest.
 - **Backends for other compositors**: I don't use them.
 - **Richer Wi-Fi/Bluetooth**: There are better tools for such sporadic cases.
-- **A full agent client**: Ask is a quick turn with an agent from the menu. The terminal is for the rest.
+- **Agents**: They are best run in a terminal of their own. An input's `cmd` can hand one the typed text.
 
 Example:
 ```nix
