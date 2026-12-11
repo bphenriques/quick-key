@@ -13,7 +13,7 @@ Settled with the owner up to v0.27.0-beta.5 (2026-11-24). A review round reads t
 
 - **Notifications are a daemon's.** mako shows them; quick-key ships only do-not-disturb bells (`mako`, `dunst` plugins). The scripts that send a notification own its actions (`notify-send --action ... --wait`). The owner's keys: `Mod+N` the newest notification's actions in fuzzel, `Mod+Ctrl+N` dismiss, `Mod+D` do-not-disturb.
 - **Ask keeps its shape.** A short answer shows above a level's input while the level redraws beneath; a long one, a table, an image or an approval opens the panel. Two prototypes (the panel on every send; a split of level and top inputs) were tried and rejected: the original fit the common case.
-- **Inputs stay on the levels they change** (Tasks, Calendar), plus the top catch-all. One input following every level was rejected: it puts an agent on levels it cannot change.
+- **Inputs stay on the levels they change**, plus the top catch-all. Since 2026-12-11 Tasks adds in a row of its own and the calendar is read only (below), so no level takes an input from the starter or the docs. One input following every level was rejected: it puts an agent on levels it cannot change.
 - **An input's `context`, not a `format`.** The conversation shows the text as typed; the context goes with every message, replies included, worded as where the text comes from.
 - **How an agent behaves is the agent's config.** For Hermes over ACP: the assistant's tool set, `coding_context` off, a one-line platform hint; routing lives in its skills. quick-key sends no agent-specific wording, and never calendar titles as context (anyone who can invite the owner writes them).
 - **Kept as they are:** Ask's `lines`, `placeholder`, `idle` and `promptGlyph` (now `promptIcon`); `C-r` history; the default `notify`'s replace tag; `PluginSettings` ranges.
@@ -53,17 +53,20 @@ Settled with the owner up to v0.27.0-beta.5 (2026-11-24). A review round reads t
 - **A task's id is its title** (calendar-sync), todoman's number only between two listed tasks of one title, which a tick refuses and which renumber as their files change. A tick acts on the one task of its title, whatever id it carries. No todoman cache or private schema: only its CLI and porcelain output. A task keeps at most one tick running and one queued, a press taking back the queued one: writes merge, no debounce.
 - **The resource budget, measured 2026-11-24:** start +81 ms over bare Quickshell, idle CPU 0, no leak over 400 opens. Memory is 35-38 MB anon before the first surface and 65-75 MB (starter) or about 80 MB (the owner's config) after it, Mesa's GL context being most of the step (the software renderer stays at 28 MB); `systemctl status`'s Memory figure is lower as it lists swap apart.
 
+- **Tasks adds in the list, an approved exception to closed features (2026-12-11).** `add` on the Tasks level opens an empty row above the tasks; a leading `!` is high, the text after the last ` @` its due, both shown as typed. quick-key splits the line and never reads a date: `add` gets title, due and `high`, and the task tool interprets them (todoman: English dates; the owner adds in Portuguese through the agent elsewhere). Editing, rescheduling or prioritising an existing task stays out. Replaces the Tasks input and "no structured adds" (2026-11) and the skipped `due:` shortcut.
+- **The calendar is read in quick-key, never written from it (2026-12-11).** Events change in the calendar app or through an agent.
+- **Agents leave quick-key (2026-12-11, direction).** The owner runs them in a pop-up terminal (omp in Ghostty, in the dotfiles). v0.43.0 is the last release with Ask; its removal is scoped in its own round, and the Ask entries above stand until then.
+
 ## Not doing
 
 - An own notification server again, in any form: rules adding actions, inline reply, a history view, a Notifications level, a quick-key menu over mako.
 - Ask: a top-right card, panel-only, a slash-command picker, form elicitation, terminal auth, level rows as context. Agent-started conversations wait until needed (then: a `resume <sessionId>` IPC call and a notification action, about 5 lines).
-- Structured write paths for the owner's adds: khal's and todoman's date parsing fail on Portuguese. `input.cmd` stays for those who have one.
 - Recordings: "Copy smaller" (WhatsApp compresses).
 - calendar-sync: `SEQUENCE` (scheduling only), keeping an in-progress percentage on reopen, cancelled tasks.
 - Search across every entry from one field (2026-12-07, a Fable product review): the menu is about 45 entries the owner wrote, two keys deep at most, with the keys on screen; a search costs more keys than the path, its results would duplicate labels (five "Configure..."), pairs cannot run from it, and it would be a fourth identity of the input island beside Ask's. `/` filters the long lists; `menu keys` lists every path for a cheat sheet or a fuzzel recipe.
 - D5, fields' `opens`/`does` flags: kept locally as `refs/archive/trim-d5-opens`.
 - Mode hints on entering a mode, zellij-style (keys shown on entry, hidden after a timer or the first key), 2026-12-10: `?` already teaches a mode's keys on demand; YAGNI.
-- Deferred features, out until the owner asks: battery time left, week numbers, per-event reminders, muting an app, a device-switch pill, mic in use, every backlight as a list, letters by scan code. Skipped for good: grouping notifications by app, frecency, diff-based reload, async thumbnails (the launcher's app thumbnails, not Ask's images), a `due:` shortcut.
+- Deferred features, out until the owner asks: battery time left, week numbers, per-event reminders, muting an app, a device-switch pill, mic in use, every backlight as a list, letters by scan code. Skipped for good: grouping notifications by app, frecency, diff-based reload, async thumbnails (the launcher's app thumbnails, not Ask's images).
 
 ## Parked
 
