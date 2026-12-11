@@ -70,7 +70,7 @@ ColumnLayout {
     keys: filter ? root.menu.focused.filter.range : !root.menu.inputFocused ? []
       : (text !== "" ? [{ key: "Escape", what: Words.clear, clickable: true }] : [])
         .concat(root.model.keys.map(entry => ({ key: entry.key, what: entry.what, clickable: true })))
-        .concat(text === "" && root.model.plugin?.recalls ? [{ key: "Ctrl+r", what: Words.history, clickable: true }] : [])
+        .concat(text === "" && root.model.recalls ? [{ key: "Ctrl+r", what: Words.history, clickable: true }] : [])
         .concat(root.model.agents.length > 1 ? [{ key: "", what: root.model.plugin?.title ?? "" }] : [])
     onPicked: key => key === "Escape" ? stepBack() : key === "Ctrl+r" ? root.model.recall() : root.model.press(key)
     maxLines: 1

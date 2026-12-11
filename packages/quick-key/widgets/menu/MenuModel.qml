@@ -109,7 +109,7 @@ Scope {
     })
   // Every island's at rest, the input's while typing, the filter's while filtering, any key closing `?`'s list.
   readonly property var rest: Keymap.rest({ islands: live.map(islandOf).concat([{ name: bar.island, focused: cursorOnBar, free: bar.cursor.free, takes: bar.takes, cursorItem: bar.cursorItem }]), bar: bar.keyed, holds: { Ctrl: holds.Ctrl.length > 0, Super: holds.Super.length > 0 }, tab: inputs.length > 0, words: Words })
-  readonly property var typing: Keymap.typing({ tab: input.input !== null, recalls: !!input.plugin?.recalls, keys: input.keys.map(entry => entry.key), bar: bar.keyed, clears: inputFocused && input.draft !== "" || focused.filtering && focused.filter.query !== "", words: Words })
+  readonly property var typing: Keymap.typing({ tab: input.input !== null, recalls: input.recalls, keys: input.keys.map(entry => entry.key), bar: bar.keyed, clears: inputFocused && input.draft !== "" || focused.filtering && focused.filter.query !== "", words: Words })
   // What acts beneath `?`'s list, which any key closes; what dims follows it, so rows under open choices stay dim while it shows.
   readonly property var acting: focused.filtering ? Keymap.filtering({ island: focused.island, rows: focused.filter.rows, item: focused.filter.item, bar: bar.keyed }) : inputFocused ? typing : rest
   readonly property var bindings: held === "Help" ? Keymap.helping() : acting

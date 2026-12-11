@@ -24,6 +24,8 @@ QtObject {
     key: "menu.agent"
   }
   readonly property var plugin: agents.includes(keptAgent.value) ? Plugins.get(keptAgent.value) : named
+  // Past conversations (C-r) are the top input's, as its agents are; a level's input only adds to its level.
+  readonly property bool recalls: !!input && owner.level === null && !!plugin?.recalls
   // Its desc, {title} naming the plugin it gives the text to, so a C-t shows there.
   readonly property string desc: (input?.desc ?? "").replace(/\{title\}/g, plugin?.title ?? "")
   readonly property bool busy: plugin?.busy ?? false
@@ -89,7 +91,7 @@ QtObject {
   }
 
   function recall() {
-    return !!plugin?.recall();
+    return recalls && !!plugin.recall();
   }
 
   // The draft stays, being the level's.

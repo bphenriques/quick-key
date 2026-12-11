@@ -203,13 +203,31 @@ Fixture {
         }
       },
       {
-        name: "C-r in an input to a plugin that recalls lists its conversations on a level over it, filtering, and ? names it",
+        name: "C-r in the top input to a plugin that recalls lists its conversations on a level over it, filtering, and ? names it",
         timeout: 5000,
         until: () => {
           menu.hide();
-          menu.levels = [{ kind: "entry", entry: { submenu: [], input: { desc: "Ask", plugin: "agent" } } }];
-          const named = menu.help.some(key => key.key === "Ctrl+r");
-          return named && menu.input.recall() && menu.levels.length === 2 && menu.level.picking && menu.level.entry.list === "agent" && menu.body.filtering;
+          Config.menu.input = { desc: "Ask", plugin: "agent" };
+          menu.show();
+          menu.focusOn("input");
+          const named = menu.help.some(key => key.key === "Ctrl+r") && root.inputPrompt().keys.some(key => key.key === "Ctrl+r");
+          const listed = named && menu.input.recall() && menu.levels.length === 1 && menu.level.picking && menu.level.entry.list === "agent" && menu.body.filtering;
+          menu.hide();
+          Config.menu.input = null;
+          return listed;
+        }
+      },
+      {
+        name: "C-r in a level's input does nothing, past conversations being the top input's",
+        until: () => {
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { submenu: [], input: { desc: "Add a task...", plugin: "agent", context: "tasks" } } });
+          menu.focusOn("input");
+          const unlisted = !menu.help.some(key => key.key === "Ctrl+r") && !root.inputPrompt().keys.some(key => key.key === "Ctrl+r");
+          const ignored = !menu.handleKey({ key: Qt.Key_R, modifiers: Qt.ControlModifier, text: "\x12" }) && !menu.input.recall() && menu.levels.length === 1;
+          menu.hide();
+          return unlisted && ignored;
         }
       },
       {

@@ -78,8 +78,8 @@ plugins.ask.notify = ''notify-send --app-name="$1" --action=default=Open --hint=
 A level's `input` may hand Ask its text (see [Input](menu.md#input)).
 
 - A question from an input starts a new conversation, as a quick-entry window does. The one it leaves stays in the agent's own list.
-- The input takes `C-r` too, and `C-l` while it shows an answer. The next question then starts afresh, on an island back to one line, without closing the menu.
-- `menu.input` takes `C-t` too, with two agents or more, asking the next from then on, the unsent text kept ([Several agents](#several-agents)). A level's input keeps the agent it names, whose tools that level needs.
+- The input takes `C-l` while it shows an answer. The next question then starts afresh, on an island back to one line, without closing the menu.
+- `menu.input` takes `C-r` too, and with two agents or more `C-t`, asking the next from then on, the unsent text kept ([Several agents](#several-agents)). A level's input keeps the agent it names, whose tools that level needs.
 - To ask from a key, bind `menu press Tab`: the menu opens with its input focused.
 
 Ask's status shows its glyph only while it has something to report: a run, an unread answer, an approval waiting on you.
