@@ -27,7 +27,6 @@ Example:
     enable = true;
     settings = {
       theme.name = "catppuccin-mocha";
-      plugins.niriMinimap = { };   # niri workspace minimap
     };
   };
 }

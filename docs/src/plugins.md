@@ -98,13 +98,12 @@ The newest file is the state, so a failed screenshot changes nothing. `popups.sh
 
 ## Shipped
 
-List one by name to use it: `plugins.niriMinimap = { };`.
+List one by name to use it: `plugins.dunst = { };`.
 
 - **`dunst`:** dunst's do-not-disturb: a bell, struck and lit while paused, a click pausing or resuming it. Needs `dunstctl` and `dbus-monitor` (with Nix, dunst in `extraPackages`).
 - **`mako`:** the same for mako, through a mode named `do-not-disturb` that your mako config hides notifications in (`[mode=do-not-disturb]` with `invisible=1`). Needs `makoctl` and `dbus-monitor`.
 - **`recording`:** a pill on every screen while recording, and the elapsed time as a status. Its source gives `{"active": true, "since": <epoch seconds>}` while recording.
 - **`dictation`:** a pill while dictating, a spinner while transcribing. Its source gives `recording`, `transcribing` or anything else for idle, as its value or as the `stage` its `show` gives (`show.streaming.stage = "recording"`).
-- **`niriMinimap`:** a minimap of niri's workspaces as you move between them.
 - **`tasks`:** tasks to tick off, from a tasks file (see [Tasks](tasks.md)).
 - **`colorScheme`:** light or dark, as GNOME's `color-scheme` setting says, which GTK and the desktop portal pass on to apps. A moon, lit, while dark, else a sun; a click switches it. Needs `gsettings` (with Nix, glib in `extraPackages`).
 
@@ -121,7 +120,7 @@ A plugin that needs behaviour (a timer, a surface, a protocol) is a folder, foun
 
 - `<Name>.qml`, rooted at `Plugin`: its state and actions. It never draws.
 - `Settings.qml`, rooted at `PluginSettings`: every setting it takes, with its default and a one-line comment, which is its entry in the reference. The configuration build reads it, so it stays declarative.
-- One file per view it draws, listed in `views` (`["Minimap.qml"]`). Each is given the plugin as `plugin` and only reads it.
+- One file per view it draws, listed in `views` (`["RecordingPill.qml"]`). Each is given the plugin as `plugin` and only reads it.
 - A type of its own it uses by name, listed in a `qmldir` beside it (`Piece 1.0 Piece.qml`), since the shipped folders resolve no type without one.
 
 `import qs` brings `Plugin`, `PluginSettings` and `Config`, `qs.ui` the kit and `qs.services` the services. The smallest to start from is [`plugins/dunst/`](https://github.com/bphenriques/quick-key/tree/main/packages/quick-key/plugins/dunst), all of it settings.
