@@ -5,9 +5,7 @@
 [![Status](https://img.shields.io/badge/status-unstable-orange)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-quick-key is a keyboard menu for the controls every desktop has: audio, network, Bluetooth, power, outputs, the tray, music, the calendar. It sits beside your bar, launcher and notification daemon, and replaces none of them.
-
-A keyboard-driven [Quickshell](https://quickshell.org) menu in the style of [`wlr-which-key`](https://github.com/MaxVerevkin/wlr-which-key), with a richer experience while keeping its minimalism and configurability (check the [docs](https://bphenriques.github.io/quick-key)).
+quick-key is a keyboard menu for [Quickshell](https://quickshell.org) in the style of [`wlr-which-key`](https://github.com/MaxVerevkin/wlr-which-key): a key path (`a 2`) reaches each row, and each row's live value sits on its right. Summoned, it is also your bar, with tasks, the calendar and an agent prompt one key away. See the [docs](https://bphenriques.github.io/quick-key).
 
 https://github.com/user-attachments/assets/be428798-f3ad-4674-a9d7-cbf17f1de909
 
