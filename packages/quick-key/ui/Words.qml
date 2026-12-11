@@ -97,7 +97,6 @@ Singleton {
   }
 
   // What a key does, in a legend: a lowercase word or two, or a phrase `?` says too.
-  readonly property string add: "add"
   readonly property string clear: "clear"
   readonly property string details: "details"
   readonly property string event: "event"
@@ -107,6 +106,7 @@ Singleton {
   readonly property string month: "month"
   readonly property string move: "move"
   readonly property string pick: "pick"
+  readonly property string send: "send"
   readonly property string today: "today"
 
   // What a key does, listed on `?`.
