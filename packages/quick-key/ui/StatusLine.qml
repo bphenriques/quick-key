@@ -111,13 +111,13 @@ RowLayout {
   }
 
   Repeater {
-    model: root.detailGlyphs
+    model: root.detailGlyphs.length
 
     Icon {
-      required property string modelData
+      required property int index
       size: detailLabel.implicitHeight
       tone: root.valueTone
-      glyph: modelData
+      glyph: root.detailGlyphs[index] ?? ""
     }
   }
 
