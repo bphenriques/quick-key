@@ -246,7 +246,7 @@ A level's body fits what it shows. Its entry's `height`, else `menu.height`, giv
 The menu sits at the bottom of the screen, centred. `menu.layout` lists its islands top to bottom, the last against the edge. By default that is the input, the body, then the bar (`[ "input" "body" "bar" ]`). `[ "body" "input" "bar" ]` puts the input between the body and the bar.
 
 - `menu.layout` has the body, once. A level's own layout may leave it out ([A bar alone](#a-bar-alone)).
-- Leave out `input` and no level has an input or a filter. A picker still lists, its arrows moving, with no query to type.
+- Leave out `input` and no level has an input or a filter. A list still shows, its arrows moving, with no query to type.
 - Leave out `bar` and no level shows its bar, though its keys still act.
 - An island with nothing to show (a level without an input, a bar without content) shows empty and holds its place between two that show. At either end it stays out, since nothing lies beyond it (a level with no keys to show has no bar).
 
@@ -272,7 +272,7 @@ A docked level in an entry's `layout` names a key of that entry's level. So a do
 `layout = [ "bar" ]` leaves a level's body out, for a few keys that keep the screen free (resizing a window, the next wallpaper). Its bar leads with the level's name: its icon, its `desc` and its status's value (`Wallpaper sea-sunset`). Its entries follow as the bar's actions, where a list level's go, and their keys act as ever. No cursor stands on them; a click runs one.
 
 - It is as wide as all its bar shows (its name, entries, legend and any `bar` items), at least twelve characters and at most `menu.width`, unless its entry's `width` says otherwise. The bar keeps the widest it has shown, and its status's value the room of the widest value, so a changing value never resizes the bar or moves what follows.
-- A level, picker or item menu opened from it opens in the nearest layout it was opened from that has a body. An action's choices stack right above the bar.
+- A level or item menu opened from it opens in the nearest layout it was opened from that has a body. An action's choices stack right above the bar.
 - What only the body draws has nowhere to show, so the check refuses it: a `list`, a `view`, `height`, `columns`, a docked level, the input and an entry on a digit. It also refuses a level with no entries, whose bar would show only its name.
 
 ## Bars
@@ -391,6 +391,6 @@ While filtering:
 
 Neither the legend nor `?` offers `/` where it cannot filter: the level binds `/` itself, the list is empty, or the layout has no input.
 
-A level's other pickers take any free key (`.` or a letter), their labels ending in `...`.
+A level's entries that open choices take any free key (`.` or a letter), their labels ending in `...`.
 
 Next: [Calendar](calendar.md) and [Tasks](tasks.md), the levels that come with it, or [Plugins](plugins.md) to add your own.

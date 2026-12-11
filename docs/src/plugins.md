@@ -73,7 +73,7 @@ Each item is `{ id, desc, icon, glyphs, detail, swatch, dot, active, enabled, do
 - `draft` is text not yet an item, above the digits on none (the tasks' new row). Not `busy`, it is typed into as an input: its `desc` the text, its `detail` shown while empty, its `glyphs` on its right, its text selected with `selected` (a failed add given back). Typing calls `edit(text)`, `RET` calls `submit(text)`, and `ESC` on an empty row calls `edit(null)`.
 - `swatch`, a colour that is data (`#ff8c00`, a task's list, written as a theme colour is), is a dot at the end of its row.
 - `dot`, a colour that names the item (a calendar's), is a dot between its icon and label, close to both.
-- `verb` names what choosing it does in the picker's legend (`tick`), and `closes` hides the menu first.
+- `verb` names what choosing it does, on `RET` in the legend (`tick`), and `closes` hides the menu first.
 - `actions`, `[{ key, desc, icon, closes }]`, are its own menu (`M-` and its digit, `M-RET` while filtering). Each runs `run` with the item's id and the action's key.
 
 ## Coming from Waybar
