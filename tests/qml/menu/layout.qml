@@ -510,11 +510,11 @@ Fixture {
         }
       },
       {
-        name: "a docked list setting no limit shows nine items, 0 listing the rest",
+        name: "a docked list setting no limit shows nine items, 0 listing all of them as its legend says",
         start: () => root.pinning(2, [{ key: "m", desc: "Many", list: "many" }]),
         until: () => {
           const pin = menu.modelOf("m");
-          return pin?.rows.length === 9 && pin.legend.some(key => key.key === "0") && root.unpinning();
+          return pin?.rows.length === 9 && pin.legend.find(key => key.key === "0")?.what === "all 10000" && root.unpinning();
         }
       },
       {

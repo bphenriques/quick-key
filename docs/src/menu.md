@@ -399,7 +399,7 @@ What the reference's one line each leaves out:
 
 ## Lists
 
-A level lists up to nine items on fixed digits. A list holding more than it shows says so: by a range in the legend (`/ 1-9 of 14`), or by a `+N` item in a slot of icons (the tray). An empty list says why: off, or nothing found.
+A level lists up to nine items on fixed digits. A list holding more than it shows says so: by a range in the legend (`/ 1-9 of 14`), by its count on a docked list's `0` (`0 all 14`), or by a `+N` item in a slot of icons (the tray). An empty list says why: off, or nothing found.
 
 ### Filtering
 
@@ -416,7 +416,7 @@ While filtering:
 - While more match than show, the filter's range sits on its right, beside the key that pages to the rest (`PgDn 1-9 of 14`, then `PgUp 10-14 of 14`).
 - `ESC` clears the filter, then closes it, and with it a level opened only to filter. The cursor stays on the row its arrows moved to.
 
-Neither the legend nor `?` offers `/` where it cannot filter: the level binds `/` itself, the list is empty, or the layout has no input. A docked list's `0` still opens all of it, its range in the legend.
+Neither the legend nor `?` offers `/` where it cannot filter: the level binds `/` itself, the list is empty, or the layout has no input. A docked list's `0` still opens all of it.
 
 A level's other pickers take any free key (`.` or a letter), their labels ending in `...`.
 

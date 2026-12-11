@@ -79,7 +79,7 @@ Scope {
   readonly property real shownFraction: more && !filtering ? limit / unhidden : rows.length ? shownRows / rows.length : 1
   // Only keys the state changes; fixed ones are listed on `?`, and here as the entry's `legend` names them.
   readonly property var levelLegend: (viewModel ? viewModel.legend : Lists.builtin[level?.entry?.list]?.legend ?? [])
-    .concat(more ? MenuKeys.range("0", 0, limit, unhidden) : slashFilters ? MenuKeys.range("/", 0, 9, unhidden) : [])
+    .concat(more ? [{ key: "0", what: Words.all(unhidden), clickable: true }] : slashFilters ? MenuKeys.range("/", 0, 9, unhidden) : [])
     // Every surface with such a list shows it so.
     .concat(Config.menu.keysHint ? [{ key: "?", what: Words.help, clickable: true }] : [])
     .concat(MenuKeys.pick(menu.help, level?.entry?.legend))
