@@ -33,8 +33,8 @@ Plugin {
   }
   // Those of hidden lists left out everywhere, the status too; done ones last: a tick in the visit keeps its digit, so the same key unticks it.
   readonly property var tasks: {
-    const [hidden, sort, settled] = [root.hiddenLists, root.sortShown, root.settled];
-    return allTasks.filter(task => !hidden.includes(task.list)).sort((a, b) => Lib.compare(a, b, sort, settled));
+    const [hidden, sort, settled, added] = [root.hiddenLists, root.sortShown, root.settled, root.added];
+    return allTasks.filter(task => !hidden.includes(task.list)).sort((a, b) => Lib.compare(a, b, sort, settled, added));
   }
   readonly property var hiddenLists: Array.from(keptHidden.value ?? [])
   readonly property var lists: Lib.lists(Array.from(state.tasks ?? []), state.lists ? Array.from(state.lists) : undefined, hiddenLists)
@@ -59,6 +59,8 @@ Plugin {
   readonly property string draft: keptDraft.value ?? ""
   // Each a busy row at the top until its command is done and the file lists its title: Lib.split's, its text and `running`.
   property var sent: []
+  // Titles landed in the visit, first where their sent rows stood, so a task never lands past a docked list's limit.
+  property var added: new Set()
   readonly property var due: tasks.filter(task => !task.done && task.due && task.due.slice(0, 10) <= today)
   readonly property var late: due.filter(task => Lib.isLate(task, root.now, root.today))
   // A string notifies only when it changes: the rows rebuild as a task turns late, never on a minute alone.
@@ -205,6 +207,8 @@ Plugin {
   // A sent task leaves the top once its command is done and the file lists its title.
   function arrived() {
     const titles = new Set(Array.from(state.tasks ?? []).map(task => task.title));
+    const landed = sent.filter(add => !add.running && titles.has(add.title)).map(add => add.title);
+    if (landed.length > 0) added = new Set([...added, ...landed]);
     sent = sent.filter(add => add.running || !titles.has(add.title));
   }
 
@@ -224,6 +228,7 @@ Plugin {
     failure = unseen ? failure : "";
     editing = unseen && editing;
     unseen = false;
+    if (added.size > 0) added = new Set();
     const done = Lib.settle(tasks, settled);
     if (done !== settled) settled = done;
     if (!updated || Clock.stale(updated, settings.syncAfter)) exec(settings.sync);

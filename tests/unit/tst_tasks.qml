@@ -23,7 +23,7 @@ TestCase {
     compare([0, 1, 4, 5, 6, 9].map(priority => Tasks.priorityOf({ priority })).concat(Tasks.priorityOf({})), ["", "high", "high", "", "low", "low", ""]);
   }
 
-  // Those settled after the rest, then by the order chosen, then by due (undated last), then by title; priority 1 first, none last.
+  // Those added in the visit first, those settled after the rest, then by the order chosen, then by due (undated last), then by title; priority 1 first, none last.
   function test_compare() {
     const tasks = [
       { id: "d", title: "Undated", list: "home" },
@@ -33,8 +33,9 @@ TestCase {
       { id: "e", title: "Ticked", list: "home", due: "2026-11-24" },
       { id: "f", title: "Today", list: "home", due: today }
     ];
-    const sorted = (sort, settled) => tasks.slice().sort((a, b) => Tasks.compare(a, b, sort, new Set(settled))).map(task => task.id).join();
+    const sorted = (sort, settled, added) => tasks.slice().sort((a, b) => Tasks.compare(a, b, sort, new Set(settled), added && new Set(added))).map(task => task.id).join();
     compare(sorted("due", []), "a,e,f,b,c,d");
+    compare(sorted("due", ["e"], ["Undated"]), "d,a,f,b,c,e");
     compare(sorted("due", ["e"]), "a,f,b,c,d,e");
     compare(sorted("priority", ["e"]), "b,a,f,c,d,e");
     compare(sorted("title", ["e"]), "a,c,b,f,d,e");

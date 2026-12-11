@@ -18,9 +18,11 @@ function priorityOf(task) {
   return rank <= 0 || rank === 5 ? "" : rank < 5 ? "high" : "low";
 }
 
-// Those in the Set `settled` (done as the menu opened) last, then by `sort`, then by due (undated last), then by title; priority 1 first, none last.
-// The title only on a tie: localeCompare is a sort's dearest step.
-function compare(a, b, sort, settled) {
+// Titles in the Set `added` first, those in the Set `settled` (done as the menu opened) last, then by `sort`, then by due (undated last), then by title;
+// priority 1 first, none last. The title only on a tie: localeCompare is a sort's dearest step.
+function compare(a, b, sort, settled, added = new Set()) {
+  const fresh = added.has(b.title) - added.has(a.title);
+  if (fresh) return fresh;
   const done = settled.has(a.id) - settled.has(b.id);
   if (done) return done;
   const due = order(a.due ?? "~", b.due ?? "~");

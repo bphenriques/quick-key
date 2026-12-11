@@ -40,7 +40,7 @@ quick-key splits the text and never reads a date:
 
 `add` is given the title, the due as typed (empty without one) and `high` (else empty). The command reads the date: an `add` that reads only its title drops it. A text with no title is not sent.
 
-A sent task stays at the top, with a spinner, until its command is done and the file lists it. It then shows in its place, with the date the command read.
+A sent task stays at the top, with a spinner, until its command is done and the file lists it. It then takes the first digit, with the date the command read, and moves to its place as the menu next opens, so a short docked list never hides it.
 
 ## Ticking
 

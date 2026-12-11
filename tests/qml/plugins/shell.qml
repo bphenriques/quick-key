@@ -966,17 +966,19 @@ ShellRoot {
         }
       },
       {
-        name: "once the file lists it, it shows in its place, the command given the title, the due as typed and high; left, the body holds the row it grew by",
+        name: "once the file lists it, it shows first till the menu opens again, the command given the title, the due as typed and high; left, the body holds the row it grew by",
         timeout: 5000,
         until: () => {
           const tasks = Plugins.get("tasks");
           // Shut once checked: a retry fails.
           if (!menu.open || tasks.sent.length > 0 ||!tasks.items.some(item => item.id === "New") || Plugins.get("added")?.text !== "New|fri 18:00|high") return false;
+          const first = menu.body.rows.find(row => row.key === "1")?.id === "New";
           const rows = menu.body.rows.length;
           tasks.edit(null);
           const held = menu.body.minRows >= rows;
           menu.hide();
-          return held;
+          tasks.refresh();
+          return first && held && tasks.tasks[0].id !== "New";
         }
       },
       {
