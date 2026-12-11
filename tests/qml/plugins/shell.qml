@@ -954,7 +954,10 @@ ShellRoot {
       },
       {
         name: "a sent task stays at the top, busy and on no digit, under the draft row, before its command has written the file",
-        start: () => Plugins.get("tasks").submit("! New @fri 18:00"),
+        start: () => {
+          menu.press("k n");
+          Plugins.get("tasks").submit("! New @fri 18:00");
+        },
         until: () => {
           const tasks = Plugins.get("tasks");
           return tasks.items[0].draft && !tasks.items[0].busy && tasks.items[1].draft && tasks.items[1].busy && tasks.items[1].desc === "New"
@@ -963,9 +966,18 @@ ShellRoot {
         }
       },
       {
-        name: "once the file lists it, it shows in its place, the command given the title, the due as typed and high",
+        name: "once the file lists it, it shows in its place, the command given the title, the due as typed and high; left, the body holds the row it grew by",
         timeout: 5000,
-        until: () => Plugins.get("tasks").sent.length === 0 && Plugins.get("tasks").items.some(item => item.id === "New") && Plugins.get("added")?.text === "New|fri 18:00|high"
+        until: () => {
+          const tasks = Plugins.get("tasks");
+          // Shut once checked: a retry fails.
+          if (!menu.open || tasks.sent.length > 0 ||!tasks.items.some(item => item.id === "New") || Plugins.get("added")?.text !== "New|fri 18:00|high") return false;
+          const rows = menu.body.rows.length;
+          tasks.edit(null);
+          const held = menu.body.minRows >= rows;
+          menu.hide();
+          return held;
+        }
       },
       {
         name: "a text without a title is refused, so the row keeps it",
