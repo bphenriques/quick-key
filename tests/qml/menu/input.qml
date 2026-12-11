@@ -155,6 +155,15 @@ Fixture {
         }
       },
       {
+        name: "over IPC, an action taking text is sent the rest of the call, and needs some; an unknown action is refused, naming those there are",
+        until: () => {
+          const keyed = Plugins.get("keyed");
+          root.asked = [];
+          return keyed.callAction("note  Buy  milk ") === "" && root.asked.join() === "Buy  milk" && keyed.callAction("note") === "note needs text"
+            && keyed.callAction("nope") === "no such action: nope; one of note" && root.asked.length === 1;
+        }
+      },
+      {
         name: "an action taking text dims where the layout shows no input",
         until: () => {
           const entry = { key: "n", desc: "Note...", action: "note" };

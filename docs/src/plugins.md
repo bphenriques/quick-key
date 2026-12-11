@@ -205,6 +205,6 @@ add: {
 
 ### Over IPC
 
-Every plugin answers `<name> activate`, `<name> refresh` and `<name> action <action>`. The last runs one of its `actions` as an entry naming it would. One with choices is given the id after its name, in the same argument (`tasks action "sort priority"`); an unknown id is refused, the call answering with the ids there are.
+Every plugin answers `<name> activate`, `<name> refresh` and `<name> action <action>`. The last runs one of its `actions` as an entry naming it would. One with choices is given the id after its name, in the same argument (`tasks action "sort priority"`); an unknown id is refused, the call answering with the ids there are. One taking text is given it the same way (`tasks action "add Buy milk"`).
 
 Next: [Compositor](compositor.md), what a backend for another compositor answers.
