@@ -112,7 +112,7 @@ One line, so the plugin reads it as its state:
 
 ## calendarSync
 
-A calendar with `tasks: true` in its list syncs both ways over CalDAV, so a tick or an added task reaches its server. The others are only read, and new tasks go to the first. `exec.done`, `exec.reopen` and `exec.add` are the tasks plugin's commands.
+A calendar with `tasks: true` in [its list](calendar.md#calendarsync) syncs both ways over CalDAV, so a tick or an added task reaches its server. The others are only read, and new tasks go to the first. `exec.done`, `exec.reopen` and `exec.add` are the tasks plugin's commands.
 
 A tick or an add and a sync's rewrite of the file take turns, and neither waits on the network. One made while a sync runs, which that sync may have missed, makes it sync again as it ends.
 

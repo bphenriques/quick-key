@@ -101,6 +101,8 @@ The shell only reads `calendar.file`, watching it for changes. Until the file ex
 
 `calendarSync.enable` syncs the calendars listed in `calendarSync.calendars`, 62 days back and a year ahead.
 
+The list is a YAML file, `~/.config/quick-key/calendars.yaml` by default, edited by hand since its URLs are secret. It starts as a commented sample, and saving it syncs.
+
 - It writes that range as `synced`, the calendars in their order, and each event's calendar.
 - A calendar listed with `hidden: true` starts hidden.
 - Cancelled events are left out.
