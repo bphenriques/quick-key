@@ -226,7 +226,7 @@ ShellRoot {
     ["a pop-up named after what every object inherits", { popups: { show: ["toString"] } }, "popups.show: 'toString' is neither a status ("],
     ["a status named after what every object inherits", menu([{ key: "x", desc: "X", icon: "x", list: "tray", submenu: [{ key: "a", desc: "A", status: "constructor", cmd: "true" }] }]), "names status 'constructor'"],
     ["a field named after what every object inherits", menu([{ key: "x", desc: "X", cmd: "true", icon: "x", constructor: 1 }]), "sets constructor, which no entry takes"],
-    ["a format naming a field its status has not", menu([{ key: "a", desc: "Audio", icon: "x", status: "sink", format: "{device}|{volme}", cmd: "true" }]), "formats {volme}, which sink has not ({device}, {volume})"],
+    ["a format naming a field its status has not, {icon} being every status's", menu([{ key: "a", desc: "Audio", icon: "x", status: "sink", format: "{icon} {device}|{volme}", cmd: "true" }]), "formats {volme}, which sink has not ({device}, {volume})"],
     ["a volume past what speakers take", { audio: { max: 500 } }, "audio.max is 500, not 1 to 150"],
     ["a glyph named after what every object inherits", { glyphs: { objectName: "x" } }, "glyphs.objectName is not a glyph"],
     ["a music title pattern that is not one", { music: { titleMatch: "([(" } }, "music.titleMatch: '([(' is no regular expression"],

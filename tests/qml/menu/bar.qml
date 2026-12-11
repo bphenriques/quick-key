@@ -551,6 +551,25 @@ Fixture {
         }
       },
       {
+        name: "in a bar, format \"{icon}\" shows the status's live glyph alone, its own value in the tip; an icon of its own still replaces it",
+        until: () => {
+          const bluetooth = Statuses.builtin.bluetooth;
+          const was = [bluetooth.fields, bluetooth.glyph, barItem.item];
+          const statusOf = Array.from(barItem.content).find(child => child instanceof MenuStatus);
+          const shows = (glyph, own = {}) => {
+            bluetooth.fields = () => ({ device: "Headset", battery: "80%" });
+            bluetooth.glyph = () => glyph;
+            barItem.item = Object.assign({ desc: "Bluetooth", status: "bluetooth", format: "{icon}" }, own);
+            return [statusOf.glyph, statusOf.text + statusOf.detail, root.tipOf(barItem)].join("|");
+          };
+          const seen = [shows("a"), shows("b"), shows("a", { icon: "x" })].join(" / ");
+          [bluetooth.fields, bluetooth.glyph, barItem.item] = was;
+          const want = "a||Bluetooth, Headset, 80% / b||Bluetooth, Headset, 80% / x||Bluetooth, Headset, 80%";
+          if (seen !== want) console.info("# " + seen);
+          return seen === want;
+        }
+      },
+      {
         name: "a status says its state in lowercase but for a name",
         until: () => Statuses.value(Statuses.builtin.music, Statuses.builtin.music.fields()).text === "no song playing"
           && [Words.disconnected, Words.noInternet, Words.noDevice].every(word => word === word.toLowerCase())

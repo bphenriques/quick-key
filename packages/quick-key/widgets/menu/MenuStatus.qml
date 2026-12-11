@@ -21,9 +21,11 @@ StatusLine {
   // Warning on a late task's date.
   readonly property string itemTone: item.tone ?? ""
   readonly property var shape: Statuses.of(status, Statuses.pinned(item))
+  // Waybar's "{icon}": in a bar its icon alone, the status's own value in its tip.
+  readonly property bool iconAlone: format === "{icon}"
   // Without what the glyph already says (Bluetooth off).
-  readonly property var value: format ? Statuses.value({}, shape.fields, format)
-    : quiet && !item.icon && shape.barFormat ? Statuses.value({}, shape.fields, shape.barFormat) : shape
+  readonly property var value: format && !iconAlone ? Statuses.value({}, shape.fields, format)
+    : quiet && !item.icon && !iconAlone && shape.barFormat ? Statuses.value({}, shape.fields, shape.barFormat) : shape
   // A spinner while working, its tone otherwise, as every surface draws Phase.
   readonly property bool statusBusy: shape.phase === "working"
 
@@ -45,7 +47,7 @@ StatusLine {
   meter: item.meter !== undefined ? item.meter : inLevel ? shape.meter : -1
   meterTone: item.meter !== undefined ? (active ? "primary" : "dim") : shape.muted ? "dim" : "primary"
   // Over a format, which shows other fields, the tone of the first field shown that has one.
-  readonly property string statusTone: format ? (format.match(/\{\w+\}/g) ?? []).map(field => shape.fieldTones[field.slice(1, -1)]).find(tone => tone) ?? "" : shape.tone
+  readonly property string statusTone: format && !iconAlone ? (format.match(/\{\w+\}/g) ?? []).map(field => shape.fieldTones[field.slice(1, -1)]).find(tone => tone) ?? "" : shape.tone
   // Lit while on; what is not lit dims, but for the strong one.
   readonly property string barTone: statusTone || Phase.tone(shape.phase) || (active || shape.active ? "primary" : strong ? "normal" : "dim")
   readonly property string ownValueTone: itemTone || statusTone || Phase.tone(shape.phase)

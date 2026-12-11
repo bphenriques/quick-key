@@ -127,7 +127,7 @@ The label is `desc`, and never changes. The icon is `icon`, or its `status`'s or
 
 `status` shows live state on the right of the row, or beside the label for an action in its level (Brightness 55%).
 
-`format` picks a status's fields (`"{song}"`), and what follows a `|` stays whole on the right (`"{title}|{when}"`). A built-in status has a format of its own (the volume's is `"{device}|{volume}"`), which an entry's replaces. A plugin's status gives `format` its `text`, `detail` and fields of its own.
+`format` picks a status's fields (`"{song}"`), and what follows a `|` stays whole on the right (`"{title}|{when}"`). A built-in status has a format of its own (the volume's is `"{device}|{volume}"`), which an entry's replaces. In a bar, `"{icon}"` shows its icon alone, as it changes, and its value on hover. A plugin's status gives `format` its `text`, `detail` and fields of its own.
 
 `activeWhen` lights an entry of your own.
 

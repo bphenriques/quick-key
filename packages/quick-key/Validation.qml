@@ -461,7 +461,7 @@ Singleton {
     const does = [entry.cmd != null, entry.action != null, level].filter(set => set).length;
     if (unknown.length) found.push("sets " + unknown.join(", ") + ", which no entry takes");
     const status = Statuses.builtin[entry.status];
-    const named = status && typeof entry.format === "string" ? (entry.format.match(/\{\w+\}/g) ?? []).filter(name => !status.names.includes(name.slice(1, -1))) : [];
+    const named = status && typeof entry.format === "string" ? (entry.format.match(/\{\w+\}/g) ?? []).filter(name => name !== "{icon}" && !status.names.includes(name.slice(1, -1))) : [];
     if (named.length) found.push("formats " + named.join(", ") + ", which " + entry.status + " has not (" + (status.names.map(name => "{" + name + "}").join(", ") || "none") + ")");
     if (typeof entry.desc !== "string") found.push("needs a desc");
     if (!inBar && !keys.length) found.push("needs a key");
