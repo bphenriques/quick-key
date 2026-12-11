@@ -169,7 +169,7 @@ A plugin that needs behaviour (a timer, a surface, a protocol) is a folder, foun
   - `exec(setting, ...args)` runs one, its arguments as `$1`, `$2` after its text.
   - `call(setting, args, then, input)` runs one and always answers `then(code, output)` once done (127 when unset), so a second call never drops one still running. Given `input`, the command reads it on stdin. One that exits non-zero is logged with its last line on stderr.
   - `commandLine(setting, ...args)` builds one for a `Process`.
-- The theme (`Config.theme`), the menu's settings (`Config.menu`) and the [kit](kit.md).
+- The theme (`Config.theme`), the menu's settings (`Config.menu`) and the [kit](https://github.com/bphenriques/quick-key/blob/main/KIT.md).
 - `Plugins.get(name)`, a loaded plugin by name, else null. Those of `Config.plugins` whose `folder` is its own are its siblings of one type (Ask's agents, which `C-t` steps through).
 - The services: `Audio`, `Network`, `Bluez`, `Power`, `Brightness`, `Music`, `Tray`, `Compositor`, and `Niri` for niri's own events, read only while `Compositor.backend === "niri"`.
 - `Picker`: `pick(list)` shows a list by name, filtered, on a menu level of its own over the plugin's panel, which `ESC` shows again.
@@ -253,4 +253,4 @@ lists: {
 
 Every plugin answers `<name> activate`, `<name> refresh` and `<name> action <action>`. The last runs one of its `actions` as an entry naming it would. One with choices is given the id after its name, in the same argument.
 
-Next: [Kit](kit.md), the pieces a plugin's views are built from.
+Next: [Compositor](compositor.md), what a backend for another compositor answers.

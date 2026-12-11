@@ -17,7 +17,6 @@
 # Extending
 
 - [Plugins](plugins.md)
-- [Kit](kit.md)
 - [Compositor](compositor.md)
 
 # Help
