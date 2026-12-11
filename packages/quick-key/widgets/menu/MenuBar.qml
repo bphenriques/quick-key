@@ -23,11 +23,11 @@ RowLayout {
   readonly property bool crowded: Fit.glyphsAlone({ room, head: headRoom, actions: labelledWidths, glyphs: measured.glyphs, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
   // What it takes whole, as its level folds it; a level of a bar alone is as wide (BarModel.fit).
   readonly property real wanted: Fit.wants({ head: headRoom, actions: menu.focused.fold === "icons" ? measured.folded : labelledWidths, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
-  // The name of a level of a bar alone, which never folds or shortens; from its parts, as a layout sizes itself only once it next lays out.
-  readonly property real headRoom: !menu.bar.head ? 0 : 2 * Metrics.itemPaddingX + actions.spacing + headName.implicitWidth
-    + (headIcon.glyph !== "" ? headIcon.implicitWidth + Config.theme.spacing : 0) + (valueHeld > 0 ? valueHeld + Config.theme.spacing : 0)
+  // The name of a level of a bar alone, which never folds or shortens; from its parts, each rounded up as a layout does, which waits for its next layout.
+  readonly property real headRoom: !menu.bar.head ? 0 : 2 * Metrics.itemPaddingX + actions.spacing + Math.ceil(headName.implicitWidth)
+    + (headIcon.glyph !== "" ? Math.ceil(headIcon.implicitWidth) + Config.theme.spacing : 0) + (valueHeld > 0 ? valueHeld + Config.theme.spacing : 0)
   // Its value as wide as its widest on the level, so the next wallpaper's name never moves what follows or the bar's width.
-  readonly property real valueHeld: Math.max(headValue.text !== "" ? headValue.implicitWidth : 0, valueWidest)
+  readonly property real valueHeld: Math.ceil(Math.max(headValue.text !== "" ? headValue.implicitWidth : 0, valueWidest))
   property real valueWidest: 0
   readonly property var headLevel: menu.bar.head ? menu.focused.level : null
   onHeadLevelChanged: valueWidest = 0

@@ -90,6 +90,26 @@ Fixture {
         }
       },
       {
+        name: "a level of a bar alone takes what its bar lays out, each part of its name rounded up as the layout does, so no action's label is cut",
+        start: () => {
+          root.acted = { step: 0 };
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { desc: "Wallpaper", status: "tooltipped", layout: ["bar"], submenu: [{ key: "r", desc: "Random", cmd: "true" }] } });
+        },
+        until: () => {
+          // The test font's widths are whole pixels: a value a proportional font draws fractionally wide.
+          const at = root.acted;
+          if (at.fits !== undefined) return at.fits;
+          if (at.step === 2) bar.valueWidest = 40.5;
+          if (++at.step <= 4) return false;
+          at.fits = bar.wanted >= bar.implicitWidth;
+          if (!at.fits) console.info("# " + [bar.wanted, bar.implicitWidth].join(" | "));
+          menu.hide();
+          return at.fits;
+        }
+      },
+      {
         name: "a level of a bar alone keeps the widest its bar has shown, never narrower as a bar item's value shortens",
         start: () => {
           root.acted = { step: 0 };
