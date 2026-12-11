@@ -1,10 +1,9 @@
-# Each nix block of the recipes over the starter, through the shell's check and the schema, so a recipe passes as pasted.
+# Each nix block of the recipes over the starter, through the shell's check, so a recipe passes as pasted.
 { pkgs, self }:
 let
   inherit (pkgs) lib;
   system = pkgs.stdenv.hostPlatform.system;
   shell = "${self.packages.${system}.quick-key}/share/quick-key";
-  schema = self.packages.${system}.docs.schema;
   starter = (lib.importJSON "${self}/packages/quick-key/menu.json").menu;
   blocks = lib.filter lib.isList (
     builtins.split "```nix\n(([^`]|`[^`])*)```" (builtins.readFile "${self}/docs/src/recipes.md")
@@ -27,7 +26,6 @@ pkgs.runCommand "quick-key-recipes"
   {
     nativeBuildInputs = [
       pkgs.quickshell
-      pkgs.check-jsonschema
     ];
   }
   ''
@@ -36,7 +34,6 @@ pkgs.runCommand "quick-key-recipes"
       echo "recipe ${toString i}"
       install -Dm644 ${(pkgs.formats.json { }).generate "recipe-${toString i}.json" settings} $TMPDIR/quick-key/config.json
       timeout 60 qs -p ${shell}/check.qml
-      check-jsonschema --schemafile ${schema} $TMPDIR/quick-key/config.json
     '') recipes}
     touch $out
   ''

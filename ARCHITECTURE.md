@@ -37,4 +37,4 @@ Under `packages/quick-key/`:
 - `packages/preview/`: runs a working tree in a nested niri (see [DEVELOPMENT.md](DEVELOPMENT.md)).
 - `tests/`: the flake checks beyond the builds (see [DEVELOPMENT.md](DEVELOPMENT.md)).
 - `modules/home-manager/quick-key/`: the module. `default.nix` runs the shell and writes `settings` as given to `config.json`, which must pass the shell's check as the configuration builds; `calendar-sync.nix` runs calendar-sync.
-- `docs/`: the mdBook; `docs.nix` generates its reference and `config.schema.json` from the shell.
+- `docs/`: the mdBook; `docs.nix` generates its reference from the shell.
