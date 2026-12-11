@@ -330,7 +330,7 @@ An entry's `input` gives its level a line of text on the input island. A bar ent
   input = { desc = "Add a note..."; cmd = ''printf '%s\n' "$1" >> ~/notes.md''; }; }
 ```
 
-The island shows the input of the island with the cursor. With none, it shows its prompt's glyph dimmed. Empty, an input shows its `desc`, which ends in `...`, as what waits on you does.
+The island shows the input of the island with the cursor. With none, it shows its prompt's glyph dimmed between two islands that show, and stays out at the layout's end ([Layout](#layout)). Empty, an input shows its `desc`, which ends in `...`, as what waits on you does.
 
 ### Its keys
 
@@ -347,7 +347,7 @@ Focused, the input shows its keys on its right. While it or a filter has the car
 
 The text goes to `cmd` as `$1`. The config says where text goes. How the write is done (order, retries, reporting) is the command's, never a new field. Tasks take a new one in a row of their own ([A new task](tasks.md#a-new-task)). A command runs what follows it (`&&`) and reports its own failure (`notify-send`).
 
-An input writes, never filters. An agent is best run in a terminal of its own, which `cmd` can hand the typed text to.
+An input writes, never filters.
 
 ## Mouse
 
