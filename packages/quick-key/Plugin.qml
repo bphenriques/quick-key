@@ -101,13 +101,13 @@ Scope {
     Commands.run(shell, ...args);
   }
 
-  // Unset, it fails as sh finding no command would (127). Given `input`, the command reads it on stdin.
-  function call(shell, args, then, input) {
+  // Unset, it fails as sh finding no command would (127).
+  function call(shell, args, then) {
     if (!shell) {
       if (then) then(127, "");
       return;
     }
-    job.createObject(root, { then: then ?? null, input: input ?? "" }).exec(commandLine(shell, ...args));
+    job.createObject(root, { then: then ?? null }).exec(commandLine(shell, ...args));
   }
 
   Component {
@@ -116,14 +116,6 @@ Scope {
     CommandProcess {
       id: process
       property var then
-      // Dropped once written, which closes stdin, so the command sees its end.
-      property string input
-      stdinEnabled: input !== ""
-      onStarted: {
-        if (!input) return;
-        write(input);
-        input = "";
-      }
       stdout: StdioCollector {
         id: output
       }
