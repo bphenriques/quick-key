@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs
-import qs.services
 import qs.ui
 import "fit.js" as Fit
 
@@ -83,24 +82,23 @@ ListItem {
 
     sourceComponent: Prompt {
       id: prompt
-      readonly property var plugin: Plugins.get(row.level.level?.entry?.list ?? "")
       // Given back by its plugin (a failed add), selected, so RET retries it and typing replaces it.
       readonly property string given: row.item.desc ?? ""
       onGivenChanged: if (given !== text) set(given, true)
       Component.onCompleted: set(given)
-      onTextChanged: plugin?.edit(text)
+      onTextChanged: row.item.edit(text)
       slot: Config.theme.iconSize
       maxLines: 1
       placeholder: row.item.detail ?? ""
       keys: text !== "" ? [{ key: "Escape", what: Words.clear, clickable: true }] : []
       onPicked: stepBack()
-      onBack: plugin?.edit(null)
+      onBack: row.item.edit(null)
       // A row has no input to go to.
       onKeyPressed: event => event.accepted = ["Tab", "Backtab"].includes(MenuKeys.name(event))
       onSent: background => {
         const sent = text;
         clear();
-        if (plugin?.submit(sent) === false) set(sent);
+        if (row.item.submit(sent) === false) set(sent);
         else if (background) row.menu.hide();
       }
     }

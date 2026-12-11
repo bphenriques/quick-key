@@ -192,7 +192,7 @@ As a status:
 
 As a list:
 
-- `items`, `select(id)` and `run(id, key)` (an action from an item's own menu) for an entry whose `list` is its name. An item may bring a `meter` (0 to 1).
+- `items`, `select(id)` and `run(id, key)` (an action from an item's own menu) for an entry whose `list` is its name, `edit(text)` and `submit(text)` for a `draft` item. An item may bring a `meter` (0 to 1).
 - `empty`: why its list is empty, shown in its place. By default its state's own `empty`.
 - `actions`: actions by name, as the built-in ones (`{ icon, detail, available, run }`), which an entry of a level listing it names in its `action` (the tasks' `sort`). Two states are a toggle that lights, and three or more are `choices` ([below](#choices)).
 

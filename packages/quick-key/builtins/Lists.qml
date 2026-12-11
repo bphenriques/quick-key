@@ -81,6 +81,8 @@ Singleton {
     const plugin = Plugins.get(list);
     return Array.from(plugin?.items ?? []).map(item => Object.assign(fields(item), {
       select: () => plugin.select(item.id),
+      edit: text => plugin.edit(text),
+      submit: text => plugin.submit(text),
       actions: Array.from(item.actions ?? []).map(action => ({
         key: action.key, desc: action.desc ?? action.key, icon: action.icon ?? "", closes: action.closes ?? false, select: () => plugin.run(item.id, action.key)
       }))
