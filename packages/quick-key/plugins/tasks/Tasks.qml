@@ -18,7 +18,7 @@ Plugin {
     completed: { hidden: "Hide done", shown: "Show done", only: "Only done" },
     // How an action's detail reads while that choice is current, its label reading alone.
     briefs: { completed: { hidden: "hidden", shown: "shown", only: "only" } },
-    draft: "Title, ! first for high, @ before its due",
+    draft: "Title @due, ! first for high",
     // Each with its command's last line on stderr, the reason, when it gave one.
     addFailed: (what, why) => "Could not add " + what + (why ? ": " + why : ""),
     tickFailed: (what, why) => "Could not tick off " + what + (why ? ": " + why : ""),
