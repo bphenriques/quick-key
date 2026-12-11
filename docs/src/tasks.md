@@ -42,6 +42,8 @@ quick-key splits the text and never reads a date:
 
 A sent task stays at the top, with a spinner, until its command is done and the file lists it. It then takes the first digit, with the date the command read, and moves to its place as the menu next opens, so a short docked list never hides it.
 
+A task is never edited or deleted here. Tick a mistyped add off, or fix it in your calendar app or task tool.
+
 ## Ticking
 
 A tick shows at once. Each command runs after the ones before it. A press while its task's command waits takes that command back, so a task has at most one command running and one waiting.
