@@ -1019,12 +1019,13 @@ ShellRoot {
         }
       },
       {
-        name: "a task of an add's title a sync writes while it runs leaves its row busy",
+        name: "a task of an add's title the file lists while it runs leaves its row busy, and no other row for it till it lands",
         start: () => {
           Plugins.get("tasks").submit("Twin");
           root.tasks("twin", "Twin");
         },
         until: () => Array.from(Plugins.get("tasks").state.tasks).some(task => task.id === "synced") && Plugins.get("tasks").items[0]?.desc === "Twin" && Plugins.get("tasks").items[0]?.busy
+          && Plugins.get("tasks").items.filter(item => item.desc === "Twin").length === 1
       },
       {
         name: "and its command's exit ends it",

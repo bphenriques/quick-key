@@ -129,7 +129,9 @@ Plugin {
     const swatch = manyLists ? root.state.lists?.[0]?.color ?? "" : "";
     const drafts = (root.editing ? [{ draft: true, desc: root.draft, detail: words.draft, glyphs: high(Lib.split(root.draft)), selected: root.draft === root.givenBack, swatch }] : [])
       .concat(root.sent.map(add => ({ draft: true, busy: true, desc: add.title, detail: add.due, glyphs: high(add), swatch })));
-    return drafts.concat(tasks.map(task => {
+    // A task the file lists while its add runs stays behind its busy row, so it lands once, where that row stood.
+    const sending = new Set(root.sent.map(add => add.title));
+    return drafts.concat(tasks.filter(task => !sending.has(task.title)).map(task => {
       const late = lateIds.has(task.id);
       const priority = Lib.priorityOf(task);
       return {
