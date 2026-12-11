@@ -107,7 +107,6 @@ Singleton {
   readonly property string event: "event"
   readonly property string events: "events"
   readonly property string help: "keys"
-  readonly property string history: "history"
   readonly property string menu: "menu"
   readonly property string month: "month"
   readonly property string move: "move"
@@ -130,7 +129,6 @@ Singleton {
   readonly property string helpToday: "Go to today"
   readonly property string helpTab: "Go to each input, then back"
   readonly property string helpSendLeave: "Send and leave"
-  readonly property string helpRecall: "Resume an earlier conversation"
   readonly property string helpClear: "Clear"
   readonly property string helpBack: "Back"
 

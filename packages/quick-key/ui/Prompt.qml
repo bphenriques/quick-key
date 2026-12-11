@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs
 
-// A line to send: its key while waiting, else a glyph or spinner, then text growing to `maxLines`; Escape the owner leaves clears it, then emits `back`.
+// A line to send: its key while waiting, else a glyph, then text growing to `maxLines`; Escape the owner leaves clears it, then emits `back`.
 RowLayout {
   id: root
 
@@ -10,7 +10,6 @@ RowLayout {
   property bool focused: true
   // Its key reaches nothing now (KeyHint.dim), nor does a click.
   property bool dim: false
-  property bool busy: false
   property var key: ""
   property string glyph: Glyphs.prompt
   property alias text: area.text
@@ -57,7 +56,7 @@ RowLayout {
       id: keyHint
       anchors.left: parent.left
       anchors.verticalCenter: parent.verticalCenter
-      visible: !root.busy && !root.focused && root.key !== ""
+      visible: !root.focused && root.key !== ""
       key: root.key
       dim: root.dim
     }
@@ -65,10 +64,9 @@ RowLayout {
     Icon {
       anchors.left: parent.left
       anchors.verticalCenter: parent.verticalCenter
-      visible: root.busy || root.focused || root.key === ""
+      visible: root.focused || root.key === ""
       square: false
-      busy: root.busy
-      tone: root.focused && !root.busy ? "primary" : "dim"
+      tone: root.focused ? "primary" : "dim"
       glyph: root.glyph
       size: Metrics.line
     }

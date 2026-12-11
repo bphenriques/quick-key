@@ -172,7 +172,7 @@ ShellRoot {
       },
       {
         name: "a tasks command left unset fails, never running the title it is given",
-        start: () => Plugins.get("bare").submit(Quickshell.env("XDG_RUNTIME_DIR") + "/ran.sh", ""),
+        start: () => Plugins.get("bare").submit(Quickshell.env("XDG_RUNTIME_DIR") + "/ran.sh"),
         until: () => suite.waited >= 1500 && Plugins.get("bare").failure !== "" && Plugins.get("ran")?.text !== "ran"
       },
       {
@@ -228,7 +228,7 @@ ShellRoot {
         until: () => Lists.items("layouts").map(item => item.dot).join() === "#33b679,,"
       },
       {
-        name: "tasks list by due, undated last, done ones in place until the menu opens, a late one in warning with an alarm, a priority as its glyph and a list's colour as a swatch; the status counts the late ones when there are any, else the open ones due by today, and names the most urgent as a field; idle, it is not busy",
+        name: "tasks list by due, undated last, done ones in place until the menu opens, a late one in warning with an alarm, a priority as its glyph and a list's colour as a swatch; the status counts the late ones when there are any, else the open ones due by today, and names the most urgent as a field",
         start: () => root.tasks("write"),
         until: () => {
           const tasks = Plugins.get("tasks");
@@ -242,7 +242,7 @@ ShellRoot {
             && tasks.tone === "warning" && item("e").done && item("e").icon === Glyphs.checkboxChecked
             && ["a", "e", "f", "c", "d"].map(id => item(id).class).join() === "warning,,,," && item("e").glyphs.length === 0
             && JSON.stringify(item("a").glyphs) === JSON.stringify([Glyphs.late]) && item("b").glyphs[0] === Glyphs.priorities.high
-            && item("a").swatch === "#4285f4" && item("d").swatch === "" && tasks.busy === false;
+            && item("a").swatch === "#4285f4" && item("d").swatch === "";
         }
       },
       {

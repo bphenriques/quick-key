@@ -114,7 +114,7 @@ function fields(given) {
     shortcut: { kind: "string", on: ["bar", "barLevel"] },
     // The most items of its list a bar shows (without a key) or its docked level; past it, the rest on 0.
     limit: { kind: "number", on: ["pinned", "barList"], needs: ["list"], range: [1, 9], whole: true },
-    // A line of text over its level, given to a command or a plugin: { desc ({title} its plugin's), cmd or plugin, context, after }.
+    // A line of text over its level, given to a command: { desc, cmd, after }.
     input: { kind: "map", on: levels },
     // Its level's islands, as menu.layout, until ESC; unset, it opens in the nearest layout with a body.
     layout: { kind: "list", on: opens },

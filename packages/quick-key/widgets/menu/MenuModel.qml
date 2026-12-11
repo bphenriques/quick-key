@@ -10,14 +10,11 @@ import "../../ui/places.js" as Places
 Scope {
   id: root
 
-  // Under a plugin panel it keeps its levels and visit; leaving the stack resets them.
+  // Leaving the stack resets its levels.
   readonly property bool open: Panels.top === root
   readonly property bool inStack: Panels.owners.includes(root)
   onInStackChanged: if (!inStack) reset()
-  onOpenChanged: {
-    input.settle();
-    if (open) opened();
-  }
+  onOpenChanged: if (open) opened()
   // Its surface stays built, so a view resets what it keeps for itself (a scroll, a caret) here.
   signal opened
   // An entry ("entry"), app menu ("menu"), item menu ("actions") or choices ("choices"), each keeping the island, input and bar stop it opened from, for Escape.
@@ -51,7 +48,7 @@ Scope {
     const at = Math.max(0, levelLayout.indexOf(actedOn));
     return levelLayout.slice(0, at).concat(["choices"], levelLayout.slice(at));
   }
-  // A docked level never shrinks within it; the input's visit is a level's within it (InputModel.settle).
+  // A docked level never shrinks within it.
   readonly property string visit: inStack ? JSON.stringify(homeLayout) : ""
   readonly property var level: levels[levels.length - 1] ?? null
   // An action's choices open over the level they act on, which the body keeps showing.
@@ -109,7 +106,7 @@ Scope {
     })
   // Every island's at rest, the input's while typing, the filter's while filtering, any key closing `?`'s list.
   readonly property var rest: Keymap.rest({ islands: live.map(islandOf).concat([{ name: bar.island, focused: cursorOnBar, free: bar.cursor.free, takes: bar.takes, cursorItem: bar.cursorItem }]), bar: bar.keyed, holds: { Ctrl: holds.Ctrl.length > 0, Super: holds.Super.length > 0 }, tab: inputs.length > 0, words: Words })
-  readonly property var typing: Keymap.typing({ tab: input.input !== null, recalls: input.recalls, keys: input.keys.map(entry => entry.key), bar: bar.keyed, clears: inputFocused && input.draft !== "" || focused.filtering && focused.filter.query !== "", words: Words })
+  readonly property var typing: Keymap.typing({ tab: input.input !== null, bar: bar.keyed, clears: inputFocused && input.draft !== "" || focused.filtering && focused.filter.query !== "", words: Words })
   // The island whose draft row has the caret (LevelModel.editing), typed into as an input is, wherever the cursor is.
   readonly property var editor: live.find(model => model.editing) ?? null
   // What acts beneath `?`'s list, which any key closes; what dims follows it, so rows under open choices stay dim while it shows.
@@ -169,8 +166,6 @@ Scope {
       move: (binding, name, model) => model.filter.move(binding.by),
       page: (binding, name, model) => model.filter.page(binding.by),
       tab: binding => tab(binding.step),
-      recall: () => input.recall(),
-      inputKey: (binding, name) => input.press(name),
       send: () => false,
       hold: () => false
     })
@@ -228,7 +223,6 @@ Scope {
     Daemons.refresh();
     Resources.refresh();
     Panels.open(root);
-    input.settle();
   }
 
   function toggle() {
@@ -268,7 +262,6 @@ Scope {
     internal.island = island;
     internal.focus = focus;
     internal.cursorOnBar = cursorOnBar;
-    input.settle();
   }
 
   // ↑↓ past the first or last row cross to the nearest row beyond, or the bar's nearest stop if it leaves that arrow free; never an input, view or out of choices.

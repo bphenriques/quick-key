@@ -38,28 +38,6 @@ Scope {
   // 0 to 1 from the line's `percentage` (0 to 100), drawn as a meter; below 0, none.
   property real meter: typeof state.percentage === "number" && isFinite(state.percentage) ? Math.min(Math.max(state.percentage, 0), 100) / 100 : -1
   property string shortcut: settings.shortcut
-  // From startVisit (InputModel) to endVisit.
-  readonly property bool watched: internal.watched
-  // Its input is the one the menu shows on screen (InputModel.settle): not another island's, nor one under a panel.
-  readonly property bool displayed: internal.displayed
-  signal visitEnded
-
-  function startVisit() {
-    internal.watched = true;
-  }
-
-  function display(shown) {
-    internal.displayed = shown;
-  }
-
-  function endVisit() {
-    internal.watched = false;
-    internal.displayed = false;
-    visitEnded();
-  }
-  // Its fields in docs/src/plugins.md; null before the first.
-  property var turn: null
-  readonly property bool busy: phase === "working" || phase === "blocked"
 
   property var items: state.items ?? []
   property var actions: ({})
@@ -75,26 +53,13 @@ Scope {
 
   function run(id, key) {}
 
-  function submit(text, after, context) {
-    console.warn(name + ": takes no text, so the input keeps it");
+  function submit(text) {
+    console.warn(name + ": takes no text, so the row keeps it");
     return false;
   }
 
   // A draft item's text as typed, null as its row is left (docs/src/plugins.md).
   function edit(text) {}
-
-  // Each { key, what, shows, run }; with `input`, also offered by an input giving it text, while it shows a turn and the bar leaves it free.
-  property var keys: []
-
-  property bool recalls: false
-
-  function recall() {
-    return false;
-  }
-
-  function expand() {
-    return false;
-  }
 
   function refresh() {
     source.refresh();
@@ -201,11 +166,5 @@ Scope {
     function action(call: string): string {
       return root.callAction(call);
     }
-  }
-
-  QtObject {
-    id: internal
-    property bool watched: false
-    property bool displayed: false
   }
 }

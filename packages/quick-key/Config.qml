@@ -293,7 +293,7 @@ Singleton {
         property int width: Math.round(960 * adapter.theme.fontSize / 11)
         // The columns a level lays its actions out in, unless its entry sets `columns`.
         property int columns: 2
-        // The top level's input, as an entry's `input`: the catch-all line to a plugin or a command.
+        // The top level's input, as an entry's `input`: the catch-all line to a command.
         property var input: null
         // The top level's islands, top to bottom: `input`, `body` (once), `bar`, and `{ level = "t"; }` docking the top-level entry on t on an island of its own.
         property var layout: ["input", "body", "bar"]

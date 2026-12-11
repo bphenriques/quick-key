@@ -62,7 +62,7 @@ Singleton {
     for (const slot of barSlots) bar[slot] = bar[slot] ?? Config.starterBar[slot];
     // An input shows only on a layout's input island; one without a body is its own problem, the rest checked as if it had one.
     const layout = Object.assign({ said: "menu.layout", input: true, bar: true }, shownBy(json.menu?.layout, "menu.layout"), { body: true });
-    const input = json.menu?.input == null ? [] : inputProblems({ submenu: [], input: json.menu.input }, plugins).map(problem => "menu.input " + problem)
+    const input = json.menu?.input == null ? [] : inputProblems(json.menu.input).map(problem => "menu.input " + problem)
       .concat(layout.input ? [] : ["menu.input is set, but menu.layout shows no input"]);
     return values.concat(pluginProblems(json.plugins ?? {}), glyphProblems(json.glyphs ?? {}), patternProblems(json.music?.titleMatch ?? ""), clockProblems(json.clock?.format ?? ""),
       // Anything else would sit armed on nothing.
@@ -404,17 +404,13 @@ Singleton {
     return n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th");
   }
 
-  // A letter its level leaves free; its text goes to its cmd, its plugin or else a plugin the level lists.
-  function inputProblems(entry, plugins) {
-    const input = entry.input;
+  // Its text goes to its cmd.
+  function inputProblems(input) {
     const found = [];
-    const unknown = Object.keys(input).filter(key => !["desc", "cmd", "plugin", "context", "after"].includes(key));
+    const unknown = Object.keys(input).filter(key => !["desc", "cmd", "after"].includes(key));
     if (unknown.length) found.push("sets input." + unknown.join(", input.") + ", which no input takes");
     if (typeof input.desc !== "string") found.push("needs an input with a desc");
-    if (input.cmd != null && input.plugin != null) found.push("gives its input's text to both input.cmd and input.plugin");
-    if (input.plugin != null && !plugins.includes(input.plugin)) found.push("gives its input's text to plugin '" + input.plugin + "', which is not one");
-    if (input.cmd == null && input.plugin == null && !plugins.includes(entry.list)) found.push("gives its input's text to nothing: needs input.cmd, input.plugin, or a list that is a plugin");
-    if (input.context != null && input.cmd != null) found.push("sets input.context, which only a plugin is told: input.cmd gets the text alone");
+    if (input.cmd == null) found.push("gives its input's text to nothing: needs input.cmd");
     found.push(...endsInOperator("input.cmd", input.cmd));
     return found;
   }
@@ -499,7 +495,7 @@ Singleton {
     if (entry.list != null && rows.some(onDigit)) found.push("binds a digit, reserved for its list");
     if (Array.isArray(entry.cmd) && entry.cmd.length !== keys.length) found.push("pairs keys and commands, so needs as many of each");
     if (action?.pair && keys.length !== 2) found.push("runs '" + entry.action + "' per key of a pair, so needs two keys");
-    if (works("input")) found.push(...inputProblems(entry, plugins));
+    if (works("input")) found.push(...inputProblems(entry.input));
     if (works("input") && !shown.input) found.push("sets input, but " + shown.said + " shows no input");
     // Only when nothing else is wrong, which is often why it does nothing (command for cmd).
     if (!found.length && (does > 1 || does === 0 && !(inBar && entry.status != null)))

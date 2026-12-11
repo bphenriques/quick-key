@@ -5,10 +5,10 @@ import "keymap.js" as Keymap
 TestCase {
   name: "keymap"
 
-  readonly property var words: ({ helpMove: "Move", helpRun: "Run", helpBack: "Back", helpClear: "Clear", helpTab: "Tab", helpFilter: "Filter", helpMore: "More", helpItemMenu: "Menu", helpBarItemMenu: "Bar menu", helpBarKeys: "Bar", helpSendLeave: "Send", helpRecall: "Recall" })
+  readonly property var words: ({ helpMove: "Move", helpRun: "Run", helpBack: "Back", helpClear: "Clear", helpTab: "Tab", helpFilter: "Filter", helpMore: "More", helpItemMenu: "Menu", helpBarItemMenu: "Bar menu", helpBarKeys: "Bar", helpSendLeave: "Send" })
   readonly property var letters: ["a", "A", "b", "d", "w", "m"].map(key => ({ key, desc: key }))
   readonly property var tasks: [{ key: "s", desc: "Sort" }, { key: "c", desc: "Done" }, { key: "y", desc: "Sync" }].concat([1, 2, 3].map(i => ({ key: String(i), desc: "Task " + i, listed: true })))
-  // The owner's: Ask on top, Tasks docked on t (Sort, Done, Sync; three items, more on 0), the top level's letters with the cursor, the bar's Ctrl keys.
+  // The owner's: Tasks docked on t (Sort, Done, Sync; three items, more on 0), the top level's letters with the cursor, the bar's Ctrl keys.
   readonly property var owner: Keymap.rest({
     islands: [
       { name: "t", items: tasks, more: true, filters: true, onBar: true },
@@ -156,10 +156,10 @@ TestCase {
     compare(to(filtering, "5"), "t:choose");
     compare(to(filtering, "a"), "");
     compare(to(filtering, "Page_Down"), "t:page");
-    const typing = Keymap.typing({ tab: true, recalls: true, words });
+    const typing = Keymap.typing({ tab: true, words });
     compare(to(typing, "a"), "");
     compare(to(typing, "Backtab"), ":tab");
-    compare(to(typing, "Ctrl+r"), ":recall");
+    compare(to(typing, "Ctrl+r"), "");
     // Ctrl reaches the bar wherever the keys are: typing, or filtering.
     compare(to(Keymap.typing({ tab: true, bar: [{ key: "x", desc: "X" }] }), "Ctrl+x"), "bar:bar");
     compare(to(Keymap.filtering({ island: "t", rows: [], size: 9, bar: [{ key: "x", desc: "X" }] }), "Ctrl+x"), "bar:bar");

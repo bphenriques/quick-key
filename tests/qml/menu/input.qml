@@ -82,15 +82,7 @@ Fixture {
         until: () => root.typingLegend.length > 0 && !root.typingLegend.includes("ESC") && menu.levels.length === 0 && Plugins.get("picked")?.text === "closing"
       },
       {
-        name: "an input whose plugin did not load takes nothing, so the menu stays and the input keeps its text",
-        until: () => {
-          menu.levels = [];
-          menu.push({ kind: "entry", entry: { submenu: [], input: { desc: "Add", plugin: "gone" } } });
-          return menu.input.submit("kept", true) === false && menu.levels.length === 1;
-        }
-      },
-      {
-        name: "an input on a list whose plugin takes no text keeps its text, and the menu stays",
+        name: "an input without a command takes nothing, even on a list a plugin gives, so the menu stays and the input keeps its text",
         until: () => {
           menu.levels = [];
           menu.push({ kind: "entry", entry: { list: "devices", input: { desc: "Add" } } });
