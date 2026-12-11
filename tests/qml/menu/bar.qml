@@ -9,6 +9,37 @@ import qs.widgets.menu
 Fixture {
   id: root
 
+  // A level of `entry` whose bar is `short` cells short, each action seen as label, value and whether it is cut.
+  function keptLabels(name, short, entry, expected) {
+    return {
+      name,
+      start: () => {
+        root.acted = { step: 0 };
+        menu.hide();
+        menu.show();
+        menu.push({ kind: "entry", entry });
+      },
+      until: () => {
+        const at = root.acted;
+        if (at.passed !== undefined) return at.passed;
+        if (at.step === 1) {
+          bar.room = bar.implicitWidth - short * Metrics.cell;
+          bar.width = bar.room;
+        }
+        if (++at.step <= 3) return false;
+        const seen = Array.from(bar.parts[0].children).filter(child => child instanceof MenuRow)
+          .map(row => Array.from(row.content).find(child => child instanceof MenuStatus)).map(status => status.title + status.text + status.detail + (status.cut ? " cut" : ""));
+        at.passed = !bar.compact && seen.join() === expected;
+        if (!at.passed) console.info("# " + seen.join(" | "));
+        bar.room = 300;
+        bar.width = Qt.binding(() => bar.implicitWidth);
+        menu.hide();
+        if (at.passed) root.acted = null;
+        return at.passed;
+      }
+    };
+  }
+
   tests: Suite {
     id: suite
     cases: [
@@ -599,34 +630,12 @@ Fixture {
           return at.passed;
         }
       },
-      {
-        name: "a crowded bar whose actions keep their labels cuts their long value, never a label",
-        start: () => {
-          root.acted = { step: 0 };
-          menu.hide();
-          menu.show();
-          menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "s", desc: "Sort...", cmd: "true" }, { key: "n", desc: "New task...", cmd: "true" },
-            { key: "y", desc: "Sync", status: "calendar", format: root.neighbour, cmd: "true" }] } });
-        },
-        until: () => {
-          const at = root.acted;
-          if (at.passed !== undefined) return at.passed;
-          if (at.step === 1) {
-            bar.room = bar.implicitWidth - 15 * Metrics.cell;
-            bar.width = bar.room;
-          }
-          if (++at.step <= 3) return false;
-          const seen = Array.from(bar.parts[0].children).filter(child => child instanceof MenuRow)
-            .map(row => Array.from(row.content).find(child => child instanceof MenuStatus)).map(status => status.title + status.text + (status.cut ? " cut" : ""));
-          at.passed = !bar.compact && seen.join() === "Sort...,New task...,Sync" + root.neighbour + " cut";
-          if (!at.passed) console.info("# " + seen.join(" | "));
-          bar.room = 300;
-          bar.width = Qt.binding(() => bar.implicitWidth);
-          menu.hide();
-          if (at.passed) root.acted = null;
-          return at.passed;
-        }
-      },
+      root.keptLabels("a crowded bar whose actions keep their labels cuts their long value, never a label", 15, { list: "keyed", submenu: [{ key: "s", desc: "Sort...", cmd: "true" },
+        { key: "n", desc: "New task...", cmd: "true" }, { key: "y", desc: "Sync", status: "calendar", format: root.neighbour, cmd: "true" }] },
+        "Sort...,New task...,Sync" + root.neighbour + " cut"),
+      // A six-character value stays whole, so the long one alone gives way, down to four characters before a label does.
+      root.keptLabels("a crowded bar's labels hold while its long value can still give way, a short one whole", 4, { list: "refusing", submenu: [{ key: "s", desc: "Sort...", action: "sort" },
+        { key: "d", desc: "Done...", action: "completed" }, { key: "n", desc: "New task...", action: "add" }] }, "Sort...by due date cut,Done...hidden,New task..."),
       {
         name: "a crowded bar shows an action by its glyph alone, its name and value in its tip",
         until: () => {

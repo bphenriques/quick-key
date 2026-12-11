@@ -28,8 +28,10 @@ RowLayout {
   // All of a short value (80%, EN), else `chars` characters, and at least `keeps` of it.
   function least(label, chars) {
     const whole = Math.ceil(label.implicitWidth);
-    return Math.max(whole <= 6 * Metrics.cell ? whole : chars * Metrics.cell, Math.min(whole, keeps));
+    return Math.max(whole <= short ? whole : chars * Metrics.cell, Math.min(whole, keeps));
   }
+  // Six characters, rounded up as each width is, so a six-character value counts as short.
+  readonly property real short: Math.ceil(6 * Metrics.cell)
   // What a crowded bar leaves each value (a crowded bar's share), so a short one stays whole beside a long one.
   property real keeps: 0
   // In a bar its detail shortens to `least`; a row's stays whole, its title giving way.
@@ -37,9 +39,9 @@ RowLayout {
   // A bar's action: untitled, its text is its label, whole while `keeps` leaves each value past its floor in `least`, so values give way first.
   property bool holdsLabel: false
   readonly property bool labelHeld: holdsLabel && !titled
-  // The whole widths `keeps` holds to: text and detail, but a strong value kept whole and a held label.
+  // The whole widths `keeps` holds to: text and detail, but a strong value kept whole, a held label and a short value, which never gives.
   readonly property var values: [textLabel.visible && !(strong && keepsStrong) && !labelHeld ? textLabel : null, detailLabel.visible ? detailLabel : null]
-    .filter(label => label).map(label => Math.ceil(label.implicitWidth))
+    .filter(label => label).map(label => Math.ceil(label.implicitWidth)).filter(width => width > short)
   // The volume or brightness (0 to 1); below 0, none.
   property real meter: -1
   property string meterTone: "primary"
@@ -99,7 +101,7 @@ RowLayout {
     Layout.fillWidth: true
     Layout.maximumWidth: root.packed ? Math.ceil(implicitWidth) : Number.POSITIVE_INFINITY
     // A short value (80%, EN) stays whole: only a longer one gives way.
-    Layout.minimumWidth: root.strong && root.keepsStrong || root.labelHeld && root.keeps >= 6 * Metrics.cell ? Math.ceil(implicitWidth) : root.least(textLabel, 2)
+    Layout.minimumWidth: root.strong && root.keepsStrong || root.labelHeld && root.keeps >= 4 * Metrics.cell ? Math.ceil(implicitWidth) : root.least(textLabel, 2)
     horizontalAlignment: root.titled && !root.packed ? Text.AlignRight : Text.AlignLeft
     elide: Text.ElideRight
     font.strikeout: root.struck
