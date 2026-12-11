@@ -231,6 +231,19 @@ ShellRoot {
         }
       },
       {
+        name: "C-r shows and runs only while the conversation is empty, as the menu's input shows it only while its text is",
+        until: () => {
+          const ask = Plugins.get("keyed");
+          if (!ask) return false;
+          const offered = () => ask.keys.some(key => key.key === "Ctrl+r" && key.shows());
+          const empty = offered();
+          ask.exchanges = [{ prompt: "p", reply: "r", error: "", stopped: false }];
+          const talked = !offered() && !ask.act("Ctrl+r") && !ask.listing;
+          ask.exchanges = [];
+          return empty && talked;
+        }
+      },
+      {
         name: "C-? lists the keys the bar leaves out, as ? does elsewhere; any key but a modifier alone closes it, typing nothing",
         until: () => {
           const ask = Plugins.get("keyed");

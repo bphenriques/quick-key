@@ -43,7 +43,7 @@ Other ACP agents (Claude through `claude-agent-acp`, Codex through `codex-acp`, 
 - `ESC` clears the prompt, then steps back: to the menu that opened the panel, else hiding it, as a click beside it does. The conversation is kept.
 - `C-c` stops the run, cancelling what it waits to be allowed, and keeps what it had answered so far. Leaving never stops it.
 - `C-y` allows an approval once and `C-n` denies it, the run going on. Neither answers for good: an agent offering only that hears the request cancelled. Each stays in the conversation as a dim line.
-- `C-l` starts a new conversation, `C-o` moves it to a terminal, and `C-r`, between turns, lists past conversations.
+- `C-l` starts a new conversation, `C-o` moves it to a terminal, and `C-r`, before the first turn, lists past conversations.
 - `C-t`, with two agents or more, opens another in this one's place ([Several agents](#several-agents)).
 - `C-C` (Shift with `C-c`, as terminals copy) copies the last answer, as a click on its copy glyph does; the glyph shows a check until the next key or turn.
 - `C-v` attaches the clipboard's image to the next turn, `C-V` drops the last one, and `C-i` opens the newest turn's first image ([Images](#images)). Text pastes as ever.

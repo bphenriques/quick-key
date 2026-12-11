@@ -58,7 +58,8 @@ Plugin {
     { key: "Ctrl+i", what: words.viewImage, shows: () => exchanges.some(exchange => Exchanges.shownOf(exchange).length), run: () => view(exchanges.map(exchange => Exchanges.shownOf(exchange).length > 0).lastIndexOf(true), 0) },
     { key: "Ctrl+l", what: words.newChat, shows: () => exchanges.length > 0, input: true, run: () => renew() },
     { key: "Ctrl+o", what: words.terminal, shows: () => canMove, run: () => moveToTerminal(), when: settings.open !== "" },
-    { key: "Ctrl+r", what: Words.history, shows: () => recalls, run: () => recall() },
+    // Only while the conversation is empty, as the menu's input offers it only while its text is.
+    { key: "Ctrl+r", what: Words.history, shows: () => recalls && exchanges.length === 0, run: () => recall() },
     // It names the agent it steps to.
     { key: "Ctrl+t", what: nextAgent?.title ?? "", shows: () => true, run: () => switchAgent(), when: agents.length > 1 },
     // `?` with Ctrl, as the prompt has the keys throughout.
