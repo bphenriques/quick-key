@@ -352,17 +352,7 @@ The text goes to `cmd` as `$1`, else to `plugin`, else to the plugin the level l
 - `after` runs, given nothing, once the write is done: `cmd` exiting 0, Ask answering.
 - A command reports its own failure (`notify-send`).
 
-An input writes, never filters. Put an agent's input only on a level showing what it changes:
-
-```nix
-{
-  key = "c"; desc = "Calendar"; status = "clock"; view = "calendar";
-  input = {
-    desc = "Add an event..."; plugin = "assistant"; after = "calendar-sync";
-    context = "From the menu's Calendar input: an event to add, or an answer to your question";
-  };
-}
-```
+An input writes, never filters.
 
 ### An input given to Ask
 
