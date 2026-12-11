@@ -143,8 +143,10 @@ An entry's `layout` is its level's, until `ESC` leaves it. An entry without one 
 
 `{ level = "t"; }` makes the top-level entry on `t` a docked level, drawn on its island, its row leaving the body. `[ "input" { level = "t"; } "body" "bar" ]` keeps your tasks above the top level's rows.
 
+![Seven tasks docked with a limit of five, the cursor on them and the bar reading / 1-5 of 7](images/docked.png)
+
 - It shows only on the level that docks it, and comes back with `ESC` to it.
-- A docked list shows up to its `limit` items (nine unset). `/` filters it in place, paging to the rest: its legend reads `/ 1-5 of 14`.
+- A docked list shows up to its `limit` items (nine unset). `/` filters it in place, paging to the rest: its legend reads `/ 1-5 of 7`.
 - A docked level below the top goes in its own level's `layout` (`layout = [ "input" { level = "e"; } "body" "bar" ];`).
 
 ### A bar alone
