@@ -16,7 +16,7 @@ function hasMenu(item) {
   return item?.actions?.length > 0 || !!item?.app?.hasMenu;
 }
 
-// At rest: `?`, view keys, the holds `?` lists, every island's rows and pins, the bar's with Ctrl, the cursor, item menus, `0`, `/`, Tab, Escape.
+// At rest: `?`, view keys, the holds `?` lists, every island's rows and pins, the bar's with Ctrl, the cursor, item menus, `/`, Tab, Escape.
 // Where two meet, the first wins: the arrows the cursor's island takes, a view, rows, then the bar and the cursor.
 // `at`: { islands, bar: its items, holds: { Ctrl, Super } while each lists something, tab: an input to go to, words: Words }.
 function rest(at) {

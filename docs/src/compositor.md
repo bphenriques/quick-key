@@ -31,7 +31,7 @@ Each surface is a layer of its own namespace, for the compositor's layer rules (
 - `quick-key-minimap`
 - `quick-key-keep-awake`
 
-The menu and a panel cover every screen while open and draw only their cards. A click beside the cards dismisses them. So a rule over the whole surface (a shadow, blur without `ignorealpha`) acts on the screen.
+The menu and a panel cover every screen while open and draw only their islands. A click beside the islands dismisses them. So a rule over the whole surface (a shadow, blur without `ignorealpha`) acts on the screen.
 
 Closed, each stays a pixel on the overlay layer. A surface that a window covers gets its frames late, and so opens late ([niri](niri.md#why-the-closed-menu-sits-on-the-overlay-layer) has the numbers).
 

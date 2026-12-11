@@ -17,7 +17,7 @@ RowLayout {
   property alias maxLines: area.maxLines
   // A legend on its right, as KeyLegend takes it; a click is `picked`.
   property var keys: []
-  // As wide as the key's name (TAB), so the text holds still as it takes the keys, or an owner's column (a card's icon).
+  // As wide as the key's name (TAB), so the text holds still as it takes the keys, or an owner's column (a row's icon).
   property real slot: Math.max(Metrics.line, keyHint.implicitWidth)
   // Return sends (`sent`), in the background with Ctrl+Shift, Shift+Return breaking the line; off, Return reaches `keyPressed` (a filter's).
   property bool sends: true

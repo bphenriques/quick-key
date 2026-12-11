@@ -55,7 +55,7 @@ function glob(pattern, text) {
   return new RegExp("^" + escaped + "$").test(text);
 }
 
-// One key per label (an app's own menu, a card's actions): its first letter not taken, else one of `fallback`; "" when none is free.
+// One key per label (an app's own menu): its first letter not taken, else one of `fallback`; "" when none is free.
 function assign(labels, taken = [], fallback = "0123456789") {
   const used = new Set(taken);
   return labels.map(label => {

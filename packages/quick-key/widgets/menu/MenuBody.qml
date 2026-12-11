@@ -129,7 +129,7 @@ ColumnLayout {
         hugs: body.level.level !== null && index % actionsGrid.columns === actionsGrid.columns - 1
         menu: body.menu
         level: body.level
-        // Not filling at all would fix it at its full width, past the card.
+        // Not filling at all would fix it at its full width, past the island.
         Layout.fillWidth: true
         Layout.preferredWidth: hugs ? -1 : 1
         Layout.maximumWidth: hugs ? Math.ceil(implicitWidth) : Number.POSITIVE_INFINITY

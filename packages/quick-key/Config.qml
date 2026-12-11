@@ -252,7 +252,7 @@ Singleton {
         property string monospaceFont: "monospace"
         // The font's size, in points.
         property int fontSize: 11
-        // Corner radius of panels and cards, in pixels.
+        // Corner radius of islands and panels, in pixels.
         property int radius: 10
         // Corner radius of rows, highlights and tips, in pixels.
         property int itemRadius: 6
@@ -260,15 +260,15 @@ Singleton {
         property int iconSize: Math.round(24 * fontSize / 11)
         // Apps' icons (the tray's): "colour" as drawn, "grey" like the glyphs beside, or "tint", symbolic ones in the text's colour (white reads on light), else grey.
         property string appIcons: "colour"
-        // The menu, pop-ups and cards keep clear of space another bar reserves, instead of covering it.
+        // The menu and pop-ups keep clear of space another bar reserves, instead of covering it.
         property bool besideBars: false
         // Outlines and dividers, in device pixels.
         property int borderWidth: 1
         // The gap between items, in pixels.
         property int spacing: 8
-        // The space inside a panel's or a card's edge, in pixels.
+        // The space inside an island's or a panel's edge, in pixels.
         property int padding: 14
-        // The distance from the screen's edge to the menu, its panels, pop-ups and cards, in pixels.
+        // The distance from the screen's edge to the menu, its panels and pop-ups, in pixels.
         property int edgeMargin: 35
       }
 

@@ -46,9 +46,9 @@ layer-rule {
 
 ## Blur
 
-The shell asks for blur behind its cards itself (the `ext-background-effect` protocol), so it needs no rule.
+The shell asks for blur behind its islands itself (the `ext-background-effect` protocol), so it needs no rule.
 
-Never add `blur true` or `shadow` for the menu or a panel. While open they cover the whole screen and draw only their cards, so a rule over the surface blurs or shades the screen.
+Never add `blur true` or `shadow` for the menu or a panel. While open they cover the whole screen and draw only their islands, so a rule over the surface blurs or shades the screen.
 
 niri 26.04 blurs only what lies beneath in the backdrop (xray) by default: the wallpaper, not the windows. To blur the windows behind instead, which niri calls experimental and costlier:
 

@@ -426,7 +426,7 @@ Scope {
     body.filterSlots = 9;
   }
 
-  // Once the input is cleared: an input or the bar gives the keys back to its island first, as a card's reply does, and a docked level to the body.
+  // Once the input is cleared: an input or the bar gives the keys back to its island first, and a docked level to the body.
   function stepBack() {
     if (focused.filtering && !focused.level.picking) return focused.stopFilter();
     if (inputFocused) return focusOn("body");
