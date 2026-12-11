@@ -51,13 +51,6 @@ Scope {
   readonly property var bodyActions: actionsOnBar ? [] : actions.map(marked)
   readonly property var barActions: actionsOnBar && !filtering && !asking ? actions : []
   readonly property var rows: filtering ? filter.rows : items.filter(item => item.listed).map(marked)
-  // A draft row not busy has the caret, its keys an input's (MenuModel.editor).
-  readonly property bool editing: !filtering && rows.some(row => row.draft && !row.busy)
-  // The most rows shown while editing, adds included, held till the row is left, so nothing moves while adding.
-  property int editedRows: 0
-  readonly property int editingRows: editing ? rows.length : 0
-  onEditingRowsChanged: editedRows = editing ? Math.max(editedRows, editingRows) : 0
-  onLevelChanged: editedRows = 0
   // At rest the arrows move over a list level's rows, or a menu's grid, by the pairs its rows leave free (DESIGN.md, keys); `press` never reaches it.
   readonly property var cursorRows: filtering || viewModel || barOnly ? [] : content ? items.filter(item => item.listed && item.id !== undefined) : actions
   readonly property Cursor cursor: Cursor {
@@ -71,7 +64,7 @@ Scope {
   // A bar alone's, once its bar has measured it (BarModel.fit).
   readonly property int width: level?.width ?? (barOnly && menu.bar.fitted?.level === level ? menu.bar.fitted.width : Config.menu.width)
   // A view fitting; the body beneath open choices, as many as it had (MenuModel.openChoices).
-  readonly property int minRows: level?.entry?.view ? 0 : Math.max(level?.entry?.height ?? Config.menu.height ?? 0, editedRows, root === menu.body && menu.choosing ? menu.level.heldRows ?? 0 : 0)
+  readonly property int minRows: level?.entry?.view ? 0 : Math.max(level?.entry?.height ?? Config.menu.height ?? 0, root === menu.body && menu.choosing ? menu.level.heldRows ?? 0 : 0)
   // The body beneath open choices shows the rows it had as they opened, the rest out of sight until they close, so it never grows either.
   readonly property int shownRows: root === menu.body && menu.choosing && !filtering ? Math.min(rows.length, Math.max(1, menu.level.heldRows ?? 0)) : rows.length
   // As MenuBody lays them out, numbered rows apart from letters by its spacing, so a level of that many is as tall.

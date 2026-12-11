@@ -21,12 +21,10 @@ RowLayout {
   // Past the legend, what the text says (a task's priority, the list it lands in), as a row's glyphs and swatch sit.
   property var glyphs: []
   property string swatch: ""
-  // As wide as the key's name (TAB), so the text holds still as it takes the keys, or an owner's column (a row's icon).
+  // As wide as the key's name (TAB), so the text holds still as it takes the keys.
   property real slot: Math.max(Metrics.line, keyHint.implicitWidth)
   // Return sends (`sent`), in the background with Ctrl+Shift; off, Return reaches `keyPressed` (a filter's).
   property bool sends: true
-  // Its glyph in the middle of `slot`, where an owner's column centres its icons (a task's checkbox); else on its left, where its key starts.
-  property bool centred: false
   // So its line is `Metrics.prompt` tall.
   readonly property real margin: (Metrics.prompt - Math.ceil(Metrics.line)) / 2
 
@@ -68,7 +66,6 @@ RowLayout {
     }
 
     Icon {
-      x: root.centred ? (parent.width - width) / 2 : 0
       anchors.verticalCenter: parent.verticalCenter
       visible: root.focused || root.key === ""
       square: false

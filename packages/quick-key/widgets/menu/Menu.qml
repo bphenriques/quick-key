@@ -68,7 +68,7 @@ Scope {
     shown: root.menu.open
     namespace: "menu"
     width: root.menu.body.width
-    focus: root.menu.editor?.island ?? (root.menu.inputFocused || root.menu.focused.filtering ? "input" : "body")
+    focus: root.menu.inputFocused || root.menu.focused.filtering ? "input" : "body"
     // A level of a bar alone leaves the screen free, so a click past its islands reaches the window behind; what opens over it changes nothing.
     passesClicks: root.menu.barOnly
     onDismissed: root.menu.hide()
@@ -126,8 +126,7 @@ Scope {
       // Its level goes first as a layout changes.
       name: modelData?.island ?? ""
       width: modelData?.width ?? -1
-      // Anew as its new row is left (LevelModel.editedRows), which ends the height it grew by.
-      holdKey: root.menu.visit && root.menu.visit + (modelData?.editedRows ?? 0)
+      holdKey: root.menu.visit
       fromTop: true
       tone: root.menu.outlined === modelData ? "primary" : ""
       onClicked: root.menu.focusIsland(modelData.island)

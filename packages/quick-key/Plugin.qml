@@ -53,14 +53,6 @@ Scope {
 
   function run(id, key) {}
 
-  function submit(text) {
-    console.warn(name + ": takes no text, so the row keeps it");
-    return false;
-  }
-
-  // A draft item's text as typed, null as its row is left (docs/src/plugins.md).
-  function edit(text) {}
-
   function refresh() {
     source.refresh();
   }

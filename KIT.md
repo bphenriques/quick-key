@@ -12,7 +12,6 @@ Reach for the kit before writing anything that draws. Most of what reads as inco
 | a glyph, an image or a wait | `Icon` |
 | a row to click | `ListItem`, `StatusLine` in it |
 | a listed item (a task, a device) | `ListItem` |
-| a listed item to type in (a new task) | an item with `draft` ([plugins.md](docs/src/plugins.md#an-items-fields)) |
 | text an action takes (a new task) | the action's `prompt`, typed in the menu's input ([plugins.md](docs/src/plugins.md#prompt)) |
 | keys: one, a legend | `KeyHint`, `KeyLegend` |
 | arrows over rows, a list or a grid | `Cursor` |
@@ -86,11 +85,12 @@ Tone goes to what reports, never to a label beside it. Outlines stay calm in `bo
 
 - **`TextArea`:** a line of text typed in, plain, with a dim `placeholder` while empty. It scrolls to the cursor. Its keys reach `keyPressed` first.
 - **`Prompt`:** a line of text to send.
-  - A column as wide as its `key`'s name holds the key, dim, while it waits (`TAB` for a level's input), else a glyph on the column's left edge, or its middle with `centred` (a row's icon column).
+  - A column as wide as its `key`'s name holds the key, dim, while it waits (`TAB` for a level's input), else a glyph on the column's left edge.
   - Then a `TextArea`, `Metrics.prompt` tall. No key breaks its line.
   - `RET` sends its text (`sent`), in the background with `C-S-RET`, unless `sends` is off (a filter).
   - A click while waiting reaches `tapped`.
   - `keys` is a legend on its right (`picked`), a filter's range among them.
+  - `glyphs` and a `swatch` follow it, for what the text says (a new task's priority and list).
 
 ## Surfaces
 

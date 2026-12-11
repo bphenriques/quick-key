@@ -64,13 +64,13 @@ An object's fields, each optional:
 
 ### An item's fields
 
-Each item is `{ id, desc, icon, glyphs, detail, swatch, dot, active, enabled, done, hidden, busy, draft, selected, class, verb, closes, actions }`:
+Each item is `{ id, desc, icon, glyphs, detail, swatch, dot, active, enabled, done, hidden, busy, draft, class, verb, closes, actions }`:
 
 - `done` dims it, struck through. It can still be picked.
 - `hidden` leaves the rows. Filtering (`/`) finds it.
 - `class` (`warning`) marks one that needs attention, with `glyphs` before its detail so colour is not all that says so.
 - `busy` shows a spinner for its icon while it is being made.
-- `draft` is text not yet an item, above the digits on none (the tasks' new row). Not `busy`, it is typed into as an input: its `desc` the text, its `detail` shown while empty, its `glyphs` on its right, its text selected with `selected` (a failed add given back). Typing calls `edit(text)`, `RET` calls `submit(text)`, and `ESC` on an empty row calls `edit(null)`.
+- `draft` is one sent and not yet listed (a task being added), above the digits on none, taking a row of the list's limit.
 - `swatch`, a colour that is data (`#ff8c00`, a task's list, written as a theme colour is), is a dot at the end of its row.
 - `dot`, a colour that names the item (a calendar's), is a dot between its icon and label, close to both.
 - `verb` names what choosing it does, on `RET` in the legend (`tick`), and `closes` hides the menu first.
@@ -190,7 +190,7 @@ As a status:
 
 As a list:
 
-- `items`, `select(id)` and `run(id, key)` (an action from an item's own menu) for an entry whose `list` is its name, `edit(text)` and `submit(text)` for a `draft` item. An item may bring a `meter` (0 to 1).
+- `items`, `select(id)` and `run(id, key)` (an action from an item's own menu) for an entry whose `list` is its name. An item may bring a `meter` (0 to 1).
 - `empty`: why its list is empty, shown in its place. By default its state's own `empty`.
 - `actions`: actions by name, as the built-in ones (`{ icon, detail, available, run }`), which an entry of a level listing it names in its `action` (the tasks' `sort`). Two states are a toggle that lights, three or more are `choices` ([below](#choices)), and one taking text has `prompt` ([below](#prompt)).
 

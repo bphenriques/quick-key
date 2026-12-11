@@ -72,7 +72,7 @@ Singleton {
   })
 
   // A plugin's item's fields that take a default, each when it sets none (docs/src/plugins.md).
-  readonly property var itemDefaults: ({ icon: "", detail: "", active: false, enabled: true, done: false, hidden: false, busy: false, draft: false, selected: false, swatch: "", dot: "", verb: "", closes: false })
+  readonly property var itemDefaults: ({ icon: "", detail: "", active: false, enabled: true, done: false, hidden: false, busy: false, draft: false, swatch: "", dot: "", verb: "", closes: false })
 
   // `id` is what pins match, `select` what its digit runs, `actions` its own menu; `hide`, the ids its entry leaves out (the tray's).
   function items(list, hide) {
@@ -81,8 +81,6 @@ Singleton {
     const plugin = Plugins.get(list);
     return Array.from(plugin?.items ?? []).map(item => Object.assign(fields(item), {
       select: () => plugin.select(item.id),
-      edit: text => plugin.edit(text),
-      submit: text => plugin.submit(text),
       actions: Array.from(item.actions ?? []).map(action => ({
         key: action.key, desc: action.desc ?? action.key, icon: action.icon ?? "", closes: action.closes ?? false, select: () => plugin.run(item.id, action.key)
       }))
