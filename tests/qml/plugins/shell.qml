@@ -938,6 +938,10 @@ ShellRoot {
         }
       },
       {
+        name: "the add action has no glyph, its key + reading as one, so a bar short of room keeps every label",
+        until: () => Plugins.get("tasks").actions.add.icon() === "" && Plugins.get("tasks").actions.sort.icon() !== ""
+      },
+      {
         name: "a leading ! shows the high glyph on the draft row as typed",
         start: () => {
           Plugins.get("tasks").editing = true;

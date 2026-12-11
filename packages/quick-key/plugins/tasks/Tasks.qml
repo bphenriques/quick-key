@@ -104,7 +104,8 @@ Plugin {
       choose: id => Kept.set(root.name + ".hiddenLists", Lib.flip(root.hiddenLists, id))
     },
     add: {
-      icon: () => "\u{F0415}", // md-plus
+      // None, so the bar keeps every label (docs/src/menu.md, a level with content); `+` reads as one.
+      icon: () => "",
       available: () => !!root.settings.add,
       run: () => root.editing = true
     }
