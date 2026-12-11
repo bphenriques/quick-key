@@ -24,11 +24,12 @@ function pick(entries, chosen) {
   return Array.from(chosen ?? []).map(name => entries.find(entry => matches(entry.key, name))).filter((entry, i, all) => entry && all.indexOf(entry) === i);
 }
 
-// A key Emacs-style: C- Ctrl, M- Alt, s- Super, Shift as the capital (S- otherwise), arrows as symbols; a pair shares its prefix.
+// A key Emacs-style: C- Ctrl, M- Alt, s- Super, Shift as the capital (S- otherwise), arrows as symbols; a pair shares its prefix, letters split (C-v/V).
 function label(key, paired = false) {
   const parts = (paired ? names(key) : names(key).slice(0, 1)).map(shortName);
   const shared = parts.every(part => part.prefix === parts[0].prefix);
-  return shared ? parts[0].prefix + parts.map(part => part.key).join("") : parts.map(part => part.prefix + part.key).join("");
+  const letters = parts.every(part => /^[A-Za-z]$/.test(part.key));
+  return shared ? parts[0].prefix + parts.map(part => part.key).join(letters ? "/" : "") : parts.map(part => part.prefix + part.key).join("");
 }
 
 function shortName(name) {

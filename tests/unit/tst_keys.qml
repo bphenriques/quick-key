@@ -14,6 +14,7 @@ TestCase {
     compare(Keys.label("Mod+Shift+n"), "s-N");
     compare(Keys.label(["Left", "Right"], true), "←→");
     compare(Keys.label(["Ctrl+a", "b"], true), "C-ab");
+    compare(Keys.label(["Ctrl+v", "Ctrl+V"], true), "C-v/V");
     compare(Keys.label("Mod+n"), "s-n");
   }
 

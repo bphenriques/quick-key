@@ -204,9 +204,9 @@ Scope {
 
           KeyLegend {
             id: legend
-            keys: panel.plugin.keys.filter(entry => entry.shows() && !entry.hidden).map(entry => ({ key: entry.key, what: entry.what, clickable: true }))
-              .concat(MenuKeys.pick(panel.plugin.help, panel.plugin.settings.legend))
-            onPicked: key => panel.plugin.act(key) || panel.escaped()
+            keys: panel.plugin.barKeys
+            // A pair (C-v/V) runs its first key.
+            onPicked: key => panel.plugin.act(MenuKeys.names(key)[0]) || panel.escaped()
           }
 
           Item {

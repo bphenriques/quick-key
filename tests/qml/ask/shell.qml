@@ -703,6 +703,20 @@ ShellRoot {
         }
       },
       {
+        name: "the bar shows C-v and C-V as one legend while an image is attached, C-v alone without one; C-? lists each",
+        until: () => {
+          const ask = Plugins.get("imager");
+          const legends = () => (ask.barKeys ?? []).filter(entry => MenuKeys.matches(entry.key, "Ctrl+v") || MenuKeys.matches(entry.key, "Ctrl+V"));
+          const alone = legends();
+          ask.images = [root.png];
+          const paired = legends();
+          ask.images = [];
+          const listed = ["Ctrl+v", "Ctrl+V"].every(name => ask.help.some(entry => entry.key === name && entry.desc));
+          return alone.length === 1 && alone[0].key === "Ctrl+v" && alone[0].what === "image" && paired.length === 1
+            && MenuKeys.label(paired[0].key, true) === "C-v/V" && paired[0].what === "image" && listed;
+        }
+      },
+      {
         name: "a turn carries its images as blocks in the order attached, after its text, the exchange keeping each in that order",
         start: () => Plugins.get("imager").images = [root.jpeg, root.png, root.webp],
         until: () => {

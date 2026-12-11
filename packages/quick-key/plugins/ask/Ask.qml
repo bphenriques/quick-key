@@ -28,7 +28,6 @@ Plugin {
     restarted: "Started a new conversation",
     stop: "stop",
     image: "image",
-    dropImage: "drop",
     viewImage: "view",
     // The images the next turn carries: while the image command reads one, once read, then as a step of that turn.
     reading: "Image" + Words.ellipsis,
@@ -42,9 +41,11 @@ Plugin {
     terminal: "terminal" + Words.ellipsis,
     helpBreak: "Break the line",
     helpScrollUp: "Scroll up",
-    helpScrollDown: "Scroll down"
+    helpScrollDown: "Scroll down",
+    helpImage: "Attach the clipboard's image",
+    helpDrop: "Drop the last image"
   })
-  // `what` and `shows` for the legend, which leaves out a `hidden` one; it runs only while it shows, `run` returning false to leave it to the prompt.
+  // `what`, `shows` and `legend` (else `key`) for the legend, leaving out a `hidden` one; it runs only while it shows, `run` false leaving it to the prompt.
   keys: [
     { key: "Ctrl+y", what: words.allow, shows: () => approval !== "", run: () => answerApproval(true) },
     { key: "Ctrl+n", what: words.deny, shows: () => approval !== "", run: () => answerApproval(false) },
@@ -52,8 +53,9 @@ Plugin {
     // Shift with C-c, as terminals copy.
     { key: "Ctrl+C", what: Words.copy, shows: () => !busy && !!exchanges[exchanges.length - 1]?.reply, run: () => copy() },
     // Offered while the agent may take one; once it has said it takes none, off the legend, C-v says so (attach).
-    { key: "Ctrl+v", what: words.image, shows: () => true, hidden: agent.started && !agent.canImage, run: () => attach() },
-    { key: "Ctrl+V", what: words.dropImage, shows: () => images.length > 0, run: () => dropLast() },
+    // With an image attached it names C-V too (C-v/V), which drops the last.
+    { key: "Ctrl+v", what: words.image, legend: images.length ? ["Ctrl+v", "Ctrl+V"] : "Ctrl+v", shows: () => true, hidden: agent.started && !agent.canImage, run: () => attach() },
+    { key: "Ctrl+V", shows: () => images.length > 0, hidden: true, run: () => dropLast() },
     // The newest turn's first image, while the conversation has any.
     { key: "Ctrl+i", what: words.viewImage, shows: () => exchanges.some(exchange => Exchanges.shownOf(exchange).length), run: () => view(exchanges.map(exchange => Exchanges.shownOf(exchange).length > 0).lastIndexOf(true), 0) },
     { key: "Ctrl+l", what: words.newChat, shows: () => exchanges.length > 0, input: true, run: () => renew() },
@@ -71,8 +73,13 @@ Plugin {
     { key: "Page_Up", desc: words.helpScrollUp },
     { key: "Page_Down", desc: words.helpScrollDown },
     { key: "Ctrl+Shift+Return", desc: Words.helpSendLeave },
+    { key: "Ctrl+v", desc: words.helpImage },
+    { key: "Ctrl+V", desc: words.helpDrop },
     { key: "Escape", desc: draft || attached !== "" ? Words.helpClear : Words.helpBack }
   ]
+  // Its bar's keys: those that show now, then those of `help` its `legend` setting names.
+  readonly property var barKeys: keys.filter(entry => entry.shows() && !entry.hidden).map(entry => ({ key: entry.legend ?? entry.key, what: entry.what, clickable: true }))
+    .concat(MenuKeys.pick(help, settings.legend))
   property bool helping: false
   // The exchange just copied, its glyph a check until the next key or turn.
   property int copied: -1
