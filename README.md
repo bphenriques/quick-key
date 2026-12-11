@@ -15,12 +15,7 @@ https://github.com/user-attachments/assets/be428798-f3ad-4674-a9d7-cbf17f1de909
 | **Calendar** | |
 | ![The month and its events](docs/src/images/calendar.png) | |
 
-I built it for my own [desktop](https://github.com/bphenriques/dotfiles). If it interests you, let me know! I am enjoying it and will keep polishing it. It stays `0.x` until it gets more interest. Out of scope:
-- **Launcher**: There are great ones already, and one would not fit this project's minimalism.
-- **Settings**: YAGNI, since I use Nix. Might be a good one if there is interest.
-- **Backends for other compositors**: I don't use them.
-- **Richer Wi-Fi/Bluetooth**: There are better tools for such sporadic cases.
-- **Agents**: They are best run in a terminal of their own. An input's `cmd` can hand one the typed text.
+I built it for my own [desktop](https://github.com/bphenriques/dotfiles). If it interests you, let me know! I am enjoying it and will keep polishing it. It stays `0.x` until it gets more interest.
 
 Example:
 ```nix
@@ -39,6 +34,15 @@ Example:
 ```
 
 Then bind your compositor to it (only niri was tested): `Mod+Space { spawn "${config.programs.quick-key.exec.send}" "menu" "toggle"; }`. Without Nix, it is a plain Quickshell config with an optional `config.json`. More in the [docs](https://bphenriques.github.io/quick-key).
+
+## Scope
+
+Out of scope:
+- **Launcher**: There are great ones already, and one would not fit this project's minimalism.
+- **Settings**: YAGNI, since I use Nix. Might be a good one if there is interest.
+- **Backends for other compositors**: I don't use them.
+- **Richer Wi-Fi/Bluetooth**: There are better tools for such sporadic cases.
+- **Agents**: They are best run in a terminal of their own. An input's `cmd` can hand one the typed text.
 
 ## Support
 
