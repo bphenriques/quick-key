@@ -62,14 +62,13 @@ Fixture {
         }
       },
       {
-        name: "an input's key gives it the keys, its text reaches its command, and its after runs, given nothing, once the command succeeds",
+        name: "an input's key gives it the keys, and its text reaches its command",
         start: () => {
-          menu.push({ kind: "entry", entry: { submenu: [], input: { desc: "Add", cmd: "printf '%s\\n' > \"$XDG_RUNTIME_DIR/picked\"", after: "echo \"done $#\" > \"$XDG_RUNTIME_DIR/followed\"" } } });
+          menu.push({ kind: "entry", entry: { submenu: [], input: { desc: "Add", cmd: "printf '%s\\n' > \"$XDG_RUNTIME_DIR/picked\"" } } });
           menu.handleKey({ key: Qt.Key_Tab, modifiers: Qt.NoModifier, text: "\t" });
           menu.input.submit("  typed  ", false);
         },
-        until: () => menu.inputFocused && Plugins.get("picked")?.text === "typed" && Plugins.get("followed")?.text === "done 0"
-      },
+        until: () => menu.inputFocused && Plugins.get("picked")?.text === "typed"      },
       {
         name: "an input with the keys leaves the level's legend as it was, and sent in the background closes the menu",
         start: () => {

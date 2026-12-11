@@ -406,7 +406,7 @@ Singleton {
   // Its text goes to its cmd.
   function inputProblems(input) {
     const found = [];
-    const unknown = Object.keys(input).filter(key => !["desc", "cmd", "after"].includes(key));
+    const unknown = Object.keys(input).filter(key => !["desc", "cmd"].includes(key));
     if (unknown.length) found.push("sets input." + unknown.join(", input.") + ", which no input takes");
     if (typeof input.desc !== "string") found.push("needs an input with a desc");
     if (input.cmd == null) found.push("gives its input's text to nothing: needs input.cmd");

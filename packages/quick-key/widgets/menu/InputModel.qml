@@ -13,7 +13,7 @@ QtObject {
   // Open choices leave its draft as it was.
   readonly property var levels: menu.choosing ? menu.levels.slice(0, -1) : menu.levels
 
-  // { desc, cmd, after }: the owner's; none where the layout shows no input.
+  // { desc, cmd }: the owner's; none where the layout shows no input.
   readonly property var input: menu.layout.includes("input") ? owner.input : null
   readonly property string desc: input?.desc ?? ""
 
@@ -34,7 +34,7 @@ QtObject {
   function submit(text, background) {
     text = text.trim();
     if (!text || !input?.cmd) return false;
-    Commands.runThen(input.cmd, input.after ?? "", text);
+    Commands.run(input.cmd, text);
     if (background) menu.hide();
     return true;
   }

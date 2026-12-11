@@ -217,6 +217,7 @@ ShellRoot {
     ["an input with nowhere for its text", menu([{ key: "x", desc: "X", icon: "x", list: "tray", input: { desc: "Add" } }]), "gives its input's text to nothing"],
     ["an input giving its text to a plugin, which only Ask took", menu([{ key: "x", desc: "X", icon: "x", list: "tray", input: { desc: "Add", cmd: "true", plugin: "tray" } }]), "sets input.plugin, which no input takes"],
     ["an input context, which only Ask was told", menu([{ key: "x", desc: "X", icon: "x", list: "tray", input: { desc: "Add", cmd: "true", context: "Tasks" } }]), "sets input.context, which no input takes"],
+    ["an input running a command after its own, which cmd's && does", menu([{ key: "x", desc: "X", icon: "x", list: "tray", input: { desc: "Add", cmd: "true", after: "true" } }]), "sets input.after, which no input takes"],
     ["a plugin setting its plugin does not declare", { plugins: { d: { type: "dunst", activat: "x" } } }, "plugins.d.activat is not a setting"],
     ["a plugin setting of another kind", { plugins: { t: { type: "tasks", syncAfter: "5" } } }, "plugins.t.syncAfter takes a number"],
     ["a glyph that does not exist", { glyphs: { wifii: "x" } }, "glyphs.wifii is not a glyph"],
@@ -264,7 +265,7 @@ ShellRoot {
       {
         name: "an input handing a command its text, on a view in a bar, has nothing wrong",
         timeout: 0,
-        until: () => root.names({ menu: { bar: { left: [{ key: "c", desc: "Calendar", status: "clock", view: "calendar", input: { desc: "Add an event", cmd: "true", after: "true" } }] } } }, [])
+        until: () => root.names({ menu: { bar: { left: [{ key: "c", desc: "Calendar", status: "clock", view: "calendar", input: { desc: "Add an event", cmd: "true" } }] } } }, [])
       },
       {
         name: "a top-level input handing a command its text has nothing wrong",

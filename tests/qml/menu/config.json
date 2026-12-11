@@ -22,10 +22,6 @@
       "type": "command",
       "file": "picked"
     },
-    "followed": {
-      "type": "command",
-      "file": "followed"
-    },
     "notified": {
       "type": "command",
       "title": "Notices",

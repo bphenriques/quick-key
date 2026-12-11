@@ -345,10 +345,7 @@ Focused, the input shows its keys on its right. While it or a filter has the car
 
 ### Where the text goes
 
-The text goes to `cmd` as `$1`. The config says where text goes. How the write is done (order, retries, reporting) is the command's, never a new field. Tasks take a new one in a row of their own ([A new task](tasks.md#a-new-task)).
-
-- `after` runs, given nothing, once `cmd` exits 0.
-- A command reports its own failure (`notify-send`).
+The text goes to `cmd` as `$1`. The config says where text goes. How the write is done (order, retries, reporting) is the command's, never a new field. Tasks take a new one in a row of their own ([A new task](tasks.md#a-new-task)). A command runs what follows it (`&&`) and reports its own failure (`notify-send`).
 
 An input writes, never filters. An agent is best run in a terminal of its own, which `cmd` can hand the typed text to.
 

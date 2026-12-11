@@ -16,11 +16,4 @@ Singleton {
   function run(shell, ...args) {
     if (shell) Quickshell.execDetached(line(shell, ...args));
   }
-
-  // `after` given no arguments, once it exits 0.
-  function runThen(shell, after, ...args) {
-    if (!after) return run(shell, ...args);
-    const [sh, c, script, ...rest] = line(shell, ...args);
-    if (script) Quickshell.execDetached([sh, c, "{ " + script + "\n} && { set --\n" + after + "\n}", ...rest]);
-  }
 }
