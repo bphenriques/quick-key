@@ -50,6 +50,7 @@ Settled with the owner up to v0.27.0-beta.5 (2026-11-24). A review round reads t
 - **The calendar is read in quick-key, never written from it (2026-12-11).** Events change in the calendar app or through an agent.
 - **Agents leave quick-key (2026-12-11, the owner).** Ask is removed: the plugin, the conversation UI, the input's agent keys (`C-t`, `C-r`), `input.plugin` and `context`, and the module's tools for images. Agents run in a pop-up terminal in the owner's dotfiles; `input.cmd` can hand one the typed text. v0.43.0 was the last release with Ask.
 - **A docked list's rest is reached by `/` alone (2026-12-11, the owner).** `/` filters in its rows and pages, so `0` opening the whole list in the body went. A layout without an input leaves a docked list at its limit. The tray's `+N` on `C-0` stays: icons, nothing to type.
+- **Ticked tasks stay for the visit (2026-12-11, the owner, after a look).** Dim and struck through on their digit, so the same key unticks; the list settles at the next open. Leaving the new-task row ends its held height.
 
 ## Not doing
 
