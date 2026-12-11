@@ -44,7 +44,7 @@ Scope {
   readonly property bool picks: level !== null && !!kinds[level.kind].picks
   // Its own layout leaves out the body (layout = [ "bar" ]): its actions show on the bar alone, the body drawing nowhere.
   readonly property bool barOnly: level !== null && level === menu.home && !menu.homeLayout.includes("body")
-  // How the bar shows its actions (Validation.fields): "", "icons" or "name".
+  // How the bar shows its actions (contract.js fields): "" or "icons".
   readonly property string fold: level?.entry?.fold ?? ""
   // Where the layout shows a bar; without one they stay its rows.
   readonly property bool actionsOnBar: (content || barOnly) && menu.levelLayout.includes("bar")

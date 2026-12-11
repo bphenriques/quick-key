@@ -112,7 +112,7 @@ function fields(given) {
     spacer: { kind: "number", on: ["bar"], range: [1], whole: true },
     // Its compositor key (Mod+N), only a label: shown while Super is held.
     shortcut: { kind: "string", on: ["bar", "barLevel"] },
-    // The most items of its list a bar shows (without a key) or its docked level; past it, the rest on 0.
+    // The most items of its list a bar shows (without a key) or its docked level; past it, a bar's rest on 0, a docked level's by /.
     limit: { kind: "number", on: ["pinned", "barList"], needs: ["list"], range: [1, 9], whole: true },
     // A line of text over its level, given to a command: { desc, cmd }.
     input: { kind: "map", on: levels },
