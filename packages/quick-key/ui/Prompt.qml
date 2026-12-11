@@ -16,7 +16,6 @@ RowLayout {
   property alias text: area.text
   property alias placeholder: area.placeholder
   property alias maxLines: area.maxLines
-  property alias accentFrom: area.accentFrom
   // A legend on its right, as KeyLegend takes it; a click is `picked`.
   property var keys: []
   // Kept for the legend however little it says, so a change to it never moves the text.

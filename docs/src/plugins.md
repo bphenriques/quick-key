@@ -70,7 +70,7 @@ Each item is `{ id, desc, icon, glyphs, detail, swatch, dot, active, enabled, do
 - `hidden` leaves the rows. Filtering (`/`) finds it.
 - `class` (`warning`) marks one that needs attention, with `glyphs` before its detail so colour is not all that says so.
 - `busy` shows a spinner for its icon while it is being made.
-- `draft` is text not yet an item, above the digits on none (the tasks' new row). Not `busy`, it is typed into as an input: its `desc` the text, its `detail` shown while empty, its `glyphs` on its right. Typing calls `edit(text)`, `RET` calls `submit(text)`, and `ESC` on an empty row calls `edit(null)`. `accentOf(text)` says where the text turns primary, -1 for nowhere.
+- `draft` is text not yet an item, above the digits on none (the tasks' new row). Not `busy`, it is typed into as an input: its `desc` the text, its `detail` shown while empty, its `glyphs` on its right. Typing calls `edit(text)`, `RET` calls `submit(text)`, and `ESC` on an empty row calls `edit(null)`.
 - `swatch`, a colour that is data (`#ff8c00`, a task's list, written as a theme colour is), is a dot at the end of its row.
 - `dot`, a colour that names the item (a calendar's), is a dot between its icon and label, close to both.
 - `verb` names what choosing it does in the picker's legend (`tick`), and `closes` hides the menu first.

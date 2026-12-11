@@ -938,16 +938,16 @@ ShellRoot {
         }
       },
       {
-        name: "a leading ! shows the high glyph on the draft row as typed, and the due after the last @ starts at that @",
+        name: "a leading ! shows the high glyph on the draft row as typed",
         start: () => {
           Plugins.get("tasks").editing = true;
           Plugins.get("tasks").edit("! Pay rent @fri 18:00");
         },
         until: () => {
           const tasks = Plugins.get("tasks");
-          const typed = tasks.items[0].draft && tasks.items[0].glyphs.join() === Glyphs.priorities.high && tasks.accentOf(tasks.items[0].desc) === 11;
+          const typed = tasks.items[0].draft && tasks.items[0].glyphs.join() === Glyphs.priorities.high;
           tasks.edit("Pay rent!");
-          const plain = tasks.items[0].glyphs.length === 0 && tasks.accentOf("Pay rent!") === -1;
+          const plain = tasks.items[0].glyphs.length === 0;
           tasks.edit("");
           return typed && plain;
         }

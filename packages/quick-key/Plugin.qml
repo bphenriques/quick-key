@@ -83,11 +83,6 @@ Scope {
   // A draft item's text as typed, null as its row is left (docs/src/plugins.md).
   function edit(text) {}
 
-  // Where a draft's text turns primary; -1 for nowhere.
-  function accentOf(text) {
-    return -1;
-  }
-
   // Each { key, what, shows, run }; with `input`, also offered by an input giving it text, while it shows a turn and the bar leaves it free.
   property var keys: []
 

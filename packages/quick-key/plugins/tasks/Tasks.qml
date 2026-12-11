@@ -171,10 +171,6 @@ Plugin {
     else Kept.set(name + ".draft", text);
   }
 
-  function accentOf(text) {
-    return Lib.split(text).at;
-  }
-
   // Busy at the top until the file lists it; refused without a title, so the row keeps the text.
   function submit(text) {
     const add = Object.assign({ text, running: true }, Lib.split(text));

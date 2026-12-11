@@ -92,7 +92,6 @@ ListItem {
       slot: Config.theme.iconSize
       maxLines: 1
       placeholder: row.item.detail ?? ""
-      accentFrom: plugin?.accentOf(text) ?? -1
       keys: text !== "" ? [{ key: "Escape", what: Words.clear, clickable: true }] : []
       onPicked: stepBack()
       onBack: plugin?.edit(null)

@@ -95,10 +95,10 @@ TestCase {
 
   // The due after the last ` @` whatever it says, a leading `!` alone marking it high; the rest is the title, trimmed.
   function test_split() {
-    compare(Tasks.split("Pay rent @fri 18:00"), { title: "Pay rent", due: "fri 18:00", high: false, at: 9 });
-    compare(Tasks.split(" ! Mail bob@home.pt @amanhã @ 9h"), { title: "Mail bob@home.pt @amanhã", due: "9h", high: true, at: 28 });
-    compare(Tasks.split("Fix it!"), { title: "Fix it!", due: "", high: false, at: -1 });
-    compare(Tasks.split("!!"), { title: "!", due: "", high: true, at: -1 });
-    compare(Tasks.split("@fri"), { title: "@fri", due: "", high: false, at: -1 });
+    compare(Tasks.split("Pay rent @fri 18:00"), { title: "Pay rent", due: "fri 18:00", high: false });
+    compare(Tasks.split(" ! Mail bob@home.pt @amanhã @ 9h"), { title: "Mail bob@home.pt @amanhã", due: "9h", high: true });
+    compare(Tasks.split("Fix it!"), { title: "Fix it!", due: "", high: false });
+    compare(Tasks.split("!!"), { title: "!", due: "", high: true });
+    compare(Tasks.split("@fri"), { title: "@fri", due: "", high: false });
   }
 }
