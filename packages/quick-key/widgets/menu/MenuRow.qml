@@ -115,4 +115,11 @@ ListItem {
       glyph: row.item.glyphs[index] ?? ""
     }
   }
+
+  // Its list's, as a task's sits, so the glyphs stand in their column.
+  Swatch {
+    visible: row.editing && (row.item.swatch ?? "") !== ""
+    size: Metrics.cell
+    fill: row.item.swatch || "transparent"
+  }
 }

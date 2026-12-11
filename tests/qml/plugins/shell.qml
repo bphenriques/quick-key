@@ -942,14 +942,14 @@ ShellRoot {
         until: () => Plugins.get("tasks").actions.add.icon() === "" && Plugins.get("tasks").actions.sort.icon() !== ""
       },
       {
-        name: "a leading ! shows the high glyph on the draft row as typed",
+        name: "a leading ! shows the high glyph on the draft row as typed, beside the first list's swatch, where a task's glyphs sit",
         start: () => {
           Plugins.get("tasks").editing = true;
           Plugins.get("tasks").edit("! Pay rent @fri 18:00");
         },
         until: () => {
           const tasks = Plugins.get("tasks");
-          const typed = tasks.items[0].draft && tasks.items[0].glyphs.join() === Glyphs.priorities.high;
+          const typed = tasks.items[0].draft && tasks.items[0].glyphs.join() === Glyphs.priorities.high && tasks.items[0].swatch === "#ff8c00";
           tasks.edit("Pay rent!");
           const plain = tasks.items[0].glyphs.length === 0;
           tasks.edit("");

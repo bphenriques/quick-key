@@ -35,7 +35,7 @@ The `add` action opens an empty row above the tasks, on no digit, so no task or 
 
 quick-key splits the text and never reads a date:
 
-- A leading `!` marks the task high, its glyph showing as you type it.
+- A leading `!` marks the task high, its glyph showing as you type it, where the task's will sit. With several lists, the row shows the first one's colour, where it lands.
 - The text after the last ` @` is its due, as typed (`Pay rent @fri 18:00`). A title holding ` @word` ends with ` @` (`Ping @maria about rent @`).
 
 `add` is given the title, the due as typed (empty without one) and `high` (else empty). The command reads the date: an `add` that reads only its title drops it. A text with no title is not sent.

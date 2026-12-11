@@ -125,8 +125,10 @@ Plugin {
     const [day, completed, settled, manyLists] = [root.day, root.completedShown, root.settled, root.manyLists];
     const lateIds = new Set(JSON.parse(root.lateIds));
     const high = add => add.high ? [Glyphs.priorities.high] : [];
-    const drafts = (root.editing ? [{ draft: true, desc: root.draft, detail: words.draft, glyphs: high(Lib.split(root.draft)), selected: root.draft === root.givenBack }] : [])
-      .concat(root.sent.map(add => ({ draft: true, busy: true, desc: add.title, detail: add.due, glyphs: high(add) })));
+    // The first list's, where an add lands, so their glyphs line up with the tasks'.
+    const swatch = manyLists ? root.state.lists?.[0]?.color ?? "" : "";
+    const drafts = (root.editing ? [{ draft: true, desc: root.draft, detail: words.draft, glyphs: high(Lib.split(root.draft)), selected: root.draft === root.givenBack, swatch }] : [])
+      .concat(root.sent.map(add => ({ draft: true, busy: true, desc: add.title, detail: add.due, glyphs: high(add), swatch })));
     return drafts.concat(tasks.map(task => {
       const late = lateIds.has(task.id);
       const priority = Lib.priorityOf(task);
