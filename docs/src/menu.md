@@ -376,7 +376,7 @@ What the reference's one line each leaves out:
 
 ## Lists
 
-A level lists up to nine items on fixed digits. A list holding more than it shows says so: by a range in the legend (`/ 1-9 of 14`), by its count on a docked list's `0` (`0 all 14`), or by a `+N` item in a slot of icons (the tray). An empty list says why: off, or nothing found.
+A level lists up to nine items on fixed digits. A list holding more than it shows says so: by a range in the legend (`/ 1-9 of 14`), by a docked list's `0` (`0 Show all`), or by a `+N` item in a slot of icons (the tray). An empty list says why: off, or nothing found.
 
 ### Filtering
 

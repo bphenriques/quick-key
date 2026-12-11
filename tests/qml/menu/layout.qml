@@ -514,7 +514,7 @@ Fixture {
         start: () => root.pinning(2, [{ key: "m", desc: "Many", list: "many" }]),
         until: () => {
           const pin = menu.modelOf("m");
-          return pin?.rows.length === 9 && pin.legend.find(key => key.key === "0")?.what === "all 10000" && root.unpinning();
+          return pin?.rows.length === 9 && pin.legend.find(key => key.key === "0")?.what === "Show all" && root.unpinning();
         }
       },
       {

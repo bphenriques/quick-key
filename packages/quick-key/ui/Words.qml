@@ -17,10 +17,8 @@ Singleton {
     return (count > 1 ? (first + 1) + "-" + (first + count) : String(first + 1)) + " of " + total;
   }
 
-  // What `0` lists past a docked list's rows (all 14).
-  function all(total) {
-    return "all " + total;
-  }
+  // What `0` does past a docked list's rows.
+  readonly property string showAll: "Show all"
 
   // How many show of all, only while some are hidden (2/3): a show-or-hide list's entry.
   function shownOf(count, total) {
