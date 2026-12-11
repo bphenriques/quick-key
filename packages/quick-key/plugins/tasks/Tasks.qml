@@ -52,6 +52,10 @@ Plugin {
   property string failure: ""
   // The new task's row (the `add` action) shows until left or the menu opens again; its text is kept as drafts are.
   property bool editing: false
+  // An add failed with the menu closed (C-S-RET): its failure and row stay over the next opening.
+  property bool unseen: false
+  // A failed add's text the row took back, selected in it until typed over.
+  property string givenBack: ""
   readonly property string draft: keptDraft.value ?? ""
   // Each a busy row at the top until its command is done and the file lists its title: Lib.split's, its text and `running`.
   property var sent: []
@@ -118,7 +122,7 @@ Plugin {
     const [day, completed, settled, manyLists] = [root.day, root.completedShown, root.settled, root.manyLists];
     const lateIds = new Set(JSON.parse(root.lateIds));
     const high = add => add.high ? [Glyphs.priorities.high] : [];
-    const drafts = (root.editing ? [{ draft: true, desc: root.draft, detail: words.draft, glyphs: high(Lib.split(root.draft)) }] : [])
+    const drafts = (root.editing ? [{ draft: true, desc: root.draft, detail: words.draft, glyphs: high(Lib.split(root.draft)), selected: root.draft === root.givenBack }] : [])
       .concat(root.sent.map(add => ({ draft: true, busy: true, desc: add.title, detail: add.due, glyphs: high(add) })));
     return drafts.concat(tasks.map(task => {
       const late = lateIds.has(task.id);
@@ -217,8 +221,9 @@ Plugin {
 
   // A sync when the file is old (syncAfter), and what is done by then hides; a failed tick is old news by then.
   function refresh() {
-    failure = "";
-    editing = false;
+    failure = unseen ? failure : "";
+    editing = unseen && editing;
+    unseen = false;
     const done = Lib.settle(tasks, settled);
     if (done !== settled) settled = done;
     if (!updated || Clock.stale(updated, settings.syncAfter)) exec(settings.sync);
@@ -291,7 +296,11 @@ Plugin {
         root.sent = root.sent.filter(add => add !== job.add);
         root.failure = root.words.addFailed(job.add.title, toggler.complaint);
         root.editing = true;
-        if (root.draft === "") root.edit(job.add.text);
+        if (root.draft === "") {
+          root.givenBack = job.add.text;
+          root.edit(job.add.text);
+        }
+        root.unseen = Panels.top === null;
       } else {
         // Its queued reverse goes too, which would run against the file's state and fail again.
         root.queue = root.queue.filter(other => !root.ticks(other, job.arg));

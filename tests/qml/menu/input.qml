@@ -128,6 +128,29 @@ Fixture {
         }
       },
       {
+        name: "an add failing with the menu closed keeps its reason and row over the next opening, its text selected; the opening after clears them",
+        start: () => {
+          menu.dispatch("n");
+          const row = root.findIn(root.bodyView, child => child instanceof Prompt);
+          row.text = "Buy eggs";
+          row.sent(true);
+        },
+        until: () => {
+          const refusing = Plugins.get("refusing");
+          if (refusing.error === "") return false;
+          menu.show();
+          menu.push({ kind: "entry", entry: { list: "refusing" } });
+          const row = root.findIn(root.bodyView, child => child instanceof Prompt);
+          const kept = !!row && root.fieldOf(row).selectedText === "Buy eggs" && refusing.error.startsWith("Could not add Buy eggs");
+          menu.hide();
+          menu.show();
+          const cleared = refusing.error === "" && !refusing.editing;
+          refusing.edit("");
+          menu.hide();
+          return kept && cleared;
+        }
+      },
+      {
         name: "in the body Tab and Shift+Tab both move to a level's one input, and back",
         until: () => {
           menu.levels = [{ kind: "entry", entry: { submenu: [], input: { desc: "Add", cmd: "true" } } }];

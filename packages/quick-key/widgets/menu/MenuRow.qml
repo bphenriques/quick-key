@@ -85,7 +85,7 @@ ListItem {
       // Given back by its plugin (a failed add), selected, so RET retries it and typing replaces it.
       readonly property string given: row.item.desc ?? ""
       onGivenChanged: if (given !== text) set(given, true)
-      Component.onCompleted: set(given)
+      Component.onCompleted: set(given, row.item.selected)
       onTextChanged: row.item.edit(text)
       slot: Config.theme.iconSize
       maxLines: 1
