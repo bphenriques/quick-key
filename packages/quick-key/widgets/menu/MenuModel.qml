@@ -369,7 +369,7 @@ Scope {
     focused.stopFilter();
     // Before they show, so none opens under the row the last ones left it on, which a preview would show.
     if (next.kind === "choices") choices.cursor.point(undefined);
-    levels = levels.concat([Object.assign({ inputFocused: inputFocused, island: focused.island, cursor: body.cursor.current, cursorOnBar: cursorOnBar, barAt: bar.cursor.current }, next)]);
+    levels = levels.concat([Object.assign({ inputFocused: inputFocused && !asking, island: focused.island, cursor: body.cursor.current, cursorOnBar: cursorOnBar, barAt: bar.cursor.current }, next)]);
     if (next.kind === "choices") return place(choices.island, "body", false);
     body.stopFilter();
     body.cursor.point(undefined);

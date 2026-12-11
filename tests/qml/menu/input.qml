@@ -143,6 +143,18 @@ Fixture {
         }
       },
       {
+        name: "a bar key's level opened while an action's text is typed gives the keys back to the body on ESC, not to an input gone",
+        until: () => {
+          menu.levels = [];
+          menu.push({ kind: "entry", entry: { key: "k", list: "keyed", submenu: [{ key: "n", desc: "Note...", action: "note" }],
+            bar: { left: [{ key: "l", desc: "L", submenu: [{ key: "q", desc: "Q", cmd: "true" }] }] } } });
+          menu.dispatch("n");
+          const opened = menu.asking !== null && menu.dispatch("Ctrl+l") && menu.levels.length === 2;
+          menu.stepBack();
+          return opened && menu.levels.length === 1 && !menu.inputFocused && menu.asking === null;
+        }
+      },
+      {
         name: "an action taking text dims where the layout shows no input",
         until: () => {
           const entry = { key: "n", desc: "Note...", action: "note" };
