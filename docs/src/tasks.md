@@ -48,7 +48,7 @@ A tick shows at once. Each command runs after the ones before it. A press while 
 
 When a command fails:
 
-- The level shows the file's state again and says so, as a failed sync does, until the menu next opens.
+- The level shows the file's state again and says so, with the last line the command wrote to stderr, until the menu next opens.
 - A failed add gives its text back to the row, selected, unless you are typing another.
 - A tick the file still does not have five seconds after its command shows the file's state again too.
 

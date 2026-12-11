@@ -898,10 +898,10 @@ ShellRoot {
           && !Array.from(Plugins.get("tasks").state.tasks).find(task => task.id === "f").done
       },
       {
-        name: "a tick whose command fails shows the file's state again, and says which failed",
+        name: "a tick whose command fails shows the file's state again, and says which failed and why",
         start: () => Plugins.get("tasks").select("d"),
         until: () => !Plugins.get("tasks").items.find(item => item.id === "d").done && Plugins.get("tasks").queue.length === 0
-          && Object.keys(Plugins.get("tasks").pending).length === 0 && Plugins.get("tasks").error === "Could not tick off Undated"
+          && Object.keys(Plugins.get("tasks").pending).length === 0 && Plugins.get("tasks").error === "Could not tick off Undated: tasks changed, try again"
       },
       {
         name: "a burst of presses on one task writes at most twice, the row holding the last press's state with no flicker after it",
@@ -972,11 +972,11 @@ ShellRoot {
         until: () => Plugins.get("tasks").submit("! @fri") === false && Plugins.get("tasks").sent.length === 0
       },
       {
-        name: "an add whose command fails drops its row and gives its text back to the draft row, saying which failed",
+        name: "an add whose command fails drops its row and gives its text back to the draft row, saying which failed and why",
         start: () => Plugins.get("tasks").submit("Fail @someday"),
         until: () => {
           const tasks = Plugins.get("tasks");
-          return tasks.sent.length === 0 && tasks.queue.length === 0 && tasks.editing && tasks.draft === "Fail @someday" && tasks.error === "Could not add Fail"
+          return tasks.sent.length === 0 && tasks.queue.length === 0 && tasks.editing && tasks.draft === "Fail @someday" && tasks.error === "Could not add Fail: no such day"
             && Plugins.get("added")?.text === "Fail|someday|";
         }
       },

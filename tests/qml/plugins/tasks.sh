@@ -35,7 +35,7 @@ case "$1" in
   done | reopen)
     echo $(($(cat "$XDG_RUNTIME_DIR/writes-$2" 2>/dev/null || echo 0) + 1)) > "$XDG_RUNTIME_DIR/writes-$2"
     sleep 0.5
-    [ "$2" = d ] && exit 1
+    [ "$2" = d ] && echo "tasks changed, try again" >&2 && exit 1
     rm "$XDG_RUNTIME_DIR/stuck" 2>/dev/null && exit 0
     [ "$1" = done ] && from=false to=true || from=true to=false
     sed "s/\"id\":\"$2\",\"done\":$from/\"id\":\"$2\",\"done\":$to/" "$file" > "$file.tmp"

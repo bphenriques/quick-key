@@ -19,9 +19,10 @@ Plugin {
     // How an action's detail reads while that choice is current, its label reading alone.
     briefs: { completed: { hidden: "hidden", shown: "shown", only: "only" } },
     draft: "Title, ! first for high, @ before its due",
-    addFailed: what => "Could not add " + what,
-    tickFailed: what => "Could not tick off " + what,
-    reopenFailed: what => "Could not reopen " + what
+    // Each with its command's last line on stderr, the reason, when it gave one.
+    addFailed: (what, why) => "Could not add " + what + (why ? ": " + why : ""),
+    tickFailed: (what, why) => "Could not tick off " + what + (why ? ": " + why : ""),
+    reopenFailed: (what, why) => "Could not reopen " + what + (why ? ": " + why : "")
   })
   // A tick shows before the file has it.
   readonly property var allTasks: {
@@ -292,14 +293,14 @@ Plugin {
       } else if (job.add) {
         // Its text back in the row, unless another is being typed: the row shows first, so the text comes to it selected.
         root.sent = root.sent.filter(add => add !== job.add);
-        root.failure = root.words.addFailed(job.add.title);
+        root.failure = root.words.addFailed(job.add.title, toggler.complaint);
         root.editing = true;
         if (root.draft === "") root.edit(job.add.text);
       } else {
         // Its queued reverse goes too, which would run against the file's state and fail again.
         root.queue = root.queue.filter(other => !root.ticks(other, job.arg));
         root.pending = root.kept(id => id !== job.arg);
-        root.failure = (job.verb === "done" ? root.words.tickFailed : root.words.reopenFailed)(job.title);
+        root.failure = (job.verb === "done" ? root.words.tickFailed : root.words.reopenFailed)(job.title, toggler.complaint);
       }
       if (root.queue.length > 0) root.next();
       else root.exec(root.settings.sync);
