@@ -34,6 +34,7 @@ in
 {
   module-eval = import ./module.nix { inherit pkgs evalHome; };
   comments = import ./comments.nix { inherit pkgs self; };
+  docs-budget = import ./docs.nix { inherit pkgs self; };
   lint = import ./lint.nix { inherit pkgs self; };
   recipes = import ./recipes.nix { inherit pkgs self; };
   unit = import ./unit.nix { inherit pkgs self; };

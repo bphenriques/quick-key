@@ -18,6 +18,7 @@ Read-only. A reviewer's brief says:
 - what other agents are doing at the same time, so it does not repeat or collide;
 - decisions.md, and that repeating a settled or declined item without new evidence is not a finding;
 - "where not to": the reviewer says honestly where a change would add indirection;
+- the docs: whether a guide chapter grew with rules a user never needs, and what should move to Menu in detail or go because a test owns it;
 - a word budget, ranked findings, one or two lines each.
 
 Save each report under the scratchpad, verify its strongest claims yourself before relaying them, and bring the owner one consolidated list with a recommendation per item.
@@ -30,6 +31,7 @@ One worktree agent per area whose files do not overlap; areas that overlap run o
 - one purpose per commit, subject under 72 characters, the why in the body;
 - a test for each behaviour change that FAILS without the fix: run it both ways and say so;
 - `preview-check` for anything visible, with a pixel comparison against the base where the look must hold;
+- docs: where each new sentence goes, the guide only when it changes what a user does, an edge rule to Menu in detail as one line, a rule a test owns and no user needs nowhere; the guide chapters keep their word budgets (`tests/docs.nix`);
 - never edit AGENTS.md or DESIGN.md: report each line a change makes wrong, with replacement wording;
 - `nix flake check` passes and `git status --short` is empty at the end; nothing pushed.
 
