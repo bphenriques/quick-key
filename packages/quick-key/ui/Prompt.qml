@@ -20,6 +20,8 @@ RowLayout {
   property real slot: Math.max(Metrics.line, keyHint.implicitWidth)
   // Return sends (`sent`), in the background with Ctrl+Shift; off, Return reaches `keyPressed` (a filter's).
   property bool sends: true
+  // Its glyph in the middle of `slot`, where an owner's column centres its icons (a task's checkbox); else on its left, where its key starts.
+  property bool centred: false
   // So its line is `Metrics.prompt` tall.
   readonly property real margin: (Metrics.prompt - Math.ceil(Metrics.line)) / 2
 
@@ -61,7 +63,7 @@ RowLayout {
     }
 
     Icon {
-      anchors.left: parent.left
+      x: root.centred ? (parent.width - width) / 2 : 0
       anchors.verticalCenter: parent.verticalCenter
       visible: root.focused || root.key === ""
       square: false
