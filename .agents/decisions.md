@@ -49,6 +49,7 @@ Settled with the owner up to v0.27.0-beta.5 (2026-11-24). A review round reads t
 - **Tasks adds in the list, an approved exception to closed features (2026-12-11).** `add` on the Tasks level opens an empty row above the tasks; a leading `!` is high, the text after the last ` @` its due, both shown as typed. quick-key splits the line and never reads a date: `add` gets title, due and `high`, and the task tool interprets them (todoman: English dates; the owner adds in Portuguese through the agent elsewhere). Editing, rescheduling or prioritising an existing task stays out. Replaces the Tasks input and "no structured adds" (2026-11) and the skipped `due:` shortcut.
 - **The calendar is read in quick-key, never written from it (2026-12-11).** Events change in the calendar app or through an agent.
 - **Agents leave quick-key (2026-12-11, the owner).** Ask is removed: the plugin, the conversation UI, the input's agent keys (`C-t`, `C-r`), `input.plugin` and `context`, and the module's tools for images. Agents run in a pop-up terminal in the owner's dotfiles; `input.cmd` can hand one the typed text. v0.43.0 was the last release with Ask.
+- **A docked list's rest is reached by `/` alone (2026-12-11, the owner).** `/` filters in its rows and pages, so `0` opening the whole list in the body went. A layout without an input leaves a docked list at its limit. The tray's `+N` on `C-0` stays: icons, nothing to type.
 
 ## Not doing
 
@@ -91,7 +92,6 @@ From the fast-open correctness pass (2026-11-28; kept windows, the socket and qu
 From the review before a week of use (2026-11-26, beta.18; navigation, design and config each 8/10):
 
 - `TAB` while filtering types a tab into the query (A4).
-- `0` from the body steps back to the body, not the docked level, which menu.md implies (A5).
 - Holding Ctrl listed no bar keys under wtype in the preview (A6); unconfirmed on a real keyboard.
 - Which island has the cursor: a docked level with the cursor is outlined in primary, the body never, so no ring shows as the menu opens (2026-12-07 from daily use, superseding "while a pin shows" of 2026-12-02, option A; a key label on the docked level was tried and rejected as it overlapped the island above).
 - Bluetooth says off twice, glyph and text (B4); English day names beside a localised date (B7).
