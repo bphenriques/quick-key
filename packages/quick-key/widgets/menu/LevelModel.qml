@@ -69,6 +69,9 @@ Scope {
   readonly property int shownRows: root === menu.body && menu.choosing && !filtering ? Math.min(rows.length, Math.max(1, menu.level.heldRows ?? 0)) : rows.length
   // As MenuBody lays them out, numbered rows apart from letters by its spacing, so a level of that many is as tall.
   readonly property real minHeight: minRows * Metrics.row + (minRows && rows.length && bodyActions.length ? Config.theme.padding : 0)
+  readonly property int pruned: Plugins.get(level?.entry?.list ?? "")?.pruned ?? 0
+  // A docked island keeps its tallest till this changes: a visit, a filter, or the user's own hand taking items from its list.
+  readonly property string holdKey: menu.visit + (filtering ? " filtering" : "") + (pruned ? " " + pruned : "")
   // About twelve characters each.
   readonly property int columns: picks ? 1 : Math.max(1, Math.min(level?.entry?.columns ?? Config.menu.columns, Math.floor(width / (12 * Metrics.cell))))
   readonly property string emptyText: level?.entry?.list && rows.length === 0 ? (filtering && filter.emptyText) || Lists.empty(level.entry.list) : ""

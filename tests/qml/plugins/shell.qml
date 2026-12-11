@@ -1143,6 +1143,40 @@ ShellRoot {
         }
       },
       {
+        name: "a docked list lets go of its height once ticked tasks leave, the user's own hand; a task the file drops alone keeps it",
+        timeout: 8000,
+        start: () => {
+          Kept.set("tasks.completed", "hidden");
+          root.heldFrom = { entries: Config.menu.entries, layout: Config.menu.layout };
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", limit: 12, submenu: [] }];
+          Config.menu.layout = ["input", { level: "k" }, "body", "bar"];
+          menu.show();
+          const pin = menu.modelOf("k");
+          root.heldFrom.key = pin.holdKey;
+          root.tickedAt = Date.now();
+          Plugins.get("tasks").select("1");
+          Plugins.get("tasks").select("2");
+          root.leftEarly = pin.rows.length !== 10;
+        },
+        until: () => {
+          const pin = menu.modelOf("k");
+          if (root.heldFrom.dropped === undefined) {
+            root.leftEarly = root.leftEarly || Date.now() - root.tickedAt < 1950 && (pin.holdKey !== root.heldFrom.key || pin.rows.length !== 10);
+            if (pin.rows.length !== 8 || pin.holdKey === root.heldFrom.key) return false;
+            root.heldFrom.dropped = pin.holdKey;
+            root.tasks("titled");
+            return false;
+          }
+          if (pin.rows.length !== 1) return false;
+          const kept = pin.holdKey === root.heldFrom.dropped && !root.leftEarly;
+          if (!kept) console.info("# " + [root.leftEarly, root.heldFrom.key, root.heldFrom.dropped, pin.holdKey].join(" | "));
+          menu.hide();
+          Config.menu.layout = root.heldFrom.layout;
+          Config.menu.entries = root.heldFrom.entries;
+          return kept;
+        }
+      },
+      {
         name: "a task titled as a name every object has (constructor), its id, reads as the file says",
         start: () => root.tasks("titled"),
         until: () => Plugins.get("tasks").items.length === 1 && Plugins.get("tasks").items[0].id === "constructor" && !Plugins.get("tasks").items[0].done

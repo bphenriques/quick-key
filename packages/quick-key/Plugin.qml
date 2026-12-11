@@ -40,6 +40,8 @@ Scope {
   property string shortcut: settings.shortcut
 
   property var items: state.items ?? []
+  // Bumped as the user's own action takes items out of the list, so a docked one shrinks to what is left.
+  property int pruned: 0
   property var actions: ({})
   property var words: ({})
 

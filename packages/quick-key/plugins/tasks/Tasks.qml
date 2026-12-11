@@ -286,7 +286,9 @@ Plugin {
     onTriggered: {
       const gone = root.tasks.filter(task => task.done && root.ticked.includes(task.id)).map(task => task.id);
       root.ticked = [];
-      if (gone.length > 0) root.settled = new Set([...root.settled, ...gone]);
+      if (gone.length === 0) return;
+      root.settled = new Set([...root.settled, ...gone]);
+      root.pruned++;
     }
   }
 

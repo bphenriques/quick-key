@@ -154,6 +154,7 @@ As a list:
 
 - `items`, `select(id)` and `run(id, key)` (an action from an item's menu) for an entry whose `list` is its name. An item may bring a `meter` (0 to 1).
 - `empty`: why its list is empty, by default its state's.
+- `pruned`: a count to bump as the user's own action takes items out of its list (a ticked task leaving), so a docked one shrinks to what is left. Items changing alone hold its height.
 - `actions`: actions by name, as the built-in ones (`{ icon, detail, available, run }`), which an entry of a level listing it names in its `action` (the tasks' `sort`). Two states are a toggle that lights, three or more are `choices` ([below](#choices)), and one taking text has `prompt` ([below](#prompt)).
 
 ### Choices

@@ -86,7 +86,7 @@ A level's `legend` names those of its keys to show in its bar too (`[ "Ctrl+Up" 
 - `columns = 1` suits a level of three, so none sits alone. Make the menu wider before adding columns or truncating.
 - A level is never wider than the screen, whatever it asks. Short of room, text shortens, short values last and icons never.
 - A body fits what it shows. `height = 5` makes it as tall as five of its rows, its far side left blank, and taller only for more. A view fits, and a docked level fits its rows.
-- A docked level is as wide as its entry's `width`, else `menu.width`. It never shrinks while it shows, its rows staying at the top as a list shortens.
+- A docked level is as wide as its entry's `width`, else `menu.width`. It never shrinks while it shows, its rows staying at the top as a list shortens, save as your own action takes rows out (a ticked task leaving).
 - An island with nothing to show (a level without an input, a bar without content) shows empty and holds its place between two that show. At either end it stays out (a level with no keys to show has no bar).
 
 ## Layout
