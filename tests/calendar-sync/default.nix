@@ -1,4 +1,4 @@
-# calendar-sync offline: todoman's fields, a tasks file from a folder written as the iPhone writes, a tick, an untick, a repeating task's and an add;
+# calendar-sync offline: todoman's fields, a tasks file from a folder written as the iPhone writes, a tick, an untick, a repeating task refused and an add;
 # then a whole sync of events from a calendar served on loopback, and one whose server is gone.
 { pkgs, self }:
 pkgs.runCommand "quick-key-calendar-sync"
@@ -70,10 +70,8 @@ pkgs.runCommand "quick-key-calendar-sync"
     tick reopen "$(task | jq -r .id)" "Pay the bills"
 
     id=$(jq -r '.tasks[] | select(.title == "Water the plants") | .id' state/tasks.json)
-    tick done "$id" "Water the plants"
-    [ "$(water)" = '[["2026-11-20",true],["2026-11-27",false]]' ] || fail "ticking a repeating task makes the next"
-    tick reopen "$id" "Water the plants"
-    [ "$(water)" = '[["2026-11-20",false],["2026-11-27",false]]' ] || fail "unticking a repeating task only reopens it, the next one todoman made kept"
+    ! tick done "$id" "Water the plants" 2> err && grep -q "Water the plants repeats" err && cmp ${./personal/water.ics} state/vdirs/personal/water.ics \
+      || fail "a tick of a repeating task fails and says so, touching it not, as todoman's done loses what it does not read"
 
     # A long line folds onto the next after a space (RFC 5545): reopen drops a folded completion whole, the folded note beside it as it was.
     ! tick reopen "$(todo list --status ANY | jq '.[] | select(.summary == "Done long ago") | .id')" "Done long ago" 2> err && grep -q "tasks changed, try again" err \

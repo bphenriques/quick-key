@@ -314,22 +314,18 @@ def "main tick" [how: string, calendars_file: path, events_file: path, id: strin
   let file = ^todo --config $config path $id | str trim
   let ics = open --raw $file
   if ($ics | parse --regex '(?m)^(BEGIN:VTODO)\r?$' | length) > 1 { error make --unspanned { msg: $"the file of ($title) holds more than one task: tick it in your calendar app" } }
-  if $how == "done" and $alike.0.recurring {
-    # todoman makes a repeating task's next one.
-    let run = ^todo --config $config done $id | complete
-    if $run.exit_code != 0 { error make { msg: ($run.stderr | str trim) } }
-  } else {
-    # Edited in place, as todoman rewrites a task from its cache, losing what it does not read.
-    # The lines a tick sets go with those folded onto them (RFC 5545), only the task's in a CalDAV file (RFC 4791), back after BEGIN:VTODO in its line endings.
-    # LAST-MODIFIED too, so another client takes this change as the newer.
-    let now = date now | date to-timezone UTC | format date '%Y%m%dT%H%M%SZ'
-    let set = (if $how == "done" { [STATUS:COMPLETED $"COMPLETED:($now)" PERCENT-COMPLETE:100] } else { [STATUS:NEEDS-ACTION] }) | append $"LAST-MODIFIED:($now)"
-    $ics
-    | str replace --all --regex '(?m)^(STATUS|COMPLETED|PERCENT-COMPLETE|LAST-MODIFIED)[:;].*\n([ \t].*\n)*' ''
-    | str replace --regex '(?m)^BEGIN:VTODO(\r?)\n' ($set | prepend BEGIN:VTODO | each { $in + '${1}' + "\n" } | str join)
-    | save -f $"($file).tmp"
-    mv -f $"($file).tmp" $file
-  }
+  # todoman's done writes the next one anew, losing what it does not read; an edit in place would end the series.
+  if $alike.0.recurring { error make --unspanned { msg: $"($title) repeats: tick it in your calendar app" } }
+  # Edited in place, as todoman rewrites a task from its cache, losing what it does not read.
+  # The lines a tick sets go with those folded onto them (RFC 5545), only the task's in a CalDAV file (RFC 4791), back after BEGIN:VTODO in its line endings.
+  # LAST-MODIFIED too, so another client takes this change as the newer.
+  let now = date now | date to-timezone UTC | format date '%Y%m%dT%H%M%SZ'
+  let set = (if $how == "done" { [STATUS:COMPLETED $"COMPLETED:($now)" PERCENT-COMPLETE:100] } else { [STATUS:NEEDS-ACTION] }) | append $"LAST-MODIFIED:($now)"
+  $ics
+  | str replace --all --regex '(?m)^(STATUS|COMPLETED|PERCENT-COMPLETE|LAST-MODIFIED)[:;].*\n([ \t].*\n)*' ''
+  | str replace --regex '(?m)^BEGIN:VTODO(\r?)\n' ($set | prepend BEGIN:VTODO | each { $in + '${1}' + "\n" } | str join)
+  | save -f $"($file).tmp"
+  mv -f $"($file).tmp" $file
   touch ($state | path join changed)
   write-tasks (task-lists $calendars_file) $state
 }

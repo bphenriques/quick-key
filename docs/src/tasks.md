@@ -104,24 +104,16 @@ calendarSync reads its tasks with todoman, whose config it keeps beside the even
 
 ### What a tick changes
 
-A tick edits the task's file, changing only its status, completion and percent done. todoman writes a task anew from what it reads, so calendarSync uses it only to add a task and to tick off a repeating one.
+A tick edits the task's file, changing only its status, completion and percent done. todoman writes a task anew from what it reads, so calendarSync uses it only to add a task.
 
 A task's `id` is its title, as todoman numbers tasks anew as their files change. Two listed tasks of one title take todoman's number instead.
 
 A tick acts on the one task the file lists with its title, open for a tick and done for an untick. Otherwise it fails ("tasks changed, try again") and touches nothing. These fail too:
 
 - Two such tasks of one title, as the title cannot tell them apart.
+- A repeating task, as todoman would write its next one anew, losing its reminders and links, and an edit in place would end the series.
 - A file holding more than one task (a series with instances of its own).
 
-Tick those in your calendar app.
-
-### Repeating tasks
-
-Tick repeating tasks in your calendar app, which keeps a series whole.
-
-Ticking one here makes its next one. Unticking reopens only the one ticked and leaves the next, to delete in your calendar app if unwanted. todoman writes both anew:
-
-- The one ticked loses a start not before its due time, a language, categories on two lines and its times' zone.
-- The next one also loses its reminders, its links (`URL`, `RELATED-TO`) and an app's own properties (`X-`). Its `COUNT` starts over, so a series meant to end never does.
+Tick those in your calendar app, which keeps a series whole.
 
 Next: [Ask](ask.md), or [Plugins](plugins.md) to write your own.
