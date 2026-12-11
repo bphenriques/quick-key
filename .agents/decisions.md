@@ -67,6 +67,8 @@ Settled with the owner up to v0.27.0-beta.5 (2026-11-24). A review round reads t
 
 ## Parked
 
+An owner question (2026-12-11, from daily use): should a task filter search every task, done ones and hidden lists' included? It finds the done ones the level hides, never a hidden list's.
+
 Found in the beta.7 round, real but rare or low impact; reopen on a sighting in daily use.
 
 - Hover taking the cursor (N6): dropped, as Qt re-delivers a hover under a still pointer and it stole the row `ESC` had restored; a form that moves only on pointer motion needs a position compare, two highlights meanwhile.
