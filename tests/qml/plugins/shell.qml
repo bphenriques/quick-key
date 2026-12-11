@@ -960,7 +960,7 @@ ShellRoot {
           const rows = menu.body.rows;
           const held = rows.length === root.shownRows && rows[1].key === "1";
           menu.body.limit = 9;
-          return held && tasks.items[0].draft && tasks.items[0].busy && tasks.items[0].desc === "New" && rows[0].key === ""
+          return held && tasks.items[0].sent && tasks.items[0].busy && tasks.items[0].desc === "New" && rows[0].key === ""
             && tasks.items[0].detail === "fri 18:00" && tasks.items[0].glyphs.join() === Glyphs.priorities.high && tasks.items[0].id === undefined
             && !Array.from(tasks.state.tasks).some(task => task.title === "New");
         }

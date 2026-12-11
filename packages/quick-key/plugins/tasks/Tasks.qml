@@ -124,10 +124,10 @@ Plugin {
   items: {
     const [day, completed, settled, manyLists] = [root.day, root.completedShown, root.settled, root.manyLists];
     const lateIds = new Set(JSON.parse(root.lateIds));
-    const drafts = root.sent.map(add => ({ draft: true, busy: true, desc: add.title, detail: add.due, glyphs: root.high(add), swatch: root.swatch }));
+    const sentRows = root.sent.map(add => ({ sent: true, busy: true, desc: add.title, detail: add.due, glyphs: root.high(add), swatch: root.swatch }));
     // A task the file lists while its add runs stays behind its busy row, so it lands once, where that row stood.
     const sending = new Set(root.sent.map(add => add.title));
-    return drafts.concat(tasks.filter(task => !sending.has(task.title)).map(task => {
+    return sentRows.concat(tasks.filter(task => !sending.has(task.title)).map(task => {
       const late = lateIds.has(task.id);
       const priority = Lib.priorityOf(task);
       return {

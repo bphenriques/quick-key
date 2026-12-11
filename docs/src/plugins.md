@@ -45,13 +45,13 @@ An object's fields, each optional:
 
 ### An item's fields
 
-Each item is `{ id, desc, icon, glyphs, detail, swatch, dot, active, enabled, done, hidden, busy, draft, class, verb, closes, actions }`:
+Each item is `{ id, desc, icon, glyphs, detail, swatch, dot, active, enabled, done, hidden, busy, sent, class, verb, closes, actions }`:
 
 - `done` dims it, struck through. It can still be picked.
 - `hidden` leaves the rows. Filtering (`/`) finds it.
 - `class` (`warning`) marks one that needs attention, with `glyphs` before its detail so colour is not all that says so.
 - `busy` shows a spinner for its icon while it is being made.
-- `draft` is one sent and not yet listed (a task being added), above the digits on none, taking a row of the list's limit.
+- `sent` marks one not yet listed (a task being added), above the digits on none, taking a row of the list's limit.
 - `swatch`, a colour that is data (a task's list, `#ff8c00`), is a dot at the end of its row.
 - `dot`, a colour that names the item (a calendar's), is a dot between its icon and label, close to both.
 - `verb` names what choosing it does, on `RET` in the legend (`tick`), and `closes` hides the menu first.

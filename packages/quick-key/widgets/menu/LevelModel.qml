@@ -74,7 +74,7 @@ Scope {
   readonly property string emptyText: level?.entry?.list && rows.length === 0 ? (filtering && filter.emptyText) || Lists.empty(level.entry.list) : ""
   // Only with something to filter, hidden items included; the legend and `?` both read it.
   readonly property bool slashFilters: levelList.length > 0 && !menu.find(items, "/") && menu.layout.includes("input")
-  readonly property int unhidden: levelList.filter(item => !item.hidden && !item.draft).length
+  readonly property int unhidden: levelList.filter(item => !item.hidden && !item.sent).length
   // A thumb draws it when short of all, a docked list's past its limit; `/` reaches the rest.
   readonly property real shownFraction: island !== "body" && unhidden > limit && !filtering ? limit / unhidden : rows.length ? shownRows / rows.length : 1
   // Only keys the state changes; fixed ones are listed on `?`, and here as the entry's `legend` names them.
@@ -226,12 +226,12 @@ Scope {
     return pinned.concat(rest);
   }
 
-  // A hidden item shows only when filtering; drafts above the digits, on none, each taking a slot of the limit, so the list never grows past it.
+  // A hidden item shows only when filtering; sent ones above the digits, on none, each taking a slot of the limit, so the list never grows past it.
   function numbered(list, pins, items = Lists.items(list)) {
     const shown = Array.from(items).filter(item => !item.hidden);
-    const drafts = shown.filter(item => item.draft);
-    return drafts.map(item => Object.assign({}, item, { key: "", listed: true }))
-      .concat(ordered(list, pins, shown.filter(item => !item.draft)).slice(0, Math.max(0, limit - drafts.length)).map((item, i) => Object.assign({}, item, { key: String(i + 1), listed: true })));
+    const sent = shown.filter(item => item.sent);
+    return sent.map(item => Object.assign({}, item, { key: "", listed: true }))
+      .concat(ordered(list, pins, shown.filter(item => !item.sent)).slice(0, Math.max(0, limit - sent.length)).map((item, i) => Object.assign({}, item, { key: String(i + 1), listed: true })));
   }
 
   // A listed item by its id, a row by its first key, else its label.
