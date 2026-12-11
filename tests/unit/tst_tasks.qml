@@ -100,5 +100,6 @@ TestCase {
     compare(Tasks.split("Fix it!"), { title: "Fix it!", due: "", high: false });
     compare(Tasks.split("!!"), { title: "!", due: "", high: true });
     compare(Tasks.split("@fri"), { title: "@fri", due: "", high: false });
+    compare(Tasks.split("Ping @maria about rent @"), { title: "Ping @maria about rent", due: "", high: false });
   }
 }

@@ -27,7 +27,7 @@ A ticked task keeps its digit, dim and struck through, so the same key unticks i
 
 ## A new task
 
-The `add` action opens an empty row above the tasks, on no digit, so no task or digit moves. The level grows by that row once, unless it has a spare one, and holds that height until you leave it. `k n` opens the menu on the row. The row takes keys as an [input](menu.md#its-keys) does: every other key dims while it has the caret.
+The `add` action opens an empty row above the tasks, on no digit, so no task or digit moves. The level grows by that row and each sent task's, unless it has spare rows, and holds its tallest until you leave the level. `k n` opens the menu on the row. The row takes keys as an [input](menu.md#its-keys) does: every other key dims while it has the caret. Without the `add` command the action dims; leave its entry out for a list you only read.
 
 - `RET` adds the task and leaves the row empty for the next. `C-S-RET` adds it and closes the menu.
 - `ESC` clears the row, then leaves it.
@@ -36,7 +36,7 @@ The `add` action opens an empty row above the tasks, on no digit, so no task or 
 quick-key splits the text and never reads a date:
 
 - A leading `!` marks the task high, its glyph showing as you type it.
-- The text after the last ` @` is its due, as typed (`Pay rent @fri 18:00`).
+- The text after the last ` @` is its due, as typed (`Pay rent @fri 18:00`). A title holding ` @word` ends with ` @` (`Ping @maria about rent @`).
 
 `add` is given the title, the due as typed (empty without one) and `high` (else empty). The command reads the date: an `add` that reads only its title drops it. A text with no title is not sent.
 
