@@ -115,6 +115,7 @@ ShellRoot {
     ["a colour that is no colour", { theme: { alert: "rgba(255,0,0,0.5)" } }, "theme.alert: 'rgba(255,0,0,0.5)' is no colour"],
     ["an opacity past 1", { theme: { surfaceOpacity: 2 } }, "theme.surfaceOpacity is 2, not 0 to 1"],
     ["the depth step, its rename hint gone past v0.41.1", { theme: { depthStep: 0.06 } }, "theme.depthStep is not a setting"],
+    ["a $schema, its published schema gone past v0.42.3", { $schema: "./config.schema.json" }, "$schema is not a setting"],
     ["no columns", { menu: { columns: 0 } }, "menu.columns is 0, not 1 to 9"],
     ["a height of no whole rows", menu([{ key: "a", desc: "A", icon: "x", submenu: [], height: 2.5 }]), "'A' (a) in the top level sets height to 2.5, not a whole number"],
     ["a height of no rows", { menu: { height: 0 } }, "menu.height is 0, not 1 or more"],
@@ -321,11 +322,6 @@ ShellRoot {
         name: "the tray hiding items, in a bar and on a level, has nothing wrong",
         timeout: 0,
         until: () => root.names({ menu: { bar: { right: [{ desc: "Tray", list: "tray", limit: 5, hide: ["blueman"] }] }, entries: [{ key: "t", desc: "Tray", icon: "x", list: "tray", hide: ["blueman", "nm-applet"] }] } }, [])
-      },
-      {
-        name: "a $schema pointing an editor at the schema has nothing wrong",
-        timeout: 0,
-        until: () => root.names({ $schema: "./config.schema.json", menu: { entries: [{ key: "l", desc: "Lock", cmd: "true" }] } }, []) && root.names({ $schema: 1 }, ["$schema takes the schema's path or URL"])
       },
       {
         name: "a row without an icon has nothing wrong",

@@ -52,10 +52,7 @@ Singleton {
   function check(json) {
     const moved = renames(json, Config.renamed);
     if (moved.length) json = without(json, Object.keys(Config.renamed));
-    // An editor's pointer to config.schema.json, which the shell never reads.
-    const pointer = "$schema" in json && typeof json.$schema !== "string" ? ["$schema takes the schema's path or URL"] : [];
-    json = without(json, ["$schema"]);
-    const kinds = pointer.concat(Config.undeclared(json));
+    const kinds = Config.undeclared(json);
     const removed = mistyped(json);
     json = without(json, removed);
     const values = moved.concat(kinds, settingProblems(json, removed), colourProblems(json.theme ?? {}), operatorProblems(json));
