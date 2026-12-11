@@ -51,10 +51,10 @@ Scope {
   readonly property var rows: filtering ? filter.rows : items.filter(item => item.listed).map(marked)
   // A draft row not busy has the caret, its keys an input's (MenuModel.editor).
   readonly property bool editing: !filtering && rows.some(row => row.draft && !row.busy)
-  // The most rows shown while editing, adds included, held till the level changes, so leaving it moves nothing.
+  // The most rows shown while editing, adds included, held till the row is left, so nothing moves while adding.
   property int editedRows: 0
   readonly property int editingRows: editing ? rows.length : 0
-  onEditingRowsChanged: editedRows = Math.max(editedRows, editingRows)
+  onEditingRowsChanged: editedRows = editing ? Math.max(editedRows, editingRows) : 0
   onLevelChanged: editedRows = 0
   // At rest the arrows move over a list level's rows, or a menu's grid, by the pairs its rows leave free (DESIGN.md, keys); `press` never reaches it.
   readonly property var cursorRows: filtering || viewModel || barOnly ? [] : content ? items.filter(item => item.listed && item.id !== undefined) : actions

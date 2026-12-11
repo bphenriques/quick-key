@@ -27,7 +27,7 @@ A ticked task keeps its digit, dim and struck through, so the same key unticks i
 
 ## A new task
 
-The `add` action opens an empty row above the tasks, on no digit, so no task or digit moves. The level grows by that row and each sent task's, unless it has spare rows, and holds its tallest until you leave the level. `k n` opens the menu on the row. The row takes keys as an [input](menu.md#its-keys) does: every other key dims while it has the caret. Without the `add` command the action dims; leave its entry out for a list you only read. The action has no glyph, so a [crowded bar](menu.md#a-level-with-content) keeps the level's labels.
+The `add` action opens an empty row above the tasks, on no digit, so no task or digit moves. The level grows by that row and each sent task's, unless it has spare rows, and holds its tallest until you leave the row. `k n` opens the menu on the row. The row takes keys as an [input](menu.md#its-keys) does: every other key dims while it has the caret. Without the `add` command the action dims; leave its entry out for a list you only read. The action has no glyph, so a [crowded bar](menu.md#a-level-with-content) keeps the level's labels.
 
 - `RET` adds the task and leaves the row empty for the next. `C-S-RET` adds it and closes the menu.
 - `ESC` clears the row, then leaves it.

@@ -126,7 +126,8 @@ Scope {
       // Its level goes first as a layout changes.
       name: modelData?.island ?? ""
       width: modelData?.width ?? -1
-      holdKey: root.menu.visit
+      // Anew as its new row is left (LevelModel.editedRows), which ends the height it grew by.
+      holdKey: root.menu.visit && root.menu.visit + (modelData?.editedRows ?? 0)
       fromTop: true
       tone: root.menu.outlined === modelData ? "primary" : ""
       onClicked: root.menu.focusIsland(modelData.island)

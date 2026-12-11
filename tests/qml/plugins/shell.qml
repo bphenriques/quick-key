@@ -930,9 +930,10 @@ ShellRoot {
           const rows = menu.body.rows;
           const opened = pressed && menu.open && menu.editor === menu.body && rows[0].draft && rows[0].key === "" && rows[0].desc === ""
             && rows.slice(1).map(row => row.key).join() === keys && menu.body.yielded(rows[1]) && !menu.dispatch("1");
-          // Left, the body holds the row it grew by till the level changes.
+          // Left, the body drops the row it grew by.
+          const held = menu.body.minRows === rows.length;
           Plugins.get("tasks").edit(null);
-          const left = menu.editor === null && menu.body.rows.length === rows.length - 1 && menu.body.minRows === rows.length;
+          const left = held && menu.editor === null && menu.body.rows.length === rows.length - 1 && menu.body.minRows < rows.length - 1;
           menu.hide();
           return opened && left && menu.body.minRows === 0;
         }
@@ -970,7 +971,7 @@ ShellRoot {
         }
       },
       {
-        name: "once the file lists it, it shows first till the menu opens again, the command given the title, the due as typed and high; left, the body holds the row it grew by",
+        name: "once the file lists it, it shows first till the menu opens again, the command given the title, the due as typed and high; the body holds its tallest till the row is left",
         timeout: 5000,
         until: () => {
           const tasks = Plugins.get("tasks");
@@ -978,11 +979,12 @@ ShellRoot {
           if (!menu.open || tasks.sent.length > 0 ||!tasks.items.some(item => item.id === "New") || Plugins.get("added")?.text !== "New|fri 18:00|high") return false;
           const first = menu.body.rows.find(row => row.key === "1")?.id === "New";
           const rows = menu.body.rows.length;
-          tasks.edit(null);
           const held = menu.body.minRows >= rows;
+          tasks.edit(null);
+          const released = menu.body.minRows < rows - 1;
           menu.hide();
           tasks.refresh();
-          return first && held && tasks.tasks[0].id !== "New";
+          return first && held && released && tasks.tasks[0].id !== "New";
         }
       },
       {
