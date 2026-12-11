@@ -13,7 +13,7 @@ QtObject {
   // Open choices leave its draft as it was.
   readonly property var levels: menu.choosing ? menu.levels.slice(0, -1) : menu.levels
 
-  // { desc, cmd }: the owner's; none where the layout shows no input.
+  // { desc, cmd }: the owner's, or { entry, action } for an action's text (MenuModel.ask); none where the layout shows no input.
   readonly property var input: menu.layout.includes("input") ? owner.input : null
   readonly property string desc: input?.desc ?? ""
 
@@ -22,9 +22,9 @@ QtObject {
   readonly property KeptValue keptDrafts: KeptValue {
     key: "drafts"
   }
-  // The keys of the levels down to its own, a docked level's as its level's, so a change to the input's label leaves it be.
-  readonly property string draftKey: !input ? "" : JSON.stringify(owner === menu.body ? levels.map(level => level.entry?.key ?? "")
-    : menu.levels.slice(0, menu.levels.indexOf(menu.home) + 1).map(level => level.entry?.key ?? "").concat(owner.island))
+  // The keys of the levels down to its own, a docked level's as its level's, then an action's taking text; a change to the input's label leaves it be.
+  readonly property string draftKey: !input ? "" : JSON.stringify((owner === menu.body ? levels.map(level => level.entry?.key ?? "")
+    : menu.levels.slice(0, menu.levels.indexOf(menu.home) + 1).map(level => level.entry?.key ?? "").concat(owner.island)).concat(input.entry ? [input.entry.key] : []))
   readonly property string draft: draftOf(draftKey)
 
   // For the prompt to step back as the key does.
@@ -33,8 +33,10 @@ QtObject {
   // The input keeps the text if not taken.
   function submit(text, background) {
     text = text.trim();
-    if (!text || !input?.cmd) return false;
-    Commands.run(input.cmd, text);
+    if (!text || !input?.cmd && !input?.action) return false;
+    // An action's send refuses with false.
+    if (input.action && input.action.send(text) === false) return false;
+    if (!input.action) Commands.run(input.cmd, text);
     if (background) menu.hide();
     return true;
   }

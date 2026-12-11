@@ -10,6 +10,9 @@ Fixture {
   id: root
 
   property var typingLegend: []
+  // What a fixture action taking text was sent, and gives back.
+  property var asked: []
+  property string given: ""
   // Once it matched the bar's.
   property real promptLine: 0
 
@@ -86,6 +89,70 @@ Fixture {
           menu.levels = [];
           menu.push({ kind: "entry", entry: { list: "devices", input: { desc: "Add" } } });
           return Plugins.get("devices") !== null && menu.input.submit("kept", true) === false && menu.levels.length === 1;
+        }
+      },
+      {
+        name: "an action taking text opens the input on its key, its placeholder, glyphs and swatch as typed, the bar showing the input's keys alone",
+        start: () => {
+          root.asked = [];
+          Plugins.get("keyed").actions = { note: { icon: () => "", available: () => true, send: text => root.asked.push(text) && text !== "no",
+            prompt: typed => ({ desc: "Note...", glyphs: typed.startsWith("!") ? [Glyphs.check] : [], swatch: "#ff8c00", given: root.given }) } };
+          menu.levels = [];
+          menu.push({ kind: "entry", entry: { key: "k", list: "keyed", submenu: [{ key: "n", desc: "Note...", action: "note" }] } });
+          menu.dispatch("n");
+          root.inputPrompt().text = "! high";
+        },
+        until: () => {
+          const prompt = root.inputPrompt();
+          return menu.inputFocused && !menu.inputEmpty && menu.input.draftKey === "[\"k\",\"n\"]" && prompt.placeholder === "Note..." && prompt.glyphs.join() === Glyphs.check
+            && prompt.swatch === "#ff8c00" && menu.bar.actions.length === 0 && menu.bar.legend.map(key => key.key).join() === "Return,Escape";
+        }
+      },
+      {
+        name: "RET sends its text and leaves the input open and empty; refused, the text stays; ESC clears, then leaves",
+        until: () => {
+          const prompt = root.inputPrompt();
+          prompt.sent(false);
+          const sent = root.asked.join() === "! high" && prompt.text === "" && menu.inputFocused && menu.input.input?.action;
+          prompt.text = "no";
+          prompt.sent(false);
+          const kept = prompt.text === "no";
+          prompt.stepBack();
+          prompt.stepBack();
+          return sent && kept && !menu.inputFocused && menu.asking === null && menu.body.legend.some(key => key.key === "?");
+        }
+      },
+      {
+        name: "text its action gives back fills the empty input, selected; an unsent text comes back on its key, a filter starting empty",
+        until: () => {
+          root.given = "Back";
+          menu.dispatch("n");
+          const field = root.fieldOf(root.inputPrompt());
+          const back = field.text === "Back" && field.selectedText === "Back";
+          root.given = "";
+          root.inputPrompt().text = "unsent";
+          menu.stepBack();
+          menu.body.startFilter();
+          const filter = root.inputPrompt().text === "";
+          menu.stepBack();
+          menu.dispatch("n");
+          const again = root.inputPrompt().text === "unsent";
+          root.inputPrompt().clear();
+          menu.stepBack();
+          return back && filter && again;
+        }
+      },
+      {
+        name: "an action taking text dims where the layout shows no input",
+        until: () => {
+          const entry = { key: "n", desc: "Note...", action: "note" };
+          const shown = menu.body.available(entry);
+          Config.menu.layout = ["body", "bar"];
+          const dims = !menu.body.available(entry);
+          Config.menu.layout = ["input", "body", "bar"];
+          Plugins.get("keyed").actions = {};
+          menu.levels = [];
+          return shown && dims;
         }
       },
       {

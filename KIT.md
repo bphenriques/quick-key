@@ -13,6 +13,7 @@ Reach for the kit before writing anything that draws. Most of what reads as inco
 | a row to click | `ListItem`, `StatusLine` in it |
 | a listed item (a task, a device) | `ListItem` |
 | a listed item to type in (a new task) | an item with `draft` ([plugins.md](docs/src/plugins.md#an-items-fields)) |
+| text an action takes (a new task) | the action's `prompt`, typed in the menu's input ([plugins.md](docs/src/plugins.md#prompt)) |
 | keys: one, a legend | `KeyHint`, `KeyLegend` |
 | arrows over rows, a list or a grid | `Cursor` |
 | text to type or send | `TextArea`, `Prompt` |

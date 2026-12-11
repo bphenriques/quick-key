@@ -192,7 +192,7 @@ As a list:
 
 - `items`, `select(id)` and `run(id, key)` (an action from an item's own menu) for an entry whose `list` is its name, `edit(text)` and `submit(text)` for a `draft` item. An item may bring a `meter` (0 to 1).
 - `empty`: why its list is empty, shown in its place. By default its state's own `empty`.
-- `actions`: actions by name, as the built-in ones (`{ icon, detail, available, run }`), which an entry of a level listing it names in its `action` (the tasks' `sort`). Two states are a toggle that lights, and three or more are `choices` ([below](#choices)).
+- `actions`: actions by name, as the built-in ones (`{ icon, detail, available, run }`), which an entry of a level listing it names in its `action` (the tasks' `sort`). Two states are a toggle that lights, three or more are `choices` ([below](#choices)), and one taking text has `prompt` ([below](#prompt)).
 
 ### Choices
 
@@ -230,6 +230,24 @@ lists: {
   multiple: true,
   choices: () => root.lists.map(list => ({ id: list.name, dot: list.color, active: !root.hidden.includes(list.name) })),
   choose: id => Kept.set(root.name + ".hidden", root.hidden.includes(id) ? root.hidden.filter(name => name !== id) : root.hidden.concat([id]))
+}
+```
+
+### Prompt
+
+An action that takes text has `prompt(typed)` and `send(text)` in place of `run`, the twin of one with choices (the tasks' `add`).
+
+- Its key opens the menu's input for it, where `/` filters, its draft kept as an input's. `RET` sends and leaves the input open and empty for the next, `C-S-RET` sends and closes the menu, `ESC` clears, then leaves. The bar shows the input's keys alone.
+- `prompt` returns `{ desc, glyphs, swatch, given }` for what is typed: the placeholder, glyphs and a colour on the input's right, and text given back (a failed add), which fills the input selected while it is empty.
+- `send` returning `false` keeps the text in the input.
+- It dims where the layout shows no input.
+
+```qml
+add: {
+  icon: () => "",
+  available: () => true,
+  prompt: typed => ({ desc: "Title, ! first for high", glyphs: typed.startsWith("!") ? [Glyphs.priorities.high] : [] }),
+  send: text => root.add(text)
 }
 ```
 

@@ -18,7 +18,9 @@ Scope {
   // On digits: a docked level's `limit`.
   property int limit: 9
   readonly property bool focused: menu.cursorAt === root
-  readonly property var input: level === null ? Config.menu.input ?? null : level.entry?.input ?? null
+  readonly property var input: menu.asking?.island === island ? menu.asking : level === null ? Config.menu.input ?? null : level.entry?.input ?? null
+  // Its input taking an action's text (MenuModel.ask), the bar showing the input's keys alone.
+  readonly property bool asking: !!input?.action
 
   // Made as a level first shows it.
   readonly property var viewModel: viewModelOf(level?.entry?.view)
@@ -47,7 +49,7 @@ Scope {
   // Where the layout shows a bar; without one they stay its rows.
   readonly property bool actionsOnBar: (content || barOnly) && menu.levelLayout.includes("bar")
   readonly property var bodyActions: actionsOnBar ? [] : actions.map(marked)
-  readonly property var barActions: actionsOnBar && !filtering ? actions : []
+  readonly property var barActions: actionsOnBar && !filtering && !asking ? actions : []
   readonly property var rows: filtering ? filter.rows : items.filter(item => item.listed).map(marked)
   // A draft row not busy has the caret, its keys an input's (MenuModel.editor).
   readonly property bool editing: !filtering && rows.some(row => row.draft && !row.busy)
@@ -95,7 +97,8 @@ Scope {
     .concat(cursorRows.some(Keymap.hasMenu) ? [{ key: "Alt+Return", what: Words.menu }] : []))
   // Without an input to show it, a filter past its rows says its range here.
   readonly property var pageLegend: menu.layout.includes("input") ? [] : filter.range
-  readonly property var legend: filtering ? filter.legend.concat(pageLegend, cursorLegend, filter.query ? [{ key: "Escape", what: Words.clear, clickable: true }] : []) : levelLegend.concat(cursorLegend)
+  readonly property var legend: filtering ? filter.legend.concat(pageLegend, cursorLegend, filter.query ? [{ key: "Escape", what: Words.clear, clickable: true }] : [])
+    : asking ? [{ key: "Return", what: Words.add }, { key: "Escape", what: Words.clear, clickable: true }] : levelLegend.concat(cursorLegend)
   readonly property string error: viewModel ? viewModel.error : Plugins.get(level?.entry?.list ?? "")?.error ?? (level ? "" : Config.broken)
 
   function itemOf(entry) {
@@ -257,10 +260,10 @@ Scope {
     return menu.keyChars(bodyActions.filter((_, i) => i % columns === index % columns));
   }
 
-  // A command can always run; an action when it has something to act on, one with choices when it has any.
+  // A command can always run; an action when it has something to act on, one with choices when it has any, one taking text where an input shows.
   function available(entry) {
     const action = entry.action ? actionOf(entry) : null;
-    return !entry.action || !!action?.available(levelList) && (!action.choices || action.choices().length > 0);
+    return !entry.action || !!action?.available(levelList) && (!action.choices || action.choices().length > 0) && (!action.prompt || menu.layout.includes("input"));
   }
 
   function actionOf(entry) {

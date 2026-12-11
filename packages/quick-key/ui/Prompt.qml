@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs
@@ -16,6 +18,9 @@ RowLayout {
   property alias placeholder: area.placeholder
   // A legend on its right, as KeyLegend takes it; a click is `picked`.
   property var keys: []
+  // Past the legend, what the text says (a task's priority, the list it lands in), as a row's glyphs and swatch sit.
+  property var glyphs: []
+  property string swatch: ""
   // As wide as the key's name (TAB), so the text holds still as it takes the keys, or an owner's column (a row's icon).
   property real slot: Math.max(Metrics.line, keyHint.implicitWidth)
   // Return sends (`sent`), in the background with Ctrl+Shift; off, Return reaches `keyPressed` (a filter's).
@@ -110,5 +115,26 @@ RowLayout {
     visible: root.keys.length > 0
     keys: root.keys
     onPicked: key => root.picked(key)
+  }
+
+  Repeater {
+    model: root.glyphs.length
+
+    Icon {
+      required property int index
+      Layout.alignment: Qt.AlignTop
+      Layout.topMargin: root.margin
+      size: Metrics.line
+      tone: "dim"
+      glyph: root.glyphs[index] ?? ""
+    }
+  }
+
+  Swatch {
+    Layout.alignment: Qt.AlignTop
+    Layout.topMargin: root.margin + (Metrics.line - Metrics.cell) / 2
+    visible: root.swatch !== ""
+    size: Metrics.cell
+    fill: root.swatch || "transparent"
   }
 }

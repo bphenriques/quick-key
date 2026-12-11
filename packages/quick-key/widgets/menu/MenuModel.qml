@@ -24,6 +24,8 @@ Scope {
   // "Ctrl" or "Super" held a second (so a chord does not flash them), or "Help" after `?`.
   readonly property string held: internal.held
   readonly property bool inputFocused: internal.focus === "input"
+  // { island, entry, action }: an action taking text, typed in the input while it has the keys (ask).
+  readonly property var asking: internal.asking
 
   readonly property var entries: Array.from(Config.menu.entries ?? Config.starterEntries)
   // The level's own layout, else the nearest it opened from with a body, where it opens; null for menu.layout's.
@@ -264,6 +266,7 @@ Scope {
 
   // The island with the cursor, whether its input has the keys, whether the cursor stands on its bar.
   function place(island, focus, cursorOnBar) {
+    if (focus !== "input" || island !== internal.island) internal.asking = null;
     internal.island = island;
     internal.focus = focus;
     internal.cursorOnBar = cursorOnBar;
@@ -404,6 +407,7 @@ Scope {
     const action = from.actionOf(entry);
     const cycles = !!action?.choices && !action.multiple && (entry.cycle ?? action.cycle ?? false);
     if (action?.choices && !cycles) return openChoices(entry, action, from);
+    if (action?.prompt) return ask(entry, action, from);
     const second = MenuKeys.names(entry.key ?? "").indexOf(name);
     if (action?.pair && second < 0) return;
     // Read before hide(), which leaves the level.
@@ -420,6 +424,12 @@ Scope {
     // No command: an entry showing a plugin activates it, as a click on it in a bar does.
     if (!cmd) return Plugins.get(entry.status ?? "")?.activate();
     Commands.run(cmd);
+  }
+
+  // Its island's input takes the keys for it, until they leave (place).
+  function ask(entry, action, from) {
+    focusIsland(from.island, "input");
+    internal.asking = { island: from.island, entry: entry, action: action };
   }
 
   // A key path that opened the menu closes it at its end, unless the entry it ends on sets `closes = false`.
@@ -613,6 +623,7 @@ Scope {
     property string held: ""
     property string focus: "body"
     property string island: "body"
+    property var asking: null
     property bool cursorOnBar: false
     property var pressedOn: null
     // Where TAB comes back to.

@@ -177,7 +177,7 @@ Scope {
     content: MenuBar {
       menu: root.menu
       room: stack.room - 2 * Config.theme.padding
-      onPicked: key => key === "Escape" && root.menu.focused.filtering ? root.menu.input.escaped() : root.menu.dispatch(key)
+      onPicked: key => key === "Escape" && (root.menu.focused.filtering || root.menu.inputFocused) ? root.menu.input.escaped() : root.menu.dispatch(key)
     }
   }
 }

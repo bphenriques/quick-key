@@ -21,8 +21,12 @@ ColumnLayout {
     focused: root.menu.inputFocused || filter
     dim: root.model.yielded
     key: filter || !root.model.input ? "" : "Tab"
-    glyph: filter ? Glyphs.search : Glyphs.prompt
-    placeholder: filter ? Words.filterPrompt : root.model.desc
+    // An action's for the text typed (docs/src/plugins.md#prompt): { desc, glyphs, swatch, given }.
+    readonly property var asked: root.model.input?.action?.prompt(text) ?? null
+    glyph: filter ? Glyphs.search : (root.model.input?.action?.icon ? root.model.input.action.icon() : "") || Glyphs.prompt
+    placeholder: filter ? Words.filterPrompt : asked?.desc ?? root.model.desc
+    glyphs: asked?.glyphs ?? []
+    swatch: asked?.swatch ?? ""
     // Filtering, its range; else Escape while it clears.
     keys: filter ? root.menu.focused.filter.range : root.menu.inputFocused && text !== "" ? [{ key: "Escape", what: Words.clear, clickable: true }] : []
     onPicked: stepBack()
@@ -30,9 +34,18 @@ ColumnLayout {
     onBack: root.menu.stepBack()
     // As it opens or moves to another input; filtering, the filter's.
     readonly property string owner: root.model.draftKey
-    onOwnerChanged: if (!filter) set(root.model.draftOf(owner))
-    onFilterChanged: set(filter ? "" : root.model.draftOf(owner))
-    Component.onCompleted: set(filter ? "" : root.model.draftOf(owner))
+    onOwnerChanged: if (!filter) load()
+    onFilterChanged: load()
+    Component.onCompleted: load()
+    // Text its action gave back (a failed add), selected, unless another is typed; read apart from the text, which setting it changes.
+    readonly property string given: root.model.input?.action?.prompt("").given ?? ""
+    onGivenChanged: if (given && text === "") set(given, true)
+
+    function load() {
+      const draft = filter ? "" : root.model.draftOf(owner);
+      const back = !filter && !draft && given !== "";
+      set(back ? given : draft, back);
+    }
     onTextChanged: {
       if (!filter) root.model.keepDraft(text);
       else if (!root.menu.focused.filter.search(text)) clear();
@@ -57,7 +70,7 @@ ColumnLayout {
       target: root.menu
 
       function onOpened() {
-        prompt.set(prompt.filter ? "" : root.model.draftOf(prompt.owner));
+        prompt.load();
       }
     }
 
