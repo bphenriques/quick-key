@@ -2,6 +2,8 @@
 
 The `tasks` plugin lists tasks on digits. A digit ticks one off or unticks it. Its `add` action writes a new task in the menu's input, to the first list.
 
+With `programs.quick-key.calendarSync.enable` and one calendar with `tasks: true` in its list, these settings dock your tasks above the starter's rows:
+
 ```nix
 plugins.tasks = {
   file = config.programs.quick-key.calendarSync.tasksFile;
@@ -9,11 +11,12 @@ plugins.tasks = {
   sort = "due";
   completed = "hidden";
 };
-menu.entries = [ { key = "t"; desc = "Tasks"; status = "tasks"; list = "tasks"; submenu = [
+menu.layout = [ "input" { level = "t"; } "body" "bar" ];
+menu.entries = [ { key = "t"; desc = "Tasks"; list = "tasks"; submenu = [
   { key = "s"; desc = "Sort..."; action = "sort"; }
   { key = "d"; desc = "Done..."; action = "completed"; }
   { key = "l"; desc = "Lists..."; action = "lists"; }
-  { key = "n"; desc = "New task..."; action = "add"; }
+  { key = "+"; desc = "New task..."; action = "add"; }
 ]; } ];
 ```
 
@@ -27,7 +30,7 @@ A ticked task keeps its digit, dim and struck through, so the same key unticks i
 
 ## A new task
 
-The `add` action opens the input, where `/` filters, and nothing else moves. `t n` opens the menu on it. It takes keys as an [input](menu.md#its-keys) does: every other key dims while it has the caret, and the bar shows `RET add` and `ESC clear`. Without the `add` command, or in a layout without an input, the action dims; leave its entry out for a list you only read. The action has no glyph, so a [crowded bar](menu.md#a-level-with-content) keeps the level's labels.
+The `add` action opens the input, where `/` filters, and nothing else moves. `t +` opens the menu on it. It takes keys as an [input](menu.md#its-keys) does: every other key dims while it has the caret, and the bar shows `RET add` and `ESC clear`. Without the `add` command, or in a layout without an input, the action dims; leave its entry out for a list you only read. The action has no glyph, so a [crowded bar](menu.md#a-level-with-content) keeps the level's labels.
 
 - `RET` adds the task and leaves the input empty for the next. `C-S-RET` adds it and closes the menu.
 - `ESC` clears the input, then leaves it.
