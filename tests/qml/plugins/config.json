@@ -1,7 +1,7 @@
 {
   "theme": {
-    "name": "bubbly",
-    "bubbleText": "#abcdef40"
+    "name": "lifted",
+    "border": "#abcdef40"
   },
   "plugins": {
     "lastLine": {

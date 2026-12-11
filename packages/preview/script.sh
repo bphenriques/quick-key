@@ -56,7 +56,7 @@ if [ -n "${3:-}" ]; then
   shot() { sleep "${2:-0.8}"; grim "$1.png"; }
   sleep 5
   kill -0 "$shell_pid" 2>/dev/null || { cat "$work/quickshell.log" >&2; exit 1; }
-  # The copy is a new shell each run: what it keeps (Kept, Ask's images) goes with it.
+  # The copy is a new shell each run: what it keeps (Kept) goes with it.
   shell_id=$(quickshell list --all -j | jq -r --argjson pid "$shell_pid" '.[] | select(.pid == $pid) | .shell_id')
   # wtype drops the first key it sends.
   wtype -k Shift_L

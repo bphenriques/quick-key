@@ -26,9 +26,6 @@ Singleton {
     readonly property color alert: root.colorOf("alert", "#cc6666")
     readonly property color warning: root.colorOf("warning", "#f0c674")
     readonly property color border: root.colorOf("border", Qt.alpha(foreground, adapter.theme.disabledOpacity))
-    // Your messages in a conversation; unset, the foreground at 0.15, which keeps its text near WCAG AA's 4.5:1.
-    readonly property color bubble: root.colorOf("bubble", Qt.alpha(foreground, 0.15))
-    readonly property color bubbleText: root.colorOf("bubbleText", foreground)
     readonly property color raised: root.colorOf("raised", background)
   }
 
@@ -239,9 +236,6 @@ Singleton {
         property string warning
         // Outlines and dividers; unset, the foreground at disabledOpacity, so tint is left to state.
         property string border
-        // Your messages in a conversation, and their text; unset, the foreground at 0.15, and the foreground.
-        property string bubble
-        property string bubbleText
         // The background of an action's choices, setting them over the menu; unset, the background.
         property string raised
         // A panel's background opacity.
@@ -258,8 +252,6 @@ Singleton {
         property string monospaceFont: "monospace"
         // The font's size, in points.
         property int fontSize: 11
-        // Wrapped prose (an answer) at this multiple of a line; rows keep their own padding.
-        property real lineHeight: 1.3
         // Corner radius of panels and cards, in pixels.
         property int radius: 10
         // Corner radius of rows, highlights and tips, in pixels.

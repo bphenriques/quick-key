@@ -145,7 +145,6 @@ Singleton {
   // Past these no screen lays the shell out, so a typo fails here, not on screen; a number is 0 or more, an opacity at most 1.
   readonly property var ranges: ({
       "theme.fontSize": [6, 32],
-      "theme.lineHeight": [0.1, 4],
       "theme.iconSize": [4, 128],
       "theme.padding": [0, 50],
       "theme.spacing": [0, 50],

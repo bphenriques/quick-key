@@ -158,17 +158,6 @@ pkgs.runCommand "quick-key-module-eval"
     launcher=${toString cfg.systemd.user.services.quick-key.Service.ExecStart}
     grep -q -- '--config quick-key' $launcher
     grep -q 'PATH=[^:]*-hello-[^:]*/bin:[^:]*util-linux' $launcher
-    # Ask's tools only where a plugin is Ask, by its type or its name.
-    if grep -q imagemagick $launcher; then exit 1; fi
-    grep -q 'imagemagick.*xdg-utils' ${
-      toString
-        (evalHome { programs.quick-key.settings.plugins.helper.type = "ask"; })
-        .systemd.user.services.quick-key.Service.ExecStart
-    }
-    grep -q 'imagemagick.*xdg-utils' ${
-      toString
-        (evalHome { programs.quick-key.settings.plugins.ask.ask = "true"; }).systemd.user.services.quick-key.Service.ExecStart
-    }
     jq -e '.plugins.vpn == { type: "command", read: "vpn-status" }' $config
     jq -e '.plugins.mine == { colour: "blue" }' ${configOf linked}
     jq -e '.menu.entries | map(.key) == ["t", "v"]' $config
