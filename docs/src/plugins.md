@@ -103,7 +103,6 @@ List one by name to use it: `plugins.dunst = { };`.
 - **`dunst`:** dunst's do-not-disturb: a bell, struck and lit while paused, a click pausing or resuming it. Needs `dunstctl` and `dbus-monitor` (with Nix, dunst in `extraPackages`).
 - **`mako`:** the same for mako, through a mode named `do-not-disturb` that your mako config hides notifications in (`[mode=do-not-disturb]` with `invisible=1`). Needs `makoctl` and `dbus-monitor`.
 - **`recording`:** a pill on every screen while recording, and the elapsed time as a status. Its source gives `{"active": true, "since": <epoch seconds>}` while recording.
-- **`dictation`:** a pill while dictating, a spinner while transcribing. Its source gives `recording`, `transcribing` or anything else for idle, as its value or as the `stage` its `show` gives (`show.streaming.stage = "recording"`).
 - **`tasks`:** tasks to tick off, from a tasks file (see [Tasks](tasks.md)).
 - **`colorScheme`:** light or dark, as GNOME's `color-scheme` setting says, which GTK and the desktop portal pass on to apps. A moon, lit, while dark, else a sun; a click switches it. Needs `gsettings` (with Nix, glib in `extraPackages`).
 

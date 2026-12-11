@@ -52,6 +52,7 @@ Settled with the owner up to v0.27.0-beta.5 (2026-11-24). A review round reads t
 - **A docked list's rest is reached by `/` alone (2026-12-11, the owner).** `/` filters in its rows and pages, so `0` opening the whole list in the body went. A layout without an input leaves a docked list at its limit. The tray's `+N` on `C-0` stays: icons, nothing to type.
 - **Ticked tasks stay for the visit (2026-12-11, the owner, after a look).** Dim and struck through on their digit, so the same key unticks; the list settles at the next open. Adding holds no height: a sent task takes a slot of the list's limit.
 - **niriMinimap is removed (2026-12-11, the owner).** Replaces its keep after the beta.7 round. A pop-up on every switch is what users of switch pop-ups turn off; niri's Overview shows what is around, and the summoned bar shows the screen behind it. A config naming it fails the check as an unknown plugin.
+- **dictation is removed (2026-12-11, the owner).** The owner does not use voice typing. `CornerPill` stays for the recording pill. A config naming it fails the check as an unknown plugin.
 
 ## Not doing
 

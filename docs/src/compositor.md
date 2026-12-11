@@ -27,7 +27,7 @@ Each surface is a layer of its own namespace, for the compositor's layer rules (
 - `quick-key-menu`
 - `quick-key-<name>`, a plugin's panel
 - `quick-key-osd`
-- `quick-key-recording-indicator` and `quick-key-dictation-indicator`
+- `quick-key-recording-indicator`
 - `quick-key-keep-awake`
 
 The menu and a panel cover every screen while open and draw only their islands. A click beside the islands dismisses them. So a rule over the whole surface (a shadow, blur without `ignorealpha`) acts on the screen.

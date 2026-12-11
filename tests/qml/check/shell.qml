@@ -108,6 +108,7 @@ ShellRoot {
     ["a plugin without a type, its name no shipped one", { plugins: { vpn: { read: "x" } } }, "names type 'vpn', which is neither shipped nor in " + Config.configDir + "/plugins; for a command plugin, set type = \"command\""],
     ["a plugin type that does not exist", { plugins: { x: { type: "colorSchem" } } }, "names type 'colorSchem', which is neither shipped"],
     ["niriMinimap, shipped until v0.45.0", { plugins: { niriMinimap: {} } }, "names type 'niriMinimap', which is neither shipped"],
+    ["dictation, shipped until v0.45.0", { plugins: { dictation: {} } }, "names type 'dictation', which is neither shipped"],
     ["a key no keyboard sends", { menu: { entries: [{ key: "Esc", desc: "X", cmd: "true", icon: "x" }] } }, "keys the menu does not take (an arrow"],
     ["keys a keyboard sends that the menu does not take", menu(["F1", "Home", "Delete"].map(key => ({ key, desc: key, cmd: "true", icon: "x" }))), "keys the menu does not take (an arrow"],
     ["Ctrl with a symbol", { menu: { entries: [{ key: "Ctrl+.", desc: "X", cmd: "true", icon: "x" }] } }, "keys the menu does not take (an arrow"],
