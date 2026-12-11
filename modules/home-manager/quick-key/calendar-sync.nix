@@ -86,8 +86,8 @@ in
       taskCommand "reopen" "a task's id and title"
         "Command that unticks a task, given its id and title, for the tasks plugin";
     exec.add =
-      taskCommand "add" "a task's title"
-        "Command that adds a task to the first list, given its title, for the tasks plugin";
+      taskCommand "add" "a task's title, its due as typed and `high` or nothing"
+        "Command that adds a task to the first list, given its title, due and priority, for the tasks plugin";
   };
 
   config = lib.mkIf (config.programs.quick-key.enable && cfg.enable) {

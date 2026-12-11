@@ -102,6 +102,8 @@ A tick or an add and a sync's rewrite of the file take turns, and neither waits 
 
 calendarSync reads its tasks with todoman, whose config it keeps beside the events (`todoman.py`), so `todo --config` on that file sees the same tasks.
 
+`exec.add` gives todoman the due as typed, which todoman reads (`2026-12-20 18:00`, `tomorrow`, `fri 18:00`, in English). One it cannot read fails the add, adding nothing. `high` sets priority 4, the lowest of the high ones. A failed tick or add says why on its last line of stderr.
+
 ### What a tick changes
 
 A tick edits the task's file, changing only its status, completion and percent done. todoman writes a task anew from what it reads, so calendarSync uses it only to add a task.

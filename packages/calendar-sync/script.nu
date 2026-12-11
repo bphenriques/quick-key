@@ -285,6 +285,12 @@ def locked [events_file: path, ...args] {
   ^flock ($events_file | path dirname | path join lock) nu $env.CURRENT_FILE ...$args
 }
 
+# Why a tick or an add failed, alone on stderr's last line, which the tasks plugin shows; nushell's own report would end in its frame.
+def refuse [msg: string] {
+  print -e $msg
+  exit 1
+}
+
 # Writes the tasks file from what is already synced, without syncing: `--synced` after a sync that fetched the lists, `--error` after one that failed.
 def "main tasks" [calendars_file: path, events_file: path, --synced, --error: string] {
   let state = $events_file | path dirname
@@ -307,15 +313,15 @@ def "main tick" [how: string, calendars_file: path, events_file: path, id: strin
   let state = $events_file | path dirname
   let config = todoman-config $state
   let alike = shown $state | where {|t| $t.summary == $title and $t.completed == ($how == "reopen") }
-  if ($alike | is-empty) { error make --unspanned { msg: "tasks changed, try again" } }
-  if ($alike | length) > 1 { error make --unspanned { msg: $"two tasks are called ($title): tick it in your calendar app" } }
+  if ($alike | is-empty) { refuse "tasks changed, try again" }
+  if ($alike | length) > 1 { refuse $"two tasks are called ($title): tick it in your calendar app" }
   let id = $alike.0.id
   # A series with instances of its own in one file, which todoman lists as one and an edit would change whole.
   let file = ^todo --config $config path $id | str trim
   let ics = open --raw $file
-  if ($ics | parse --regex '(?m)^(BEGIN:VTODO)\r?$' | length) > 1 { error make --unspanned { msg: $"the file of ($title) holds more than one task: tick it in your calendar app" } }
+  if ($ics | parse --regex '(?m)^(BEGIN:VTODO)\r?$' | length) > 1 { refuse $"the file of ($title) holds more than one task: tick it in your calendar app" }
   # todoman's done writes the next one anew, losing what it does not read; an edit in place would end the series.
-  if $alike.0.recurring { error make --unspanned { msg: $"($title) repeats: tick it in your calendar app" } }
+  if $alike.0.recurring { refuse $"($title) repeats: tick it in your calendar app" }
   # Edited in place, as todoman rewrites a task from its cache, losing what it does not read.
   # The lines a tick sets go with those folded onto them (RFC 5545), only the task's in a CalDAV file (RFC 4791), back after BEGIN:VTODO in its line endings.
   # LAST-MODIFIED too, so another client takes this change as the newer.
@@ -330,17 +336,18 @@ def "main tick" [how: string, calendars_file: path, events_file: path, id: strin
   write-tasks (task-lists $calendars_file) $state
 }
 
-# Adds a task to the first list by its title, and writes the tasks file again; the next sync takes it to its server.
-def "main add" [calendars_file: path, events_file: path, title: string] {
-  locked $events_file create "--" $calendars_file $events_file $title
+# Adds a task to the first list by its title, its due as typed and `high` or nothing, and writes the tasks file again; the next sync takes it to its server.
+def "main add" [calendars_file: path, events_file: path, title: string, due: string = "", priority: string = ""] {
+  locked $events_file create "--" $calendars_file $events_file $title $due $priority
 }
 
-# What add runs under the lock; todoman's default list is the first.
-def "main create" [calendars_file: path, events_file: path, title: string] {
+# What add runs under the lock; todoman's default list is the first, and todoman reads the due, refusing one it cannot.
+def "main create" [calendars_file: path, events_file: path, title: string, due: string = "", priority: string = ""] {
   let state = $events_file | path dirname
-  let run = ^todo --config (todoman-config $state) new -- $title | complete
-  if $run.exit_code != 0 { error make { msg: ($run.stderr | str trim) } }
+  let flags = (if $due != "" { [--due $due] } else { [] }) ++ (if $priority != "" { [--priority $priority] } else { [] })
+  let run = ^todo --config (todoman-config $state) new ...$flags -- $title | complete
+  if $run.exit_code != 0 { refuse ($run.stderr | str trim | lines | last | str replace --regex '^Error: ' '') }
   touch ($state | path join changed)
   # Said, so a retry does not add it twice.
-  try { write-tasks (task-lists $calendars_file) $state } catch {|e| error make --unspanned { msg: $"added, but the tasks file was not written: ($e.msg)" } }
+  try { write-tasks (task-lists $calendars_file) $state } catch {|e| refuse $"added, but the tasks file was not written: ($e.msg)" }
 }

@@ -47,7 +47,7 @@ pkgs.runCommand "quick-key-calendar-sync"
     [ "$(grep -c '^LAST-MODIFIED:' state/vdirs/personal/bills.ics)" = 1 ] && grep -q "^LAST-MODIFIED:$(date -u +%Y%m%d)T" state/vdirs/personal/bills.ics \
       || fail "done stamps LAST-MODIFIED once, so another client takes the change as the newer"
     [ -e state/changed ] || fail "a tick leaves word for a running sync to sync again"
-    ! tick done "$(task | jq -r .id)" "Pay the bills" 2> err && grep -q "tasks changed, try again" err || fail "a done of a task done already fails"
+    ! tick done "$(task | jq -r .id)" "Pay the bills" 2> err && [ "$(tail -n 1 err)" = "tasks changed, try again" ] || fail "a done of a task done already fails, its reason alone on stderr's last line"
 
     id=$(task | jq -r .id)
     tick reopen "$id" "Pay the bills"
@@ -112,6 +112,12 @@ pkgs.runCommand "quick-key-calendar-sync"
       jq -e --arg t "$title" '[.tasks[] | select(.title == $t)] | length == 1' state/tasks.json > /dev/null || fail "add takes a title like a flag after --, as the module passes it: $title"
     done
     grep -lq '^SUMMARY:-Call the plumber' state/vdirs/personal/*.ics || fail "add writes it to the first list"
+    cp -r state/vdirs/personal personal.before
+    ! quick-key-calendar-sync add ${./calendars.yaml} state/events.json -- "Pay rent" "sexta às seis" "" 2> err && tail -n 1 err | grep -q "^Invalid value for .--due.*sexta" && diff -r personal.before state/vdirs/personal \
+      || fail "an add whose due todoman cannot read fails, saying why and adding nothing"
+    quick-key-calendar-sync add ${./calendars.yaml} state/events.json -- "Pay rent" "2026-12-20 18:00" high
+    [ "$(jq -c '.tasks[] | select(.title == "Pay rent") | [.due, .priority]' state/tasks.json)" = '["2026-12-20T18:00",4]' ] \
+      && grep -q '^PRIORITY:4' "$(grep -l '^SUMMARY:Pay rent' state/vdirs/personal/*.ics)" || fail "add gives todoman the due as typed and high priority, which it writes as 4"
     jq -e '.lists | length == 1' state/tasks.json > /dev/null || fail "an add names the lists too"
     [ ! -e state/__pycache__ ] || fail "todoman leaves no bytecode beside its config"
     mkdir state/tasks.json.tmp
