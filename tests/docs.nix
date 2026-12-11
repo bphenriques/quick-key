@@ -3,6 +3,7 @@
 let
   budgets = {
     "menu.md" = 2600;
+    "menu-detail.md" = 2800;
     "plugins.md" = 2450;
     "tasks.md" = 1450;
     "calendar.md" = 1200;
