@@ -31,7 +31,7 @@ Plugin {
     const pending = root.pending;
     return listed.map(task => Object.prototype.hasOwnProperty.call(pending, task.id) ? Object.assign({}, task, { done: pending[task.id] }) : task);
   }
-  // Those of hidden lists left out everywhere, the status too; done ones last: a tick in the visit keeps its digit, so the same key unticks it.
+  // Those of hidden lists left out everywhere, the status too; done ones last: a tick keeps its digit till it leaves, so the same key unticks it.
   readonly property var tasks: {
     const [hidden, sort, settled, added] = [root.hiddenLists, root.sortShown, root.settled, root.added];
     return allTasks.filter(task => !hidden.includes(task.list)).sort((a, b) => Lib.compare(a, b, sort, settled, added));
@@ -65,8 +65,10 @@ Plugin {
   // What the rows' dates are said from, so they wake once a day.
   readonly property date day: Clock.parse(today)
   readonly property var updated: state.updated ? Clock.parse(state.updated) : null
-  // Hidden for the visit, so a tick made in it stays to untick.
+  // Hidden for the visit; one ticked in it joins them as `leave` fires, the same key unticking it meanwhile.
   property var settled: new Set()
+  // Ticked off under `hidden` since `leave` last fired.
+  property var ticked: []
   // By title and due, kept so a restart repeats none; unset before the first check.
   readonly property var reminded: keptReminded.value
   // With one list, its colour shows on no row.
@@ -164,6 +166,8 @@ Plugin {
     if (!task) return;
     failure = "";
     pending = Object.assign({}, pending, { [id]: !task.done });
+    ticked = task.done || completedShown !== "hidden" ? ticked.filter(other => other !== id) : ticked.concat([id]);
+    leave.restart();
     queue = queue.some(job => ticks(job, id)) ? queue.filter(job => !ticks(job, id)) : queue.concat([{ verb: task.done ? "reopen" : "done", arg: id, title: task.title, args: [id, task.title] }]);
     next();
   }
@@ -272,6 +276,17 @@ Plugin {
 
     function onDateChanged() {
       root.remind();
+    }
+  }
+
+  // Two seconds after the last press, so no row moves under a run of ticks.
+  Timer {
+    id: leave
+    interval: 2000
+    onTriggered: {
+      const gone = root.tasks.filter(task => task.done && root.ticked.includes(task.id)).map(task => task.id);
+      root.ticked = [];
+      if (gone.length > 0) root.settled = new Set([...root.settled, ...gone]);
     }
   }
 

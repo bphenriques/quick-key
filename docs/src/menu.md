@@ -133,7 +133,7 @@ The label is `desc`, and never changes. The icon is `icon`, or its `status`'s or
 
 ## Layout
 
-The menu sits at the bottom of the screen, centred. `menu.layout` lists its islands top to bottom, the last against the edge, by default `[ "input" "body" "bar" ]`. It has the body once. Leave out `input` and no level has an input or a filter; leave out `bar` and no level shows its bar, though its keys still act. Nothing moves while a level is open.
+The menu sits at the bottom of the screen, centred. `menu.layout` lists its islands top to bottom, the last against the edge, by default `[ "input" "body" "bar" ]`. It has the body once. Leave out `input` and no level has an input or a filter; leave out `bar` and no level shows its bar, though its keys still act. Nothing moves while a level is open, save a ticked task leaving.
 
 An entry's `width`, `columns` and `height` (else `menu.width`, `menu.columns` and `menu.height`) size its level, a height holding the islands above it still as levels change ([Sizes](menu-detail.md#sizes)).
 

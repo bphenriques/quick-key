@@ -26,7 +26,7 @@ A task's due date is on its right, whole, a long title shortening instead. Befor
 
 A task is late once its time has passed, or the day after its date when it has no time. A late task shows in the warning colour, with an alarm before its date.
 
-A ticked task keeps its digit, dim and struck through, so the same key unticks it.
+A ticked task stays till two seconds after the last press, dim and struck through, so the same key unticks it. Under `completed = "hidden"` it then leaves, the tasks below moving up.
 
 ## A new task
 
@@ -57,7 +57,7 @@ The status counts the late tasks beside an alarm, in the warning colour, when th
 
 `sort` orders the tasks: `due` (undated last), `priority` (highest first, unset last), `title`, or `list` (by list, then due). Under each, those done before the menu opened come after the open ones.
 
-`completed` says what the done ones show: `hidden` hides those done before the menu opened, which filtering still finds; `shown` shows them; `only` shows only them, each with when it was done in place of its due date.
+`completed` says what the done ones show: `hidden` hides those done before the menu opened or ticked in it, which filtering still finds; `shown` shows them; `only` shows only them, each with when it was done in place of its due date.
 
 The `sort` and `completed` actions open these as [choices](menu.md#actions) beside the tasks, kept over a restart: `t s 2` always sorts by priority. The one in use shows beside the action (`Sort... by due date`) and as its icon (`sortIcons` and `completedIcons`).
 

@@ -24,6 +24,10 @@ ShellRoot {
   property var burst: null
   // The entries and the body's height as an action's choices open over it; null before.
   property var heldFrom: null
+  // When the case's first tick was pressed, whether its task left before two seconds, and whether its second press has run.
+  property bool leftEarly: false
+  property real tickedAt: 0
+  property bool pressedTwice: false
 
   // Where the pop-up (Osd, which needs a session) settles.
   property string brightnessAtReady: ""
@@ -868,8 +872,35 @@ ShellRoot {
       },
       {
         name: "picking an open task ticks it off, then syncs, and it stays to untick",
-        start: () => Plugins.get("tasks").select("c"),
+        start: () => {
+          root.tickedAt = Date.now();
+          Plugins.get("tasks").select("c");
+        },
         until: () => Plugins.get("tasks").items.find(item => item.id === "c").done && !Plugins.get("tasks").items.find(item => item.id === "c").hidden && Plugins.get("tasks").items.find(item => item.id === "c").verb === "untick" && Plugins.get("synced")?.text === "synced"
+      },
+      {
+        name: "a ticked task leaves the list two seconds after the tick, not before",
+        timeout: 4000,
+        until: () => {
+          const hidden = Plugins.get("tasks").items.find(item => item.id === "c").hidden;
+          root.leftEarly = root.leftEarly || hidden && Date.now() - root.tickedAt < 1950;
+          return hidden && !root.leftEarly;
+        }
+      },
+      {
+        name: "a task ticked and unticked within the two seconds stays",
+        timeout: 6000,
+        start: () => {
+          root.tickedAt = Date.now();
+          root.pressedTwice = false;
+          Plugins.get("tasks").select("b");
+        },
+        until: () => {
+          const tasks = Plugins.get("tasks");
+          if (!root.pressedTwice && Date.now() - root.tickedAt > 1000) root.pressedTwice = tasks.select("b") ?? true;
+          const b = tasks.items.find(item => item.id === "b");
+          return root.pressedTwice && Date.now() - root.tickedAt > 3500 && !b.done && !b.hidden && !tasks.settled.has("b") && tasks.queue.length === 0;
+        }
       },
       {
         name: "with the done ones shown, unticking one done before the menu opened holds every row still",
