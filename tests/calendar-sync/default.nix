@@ -118,6 +118,8 @@ pkgs.runCommand "quick-key-calendar-sync"
     quick-key-calendar-sync add ${./calendars.yaml} state/events.json -- "Pay rent" "2026-12-20 18:00" high
     [ "$(jq -c '.tasks[] | select(.title == "Pay rent") | [.due, .priority]' state/tasks.json)" = '["2026-12-20T18:00",4]' ] \
       && grep -q '^PRIORITY:4' "$(grep -l '^SUMMARY:Pay rent' state/vdirs/personal/*.ics)" || fail "add gives todoman the due as typed and high priority, which it writes as 4"
+    quick-key-calendar-sync add ${./calendars.yaml} state/events.json -- "Repot the fern" "fri 18:00" ""
+    grep -q '^DUE[;:].*T180000' "$(grep -l '^SUMMARY:Repot the fern' state/vdirs/personal/*.ics)" || fail "add hands todoman a weekday and time, as tasks.md shows, written as its due"
     jq -e '.lists | length == 1' state/tasks.json > /dev/null || fail "an add names the lists too"
     [ ! -e state/__pycache__ ] || fail "todoman leaves no bytecode beside its config"
     mkdir state/tasks.json.tmp
