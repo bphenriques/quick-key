@@ -17,9 +17,6 @@ Singleton {
     return (count > 1 ? (first + 1) + "-" + (first + count) : String(first + 1)) + " of " + total;
   }
 
-  // What `0` does past a docked list's rows.
-  readonly property string showAll: "Show all"
-
   // How many show of all, only while some are hidden (2/3): a show-or-hide list's entry.
   function shownOf(count, total) {
     return count < total ? count + "/" + total : "";
@@ -119,7 +116,6 @@ Singleton {
   readonly property string helpMove: "Move"
   readonly property string helpRun: "Run the row"
   readonly property string helpFilter: "Filter the list"
-  readonly property string helpMore: "Show the whole list"
   readonly property string helpDay: "Move a day"
   readonly property string helpWeek: "Move a week"
   readonly property string helpMonth: "Move a month"

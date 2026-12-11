@@ -87,7 +87,7 @@ One island has the cursor: the body, or a docked level once its key (on the leve
 - A docked level with the cursor is outlined in the primary tone. The body never is, so nothing is outlined as the menu opens. The input and the bar mark the cursor themselves, with a caret and a lit stop.
 - The input and the bar are those of the island with the cursor. The bar holds that island's actions and legend, then its level's slots, so a docked level's bar is its keys alone. `?` lists every key on screen.
 - `/` filters a docked list and gives it the cursor, as the filter is typed in the input.
-- What a docked level opens (an item's own menu, `0`) opens in the body. Stepping back puts the cursor back where it was.
+- What a docked level opens (an item's own menu) opens in the body. Stepping back puts the cursor back where it was.
 
 On a level whose entries leave the arrows free, they move the cursor:
 
@@ -258,7 +258,7 @@ Nothing else moves while a level is open.
 
 - A docked level belongs to the level that docks it, as its row did. It shows there only, steps aside on every level opened from it, and comes back with `ESC`.
 - It is as wide as its entry's `width`, else `menu.width`. It never shrinks while it shows, its rows staying at the top as a list shortens.
-- A docked list shows up to its `limit` items on digits (nine unset). Past that, a thumb on its right shows the share its rows hold, and `0` lists them all in the body. Its legend offers both: `/ 1-5 of 14 0 Show all`.
+- A docked list shows up to its `limit` items on digits (nine unset). Past that, a thumb on its right shows the share its rows hold, and `/` filters it in place, paging to the rest. Its legend reads `/ 1-5 of 14`.
 - Its `icon`, `activeWhen`, `status`, `format`, `bar`, `layout` and `height` would do nothing, so the check refuses them.
 
 ### A level's own layout
@@ -376,7 +376,7 @@ What the reference's one line each leaves out:
 
 ## Lists
 
-A level lists up to nine items on fixed digits. A list holding more than it shows says so: by a range in the legend (`/ 1-9 of 14`), a docked list's beside `0 Show all`, or by a `+N` item in a slot of icons (the tray). An empty list says why: off, or nothing found.
+A level lists up to nine items on fixed digits. A list holding more than it shows says so: by a range in the legend (`/ 1-9 of 14`) or by a `+N` item in a slot of icons (the tray). An empty list says why: off, or nothing found.
 
 ### Filtering
 
@@ -385,7 +385,7 @@ A level lists up to nine items on fixed digits. A list holding more than it show
 While filtering:
 
 - Digits pick from the rows shown and never type.
-- A `/` typed first types nothing, so the habit of pressing it on a level that opens filtering (`0`) filters nothing out.
+- A `/` typed first types nothing, so the habit of pressing it on a level that opens filtering (the tray's `+N`) filters nothing out.
 - `↑↓` move the cursor, starting where it was at rest.
 - The rows show a page at a time, the one holding the cursor. `PgDn` shows the next page and `PgUp` the one before, the cursor on its first row.
 - `RET` runs the cursor's item as its digit would, and `M-RET` opens its own menu.
@@ -393,7 +393,7 @@ While filtering:
 - While more match than show, the filter's range sits on its right, beside the key that pages to the rest (`PgDn 1-9 of 14`, then `PgUp 10-14 of 14`).
 - `ESC` clears the filter, then closes it, and with it a level opened only to filter. The cursor stays on the row its arrows moved to.
 
-Neither the legend nor `?` offers `/` where it cannot filter: the level binds `/` itself, the list is empty, or the layout has no input. A docked list's `0` still opens all of it.
+Neither the legend nor `?` offers `/` where it cannot filter: the level binds `/` itself, the list is empty, or the layout has no input.
 
 A level's other pickers take any free key (`.` or a letter), their labels ending in `...`.
 

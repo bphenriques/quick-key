@@ -2,7 +2,7 @@
 
 // The menu's one key map, pure: a binding per key on screen, which a key reaches from anywhere, `?` lists and the check refuses twice.
 // A binding: { key, island, what: its handler, desc, detail: on `?`, label: its holder, item: its row, name: a bar or fine key's own, cursor: no key path's }.
-// An island (the bar too, while the cursor may stand on it): { name, items, pins: [{ key, desc }], view: [{ key, desc, label }], more: `0`, filters: `/`,
+// An island (the bar too, while the cursor may stand on it): { name, items, pins: [{ key, desc }], view: [{ key, desc, label }], filters: `/`,
 // focused, barShows: its actions on the bar unfocused, free: the arrows it takes, takes: those before rows (the bar's ←→), onBar, cursorItem: Return's row }.
 
 // Keys of the island with the cursor alone, a view's too.
@@ -53,10 +53,7 @@ function rest(at) {
   let menus = 0;
   for (const island of islands)
     for (const item of island.items ?? []) if (/^[0-9]$/.test(item.key) && hasMenu(item)) add("Alt+" + item.key, island.name, "itemMenu", { item, desc: menus++ ? undefined : words.helpItemMenu });
-  for (const island of islands) {
-    if (island.more) add("0", island.name, "more", { desc: words.helpMore });
-    if (island.filters) add("/", island.name, "filter", { desc: words.helpFilter });
-  }
+  for (const island of islands) if (island.filters) add("/", island.name, "filter", { desc: words.helpFilter });
   if (at.tab) {
     add("Tab", "", "tab", { desc: words.helpTab, step: 1 });
     add("Backtab", "", "tab", { step: -1 });

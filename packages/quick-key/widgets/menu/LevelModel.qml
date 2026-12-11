@@ -80,13 +80,11 @@ Scope {
   // Only with something to filter, hidden items included; the legend and `?` both read it.
   readonly property bool slashFilters: levelList.length > 0 && !menu.find(items, "/") && menu.layout.includes("input")
   readonly property int unhidden: levelList.filter(item => !item.hidden && !item.draft).length
-  // 0 lists the rest on a level of their own, as a bar's +N does.
-  readonly property bool more: island !== "body" && unhidden > limit
-  // A thumb draws it when short of all.
-  readonly property real shownFraction: more && !filtering ? limit / unhidden : rows.length ? shownRows / rows.length : 1
+  // A thumb draws it when short of all, a docked list's past its limit; `/` reaches the rest.
+  readonly property real shownFraction: island !== "body" && unhidden > limit && !filtering ? limit / unhidden : rows.length ? shownRows / rows.length : 1
   // Only keys the state changes; fixed ones are listed on `?`, and here as the entry's `legend` names them.
   readonly property var levelLegend: (viewModel ? viewModel.legend : Lists.builtin[level?.entry?.list]?.legend ?? [])
-    .concat(slashFilters ? MenuKeys.range("/", 0, limit, unhidden) : [], more ? [{ key: "0", what: Words.showAll, clickable: true }] : [])
+    .concat(slashFilters ? MenuKeys.range("/", 0, limit, unhidden) : [])
     // Every surface with such a list shows it so.
     .concat(Config.menu.keysHint ? [{ key: "?", what: Words.help, clickable: true }] : [])
     .concat(MenuKeys.pick(menu.help, level?.entry?.legend))
@@ -95,7 +93,7 @@ Scope {
   // Each the cursor may add, one per verb, so the bar keeps room for the widest wherever the cursor is (MenuBar.compact).
   readonly property var cursorLegends: !content || cursorRows.length === 0 ? [[]] : [...new Set(cursorRows.map(row => row.verb || Words.pick))].map(verb => [{ key: "Return", what: verb }]
     .concat(cursorRows.some(Keymap.hasMenu) ? [{ key: "Alt+Return", what: Words.menu }] : []))
-  // Without an input to show it, a filter past its rows says its range here, as `0` does.
+  // Without an input to show it, a filter past its rows says its range here.
   readonly property var pageLegend: menu.layout.includes("input") ? [] : filter.range
   readonly property var legend: filtering ? filter.legend.concat(pageLegend, cursorLegend, filter.query ? [{ key: "Escape", what: Words.clear, clickable: true }] : []) : levelLegend.concat(cursorLegend)
   readonly property string error: viewModel ? viewModel.error : Plugins.get(level?.entry?.list ?? "")?.error ?? (level ? "" : Config.broken)

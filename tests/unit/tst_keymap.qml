@@ -5,13 +5,13 @@ import "keymap.js" as Keymap
 TestCase {
   name: "keymap"
 
-  readonly property var words: ({ helpMove: "Move", helpRun: "Run", helpBack: "Back", helpClear: "Clear", helpTab: "Tab", helpFilter: "Filter", helpMore: "More", helpItemMenu: "Menu", helpBarItemMenu: "Bar menu", helpBarKeys: "Bar", helpSendLeave: "Send" })
+  readonly property var words: ({ helpMove: "Move", helpRun: "Run", helpBack: "Back", helpClear: "Clear", helpTab: "Tab", helpFilter: "Filter", helpItemMenu: "Menu", helpBarItemMenu: "Bar menu", helpBarKeys: "Bar", helpSendLeave: "Send" })
   readonly property var letters: ["a", "A", "b", "d", "w", "m"].map(key => ({ key, desc: key }))
   readonly property var tasks: [{ key: "s", desc: "Sort" }, { key: "c", desc: "Done" }, { key: "y", desc: "Sync" }].concat([1, 2, 3].map(i => ({ key: String(i), desc: "Task " + i, listed: true })))
-  // The owner's: Tasks docked on t (Sort, Done, Sync; three items, more on 0), the top level's letters with the cursor, the bar's Ctrl keys.
+  // The owner's: Tasks docked on t (Sort, Done, Sync; three items, the rest on /), the top level's letters with the cursor, the bar's Ctrl keys.
   readonly property var owner: Keymap.rest({
     islands: [
-      { name: "t", items: tasks, more: true, filters: true, onBar: true },
+      { name: "t", items: tasks, filters: true, onBar: true },
       { name: "body", items: letters, pins: [{ key: "t", desc: "Tasks" }], focused: true, free: ["Up", "Down", "Left", "Right"] }
     ],
     bar: [{ key: "x", desc: "X" }, { key: "1", desc: "Tray", app: { hasMenu: true } }],
@@ -34,7 +34,7 @@ TestCase {
     compare(to(owner, "a"), "body:row");
     compare(to(owner, "s"), "t:row");
     compare(to(owner, "t"), "body:pin");
-    compare(to(owner, "0"), "t:more");
+    compare(to(owner, "0"), "");
     compare(to(owner, "/"), "t:filter");
     compare(to(owner, "Ctrl+x"), "bar:bar");
     compare(to(owner, "Ctrl+Alt+1"), "bar:itemMenu");
@@ -172,7 +172,7 @@ TestCase {
     const listed = bindings => Keymap.help(bindings).map(entry => [].concat(entry.key).join() + " " + entry.desc);
     compare(listed(viewLevel), ["Left,Right Day", "Up,Down Week", "Ctrl+Up,Ctrl+Down Year", "Escape Back"]);
     // Tasks' actions, off the bar while the body has the cursor.
-    compare(listed(owner), ["Ctrl+ Bar", "s Sort", "c Done", "y Sync", "t Tasks", "Ctrl+Alt+1 Bar menu", "Up,Down,Left,Right Move", "Return Run", "0 More", "/ Filter", "Tab Tab", "Escape Back"]);
+    compare(listed(owner), ["Ctrl+ Bar", "s Sort", "c Done", "y Sync", "t Tasks", "Ctrl+Alt+1 Bar menu", "Up,Down,Left,Right Move", "Return Run", "/ Filter", "Tab Tab", "Escape Back"]);
     compare(Keymap.help(owner)[6].paired, true);
     compare(listed(Keymap.typing({ tab: true, words })), ["Tab Tab", "Ctrl+Shift+Return Send", "Escape Back"]);
     // ESC says Clear only while there is text to clear.

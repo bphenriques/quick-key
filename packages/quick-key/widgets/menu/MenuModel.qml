@@ -132,7 +132,6 @@ Scope {
       items: model.items,
       pins: model === body ? pinnedLevels.map(pin => ({ key: pin.island, desc: pin.level.entry.desc })) : [],
       view: model.viewModel?.keys ?? [],
-      more: model.more,
       filters: model.slashFilters,
       focused: model.focused,
       barShows: model === focused,
@@ -151,7 +150,6 @@ Scope {
       row: (binding, name, model) => activate(binding.item, name, model),
       fine: (binding, name, model) => binding.item.enabled !== false && run(binding.item.entry, binding.name, model, 1) !== false,
       pin: binding => focusIsland(binding.key),
-      more: (binding, name, model) => pickList(model.level.entry.list, model.level.entry.hide, model.level.entry.pins),
       // Typed in the input, which shows the cursor island's.
       filter: (binding, name, model) => {
         focusIsland(model.island);

@@ -267,7 +267,7 @@ Fixture {
         }
       },
       {
-        name: "the whole list a docked list's 0 or a bar's +N opens names its pins by their labels",
+        name: "a docked list's / and a bar's +N filter the whole list, naming its pins by their labels",
         until: () => {
           if (Lists.items("devices").length !== 2) return false;
           const pins = [{ match: "b-*", desc: "Bee" }];
@@ -275,13 +275,14 @@ Fixture {
           menu.hide();
           Config.menu.entries = [Object.assign({}, Config.menu.entries[0], { pins })].concat(Config.menu.entries.slice(1));
           menu.show();
-          const labels = () => menu.body.filter.items.map(item => item.desc).join();
-          const pinned = menu.dispatch("0") && menu.level?.picking && labels() === "Bee,a-1";
+          const labels = model => model.filter.items.map(item => item.desc).join();
+          menu.dispatch("t");
+          const pinned = menu.dispatch("/") && labels(menu.modelOf("t")) === "Bee,a-1";
           root.unpinning();
           menu.show();
           menu.bar.barOf([{ desc: "D", list: "devices", limit: 1, pins }]).find(item => item.key === "0")?.select();
-          const barred = menu.level?.picking && labels() === "Bee,a-1";
-          if (!pinned || !barred) console.info("# " + [pinned, barred, labels()].join(" | "));
+          const barred = menu.level?.picking && labels(menu.body) === "Bee,a-1";
+          if (!pinned || !barred) console.info("# " + [pinned, barred, labels(menu.body)].join(" | "));
           menu.hide();
           return pinned && barred;
         }
@@ -428,7 +429,7 @@ Fixture {
           const [bodyActions, bodySlots, bodyLegend, ctrl] = [shown(), slots(), legend(), menu.holds.Ctrl.length];
           const body = bodyActions === "" && bodyLegend === "?" && listed() && menu.dispatch("f") && flipped === 1 && menu.focused === menu.body && slots().endsWith("3");
           menu.dispatch("t");
-          const pinned = shown() === "Flip" && legend().split(",").includes("0") && legend().split(",").filter(key => key === "?").length === 1 && !listed()
+          const pinned = shown() === "Flip" && legend().split(",").includes("/") && legend().split(",").filter(key => key === "?").length === 1 && !listed()
             && menu.bar.items.length === 0 && slots().endsWith("0") && menu.holds.Ctrl.length === ctrl && menu.dispatch("Ctrl+Down") && menu.open && menu.focused.island === "t" && !menu.bar.empty;
           const pinnedLegend = legend();
           menu.stepBack();
@@ -510,12 +511,12 @@ Fixture {
         }
       },
       {
-        name: "a docked list setting no limit shows nine items, its legend offering / with the range its limit shows and 0 to list all of them",
+        name: "a docked list setting no limit shows nine items, its legend offering / with the range its limit shows",
         start: () => root.pinning(1, [{ key: "m", desc: "Many", list: "many" }]),
         until: () => {
           const pin = menu.modelOf("m");
-          return pin?.rows.length === 9 && pin.legend.slice(0, 2).map(key => key.key + " " + key.what).join() === "/ 1-9 of 10000,0 Show all"
-            && menu.modelOf("t").legend.map(key => key.key + " " + key.what).join().startsWith("/ 1 of 2,0 Show all") && root.unpinning();
+          return pin?.rows.length === 9 && pin.legend.map(key => key.key + " " + key.what)[0] === "/ 1-9 of 10000" && !pin.legend.some(key => key.key === "0")
+            && menu.modelOf("t").legend.map(key => key.key + " " + key.what).join().startsWith("/ 1 of 2") && root.unpinning();
         }
       },
       {
@@ -574,15 +575,12 @@ Fixture {
         }
       },
       {
-        name: "past a docked level's limit 0 lists the rest in the body, the docked level stepping aside, and Escape gives the keys back to the docked level",
+        name: "past a docked level's limit 0 opens nothing, / being its one way to the rest",
         until: () => {
           const pin = root.pinning(1);
           menu.dispatch("t");
-          const limited = pin.rows.length === 1 && pin.legend.some(key => key.key === "0");
-          const picked = menu.dispatch("0") && menu.levels.length === 1 && menu.level.picking && menu.focused === menu.body && menu.body.filtering
-            && !menu.layout.includes("t") && menu.pinnedLevels.length === 0;
-          menu.stepBack();
-          return limited && picked && menu.levels.length === 0 && menu.focused === pin && root.unpinning();
+          const limited = pin.rows.length === 1 && !pin.legend.some(key => key.key === "0");
+          return limited && !menu.dispatch("0") && menu.levels.length === 0 && menu.focused === pin && root.unpinning();
         }
       },
       {
