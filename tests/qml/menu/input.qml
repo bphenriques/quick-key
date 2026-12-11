@@ -92,7 +92,7 @@ Fixture {
         }
       },
       {
-        name: "an action taking text opens the input on its key, its placeholder, glyphs and swatch as typed, the bar showing the input's keys alone",
+        name: "an action taking text opens the input on its key, its placeholder, glyphs and swatch as typed, the bar showing the input's keys alone, ESC only with text to clear",
         start: () => {
           root.asked = [];
           Plugins.get("keyed").actions = { note: { icon: () => "", available: () => true, send: text => root.asked.push(text) && text !== "no",
@@ -104,7 +104,10 @@ Fixture {
         },
         until: () => {
           const prompt = root.inputPrompt();
-          return menu.inputFocused && !menu.inputEmpty && menu.input.draftKey === "[\"k\",\"n\"]" && prompt.placeholder === "Note..." && prompt.glyphs.join() === Glyphs.check
+          prompt.text = "";
+          const empty = menu.bar.legend.map(key => key.key).join() === "Return";
+          prompt.text = "! high";
+          return empty && menu.inputFocused && !menu.inputEmpty && menu.input.draftKey === "[\"k\",\"n\"]" && prompt.placeholder === "Note..." && prompt.glyphs.join() === Glyphs.check
             && prompt.swatch === "#ff8c00" && menu.bar.actions.length === 0 && menu.bar.legend.map(key => key.key).join() === "Return,Escape";
         }
       },
