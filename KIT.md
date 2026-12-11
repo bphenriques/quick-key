@@ -13,6 +13,7 @@ Reach for the kit before writing anything that draws. Most of what reads as inco
 | a picture that is the content (an image sent) | `Thumbnail` |
 | a row to click | `ListItem`, `StatusLine` in it |
 | a listed item (a task, a device) | `ListItem` |
+| a listed item to type in (a new task) | an item with `draft` ([plugins.md](docs/src/plugins.md#an-items-fields)) |
 | keys: one, a legend, a list | `KeyHint`, `KeyLegend`, `KeyList` |
 | arrows over rows, a list or a grid | `Cursor` |
 | text to type or send | `TextArea`, `Prompt` |
