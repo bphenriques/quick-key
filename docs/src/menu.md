@@ -133,7 +133,7 @@ The label is `desc`, and never changes. The icon is `icon`, or its `status`'s or
 
 ## Layout
 
-The menu sits at the bottom of the screen, centred. `menu.layout` lists its islands top to bottom, the last against the edge, by default `[ "input" "body" "bar" ]`. It has the body once. Leave out `input` and no level has an input or a filter; leave out `bar` and no level shows its bar, though its keys still act. Nothing moves while a level is open, save a ticked task leaving.
+The menu sits at the bottom of the screen, centred. `menu.layout` lists its islands top to bottom, the last against the edge, by default `[ "input" "body" "bar" ]`. It has the body once. Leave out `input` and no level has an input or a filter; leave out `bar` and no level shows its bar, though its keys still act. Nothing moves while a level is open, save a ticked task leaving and a docked list growing as it filters.
 
 An entry's `width`, `columns` and `height` (else `menu.width`, `menu.columns` and `menu.height`) size its level, a height holding the islands above it still as levels change ([Sizes](menu-detail.md#sizes)).
 
@@ -146,7 +146,7 @@ An entry's `layout` is its level's, until `ESC` leaves it. An entry without one 
 ![Seven tasks docked with a limit of five, the cursor on them and the bar reading / 1-5 of 7](images/docked.png)
 
 - It shows only on the level that docks it, and comes back with `ESC` to it.
-- A docked list shows up to its `limit` items (nine unset). `/` filters it in place, paging to the rest: its legend reads `/ 1-5 of 7`.
+- A docked list shows up to its `limit` items (nine unset). `/` filters it on up to ten rows, the tenth on `0`, paging to the rest: its legend reads `/ 1-5 of 7`.
 - A docked level below the top goes in its own level's `layout` (`layout = [ "input" { level = "e"; } "body" "bar" ];`).
 
 ### A bar alone

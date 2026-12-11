@@ -24,7 +24,8 @@ QtObject {
   readonly property var item: found[index] ?? null
   // The page holding the cursor, else the one last shown.
   readonly property int first: Steps.pageOf(found.length, size, at >= 0 ? at : internal.first)
-  readonly property var rows: found.slice(first, first + size).map((item, i) => Object.assign({}, item, { key: String(i + 1), listed: true, current: first + i === index }))
+  // A tenth row on 0, as the digits run on the keyboard.
+  readonly property var rows: found.slice(first, first + size).map((item, i) => Object.assign({}, item, { key: String((i + 1) % 10), listed: true, current: first + i === index }))
   // As a pager says it, on the key that pages to the rest (PgDn 1-9 of 11, PgUp 10-11 of 11), while more match than show.
   readonly property var range: MenuKeys.range(first + size < found.length ? "Page_Down" : "Page_Up", first, rows.length, found.length)
   readonly property string emptyText: items.length > 0 && found.length === 0 ? Words.noMatch(query.trim()) : ""

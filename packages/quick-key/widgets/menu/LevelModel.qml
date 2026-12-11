@@ -28,7 +28,7 @@ Scope {
   // A level opened only to pick from its list (a bar's +N), so it opens filtering.
   property bool filterOn: false
   readonly property bool filtering: (filterOn || !!level?.picking) && !!level?.entry?.list
-  // While filtering, so the body keeps its height.
+  // While filtering, so the body keeps its height; a docked list grows to ten, as its limit is for at rest.
   property int filterSlots: 9
   readonly property ListFilter filter: ListFilter {
     size: root.filterSlots
@@ -276,7 +276,7 @@ Scope {
 
   function startFilter() {
     if (!level?.entry?.list) return;
-    filterSlots = Math.max(1, rows.length);
+    filterSlots = Math.max(1, rows.length, island === "body" ? 0 : Math.min(10, unhidden));
     filter.point(cursor.current ?? "");
     filterOn = true;
   }

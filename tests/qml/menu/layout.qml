@@ -565,6 +565,33 @@ Fixture {
         }
       },
       {
+        name: "a docked list filters on ten rows, or as many as it has, the tenth on 0, paging by ten; at rest again it holds its limit",
+        start: () => root.pinning(2, [{ key: "k", desc: "Keyed", list: "keyed", limit: 3 }]),
+        until: () => {
+          const plugin = Plugins.get("keyed"), pin = menu.modelOf("k");
+          if (!plugin || !pin) return false;
+          const was = plugin.items;
+          const filtered = length => {
+            plugin.items = Array.from({ length }, (_, i) => ({ id: "i" + i, desc: "Item " + i }));
+            pin.startFilter();
+            const seen = [pin.filterSlots, pin.rows.length, pin.filter.range.map(key => key.key + " " + key.what).join()];
+            pin.stopFilter();
+            return seen.join();
+          };
+          const few = filtered(5), many = filtered(14);
+          menu.focusIsland("k");
+          pin.startFilter();
+          const zero = menu.bindings.find(binding => binding.key === "0")?.item?.id === "i9" && pin.rows[9].key === "0";
+          menu.dispatch("Page_Down");
+          const paged = pin.filter.range.map(key => key.key + " " + key.what).join() === "Page_Up 11-14 of 14" && pin.filterSlots === 10;
+          pin.stopFilter();
+          const rest = pin.rows.length === 3;
+          plugin.items = was;
+          if (many !== "10,10,Page_Down 1-10 of 14" || few !== "5,5," || !zero || !paged || !rest) console.info("# " + [many, few, zero, paged, rest].join(" | "));
+          return many === "10,10,Page_Down 1-10 of 14" && few === "5,5," && zero && paged && rest && root.unpinning();
+        }
+      },
+      {
         name: "a docked list's thumb stays a line long, from the top, however long the list",
         start: () => {
           root.acted = null;

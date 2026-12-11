@@ -115,7 +115,7 @@ Scope {
     }
   }
 
-  // As wide as its entry; never shrinking while its layout shows, made anew as it comes back.
+  // As wide as its entry; never shrinking while its layout shows but as its filter closes, made anew as it comes back.
   Variants {
     id: pinnedIslands
     model: root.menu.pinnedLevels
@@ -126,7 +126,7 @@ Scope {
       // Its level goes first as a layout changes.
       name: modelData?.island ?? ""
       width: modelData?.width ?? -1
-      holdKey: root.menu.visit
+      holdKey: root.menu.visit + (modelData?.filtering ? " filtering" : "")
       fromTop: true
       tone: root.menu.outlined === modelData ? "primary" : ""
       onClicked: root.menu.focusIsland(modelData.island)

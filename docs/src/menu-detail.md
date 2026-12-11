@@ -141,7 +141,7 @@ Folded to icons, an entry shows a spinner while its status works, and its hover 
 
 ## Filtering
 
-- The filter takes the level's input, and finds hidden items too, case and accents aside. They show in the rows' place, as many as the level showed, so nothing moves.
+- The filter takes the level's input, and finds hidden items too, case and accents aside. They show in the rows' place, as many as the level showed, so nothing moves as you type. A docked list grows once to ten rows, or all it has, and back as the filter closes.
 - Digits pick from the rows shown and never type.
 - A `/` typed first types nothing, so pressing it on a level that opens filtering (the tray's `+N`) filters nothing out.
 - `↑↓` move the cursor, starting where it was before the filter opened.

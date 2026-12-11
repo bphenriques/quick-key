@@ -78,13 +78,13 @@ function barred(bar, words) {
   return out;
 }
 
-// Digits pick the rows shown and never type, arrows move the filter's cursor, Return picks its row. `at`: { island, rows, item, bar }.
+// Digits pick the rows shown and never type, a docked list's tenth on 0; arrows move the filter's cursor, Return picks its row. `at`: { island, rows, item, bar }.
 function filtering(at) {
   const out = [];
   const add = (key, what, more) => out.push(Object.assign({ key, island: at.island, what }, more));
-  for (let i = 1; i <= 9; i++) {
-    add(String(i), "choose", { item: at.rows[i - 1] });
-    add("Alt+" + i, "itemMenu", { item: at.rows[i - 1] });
+  for (let i = 1; i <= Math.max(9, at.rows.length); i++) {
+    add(String(i % 10), "choose", { item: at.rows[i - 1] });
+    add("Alt+" + i % 10, "itemMenu", { item: at.rows[i - 1] });
   }
   add("Return", "choose", { item: at.item });
   add("Alt+Return", "itemMenu", { item: at.item });
