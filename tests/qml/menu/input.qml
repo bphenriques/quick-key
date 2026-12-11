@@ -190,7 +190,7 @@ Fixture {
         },
         until: () => {
           const field = root.fieldOf(root.inputPrompt());
-          return menu.inputFocused && field.text === "Buy milk" && field.selectedText === "Buy milk" && Plugins.get("refusing").error.startsWith("Could not add Buy milk");
+          return menu.inputFocused && field.text === "Buy milk" && field.selectedText === "Buy milk" && Plugins.get("refusing").error.startsWith("Could not add \"Buy milk\"");
         }
       },
       {
@@ -219,7 +219,7 @@ Fixture {
           menu.show();
           menu.push({ kind: "entry", entry: { list: "refusing", submenu: [{ key: "n", desc: "New task...", action: "add" }] } });
           menu.dispatch("n");
-          const kept = root.fieldOf(root.inputPrompt()).selectedText === "Buy eggs" && refusing.error.startsWith("Could not add Buy eggs");
+          const kept = root.fieldOf(root.inputPrompt()).selectedText === "Buy eggs" && refusing.error.startsWith("Could not add \"Buy eggs\"");
           root.inputPrompt().clear();
           menu.hide();
           menu.show();

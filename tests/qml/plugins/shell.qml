@@ -903,7 +903,7 @@ ShellRoot {
         name: "a tick whose command fails shows the file's state again, and says which failed and why",
         start: () => Plugins.get("tasks").select("d"),
         until: () => !Plugins.get("tasks").items.find(item => item.id === "d").done && Plugins.get("tasks").queue.length === 0
-          && Object.keys(Plugins.get("tasks").pending).length === 0 && Plugins.get("tasks").error === "Could not tick off Undated: tasks changed, try again"
+          && Object.keys(Plugins.get("tasks").pending).length === 0 && Plugins.get("tasks").error === "Could not tick off \"Undated\": tasks changed, try again"
       },
       {
         name: "a burst of presses on one task writes at most twice, the row holding the last press's state with no flicker after it",
@@ -987,7 +987,7 @@ ShellRoot {
         start: () => Plugins.get("tasks").submit("Fail @someday"),
         until: () => {
           const tasks = Plugins.get("tasks");
-          return tasks.sent.length === 0 && tasks.queue.length === 0 && tasks.actions.add.prompt("").given === "Fail @someday" && tasks.error === "Could not add Fail: no such day"
+          return tasks.sent.length === 0 && tasks.queue.length === 0 && tasks.actions.add.prompt("").given === "Fail @someday" && tasks.error === "Could not add \"Fail\": no such day"
             && Plugins.get("added")?.text === "Fail|someday|";
         }
       },

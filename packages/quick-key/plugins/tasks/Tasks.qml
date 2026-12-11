@@ -20,9 +20,9 @@ Plugin {
     briefs: { completed: { hidden: "hidden", shown: "shown", only: "only" } },
     draft: "Title @due, ! first for high",
     // Each with its command's last line on stderr, the reason, when it gave one.
-    addFailed: (what, why) => "Could not add " + what + (why ? ": " + why : ""),
-    tickFailed: (what, why) => "Could not tick off " + what + (why ? ": " + why : ""),
-    reopenFailed: (what, why) => "Could not reopen " + what + (why ? ": " + why : "")
+    addFailed: (what, why) => "Could not add \"" + what + "\"" + (why ? ": " + why : ""),
+    tickFailed: (what, why) => "Could not tick off \"" + what + "\"" + (why ? ": " + why : ""),
+    reopenFailed: (what, why) => "Could not reopen \"" + what + "\"" + (why ? ": " + why : "")
   })
   // A tick shows before the file has it.
   readonly property var allTasks: {
