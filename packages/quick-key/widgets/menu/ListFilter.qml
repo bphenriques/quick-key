@@ -28,10 +28,8 @@ QtObject {
   // As a pager says it, on the key that pages to the rest (PgDn 1-9 of 11, PgUp 10-11 of 11), while more match than show.
   readonly property var range: MenuKeys.range(first + size < found.length ? "Page_Down" : "Page_Up", first, rows.length, found.length)
   readonly property string emptyText: items.length > 0 && found.length === 0 ? Words.noMatch(query.trim()) : ""
-  // Only what the state changes; the menu adds what its item takes and Escape while it clears.
-  readonly property var legend: rows.length > 0 ? [{ key: rows.length > 1 ? "1-" + rows.length : "1", what: verb }, { key: ["Up", "Down"], what: Words.move }] : []
-  // The digits say what Return says when every row shown does the same.
-  readonly property string verb: rows.every(row => row.verb === rows[0]?.verb) && rows[0]?.verb || Words.pick
+  // Only what the state changes; the menu adds what its item takes on Return, which the digits do too, and Escape while it clears.
+  readonly property var legend: rows.length > 0 ? [{ key: ["Up", "Down"], what: Words.move }] : []
 
   // Case and accents aside, so "cafe" finds "Café".
   function fold(text) {

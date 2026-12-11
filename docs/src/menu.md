@@ -386,7 +386,6 @@ While filtering:
 - `↑↓` move the cursor, starting where it was at rest.
 - The rows show a page at a time, the one holding the cursor. `PgDn` shows the next page and `PgUp` the one before, the cursor on its first row.
 - `RET` runs the cursor's item as its digit would, and `M-RET` opens its own menu.
-- The legend names the digits by the verb their rows share (`1-4 tick`), else `pick`.
 - While more match than show, the filter's range sits on its right, beside the key that pages to the rest (`PgDn 1-9 of 14`, then `PgUp 10-14 of 14`).
 - `ESC` clears the filter, then closes it, and with it a level opened only to filter. The cursor stays on the row its arrows moved to.
 

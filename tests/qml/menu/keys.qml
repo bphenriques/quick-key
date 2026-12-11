@@ -349,7 +349,7 @@ Fixture {
             menu.dispatch("Alt+1");
             const own = menu.level.kind === "actions" && menu.body.items[0].key === "d" && menu.bar.slots.left[0].desc === "A";
             menu.dispatch("d");
-            root.acted = legend === "1 open, ↑ move, RET open, M-RET menu" && counted === 0 && own && menu.level.picking && menu.body.filtering;
+            root.acted = legend === "↑ move, RET open, M-RET menu" && counted === 0 && own && menu.level.picking && menu.body.filtering;
           }
           return root.acted === true && Plugins.get("picked")?.text === "a d";
         }

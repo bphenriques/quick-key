@@ -49,13 +49,11 @@ Fixture {
         }
       },
       {
-        name: "the filter's digits take the verb its rows share, else pick",
+        name: "the filter's legend names its arrows alone, leaving the verb to Return",
         until: () => {
           probe.search("");
           probe.items = [{ id: "a", desc: "A", verb: "tick" }, { id: "b", desc: "B", verb: "tick" }];
-          const shared = probe.legend[0]?.what === "tick";
-          probe.items = [{ id: "a", desc: "A", verb: "tick" }, { id: "b", desc: "B" }];
-          return shared && probe.legend[0]?.what === Words.pick;
+          return probe.legend.map(key => key.what).join() === Words.move;
         }
       },
       {
