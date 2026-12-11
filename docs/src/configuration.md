@@ -16,6 +16,15 @@ What you choose while logged in is kept over a reload or a restart: keep awake, 
 
 The clock takes strftime's `%a %A %b %B %d %m %y %Y %H %I %M %p %%`, `%-d` unpadded, and `%o` for the English ordinal (`1st`). It ticks by the minute, so it has no `%S`. The check refuses a code it does not take.
 
+## Dates and times
+
+Dates and times are said one way everywhere, in `clock.locale`:
+
+- a time as the locale writes it (14:30, 2:30 PM);
+- a day as yesterday, today or tomorrow, its weekday within the coming week, else its date (3 Nov), with its year when not this one.
+
+Short names are cut to three letters where that still tells them apart (Sep, not Sept). Only dates and times follow the locale. The shell's own words, today and tomorrow among them, stay English.
+
 ## Sizes
 
 The defaults are a suggested setup. A size in pixels that you leave unset follows `theme.fontSize` (`theme.iconSize`, `menu.width`), so a larger font keeps the proportions. A size you set stays in pixels as given, an entry's `width` included (the starter's too).

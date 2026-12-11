@@ -327,7 +327,7 @@ Singleton {
       property JsonObject audio: JsonObject {
         // Percent a volume key or a wheel notch moves the volume.
         property int step: 5
-        // The most a volume key or the wheel raises it to, in percent.
+        // The most a volume key or the wheel raises it to, in percent; a meter is full at it, and a step up never lowers a volume set past it elsewhere.
         property int max: 100
       }
 

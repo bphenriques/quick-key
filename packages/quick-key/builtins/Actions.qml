@@ -26,7 +26,7 @@ Singleton {
     streamVolume: { pair: true, fine: true, icon: () => Glyphs.volume, available: () => Audio.stream !== null, run: (up, list, menu, by) => Audio.adjust(Audio.stream, up, by) },
     // Mutes or unmutes the app picked on the streams list.
     streamMute: { icon: () => Glyphs.volumeOff, state: "streamMuted", available: () => Audio.stream !== null, run: () => Audio.toggleMute(Audio.stream) },
-    // Turns Wi-Fi on or off.
+    // Turns Wi-Fi on or off; dims while a hardware switch blocks the radio.
     wifi: { icon: () => Network.wifiEnabled ? Glyphs.wifi : Glyphs.disconnected, state: "wifi", available: () => Network.wifiPresent && !Network.wifiBlocked, run: () => Network.toggleWifi() },
     // Turns Bluetooth on or off.
     bluetooth: { icon: () => Bluez.enabled ? Glyphs.bluetooth : Glyphs.bluetoothOff, state: "bluetooth", available: () => Bluez.present, run: () => Bluez.toggle() },

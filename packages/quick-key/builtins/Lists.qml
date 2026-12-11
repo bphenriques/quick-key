@@ -23,7 +23,7 @@ Singleton {
       legend: [{ key: "Alt+digit", what: Words.menu }],
       items: hide => Tray.shown(hide).map(app => ({ id: app.id, desc: app.title || app.id, image: app.icon, app, closes: true, select: () => app.activate() }))
     },
-    // The known Wi-Fi networks in range, the connected one lit; a digit connects or disconnects one.
+    // The known Wi-Fi networks in range, scanned while open, the connected one lit; a digit connects or disconnects one, a spinner showing meanwhile.
     wifi: {
       icon: Glyphs.wifi,
       empty: () => Network.wifiEnabled ? Words.emptyNetworks : Words.wifiOff,
@@ -45,7 +45,7 @@ Singleton {
         select: () => root.toggle(device)
       })).sort((a, b) => a.desc.localeCompare(b.desc))
     },
-    // The power profiles its daemon offers, the one in use lit; a digit switches to one.
+    // The power profiles power-profiles-daemon or tuned-ppd offers, the one in use lit; a digit switches to one. Without either, it says so.
     powerProfiles: {
       icon: Glyphs.powerProfiles.balanced,
       empty: () => Words.noPowerProfiles,
@@ -63,7 +63,7 @@ Singleton {
       empty: () => Words.emptyInputs,
       items: () => root.audio(Audio.sources, Audio.source?.name)
     },
-    // What apps play: a digit picks the one the stream actions change.
+    // What apps play: a digit picks the one the stream actions change, the first until you pick; the wheel sets its volume.
     streams: {
       icon: Glyphs.volume,
       empty: () => Words.emptyStreams,

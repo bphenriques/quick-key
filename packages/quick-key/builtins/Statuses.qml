@@ -40,7 +40,7 @@ Singleton {
       toggle: "sourceMute",
       ready: () => Audio.source?.ready ?? false
     },
-    // Its glyph says whether it plays; with nothing playing it says so, which reads as state rather than something missing.
+    // The player music.player names, else the one playing, else the last that played; its icon says whether it plays, and with none it says so.
     music: {
       names: ["song", "title", "artist", "state"],
       glyph: () => !Music.present || !Music.title ? Glyphs.musicOff : Music.playing ? Glyphs.music : Glyphs.musicPaused,
@@ -52,7 +52,7 @@ Singleton {
         glyphs: !fields.title ? [] : [Music.repeat ? Glyphs.repeat : "", Music.shuffle ? Glyphs.shuffle : ""].filter(glyph => glyph)
       })
     },
-    // The connection, a Wi-Fi network or wired, and whether it reaches the internet.
+    // The connection, a Wi-Fi network or wired, its icon following the signal; behind a captive portal or with no internet it warns, `internet` saying so.
     network: {
       names: ["name", "internet", "wifi"],
       glyph: () => Network.kind === "wifi" ? Glyphs.wifiSignal(Network.strength, Network.limited) : Network.kind === "wired" ? Glyphs.ethernet : Glyphs.disconnected,
@@ -146,7 +146,7 @@ Singleton {
       popupWidth: () => Math.max(3, ...Array.from(Config.keyboardLayout.labels).map(label => label.length)),
       ready: () => KeyboardLayout.names.length > 0
     },
-    // Where its daemon is (Power.profilesPresent); else nothing, so the row dims and a bar hides it.
+    // Where power-profiles-daemon or tuned-ppd is on the system bus as the menu opens (Power.profilesPresent); else nothing, so the row dims and a bar hides it.
     powerProfile: {
       names: ["profile"],
       glyph: () => Glyphs.powerProfiles[Power.profile] ?? "",
