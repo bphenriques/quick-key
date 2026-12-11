@@ -101,7 +101,7 @@ RowLayout {
     Layout.fillWidth: true
     Layout.maximumWidth: root.packed ? Math.ceil(implicitWidth) : Number.POSITIVE_INFINITY
     // A short value (80%, EN) stays whole: only a longer one gives way.
-    Layout.minimumWidth: root.strong && root.keepsStrong || root.labelHeld && root.keeps >= 4 * Metrics.cell ? Math.ceil(implicitWidth) : root.least(textLabel, 2)
+    Layout.minimumWidth: root.strong && root.keepsStrong || root.labelHeld && root.keeps >= 2 * Metrics.cell ? Math.ceil(implicitWidth) : root.least(textLabel, 2)
     horizontalAlignment: root.titled && !root.packed ? Text.AlignRight : Text.AlignLeft
     elide: Text.ElideRight
     font.strikeout: root.struck
@@ -126,7 +126,7 @@ RowLayout {
     visible: root.detail !== ""
     Layout.fillWidth: true
     Layout.maximumWidth: Math.ceil(implicitWidth)
-    Layout.minimumWidth: root.inBar ? root.least(detailLabel, 4) : Math.ceil(implicitWidth)
+    Layout.minimumWidth: root.inBar ? root.least(detailLabel, root.labelHeld ? 2 : 4) : Math.ceil(implicitWidth)
     elide: Text.ElideRight
     horizontalAlignment: Text.AlignRight
     tone: root.valueTone
