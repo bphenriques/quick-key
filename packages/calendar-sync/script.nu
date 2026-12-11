@@ -158,7 +158,7 @@ def shown [state: path]: nothing -> list {
 def write-tasks [calendars: list, state: path, --synced, --error: string] {
   let colors = $calendars | reduce --fold {} {|c, colors| $colors | insert $c.name $c.color }
   let shown = shown $state
-  # A title names a task over a tick, which todoman numbers anew; two of one title, whose tick is refused, take todoman's number.
+  # A title names a task over a tick, which todoman numbers anew; two of one title take todoman's number, so a tick can tell them apart.
   let twins = $shown.summary | uniq --repeated
   let tasks = $shown | each {|t| {
     id: (if $t.summary in $twins { $t.id | into string } else { $t.summary })
@@ -308,20 +308,21 @@ def "main reopen" [calendars_file: path, events_file: path, id: string, title: s
   locked $events_file tick "--" reopen $calendars_file $events_file $id $title
 }
 
-# done and reopen act under the lock on the one shown task with that title, open or done, whatever its id: a tick queued behind another may carry an old number.
+# done and reopen act under the lock on the shown task with that title, open or done, whatever its id: a tick queued behind another may carry an old number.
+# Of two alike, the one todoman numbers `id`, else the first, as they read the same.
 def "main tick" [how: string, calendars_file: path, events_file: path, id: string, title: string] {
   let state = $events_file | path dirname
   let config = todoman-config $state
   let alike = shown $state | where {|t| $t.summary == $title and $t.completed == ($how == "reopen") }
   if ($alike | is-empty) { refuse "tasks changed, try again" }
-  if ($alike | length) > 1 { refuse $"two tasks are called ($title): tick it in your calendar app" }
-  let id = $alike.0.id
+  let task = $alike | where {|t| ($t.id | into string) == $id } | append $alike | first
+  let id = $task.id
   # A series with instances of its own in one file, which todoman lists as one and an edit would change whole.
   let file = ^todo --config $config path $id | str trim
   let ics = open --raw $file
   if ($ics | parse --regex '(?m)^(BEGIN:VTODO)\r?$' | length) > 1 { refuse $"the file of ($title) holds more than one task: tick it in your calendar app" }
   # todoman's done writes the next one anew, losing what it does not read; an edit in place would end the series.
-  if $alike.0.recurring { refuse $"($title) repeats: tick it in your calendar app" }
+  if $task.recurring { refuse $"($title) repeats: tick it in your calendar app" }
   # Edited in place, as todoman rewrites a task from its cache, losing what it does not read.
   # The lines a tick sets go with those folded onto them (RFC 5545), only the task's in a CalDAV file (RFC 4791), back after BEGIN:VTODO in its line endings.
   # LAST-MODIFIED too, so another client takes this change as the newer.

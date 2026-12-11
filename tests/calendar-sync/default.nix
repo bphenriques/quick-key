@@ -90,14 +90,17 @@ pkgs.runCommand "quick-key-calendar-sync"
       || fail "done keeps every line it does not set, a language, categories on two lines and a time's zone included"
     ! grep -q $'\r' state/vdirs/personal/errands.ics || fail "done keeps a file's bare newlines"
 
-    # Two tasks alike: a title cannot tell them apart, so a tick of either is refused rather than guessed.
+    # Two tasks alike: todoman's number tells them apart, and one renumbered since ticks the first, as they read the same.
     for f in milk-home milk-office; do install -m 644 ${./added}/$f.ics state/vdirs/personal/$f.ics; done
     sync tasks
     jq -e '[.tasks[] | select(.title == "Buy milk") | .id] | length == 2 and (unique | length == 2) and all(test("^[0-9]+$"))' state/tasks.json > /dev/null \
       || fail "two tasks of one title get todoman's ids, one each"
-    ! tick done "$(jq -r 'first(.tasks[] | select(.title == "Buy milk")) | .id' state/tasks.json)" "Buy milk" 2> err || fail "a done of one of two open tasks alike fails"
-    grep -q "two tasks are called Buy milk" err && cmp ${./added}/milk-home.ics state/vdirs/personal/milk-home.ics && cmp ${./added}/milk-office.ics state/vdirs/personal/milk-office.ics \
-      || fail "a done of one of two open tasks alike says so, touching neither"
+    id=$(jq -r 'last(.tasks[] | select(.title == "Buy milk")) | .id' state/tasks.json)
+    file=$(todo path "$id")
+    tick done "$id" "Buy milk" && completed "$file" && [ "$(cat state/vdirs/personal/milk-*.ics | grep -c '^STATUS:COMPLETED')" = 1 ] \
+      || fail "a done of one of two open tasks alike ticks the one of its number, the other as it was"
+    tick done 999 "Buy milk" && completed state/vdirs/personal/milk-home.ics && completed state/vdirs/personal/milk-office.ics \
+      || fail "a done of tasks alike by a number neither has now ticks the first open one"
 
     # A series with an instance of its own in one file, done this week: todoman lists it once, and an edit would reach all.
     sed "s/^COMPLETED:2026[0-9]*T/COMPLETED:$(date -u +%Y%m%d)T/" ${./added}/review.ics > review.ics && cp review.ics state/vdirs/personal/review.ics

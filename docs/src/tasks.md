@@ -102,6 +102,6 @@ A calendar with `tasks: true` in [its list](calendar.md#calendarsync) syncs both
 
 It reads the tasks with todoman, whose config it keeps beside the events (`todoman.py`), so `todo --config` on that file sees the same tasks. `exec.add` gives todoman the due as typed (`2026-12-20 18:00`, `tomorrow`, `fri 18:00`, in English); one it cannot read fails the add. `high` sets priority 4, the lowest of the high ones.
 
-A tick changes only the task's status, completion and percent done, on the one task the file lists with its title. Otherwise it fails ("tasks changed, try again") and touches nothing, as it does for two tasks of one title, a repeating task and a file holding a series. Tick those in your calendar app, which keeps a series whole.
+A tick changes only the task's status, completion and percent done, on the task the file lists with its title; of two alike, the one you ticked, else the first. Otherwise it fails ("tasks changed, try again") and touches nothing, as it does for a repeating task and a file holding a series. Tick those in your calendar app, which keeps a series whole.
 
 Next: [Plugins](plugins.md) to write your own.
