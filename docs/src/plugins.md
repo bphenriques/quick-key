@@ -104,7 +104,7 @@ List one by name to use it: `plugins.dunst = { };`.
 - **`mako`:** the same for mako, through a mode named `do-not-disturb` that your mako config hides notifications in (`[mode=do-not-disturb]` with `invisible=1`). Needs `makoctl` and `dbus-monitor`.
 - **`recording`:** a pill on every screen while recording, and the elapsed time as a status. Its source gives `{"active": true, "since": <epoch seconds>}` while recording.
 - **`tasks`:** tasks to tick off, from a tasks file (see [Tasks](tasks.md)).
-- **`niriMinimap`:** niri's workspaces on a bar, a line tall: the active one's columns, those in view and one each side, the focused one lit, with a dot where more lie, between faint strips for the workspaces above and below, after a dot a workspace (at most five, the active one lit, an end dot fainter where more lie). Its tip names the workspace and column. On the bar: `{ desc = "Workspaces"; status = "niriMinimap"; }`.
+- **`niriMinimap`:** niri's workspaces on a bar, a line tall: the active one's columns, those in view and one each side, the focused one lit, the next one's edge fading out where more lie, between faint strips for the workspaces above and below, after a dot a workspace (at most five, the active one lit, an end dot fainter where more lie). Its tip names the workspace and column. On the bar: `{ desc = "Workspaces"; status = "niriMinimap"; }`.
 - **`colorScheme`:** light or dark, as GNOME's `color-scheme` setting says, which GTK and the desktop portal pass on to apps. A moon, lit, while dark, else a sun; a click switches it. Needs `gsettings` (with Nix, glib in `extraPackages`).
 
 In the bar, on `C-d`:

@@ -45,20 +45,80 @@ Row {
     y: view.snap(view.place("y")) - view.place("y")
   }
 
-  // Its room held while hidden, so the columns hold still as focus moves.
-  component More: Item {
-    property bool shown: false
+  component Fade: Gradient {
+    property color tone
 
-    width: view.strip
+    orientation: Gradient.Horizontal
+
+    GradientStop {
+      position: 0
+      color: tone
+    }
+
+    GradientStop {
+      position: 1
+      color: Qt.rgba(tone.r, tone.g, tone.b, 0)
+    }
+  }
+
+  // The next column's inner end fading out, where more lie past those drawn. Its room held while hidden, so the columns hold still.
+  component Peek: Item {
+    id: peek
+
+    property bool shown: false
+    property bool outlined: false
+    property bool mirrored: false
+    readonly property color tone: outlined ? Tone.color("dim") : Tone.wash("normal", 2)
+
+    width: 3 * view.strip
     height: parent.height
+    // Drawn as the right one, its inner end on the left.
+    transform: Scale {
+      xScale: peek.mirrored ? -1 : 1
+      origin.x: peek.width / 2
+    }
 
     Rectangle {
-      visible: parent.shown
-      y: view.snap((parent.height - height) / 2)
-      width: view.strip
-      height: view.strip
-      radius: view.strip / 2
-      color: Tone.color("dim")
+      visible: peek.shown && !peek.outlined
+      anchors.fill: parent
+      topLeftRadius: Config.theme.borderWidth
+      bottomLeftRadius: Config.theme.borderWidth
+      gradient: Fade {
+        tone: peek.tone
+      }
+    }
+
+    // An outline's inner end as a column's, its top and bottom edges fading.
+    Item {
+      visible: peek.shown && peek.outlined
+      width: view.outline
+      height: parent.height
+      clip: true
+
+      Rectangle {
+        width: 4 * parent.width
+        height: parent.height
+        radius: Config.theme.borderWidth
+        color: "transparent"
+        border.width: view.outline
+        border.color: peek.tone
+      }
+    }
+
+    Repeater {
+      model: peek.shown && peek.outlined ? 2 : 0
+
+      Rectangle {
+        required property int index
+
+        x: view.outline
+        y: index * (peek.height - height)
+        width: peek.width - x
+        height: view.outline
+        gradient: Fade {
+          tone: peek.tone
+        }
+      }
     }
   }
 
@@ -71,8 +131,10 @@ Row {
 
     spacing: view.gap
 
-    More {
+    Peek {
       shown: workspace.strip.before
+      outlined: workspace.active
+      mirrored: true
     }
 
     Repeater {
@@ -91,8 +153,9 @@ Row {
       }
     }
 
-    More {
+    Peek {
       shown: workspace.strip.after
+      outlined: workspace.active
     }
   }
 

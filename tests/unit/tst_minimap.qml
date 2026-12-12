@@ -102,6 +102,14 @@ TestCase {
     compare(focused(tracked, 33), [3, 1, false, true]);
   }
 
+  // Nine such columns, the fifth focused from the first: the view scrolls just to show it, more lie past both ends, so both peek.
+  function test_peeks() {
+    const tracked = { workspaces: {}, windows: {}, views: {} };
+    Minimap.handle(tracked, { WorkspacesChanged: { workspaces: [{ id: 1, idx: 1, output: "eDP-1", is_active: true, active_window_id: 31 }] } }, widthOf);
+    Minimap.handle(tracked, { WindowsChanged: { windows: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => window(30 + n, 1, n, 1, 800)) } }, widthOf);
+    compare(focused(tracked, 35), [5, 3, true, true]);
+  }
+
   // Seven workspaces, the active one at `at`, as five dots: the active dot and the markers.
   function dotted(at) {
     const dots = Minimap.dots(7, at, 5);
