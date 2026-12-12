@@ -5,6 +5,7 @@ import Quickshell
 import qs
 import qs.services
 import qs.ui
+import "minimap.js" as Lib
 
 // A line tall: a dot a workspace, then as niri stacks them the workspace above, the active one with its focused column lit, the one below.
 Row {
@@ -27,10 +28,22 @@ Row {
   }
 
   function snap(size) {
-    return Math.round(size * ratio) / ratio;
+    return Lib.snap(size, ratio);
+  }
+
+  // Its place in the window; reading each ancestor's keeps the binding on where the bar lays it out.
+  function place(axis) {
+    let sum = 0;
+    for (let item = view; item; item = item.parent) sum += item[axis];
+    return sum;
   }
 
   spacing: 2 * strip
+  // Shifted onto a whole physical pixel, so its dots and outlines draw crisp wherever the bar puts it.
+  transform: Translate {
+    x: view.snap(view.place("x")) - view.place("x")
+    y: view.snap(view.place("y")) - view.place("y")
+  }
 
   // Its room held while hidden, so the columns hold still as focus moves.
   component More: Item {

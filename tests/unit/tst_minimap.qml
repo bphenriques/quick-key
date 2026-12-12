@@ -114,4 +114,12 @@ TestCase {
     compare(dotted(6), [5, 4, true, false]);
     compare(Minimap.dots(2, 1, 5), { count: 2, active: 1, before: false, after: false });
   }
+
+  // At scale 1.75, 10.3 logical pixels round to the 18th physical one.
+  function test_snap() {
+    fuzzyCompare(Minimap.snap(10.3, 1.75) * 1.75, 18, 1e-9);
+    fuzzyCompare(Minimap.snap(0.4, 1.75) * 1.75, 1, 1e-9);
+    compare(Minimap.snap(10.3, 1), 10);
+    compare(Minimap.snap(10.5, 2), 10.5);
+  }
 }

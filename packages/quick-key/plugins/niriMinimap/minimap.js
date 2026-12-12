@@ -112,6 +112,11 @@ function around(length, at, limit) {
   return { start, before: start > 0, after: start + limit < length };
 }
 
+// A size or place to whole physical pixels, at the window's ratio of physical to logical.
+function snap(size, ratio) {
+  return Math.round(size * ratio) / ratio;
+}
+
 function tooltip(map) {
   return "Workspace " + map.index + (map.focused ? ", column " + map.focused + " of " + map.count : "");
 }
