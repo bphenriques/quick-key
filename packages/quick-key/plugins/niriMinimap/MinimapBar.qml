@@ -6,8 +6,8 @@ import qs
 import qs.services
 import qs.ui
 
-// A line tall, as niri stacks them: the workspace above, the active one with its focused column lit, the one below.
-Column {
+// A line tall: a dot a workspace, then as niri stacks them the workspace above, the active one with its focused column lit, the one below.
+Row {
   id: view
 
   property var plugin: null
@@ -21,7 +21,7 @@ Column {
     return Math.min(2 * Metrics.line / (screen?.width ?? widest), 6 * Metrics.line / widest);
   }
 
-  spacing: strip
+  spacing: 2 * strip
 
   // Its room held while hidden, so the columns hold still as focus moves.
   component More: Item {
@@ -74,18 +74,52 @@ Column {
     }
   }
 
-  Workspace {
-    name: "above"
-    height: view.strip
+  // The active one longer and lit; an end dot fainter while more lie past it. Its width held, so the map holds still.
+  Item {
+    id: dots
+
+    readonly property var shown: view.map?.workspaces ?? { count: 0, active: 0, before: false, after: false }
+
+    width: 2 * view.strip
+    height: Metrics.line
+
+    Column {
+      anchors.verticalCenter: parent.verticalCenter
+      spacing: Math.floor(Metrics.line / (view.plugin?.limit ?? 5)) - view.strip
+
+      Repeater {
+        model: dots.shown.count
+
+        Rectangle {
+          required property int index
+          readonly property bool active: index === dots.shown.active
+          readonly property bool end: index === 0 && dots.shown.before || index === dots.shown.count - 1 && dots.shown.after
+
+          width: active ? 2 * view.strip : view.strip
+          height: view.strip
+          radius: view.strip / 2
+          color: active ? Tone.color("primary") : end ? Tone.wash("normal", 2) : Tone.color("dim")
+        }
+      }
+    }
   }
 
-  Workspace {
-    name: "active"
-    height: Metrics.line - 4 * view.strip
-  }
+  Column {
+    spacing: view.strip
 
-  Workspace {
-    name: "below"
-    height: view.strip
+    Workspace {
+      name: "above"
+      height: view.strip
+    }
+
+    Workspace {
+      name: "active"
+      height: Metrics.line - 4 * view.strip
+    }
+
+    Workspace {
+      name: "below"
+      height: view.strip
+    }
   }
 }

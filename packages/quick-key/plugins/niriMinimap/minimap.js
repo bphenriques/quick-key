@@ -31,7 +31,8 @@ function byId(list) {
   return items;
 }
 
-// The output's active workspace: its idx, how many columns and which is focused (from 1, else 0), then its strip and its neighbours' (strip).
+// The output's active workspace: its idx, how many columns and which is focused (from 1, else 0), its strip and its neighbours' (strip),
+// then its workspaces' dots (dots).
 function map(tracked, output, limit) {
   const workspaces = Object.values(tracked.workspaces).filter(workspace => workspace.output === output).sort((a, b) => a.idx - b.idx);
   const at = workspaces.findIndex(workspace => workspace.is_active);
@@ -43,7 +44,8 @@ function map(tracked, output, limit) {
     focused: columns.findIndex(column => column.focused) + 1,
     active: strip(columns, limit),
     above: strip(columnsOf(tracked.windows, workspaces[at - 1]), limit),
-    below: strip(columnsOf(tracked.windows, workspaces[at + 1]), limit)
+    below: strip(columnsOf(tracked.windows, workspaces[at + 1]), limit),
+    workspaces: dots(workspaces.length, at, limit)
   };
 }
 
@@ -62,9 +64,20 @@ function columnsOf(windows, workspace) {
 
 // At most `limit` columns around the focused one (else the first), as niri's strip has no end, and whether more lie before or after.
 function strip(columns, limit) {
-  const focused = Math.max(columns.findIndex(column => column.focused), 0);
-  const start = Math.max(0, Math.min(focused - Math.floor(limit / 2), columns.length - limit));
-  return { columns: columns.slice(start, start + limit), before: start > 0, after: start + limit < columns.length };
+  const shown = around(columns.length, Math.max(columns.findIndex(column => column.focused), 0), limit);
+  return { columns: columns.slice(shown.start, shown.start + limit), before: shown.before, after: shown.after };
+}
+
+// At most `limit` of `count` workspaces around the active one (at, from 0): how many, which is active among them, and whether more lie above or below.
+function dots(count, at, limit) {
+  const shown = around(count, at, limit);
+  return { count: Math.min(count, limit), active: at - shown.start, before: shown.before, after: shown.after };
+}
+
+// Where `limit` of `length` items start, `at` centred where it can be, and whether any lie before or after them.
+function around(length, at, limit) {
+  const start = Math.max(0, Math.min(at - Math.floor(limit / 2), length - limit));
+  return { start, before: start > 0, after: start + limit < length };
 }
 
 function tooltip(map) {

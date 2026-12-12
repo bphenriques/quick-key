@@ -9,7 +9,7 @@ import "minimap.js" as Lib
 Plugin {
   id: root
 
-  // At most this many columns a workspace, the focused one and two each side, so it never crowds the bar.
+  // At most this many columns a workspace, and workspaces, the focused one and two each side, so it never crowds the bar.
   readonly property int limit: 5
   property var map: null
 

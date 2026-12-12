@@ -32,7 +32,8 @@ TestCase {
     compare(Minimap.map(tracked, "eDP-1", 5), {
       index: 1, count: 2, focused: 2,
       active: { columns: [{ width: 640, focused: false }, { width: 1280, focused: true }], before: false, after: false },
-      above: { columns: [], before: false, after: false }, below: { columns: [{ width: 1920, focused: true }], before: false, after: false }
+      above: { columns: [], before: false, after: false }, below: { columns: [{ width: 1920, focused: true }], before: false, after: false },
+      workspaces: { count: 2, active: 0, before: false, after: false }
     });
     compare(Minimap.tooltip(Minimap.map(tracked, "eDP-1", 5)), "Workspace 1, column 2 of 2");
     compare(Minimap.map(tracked, "HDMI-1", 5), null);
@@ -56,7 +57,8 @@ TestCase {
     // Another output's workspace leaves this one's active.
     Minimap.handle(tracked, { WorkspaceActivated: { id: 3, focused: true } });
     compare(Minimap.map(tracked, "eDP-1", 5).index, 2);
-    compare(Minimap.map(tracked, "DP-1", 5), { index: 1, count: 0, focused: 0, active: none, above: none, below: none });
+    compare(Minimap.map(tracked, "DP-1", 5), { index: 1, count: 0, focused: 0, active: none, above: none, below: none,
+      workspaces: { count: 1, active: 0, before: false, after: false } });
   }
 
   function test_changes() {
@@ -81,5 +83,18 @@ TestCase {
     compare(windowed(10), ["7,8,9,10,11", true, false]);
     compare(windowed(-1), ["0,1,2,3,4", false, true]);
     compare(Minimap.strip([{ width: 1, focused: true }], 5), { columns: [{ width: 1, focused: true }], before: false, after: false });
+  }
+
+  // Seven workspaces, the active one at `at`, as five dots: the active dot and the markers.
+  function dotted(at) {
+    const dots = Minimap.dots(7, at, 5);
+    return [dots.count, dots.active, dots.before, dots.after];
+  }
+
+  function test_dots() {
+    compare(dotted(0), [5, 0, false, true]);
+    compare(dotted(3), [5, 2, true, true]);
+    compare(dotted(6), [5, 4, true, false]);
+    compare(Minimap.dots(2, 1, 5), { count: 2, active: 1, before: false, after: false });
   }
 }
