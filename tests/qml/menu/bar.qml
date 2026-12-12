@@ -854,7 +854,7 @@ Fixture {
         name: "a group stands the slot's gap apart from its neighbours, counted in the slot's width; one all hidden adds nothing",
         start: () => {
           if (KeepAwake.enabled) KeepAwake.toggle();
-          root.acted = { step: 0, seen: [] };
+          root.acted = { step: 0, seen: [], gaps: [] };
         },
         // A step a poll, as the bar lays out each level's slots between them.
         until: () => {
@@ -864,12 +864,13 @@ Fixture {
           const bars = [[item("a"), item("b")], [item("a"), { group: [item("b")] }, hidden], [hidden, { group: [item("a")] }, item("b")]];
           if (at.step > 0) {
             const items = Array.from(bar.rows[1].children).filter(child => child instanceof BarItem && child.visible);
+            at.gaps.push(Math.round(bar.spacing));
             at.seen.push(items.length === 2 ? Math.round(items[1].x - items[0].x - items[0].width) + ":" + Math.round(bar.slotWidths[0] - items[0].width - items[1].width) : "");
           }
           if (at.step === bars.length) {
             menu.hide();
             root.acted = null;
-            const want = ["0:0", bar.spacing + ":" + bar.spacing, bar.spacing + ":" + bar.spacing].join();
+            const want = at.gaps.map((gap, i) => i ? gap + ":" + gap : "0:0").join();
             if (at.seen.join() !== want) console.info("# " + at.seen.join(" | "));
             return at.seen.join() === want;
           }
@@ -896,6 +897,22 @@ Fixture {
           const passed = bar.parts.length === 5 && bar.parts[0] === bar.rows[0] && seen.join(" ") === spans.join(" ");
           if (!passed) console.info("# " + bar.parts.length + " | " + seen.join(" ") + " | " + spans.join(" "));
           return passed;
+        }
+      },
+      {
+        name: "a bar with a group splits into pills, its gaps wider by the islands' padding; a level's bar without one stays one island",
+        until: () => {
+          const was = Config.menu.bar.right;
+          Config.menu.bar.right = [{ group: [{ key: "z", desc: "Z", icon: Glyphs.search, cmd: "true" }] }];
+          menu.hide();
+          menu.show();
+          const top = menu.bar.split && bar.spacing === Config.theme.spacing + 2 * Config.theme.padding;
+          menu.push({ kind: "entry", entry: { submenu: [], bar: { left: [{ key: "a", desc: "A", icon: Glyphs.search, cmd: "true" }] } } });
+          const level = !menu.bar.split && bar.spacing === Config.theme.spacing;
+          menu.hide();
+          Config.menu.bar.right = was;
+          if (!top || !level) console.info("# " + [top, level].join(" | "));
+          return top && level;
         }
       },
       {

@@ -17,6 +17,8 @@ QtObject {
   // The cursor island's bar: its actions and legend, then its level's slots, a docked level having none.
   readonly property var slots: slotsAt(menu.focused)
   readonly property var items: itemsOf(slots)
+  // Its parts on islands apart: every bar with `menu.splitBar`, else one holding a group.
+  readonly property bool split: Config.menu.splitBar || items.some(item => item.pill)
   // Other islands' keys act unlisted (`?` lists them); filtering, the filter's keys alone.
   readonly property var actions: menu.focused.barActions.map(item => ({ item: isCurrent(actionId(item)) ? Object.assign({ current: true }, item) : item, model: menu.focused }))
   // A level of a bar alone leads its bar with its name (LevelModel.barOnly): its icon, desc and status's value; null elsewhere.

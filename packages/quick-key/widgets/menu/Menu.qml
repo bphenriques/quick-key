@@ -169,7 +169,7 @@ Scope {
     id: barIsland
     name: "bar"
     empty: root.menu.bar.empty
-    split: Config.menu.splitBar
+    split: root.menu.bar.split
     padding: Config.theme.padding / 4
     // So a level's bar without the clock is as tall as the top level's and the body holds still.
     minimumHeight: Metrics.line + 2 * Metrics.itemPaddingY + Config.theme.padding / 2

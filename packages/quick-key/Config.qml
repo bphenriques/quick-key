@@ -285,7 +285,7 @@ Singleton {
         property var layout: ["input", "body", "bar"]
         // The rows a level's body holds at least, unless its entry sets `height` or shows a view: unset (null), it fits what it shows.
         property var height: null
-        // Draws the bar's actions and slots apart, each on an island of its own, rather than on one bar.
+        // Draws every bar's actions and slots apart, each on an island of its own, rather than on one bar; a bar with a group splits regardless.
         property bool splitBar: false
         // Shows the key listing the rest on the bars that have one (`? keys`); off, the key still acts.
         property bool keysHint: true
