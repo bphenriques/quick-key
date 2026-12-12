@@ -87,6 +87,8 @@ function fields(given) {
     closes: { kind: "boolean", on: runs, needs: ["cmd", "action", "status"] },
     // Lights it while the state it names is on.
     activeWhen: { kind: "string", on: entries, names: given.states },
+    // Shows it on its bar only while the state it names is on; its key works either way.
+    showWhen: { kind: "string", on: ["bar", "barLevel"], names: given.states },
     // The columns its level lays its actions out in, over menu.columns.
     columns: { kind: "number", on: levels, range: given.columns, whole: true },
     // Its level lists these items on digits.

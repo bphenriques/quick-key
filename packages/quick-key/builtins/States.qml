@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import qs.services
 
-// Built-in states by name, for `activeWhen`; no prototype, as in Statuses.qml.
+// Built-in states by name, for `activeWhen` and `showWhen`; no prototype, as in Statuses.qml.
 Singleton {
   readonly property var builtin: Object.assign(Object.create(null), {
     // Wi-Fi is on.
@@ -22,6 +22,8 @@ Singleton {
     // The app picked on the streams list is muted.
     streamMuted: () => Audio.streamMuted,
     // The screen is kept awake.
-    keepAwake: () => KeepAwake.enabled
+    keepAwake: () => KeepAwake.enabled,
+    // A keyboard layout other than the first is in use.
+    keyboardLayoutOther: () => KeyboardLayout.index > 0
   })
 }

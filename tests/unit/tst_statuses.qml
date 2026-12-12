@@ -21,6 +21,9 @@ TestCase {
   function test_shown() {
     // An item showing no status draws: its icon, its label.
     verify(Statuses.shown({ desc: "Tray" }, blank));
+    // Its showWhen off, it stays out, whatever its status shows.
+    verify(!Statuses.shown({ desc: "Tray", shows: false }, blank));
+    verify(!Statuses.shown({ status: "clock", shows: false }, Object.assign({}, blank, { glyph: "g" })));
     // A status with nothing to show stays out, unless the entry gives it an icon.
     verify(!Statuses.shown({ status: "battery" }, blank));
     verify(Statuses.shown({ status: "battery", icon: "x" }, blank));

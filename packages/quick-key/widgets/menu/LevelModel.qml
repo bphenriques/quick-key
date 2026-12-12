@@ -112,6 +112,7 @@ Scope {
       // Its detail counts what a show-or-hide list shows (`2/3`).
       hides: !!action?.multiple,
       active: isOn(entry.activeWhen ?? action?.state),
+      shows: entry.showWhen == null || isOn(entry.showWhen),
       entry: entry
     };
   }

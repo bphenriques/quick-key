@@ -119,7 +119,7 @@ Open choices hang beside the level they act on, which keeps drawing, so a pick s
 
 `list` adds items found at runtime, on digits. `pins` keeps chosen ones on their digits, dim while absent, their `desc` naming them wherever the menu shows them. The rest follow by name, internal audio first, never by signal or recency. `view = "calendar"` shows the [calendar](calendar.md).
 
-Each of `status`, `list`, `action` and `activeWhen` takes a built-in name or a plugin's, and `view` a built-in. The reference lists them: [statuses](options.md#statuses) and their fields, [actions](options.md#actions), [lists](options.md#lists), [states](options.md#states) and [views](options.md#views).
+Each of `status`, `list`, `action`, `activeWhen` and `showWhen` takes a built-in name or a plugin's, and `view` a built-in. The reference lists them: [statuses](options.md#statuses) and their fields, [actions](options.md#actions), [lists](options.md#lists), [states](options.md#states) and [views](options.md#views).
 
 ## Label, icon, status and format
 
@@ -129,7 +129,7 @@ The label is `desc`, and never changes. The icon is `icon`, or its `status`'s or
 
 `format` picks a status's fields (`"{song}"`), and what follows a `|` stays whole on the right (`"{title}|{when}"`). A built-in status has a format of its own (the volume's is `"{device}|{volume}"`), which an entry's replaces. In a bar, `"{icon}"` shows its icon alone, as it changes, and its value on hover. A plugin's status gives `format` its `text`, `detail` and fields of its own.
 
-`activeWhen` lights an entry of your own.
+`activeWhen` lights an entry of your own. `showWhen` shows a bar entry only while its state is on, its key acting either way: Bluetooth while on, the keyboard layout off the first (`keyboardLayoutOther`).
 
 ## Layout
 

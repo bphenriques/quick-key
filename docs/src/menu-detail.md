@@ -111,6 +111,7 @@ A level's `legend` names those of its keys to show in its bar too (`[ "Ctrl+Up" 
 - In a bar, an entry with no status or icon shows its `desc` dimmed. It may do nothing but show its status.
 - An entry with both an `icon` and a `format` shows its icon in the colour of what its `format` shows, with a spinner while the status is busy. Its value shows on hover, and beside the icon while that colour warns or where the value is the point (the keyboard layout). So a Sync button stays out of the way until its sync is under way or stale ([Calendar](calendar.md)).
 - A state its status's icon already shows takes no text unless the entry has an `icon` or `format` of its own.
+- A `showWhen` entry appearing moves what follows it in its slot, so a right slot lists such entries first, and nothing moves.
 
 ### A crowded bar
 
