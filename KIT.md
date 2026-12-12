@@ -18,6 +18,7 @@ Reach for the kit before writing anything that draws. Most of what reads as inco
 | text to type or send | `TextArea`, `Prompt` |
 | a surface the keyboard opens | a `Stack` of `Island`s |
 | an outline | `Surface`, `Pill`, `Divider` |
+| a drawn bar item (a plugin's `barView`) | shapes one line tall (`Metrics.line`) in `Tone`'s colours, no text but its `tooltip` |
 
 A `Stack` places its islands against the screen's edge. Each `Island` is one surface, whose rows `Cursor` moves over.
 

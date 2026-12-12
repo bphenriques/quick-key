@@ -104,6 +104,7 @@ List one by name to use it: `plugins.dunst = { };`.
 - **`mako`:** the same for mako, through a mode named `do-not-disturb` that your mako config hides notifications in (`[mode=do-not-disturb]` with `invisible=1`). Needs `makoctl` and `dbus-monitor`.
 - **`recording`:** a pill on every screen while recording, and the elapsed time as a status. Its source gives `{"active": true, "since": <epoch seconds>}` while recording.
 - **`tasks`:** tasks to tick off, from a tasks file (see [Tasks](tasks.md)).
+- **`niriMinimap`:** niri's workspaces on a bar, a line tall: the active one's columns, the focused one lit, at most five with a dot where more lie, between dim strips for the workspaces above and below. Its tip names the workspace and column. On the bar: `{ desc = "Workspaces"; status = "niriMinimap"; }`.
 - **`colorScheme`:** light or dark, as GNOME's `color-scheme` setting says, which GTK and the desktop portal pass on to apps. A moon, lit, while dark, else a sun; a click switches it. Needs `gsettings` (with Nix, glib in `extraPackages`).
 
 In the bar, on `C-d`:
@@ -143,6 +144,7 @@ As a status:
 
 - `icon`, `text`, `detail`, `glyphs` (before the detail, in its colour), `active` and `tone`, shown wherever its name is a `status`, and `fields` by name for an entry's `format`.
 - `tooltip`: its status's hover text, by default its state's.
+- `barView`: a file in its folder drawn on a bar in place of its status, given the plugin as `plugin`: a line tall, in the kit's tones, with no text but its `tooltip`.
 - `fieldTones`: a colour per field, kept when a `format` shows it (`{ updated: "warning" }` on an old sync).
 - `meter`: 0 to 1, below 0 for none. By default its state's `percentage` over 100.
 - `error`: why its source or its last action failed, by default its state's `error`, shown in alert beside the keys of a level listing it.
