@@ -50,6 +50,7 @@
     "keyed": {
       "type": "command"
     },
+    "drawn": {},
     "numbered": {
       "type": "command",
       "read": "echo '{\"items\": [{\"id\": 7, \"desc\": 7}, {\"id\": \"t\", \"desc\": \"Tea\"}]}'"

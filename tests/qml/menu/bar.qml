@@ -677,6 +677,16 @@ Fixture {
         }
       },
       {
+        name: "a plugin's barView draws in place of its status, with its tip, and the status beside it is drawn as ever",
+        until: () => {
+          const [drawn, clock] = Array.from(drawnSlot.content.children).filter(child => child instanceof BarItem);
+          const statusOf = item => Array.from(item?.content ?? []).find(child => child instanceof MenuStatus);
+          const view = Array.from(drawn?.content ?? []).find(child => child instanceof Loader)?.item;
+          return !!view && view.plugin === Plugins.get("drawn") && !statusOf(drawn).visible && root.tipOf(drawn) === "drawn"
+            && drawn.implicitWidth === view.width + 2 * Metrics.itemPaddingX && statusOf(clock).visible && Math.round(clock.x) === Math.round(drawn.width);
+        }
+      },
+      {
         name: "a crowded bar cuts its long value first, keeping a short one whole",
         start: () => {
           root.acted = { step: 0 };

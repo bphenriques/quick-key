@@ -15,6 +15,8 @@ ListItem {
   // Where the cursor may stand on it; a panel's strip of statuses is not.
   property bool menuBar: false
   readonly property var plugin: item.entry ? null : Plugins.get(item.status)
+  // A plugin that draws its status itself (Plugin.barView), its status kept for the tip.
+  readonly property var drawn: item.status && Plugins.get(item.status)?.barView ? Plugins.get(item.status) : null
   readonly property bool runs: menu.runs(item)
   readonly property bool clicks: runs && item.enabled !== false
   // Its values' whole widths, and what a crowded bar leaves each (StatusLine).
@@ -44,9 +46,16 @@ ListItem {
   onMiddleActivated: menu.middleClick(root.item, menu.body)
   onScrolled: up => menu.act(root.item, up, menu.body)
 
+  Loader {
+    active: root.drawn !== null
+    visible: active
+    source: active ? Qt.resolvedUrl(root.drawn.folder + root.drawn.barView) : ""
+    onLoaded: item.plugin = root.drawn
+  }
+
   MenuStatus {
     id: status
-    visible: !!root.item.status
+    visible: !!root.item.status && !root.drawn
     item: root.item
     quiet: true
     inBar: true

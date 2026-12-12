@@ -15,6 +15,8 @@ Scope {
   required property PluginSettings settings
   property string folder
   property list<string> views: []
+  // A file in its folder drawn in place of its status on a bar, given the plugin as `plugin`.
+  property string barView: ""
 
   // The source's last line with `show` (else the matching static item) applied; {} without one.
   readonly property var state: compose(source.state)

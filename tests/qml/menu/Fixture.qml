@@ -19,6 +19,7 @@ ShellRoot {
   property alias cutItem: cutItem
   property alias crowded: crowded
   property alias crowdedSlot: crowdedSlot
+  property alias drawnSlot: drawnSlot
   property alias pinRow: pinRow
   property alias filledRow: filledRow
   property alias compactRow: compactRow
@@ -159,6 +160,15 @@ ShellRoot {
         menu: menu
         items: [{ key: "", desc: "clock", status: "clock", uid: "clock" }, { key: "", desc: "Calendar", status: "calendar", format: root.neighbour, uid: "next" }]
       }
+    }
+
+    // A plugin's drawn bar item beside a status.
+    BarSlot {
+      id: drawnSlot
+      y: 40
+      width: wanted
+      menu: menu
+      items: [{ key: "", desc: "Drawn", status: "drawn", uid: "drawn", entry: {} }, { key: "", desc: "clock", status: "clock", uid: "clock" }]
     }
 
     MenuRow {
