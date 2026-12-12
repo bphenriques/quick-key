@@ -437,7 +437,8 @@ Singleton {
         found.push("sets " + field + ", which does nothing on " + Contract.placesSaid([place]) + ": it works on " + Contract.placesSaid(rule.on));
         continue;
       }
-      if (rule.names && !(value in rule.names) && !plugins.includes(value)) found.push("names " + field + " '" + value + "', neither built in nor a plugin");
+      const named = rule.negates ? value.replace(/^!/, "") : value;
+      if (rule.names && !(named in rule.names) && !plugins.includes(named)) found.push("names " + field + " '" + value + "', neither built in nor a plugin");
       for (const other of rule.excludes ?? []) if (entry[other] != null) found.push("cannot combine " + field + " with " + other);
       found.push(...Contract.valueProblems("sets " + field + " to ", value, rule));
       if (rule.invalid && rule.invalid(value)) found.push(rule.invalid(value));

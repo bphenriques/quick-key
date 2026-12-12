@@ -274,6 +274,7 @@ Scope {
   }
 
   function isOn(state) {
+    if (state?.startsWith("!")) return !isOn(state.slice(1));
     const read = States.builtin[state];
     return read ? read() : Plugins.get(state)?.active ?? false;
   }

@@ -570,22 +570,22 @@ Fixture {
         }
       },
       {
-        name: "a bar entry with showWhen draws only while its state is on, its Ctrl key listed and acting while it is off",
+        name: "a bar entry with showWhen draws only while its state is on, or off after a !, its Ctrl key listed and acting while hidden",
         until: () => {
           if (KeepAwake.enabled) KeepAwake.toggle();
           menu.hide();
           menu.show();
-          menu.push({ kind: "entry", entry: { submenu: [], bar: { right: [{ key: "a", desc: "Awake", action: "keepAwake", showWhen: "keepAwake" }, "clock"] } } });
-          const drawn = () => Array.from(bar.parts).some(part => Array.from(part.children).some(child => child.item?.desc === "Awake" && child.visible))
-            && menu.bar.stops.some(stop => stop.item.desc === "Awake");
-          const hidden = !drawn();
+          menu.push({ kind: "entry", entry: { submenu: [], bar: { right: [{ key: "a", desc: "Awake", action: "keepAwake", showWhen: "keepAwake" }, { key: "b", desc: "Asleep", action: "keepAwake", showWhen: "!keepAwake" }, "clock"] } } });
+          const drawn = (desc = "Awake") => Array.from(bar.parts).some(part => Array.from(part.children).some(child => child.item?.desc === desc && child.visible))
+            && menu.bar.stops.some(stop => stop.item.desc === desc);
+          const hidden = !drawn() && drawn("Asleep");
           menu.hold("Ctrl");
           const listed = menu.hints.some(hint => hint.desc === "Awake");
           menu.hold("");
           const acted = menu.dispatch("Ctrl+a") && KeepAwake.enabled;
-          const shown = drawn();
+          const shown = drawn() && !drawn("Asleep");
           KeepAwake.toggle();
-          const gone = !drawn();
+          const gone = !drawn() && drawn("Asleep");
           menu.hide();
           if (!hidden || !listed || !acted || !shown || !gone) console.info("# " + [hidden, listed, acted, shown, gone].join(" | "));
           return hidden && listed && acted && shown && gone;

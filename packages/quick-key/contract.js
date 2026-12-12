@@ -55,7 +55,7 @@ function placesSaid(given) {
 
 // Given { states, lists, views, statuses }, the built-in tables, `columns`, menu.columns' range, `kind`, Config.kind, and `legend`, a legend's problem.
 // Each field an entry takes, its comment the docs' reference, and what it asks: `kind`, the kinds it takes; `on`, the places it works, refused elsewhere;
-// `needs`, one of these set; `names`, a table it names one of, else a plugin; `excludes`, fields it cannot sit beside;
+// `needs`, one of these set; `names`, a table it names one of, else a plugin, after a `!` if `negates`; `excludes`, fields it cannot sit beside;
 // `range`, `whole` and `choices`, as a setting's rule; `invalid`, what else is wrong with its value, else "".
 function fields(given) {
   const entries = ["row", "level", "bar", "barLevel"];
@@ -85,10 +85,10 @@ function fields(given) {
     submenu: { kind: "list", on: levels },
     // Whether running it or a pick of its choices closes the menu; unset, only a lone cmd without activeWhen does. false keeps open a key path that opened it.
     closes: { kind: "boolean", on: runs, needs: ["cmd", "action", "status"] },
-    // Lights it while the state it names is on.
-    activeWhen: { kind: "string", on: entries, names: given.states },
-    // Shows it on its bar only while the state it names is on; its key works either way.
-    showWhen: { kind: "string", on: ["bar", "barLevel"], names: given.states },
+    // Lights it while the state it names is on; a `!` before the name, while it is off (`!bluetooth`).
+    activeWhen: { kind: "string", on: entries, names: given.states, negates: true },
+    // Shows it on its bar only while the state it names is on, or off after a `!`; its key works either way.
+    showWhen: { kind: "string", on: ["bar", "barLevel"], names: given.states, negates: true },
     // The columns its level lays its actions out in, over menu.columns.
     columns: { kind: "number", on: levels, range: given.columns, whole: true },
     // Its level lists these items on digits.
