@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Window
 import Quickshell
 import qs
 import qs.services
@@ -12,13 +13,20 @@ Row {
 
   property var plugin: null
   readonly property var map: plugin?.map ?? null
-  readonly property real strip: Math.round(Metrics.line / 8)
-  readonly property real gap: 2 * Config.theme.borderWidth
+  // Sizes in whole physical pixels, so each dot and outline draws alike wherever it lands.
+  readonly property real line: snap(Metrics.line)
+  readonly property real strip: Math.max(1 / Screen.devicePixelRatio, snap(Metrics.line / 8))
+  readonly property real outline: snap(Config.theme.borderWidth)
+  readonly property real gap: snap(2 * Config.theme.borderWidth)
   readonly property var screen: Quickshell.screens.find(screen => screen.name === Compositor.focusedOutput) ?? Quickshell.screens[0] ?? null
   // A column as wide as the screen is two lines wide, shrunk so no workspace passes six.
   readonly property real scale: {
     const widest = Math.max(1, ...["above", "active", "below"].map(name => (map?.[name].columns ?? []).reduce((sum, column) => sum + column.width, 0)));
     return Math.min(2 * Metrics.line / (screen?.width ?? widest), 6 * Metrics.line / widest);
+  }
+
+  function snap(size) {
+    return Math.round(size * Screen.devicePixelRatio) / Screen.devicePixelRatio;
   }
 
   spacing: 2 * strip
@@ -32,7 +40,7 @@ Row {
 
     Rectangle {
       visible: parent.shown
-      anchors.centerIn: parent
+      y: view.snap((parent.height - height) / 2)
       width: view.strip
       height: view.strip
       radius: view.strip / 2
@@ -60,11 +68,11 @@ Row {
         required property int index
         readonly property var column: workspace.strip.columns[index] ?? ({})
 
-        width: Math.max(view.gap, Math.round((column.width ?? 0) * view.scale))
+        width: Math.max(view.gap, view.snap((column.width ?? 0) * view.scale))
         height: workspace.height
         radius: Config.theme.borderWidth
-        color: !workspace.active ? Tone.color("dim") : column.focused ? Tone.color("primary") : "transparent"
-        border.width: workspace.active ? Config.theme.borderWidth : 0
+        color: !workspace.active ? Tone.wash("normal", 2) : column.focused ? Tone.color("primary") : "transparent"
+        border.width: workspace.active ? view.outline : 0
         border.color: Tone.color(column.focused ? "primary" : "dim")
       }
     }
@@ -81,11 +89,11 @@ Row {
     readonly property var shown: view.map?.workspaces ?? { count: 0, active: 0, before: false, after: false }
 
     width: 2 * view.strip
-    height: Metrics.line
+    height: view.line
 
     Column {
-      anchors.verticalCenter: parent.verticalCenter
-      spacing: Math.floor(Metrics.line / (view.plugin?.limit ?? 5)) - view.strip
+      y: view.snap((parent.height - height) / 2)
+      spacing: Math.max(0, view.snap(view.line / (view.plugin?.limit ?? 5) - view.strip))
 
       Repeater {
         model: dots.shown.count
@@ -114,7 +122,7 @@ Row {
 
     Workspace {
       name: "active"
-      height: Metrics.line - 4 * view.strip
+      height: view.line - 4 * view.strip
     }
 
     Workspace {
