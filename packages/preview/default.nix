@@ -32,5 +32,6 @@ writeShellApplication {
     PREVIEW_CLOCK = "${clock}/lib/clock.so";
   };
   text = builtins.readFile ./script.sh;
+  passthru = { inherit clock; };
   meta.platforms = lib.platforms.linux;
 }

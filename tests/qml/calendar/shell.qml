@@ -7,7 +7,7 @@ import qs.services
 import qs.ui
 import qs.widgets.menu.calendar
 
-// The events are events.json's, around 12 November 2026.
+// The events are events.json's, around 12 November 2026; the clock starts at noon that day (default.nix).
 ShellRoot {
   id: root
 

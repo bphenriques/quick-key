@@ -5,6 +5,8 @@
 let
   # This suite runs on a session bus of its own: music played by mpv over MPRIS.
   bus = name: name == "music";
+  # This suite's clock starts at noon on 12 November 2026, as the preview's does given PREVIEW_TIME, so its cases dated from now stay on one day.
+  pinned = name: name == "calendar";
   # The folder is the shell's config, state and data at once, so its files are found by name.
   run =
     name: folder: suite:
@@ -32,6 +34,10 @@ let
         cp ${./Suite.qml} shell/Suite.qml
         ${pkgs.lib.optionalString (folder == "menu") "cp ${./menu/Fixture.qml} shell/Fixture.qml"}
         cp ${./. + "/${folder}/${suite}.qml"} shell/shell.qml
+        ${pkgs.lib.optionalString (pinned name) ''
+          export LD_PRELOAD=${self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key-preview.clock}/lib/clock.so
+          export PREVIEW_EPOCH=$(date -d "2026-11-12 12:00" +%s)
+        ''}
         ${pkgs.lib.optionalString (bus name) "dbus-run-session --config-file=${pkgs.dbus}/share/dbus-1/session.conf -- "}timeout 60 qs -p shell 2>&1 | tee log
         grep -q '# done' log
         if grep -qE 'not ok|TypeError|ReferenceError|usedbeforedeclared' log || grep 'not created' log | grep -vq 'unavailable$'; then exit 1; fi
