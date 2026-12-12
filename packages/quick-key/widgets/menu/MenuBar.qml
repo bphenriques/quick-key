@@ -85,12 +85,13 @@ RowLayout {
   }
 
   // Short values last: the actions' and slots' values share the room past their own widths, the widest legend whether it shows or not, the gaps and the rest.
-  readonly property var values: [leftSlot, centreSlot, rightSlot].reduce((all, slot) => slot.visible ? all.concat(slot.values) : all,
-    Array.from(actions.children).reduce((all, row) => row.visible && row.values ? all.concat(row.values) : all, []))
+  readonly property var values: [leftSlot, centreSlot, rightSlot].reduce((all, slot) => slot.visible ? all.concat(slot.values) : all, actionValues)
+  // The rows' alone: the legend's visibility follows `keeps`, so reading it would loop.
+  readonly property var actionValues: Array.from(actions.children).reduce((all, row) => row.values && row.visible ? all.concat(row.values) : all, [])
   readonly property real keeps: keepsIn(values, slotWidths.reduce((sum, width) => sum + width + spacing, 0) + (actions.visible ? actionsWanted : -spacing), room)
   readonly property real actionsWanted: Fit.wants({ head: headRoom, actions: compact ? measured.folded : labelledWidths, gap: actions.spacing, legends: legendWidths })
   // Centred, each half's values share its own room.
-  readonly property real leftKeeps: centred ? keepsIn(Array.from(actions.children).reduce((all, row) => row.visible && row.values ? all.concat(row.values) : all, leftSlot.values), leftWanted, half) : keeps
+  readonly property real leftKeeps: centred ? keepsIn(actionValues.concat(leftSlot.values), leftWanted, half) : keeps
   readonly property real rightKeeps: centred ? keepsIn(rightSlot.values, rightSlot.wanted, half) : keeps
 
   function keepsIn(values, wanted, room) {
