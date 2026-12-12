@@ -180,6 +180,12 @@ TestCase {
     compare(laid([[1920, 1920, 1920, 1920], [1920]]).strips, [[10, 41, 72, 103].map(x => ({ x, width: 27 })), [{ x: 10, width: 27 }]]);
   }
 
+  // An empty strip, and only it, gets a screen-wide column's place, scaled as the frame's columns are.
+  function test_ghost() {
+    compare(laid([[960], []]).ghosts, [null, { x: 10, width: 40 }]);
+    compare(laid([[1920, 1920, 1920, 1920], []]).ghosts, [null, { x: 10, width: 27 }]);
+  }
+
   // At scale 1.75, 10.3 logical pixels round to the 18th physical one.
   function test_snap() {
     fuzzyCompare(Minimap.snap(10.3, 1.75) * 1.75, 18, 1e-9);

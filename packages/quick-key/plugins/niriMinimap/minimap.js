@@ -124,6 +124,7 @@ function around(length, at, limit) {
 
 // Where the strips' columns (each strip its columns' widths on a screen `screen` wide) draw in a map `width` wide: a peek `peek` wide at each
 // edge, then, `gap` apart, the columns left-aligned, a screen-wide one `unit` wide, all scaled alike to fit; in whole physical pixels at `ratio`.
+// An empty strip gets a ghost (ghosts): where a screen-wide column would draw, room for a window.
 function layout(strips, screen, width, unit, peek, gap, ratio) {
   const start = peek + gap;
   const end = width - start;
@@ -138,7 +139,7 @@ function layout(strips, screen, width, unit, peek, gap, ratio) {
       return { x: at, width: size };
     });
   };
-  return { width, peeks: [0, width - peek], strips: strips.map(place) };
+  return { width, peeks: [0, width - peek], strips: strips.map(place), ghosts: strips.map(widths => widths.length ? null : place([screen])[0]) };
 }
 
 // A size or place to whole physical pixels, at the window's ratio of physical to logical.

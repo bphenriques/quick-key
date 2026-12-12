@@ -142,6 +142,52 @@ Row {
       }
     }
 
+    // Room for a window: a screen-wide column's outline, dashed and faint so it never reads as one.
+    Item {
+      id: ghost
+
+      readonly property var place: view.frame.ghosts[1]
+
+      visible: workspace.active && place !== null
+      x: place?.x ?? 0
+      width: place?.width ?? 0
+      height: workspace.height
+
+      // Its edges top, bottom, left, right, each dashes a strip long, a strip apart, centred so both ends match.
+      Repeater {
+        model: 4
+
+        Item {
+          id: edge
+
+          required property int index
+          readonly property bool vertical: index >= 2
+          readonly property real length: vertical ? ghost.height : ghost.width
+          readonly property int count: Math.max(1, Math.floor((length + view.strip) / (2 * view.strip)))
+
+          x: index === 3 ? ghost.width - view.outline : 0
+          y: index === 1 ? ghost.height - view.outline : 0
+          width: vertical ? view.outline : ghost.width
+          height: vertical ? ghost.height : view.outline
+
+          Repeater {
+            model: ghost.visible ? edge.count : 0
+
+            Rectangle {
+              required property int index
+              readonly property real at: view.snap((edge.length - (2 * edge.count - 1) * view.strip) / 2) + 2 * index * view.strip
+
+              x: edge.vertical ? 0 : at
+              y: edge.vertical ? at : 0
+              width: edge.vertical ? view.outline : view.strip
+              height: edge.vertical ? view.strip : view.outline
+              color: Tone.wash("normal", 2)
+            }
+          }
+        }
+      }
+    }
+
     Peek {
       x: view.frame.peeks[1]
       shown: workspace.strip.after
