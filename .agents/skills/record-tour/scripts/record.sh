@@ -57,7 +57,7 @@ tap() { wtype "$1"; sleep "$2"; }
 qs -c quick-key ipc call menu toggle; sleep 3
 tap a 2.5
 key Escape 1
-wtype -M ctrl c -m ctrl; sleep 2
+tap c 2
 key Right 0.8
 key Right 0.8
 key Down 1
