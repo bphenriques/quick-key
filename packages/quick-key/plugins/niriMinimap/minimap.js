@@ -122,6 +122,25 @@ function around(length, at, limit) {
   return { start, before: start > 0, after: start + limit < length };
 }
 
+// Where the strips' columns (each strip its columns' widths on a screen `screen` wide) draw in a map `width` wide: a peek `peek` wide at each
+// edge, then, `gap` apart, the columns left-aligned, a screen-wide one `unit` wide, all scaled alike to fit; in whole physical pixels at `ratio`.
+function layout(strips, screen, width, unit, peek, gap, ratio) {
+  const start = peek + gap;
+  const end = width - start;
+  const fit = Math.min(...strips.map(widths => (end - start - gap * (widths.length - 1)) / Math.max(1, widths.reduce((sum, w) => sum + w, 0))));
+  const scale = Math.min(unit / Math.max(1, screen), fit);
+  const place = widths => {
+    let x = start;
+    return widths.map(w => {
+      const at = Math.min(x, end);
+      const size = Math.min(Math.max(gap, snap(w * scale, ratio)), end - at);
+      x = at + size + gap;
+      return { x: at, width: size };
+    });
+  };
+  return { width, peeks: [0, width - peek], strips: strips.map(place) };
+}
+
 // A size or place to whole physical pixels, at the window's ratio of physical to logical.
 function snap(size, ratio) {
   return Math.round(size * ratio) / ratio;

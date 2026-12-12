@@ -21,11 +21,10 @@ Row {
   readonly property real outline: snap(Config.theme.borderWidth)
   readonly property real gap: snap(2 * Config.theme.borderWidth)
   readonly property var screen: Quickshell.screens.find(screen => screen.name === Compositor.focusedOutput) ?? Quickshell.screens[0] ?? null
-  // A column as wide as the screen is two lines wide, shrunk so no workspace passes six.
-  readonly property real scale: {
-    const widest = Math.max(1, ...["above", "active", "below"].map(name => (map?.[name].columns ?? []).reduce((sum, column) => sum + column.width, 0)));
-    return Math.min(2 * Metrics.line / (screen?.width ?? widest), 6 * Metrics.line / widest);
-  }
+  readonly property real peek: 3 * strip
+  // One width whatever it shows, so its peeks hold still: six lines of columns, a screen-wide one two, and a peek each side.
+  readonly property var frame: Lib.layout(["above", "active", "below"].map(name => (map?.[name].columns ?? []).map(column => column.width)),
+    screen?.width ?? 0, snap(6 * Metrics.line) + 2 * (peek + gap), 2 * Metrics.line, peek, gap, ratio)
 
   function snap(size) {
     return Lib.snap(size, ratio);
@@ -54,7 +53,7 @@ Row {
     property bool mirrored: false
     readonly property color tone: outlined ? Tone.color("dim") : Tone.wash("normal", 2)
 
-    width: 3 * view.strip
+    width: view.peek
     height: parent.height
     // Drawn as the right one, its inner end on the left.
     transform: Scale {
@@ -108,16 +107,18 @@ Row {
     }
   }
 
-  component Workspace: Row {
+  component Workspace: Item {
     id: workspace
 
     property string name
     readonly property var strip: view.map?.[name] ?? { columns: [], before: false, after: false }
+    readonly property var places: view.frame.strips[["above", "active", "below"].indexOf(name)]
     readonly property bool active: name === "active"
 
-    spacing: view.gap
+    width: view.frame.width
 
     Peek {
+      x: view.frame.peeks[0]
       shown: workspace.strip.before
       outlined: workspace.active
       mirrored: true
@@ -129,8 +130,10 @@ Row {
       Rectangle {
         required property int index
         readonly property var column: workspace.strip.columns[index] ?? ({})
+        readonly property var place: workspace.places[index] ?? ({})
 
-        width: Math.max(view.gap, view.snap((column.width ?? 0) * view.scale))
+        x: place.x ?? 0
+        width: place.width ?? 0
         height: workspace.height
         radius: Config.theme.borderWidth
         color: !workspace.active ? Tone.wash("normal", 2) : column.focused ? Tone.color("primary") : "transparent"
@@ -140,6 +143,7 @@ Row {
     }
 
     Peek {
+      x: view.frame.peeks[1]
       shown: workspace.strip.after
       outlined: workspace.active
     }

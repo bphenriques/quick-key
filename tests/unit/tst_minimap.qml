@@ -162,6 +162,24 @@ TestCase {
     compare(Minimap.dots(2, 1, 5), { count: 2, active: 1, before: false, after: false });
   }
 
+  // A map 140 wide at scale 1: peeks 6 wide, columns 4 apart, a screen-wide column 40 wide, so 120 of room for columns.
+  function laid(strips) {
+    return Minimap.layout(strips, 1920, 140, 40, 6, 4, 1);
+  }
+
+  function test_layout() {
+    // Its width and peeks hold whatever it shows.
+    for (const strips of [[[]], [[960]], [[640, 1280, 960], [1920]], [[1920, 1920, 1920, 1920]]]) {
+      const frame = laid(strips);
+      compare([frame.width, frame.peeks], [140, [0, 134]]);
+      for (const strip of frame.strips) for (const place of strip) verify(place.x >= 10 && place.x + place.width <= 130);
+    }
+    // Narrower than the room: proportional, left-aligned.
+    compare(laid([[960, 1920]]).strips, [[{ x: 10, width: 20 }, { x: 34, width: 40 }]]);
+    // Wider: every strip scaled alike so the widest fits, 120 less its gaps.
+    compare(laid([[1920, 1920, 1920, 1920], [1920]]).strips, [[10, 41, 72, 103].map(x => ({ x, width: 27 })), [{ x: 10, width: 27 }]]);
+  }
+
   // At scale 1.75, 10.3 logical pixels round to the 18th physical one.
   function test_snap() {
     fuzzyCompare(Minimap.snap(10.3, 1.75) * 1.75, 18, 1e-9);
