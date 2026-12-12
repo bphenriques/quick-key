@@ -75,6 +75,45 @@ TestCase {
     return 1920;
   }
 
+  // Each event follows only the workspaces it touches; over a session's events, the views and maps match following every workspace each time.
+  function test_incremental() {
+    const events = [
+      { WorkspacesChanged: { workspaces: [
+        { id: 1, idx: 1, output: "eDP-1", is_active: true, active_window_id: 11 },
+        { id: 2, idx: 2, output: "eDP-1", is_active: false, active_window_id: 21 },
+        { id: 3, idx: 1, output: "DP-1", is_active: true, active_window_id: null }
+      ] } },
+      { WindowsChanged: { windows: [window(10, 1, 1, 1, 640), window(11, 1, 2, 1, 1280), window(13, 1, null, null, 300), window(21, 2, 1, 1, 1000), window(22, 2, 2, 1, 1600)] } },
+      { WorkspaceActiveWindowChanged: { workspace_id: 1, active_window_id: 10 } },
+      { WorkspaceActiveWindowChanged: { workspace_id: 1, active_window_id: 11 } },
+      // The focused column widened, then a window opened beside it widens it more: each time the view moves to show it whole.
+      { WindowLayoutsChanged: { changes: [[11, { pos_in_scrolling_layout: [2, 1], tile_size: [1440, 500] }], [21, { pos_in_scrolling_layout: [1, 1], tile_size: [1200, 500] }]] } },
+      { WindowOpenedOrChanged: { window: window(12, 1, 2, 2, 1760) } },
+      { WorkspaceActiveWindowChanged: { workspace_id: 1, active_window_id: 10 } },
+      { WorkspaceActivated: { id: 2, focused: true } },
+      // Moved to the other workspace, into its focused column.
+      { WindowOpenedOrChanged: { window: window(12, 2, 1, 2, 1500) } },
+      { WindowClosed: { id: 11 } },
+      { WorkspaceActiveWindowChanged: { workspace_id: 2, active_window_id: 22 } },
+      { WindowFocusChanged: { id: 22 } },
+      { WindowOpenedOrChanged: { window: window(31, 3, 1, 1, 1000) } },
+      { WorkspaceActiveWindowChanged: { workspace_id: 3, active_window_id: 31 } },
+      { WorkspacesChanged: { workspaces: [
+        { id: 2, idx: 1, output: "eDP-1", is_active: true, active_window_id: 12 },
+        { id: 1, idx: 2, output: "eDP-1", is_active: false, active_window_id: 10 },
+        { id: 3, idx: 1, output: "DP-1", is_active: true, active_window_id: 31 }
+      ] } }
+    ];
+    const tracked = { workspaces: {}, windows: {}, views: {} };
+    const full = { workspaces: {}, windows: {}, views: {} };
+    for (const event of events) {
+      compare(Minimap.handle(tracked, JSON.parse(JSON.stringify(event)), widthOf), Minimap.handle(full, JSON.parse(JSON.stringify(event)), widthOf));
+      for (const workspace of Object.values(full.workspaces)) Minimap.follow(full, workspace, widthOf(workspace.output));
+      compare(tracked.views, full.views);
+      for (const output of ["eDP-1", "DP-1"]) compare(Minimap.map(tracked, output, 1920, 5), Minimap.map(full, output, 1920, 5));
+    }
+  }
+
   // Six columns 800 wide on a 1920 screen, window 30 + n in column n: how many show, which is focused among them, and the markers.
   function focused(tracked, id) {
     Minimap.handle(tracked, { WorkspaceActiveWindowChanged: { workspace_id: 1, active_window_id: id } }, widthOf);

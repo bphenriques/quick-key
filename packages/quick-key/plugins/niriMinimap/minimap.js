@@ -2,27 +2,37 @@
 
 // Into `tracked` ({ workspaces, windows, views }, each by id), given an output's width by its name; whether it was an event the map follows.
 function handle(tracked, event, widthOf) {
+  // The workspaces whose columns or focus it changed, every one when it carries full state.
+  let touched;
   if (event.WorkspacesChanged) {
     tracked.workspaces = byId(event.WorkspacesChanged.workspaces);
+    touched = Object.keys(tracked.workspaces);
   } else if (event.WorkspaceActivated) {
     const activated = tracked.workspaces[event.WorkspaceActivated.id];
     for (const workspace of Object.values(tracked.workspaces)) if (workspace.output === activated?.output) workspace.is_active = workspace.id === activated.id;
+    touched = [];
   } else if (event.WorkspaceActiveWindowChanged) {
     const workspace = tracked.workspaces[event.WorkspaceActiveWindowChanged.workspace_id];
     if (workspace) workspace.active_window_id = event.WorkspaceActiveWindowChanged.active_window_id;
+    touched = [workspace?.id];
   } else if (event.WindowsChanged) {
     tracked.windows = byId(event.WindowsChanged.windows);
+    touched = Object.keys(tracked.workspaces);
   } else if (event.WindowOpenedOrChanged) {
     const window = event.WindowOpenedOrChanged.window;
+    touched = [tracked.windows[window.id]?.workspace_id, window.workspace_id];
     tracked.windows[window.id] = window;
   } else if (event.WindowClosed) {
+    touched = [tracked.windows[event.WindowClosed.id]?.workspace_id];
     delete tracked.windows[event.WindowClosed.id];
   } else if (event.WindowLayoutsChanged) {
-    for (const [id, layout] of event.WindowLayoutsChanged.changes) if (tracked.windows[id]) tracked.windows[id].layout = layout;
+    const changes = event.WindowLayoutsChanged.changes.filter(([id]) => tracked.windows[id]);
+    touched = changes.map(([id, layout]) => Object.assign(tracked.windows[id], { layout }).workspace_id);
   } else {
     return false;
   }
-  for (const workspace of Object.values(tracked.workspaces)) follow(tracked, workspace, widthOf(workspace.output));
+  // Following a workspace again with nothing changed keeps its view, so the rest need not be.
+  for (const id of new Set(touched)) if (tracked.workspaces[id]) follow(tracked, tracked.workspaces[id], widthOf(tracked.workspaces[id].output));
   return true;
 }
 
