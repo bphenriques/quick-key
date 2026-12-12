@@ -67,6 +67,8 @@ ShellRoot {
       },
       {
         name: "without niri, the outputs are read as the shell starts, before the menu first opens, so brightness can pop up",
+        // The read is a command the shell started, which a loaded machine may not have answered by the first check.
+        timeout: 5000,
         until: () => Compositor.enabled.length > 0
       },
       {
@@ -239,14 +241,15 @@ ShellRoot {
       },
       {
         name: "tasks list by due, undated last, done ones in place until the menu opens, a late one in warning with an alarm, a priority as its glyph and a list's colour as a swatch; the status counts the late ones when there are any, else the open ones due by today, and names the most urgent as a field",
-        start: () => root.tasks("write"),
+        start: () => root.tasks("write", "", Plugins.get("tasks").now),
         until: () => {
           const tasks = Plugins.get("tasks");
           const item = id => (tasks?.items ?? []).find(item => item.id === id);
           // Written again should the minute turn before it is read, so the task due now is not late yet.
+          // Due at the Clock's minute, not the script's `date`: the Clock's timer may turn the minute a moment early.
           if (tasks.tasks.some(task => task.id === "b" && task.due !== tasks.now) && root.dueMinute !== tasks.now) {
             root.dueMinute = tasks.now;
-            root.tasks("write");
+            root.tasks("write", "", tasks.now);
           }
           return tasks.items.map(item => item.id).join() === "a,e,f,b,c,d" && tasks.text === "" && tasks.fields.title === "Late" && tasks.detail === "1"
             && tasks.tone === "warning" && item("e").done && item("e").icon === Glyphs.checkboxChecked
@@ -1082,7 +1085,7 @@ ShellRoot {
           if (tasks.tasks.some(task => task.id === "b" && task.due === minute)) tasks.remind();
           else if (root.dueMinute !== minute) {
             root.dueMinute = minute;
-            root.tasks("write");
+            root.tasks("write", "", minute);
           }
           // Its own write landed too, so none of it runs on into the next case's file.
           return tasks.tasks.some(task => task.id === "b" && task.due === minute) && (Plugins.get("reminded")?.text ?? "").startsWith("Now ");
@@ -1166,7 +1169,8 @@ ShellRoot {
           const pin = menu.modelOf("k");
           if (root.heldFrom.dropped === undefined) {
             root.leftEarly = root.leftEarly || Date.now() - root.tickedAt < 1950 && (pin.holdKey !== root.heldFrom.key || pin.rows.length !== 10);
-            if (pin.rows.length !== 8 || pin.holdKey === root.heldFrom.key) return false;
+            // Its ticks' commands done too, so neither writes the file over the one below.
+            if (pin.rows.length !== 8 || pin.holdKey === root.heldFrom.key || Object.keys(Plugins.get("tasks").pending).length > 0) return false;
             root.heldFrom.dropped = pin.holdKey;
             root.tasks("titled");
             return false;
@@ -1180,15 +1184,16 @@ ShellRoot {
           return kept;
         }
       },
-      {
-        name: "a task titled as a name every object has (constructor), its id, reads as the file says",
-        start: () => root.tasks("titled"),
-        until: () => Plugins.get("tasks").items.length === 1 && Plugins.get("tasks").items[0].id === "constructor" && !Plugins.get("tasks").items[0].done
-      },
+      // Before the titled one, whose file the docked list's case already wrote: each passes only on its own write, none left running.
       {
         name: "a sync that failed is the plugin's error, for its level to show",
         start: () => root.tasks("broken"),
         until: () => Plugins.get("tasks").error.endsWith("personal: could not sync")
+      },
+      {
+        name: "a task titled as a name every object has (constructor), its id, reads as the file says",
+        start: () => root.tasks("titled"),
+        until: () => Plugins.get("tasks").items.length === 1 && Plugins.get("tasks").items[0].id === "constructor" && !Plugins.get("tasks").items[0].done
       },
       {
         name: "a theme file sets the raised colour and the config the border, each written as CSS writes it, its alpha last",
