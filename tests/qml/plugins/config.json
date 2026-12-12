@@ -196,7 +196,8 @@
     "colorScheme": {
       "watch": "echo \"'default'\"; touch \"$XDG_RUNTIME_DIR/schemes\"; tail -n 0 -F \"$XDG_RUNTIME_DIR/schemes\"",
       "set": "f() { echo \"color-scheme: '$1'\" >> \"$XDG_RUNTIME_DIR/schemes\"; }; f"
-    }
+    },
+    "niriMinimap": {}
   },
   "daemons": {
     "list": "echo org.freedesktop.UPower.PowerProfiles"

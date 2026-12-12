@@ -141,6 +141,10 @@ ShellRoot {
           && Statuses.of("lastLine").meter === -1
       },
       {
+        name: "niriMinimap loads and, off niri, leaves the bar",
+        until: () => Plugins.get("niriMinimap")?.barView === "MinimapBar.qml" && !Statuses.shown({ status: "niriMinimap" })
+      },
+      {
         name: "colorScheme takes the scheme as gsettings gets it, quoted: light, unlit, its glyph alone",
         timeout: 5000,
         until: () => suite.waited >= 500 && Plugins.get("colorScheme")?.scheme === "default" && !Plugins.get("colorScheme").active

@@ -1,0 +1,39 @@
+import QtQuick
+import qs
+import qs.services
+import qs.services.compositor
+import qs.ui
+import "minimap.js" as Lib
+
+// The focused output's workspaces, drawn on a bar by MinimapBar.qml, from niri's events alone.
+Plugin {
+  id: root
+
+  // At most this many columns a workspace, the focused one and two each side, so it never crowds the bar.
+  readonly property int limit: 5
+  property var map: null
+
+  barView: "MinimapBar.qml"
+  icon: map ? Glyphs.window : ""
+  tooltip: map ? Lib.tooltip(map) : ""
+
+  // Called as the menu opens.
+  function refresh() {
+    const next = Lib.map(internal.tracked, Compositor.focusedOutput, limit);
+    if (JSON.stringify(next) !== JSON.stringify(map)) map = next;
+  }
+
+  QtObject {
+    id: internal
+    property var tracked: ({ workspaces: {}, windows: {} })
+  }
+
+  // niri replays its state only on connect, so events are folded in while closed; the map is built only while a surface shows.
+  Connections {
+    target: Compositor.backend === "niri" ? Niri : null
+
+    function onReceived(event) {
+      if (Lib.handle(internal.tracked, event) && Panels.top !== null) root.refresh();
+    }
+  }
+}
