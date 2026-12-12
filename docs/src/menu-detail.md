@@ -122,6 +122,8 @@ A bar never widens the menu. Short of room, it does these in order:
 2. It shows actions by their icons alone, named with their value on hover, if every action has one; else they keep their labels, which shorten only once the values are short. The value stays while it warns or counts a hidden list.
 3. It runs past the menu. The log says how wide the bar needs the menu, the widest legend counted.
 
+With a center, each side does steps 1 and 2 within its half. The center moves aside only when a side's shortest does not fit, and stays aside until the level changes.
+
 Folded to icons, an entry shows a spinner while its status works, and its hover text and `?` name it with its value. A level's `fold = "icons"` folds from the start; its keys act, and `?` names them. The check refuses `fold` where the bar shows none of the level's entries.
 
 ### A list in a bar

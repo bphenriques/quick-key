@@ -13,14 +13,20 @@ RowLayout {
   required property MenuModel menu
   // The Stack's room past its padding: deciding from its laid-out width, which follows what it decides, loops.
   required property real room
-  // Sides as wide when a centre needs centring and both fit; crowded, each side keeps what it needs, so the text that can give most gives.
-  readonly property bool centred: centreSlot.visible && 2 * Math.max(leftSlot.wanted, rightSlot.wanted) + centreSlot.wanted + 2 * spacing <= room
-  readonly property real sideMinimum: Math.max(leftSlot.contentMinimum, rightSlot.contentMinimum)
+  // The centre holds the middle: each side, the actions on the left's, shortens and folds within its half; pushed once a side's least outgrows it, for the visit.
+  readonly property real half: (room - centreSlot.wanted) / 2 - spacing
+  readonly property real leftWanted: (actions.visible ? actionsWanted + spacing : 0) + leftSlot.wanted
+  readonly property bool halvesFit: Math.max(leftSlot.contentMinimum + (actions.visible ? legendRoom + headRoom + spacing : 0), rightSlot.contentMinimum) <= half
+  // Pushed by hand: a side's least follows what its half leaves its text, so a binding would loop.
+  readonly property bool centred: centreSlot.visible && !menu.focused.barOnly && !pushed
+  property bool pushed: false
+  onHalvesFitChanged: if (!halvesFit) pushed = true
   readonly property var slotWidths: [leftSlot, centreSlot, rightSlot].filter(slot => slot.visible).map(slot => slot.wanted)
   readonly property alias labelledWidths: measured.labelled
   readonly property var legendWidths: Array.from(legends.children).filter(legend => legend.keys !== undefined).map(legend => legend.implicitWidth)
   // With less than every label needs, the actions show their glyphs alone, wherever the cursor is.
-  readonly property bool crowded: Fit.glyphsAlone({ room, head: headRoom, actions: labelledWidths, glyphs: measured.glyphs, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
+  readonly property bool crowded: Fit.glyphsAlone({ room: centred ? half : room, head: headRoom, actions: labelledWidths, glyphs: measured.glyphs, gap: actions.spacing, legends: legendWidths,
+    slots: centred ? [leftSlot.wanted] : slotWidths, slotGap: spacing })
   // What it takes whole, as its level folds it; a level of a bar alone is as wide (BarModel.fit).
   readonly property real wanted: Fit.wants({ head: headRoom, actions: menu.focused.fold === "icons" ? measured.folded : labelledWidths, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
   // The name of a level of a bar alone, which never folds or shortens; from its parts, each rounded up as a layout does, which waits for its next layout.
@@ -43,6 +49,7 @@ RowLayout {
 
   function refold() {
     menu.bar.crowd(crowded);
+    pushed = !halvesFit;
   }
 
   Connections {
@@ -80,8 +87,15 @@ RowLayout {
   // Short values last: the actions' and slots' values share the room past their own widths, the widest legend whether it shows or not, the gaps and the rest.
   readonly property var values: [leftSlot, centreSlot, rightSlot].reduce((all, slot) => slot.visible ? all.concat(slot.values) : all,
     Array.from(actions.children).reduce((all, row) => row.visible && row.values ? all.concat(row.values) : all, []))
-  readonly property real keeps: Fit.waterline(values, values.reduce((sum, width) => sum + width, room - slotWidths.reduce((sum, width) => sum + width + spacing, 0)
-    - (actions.visible ? Fit.wants({ head: headRoom, actions: compact ? measured.folded : labelledWidths, gap: actions.spacing, legends: legendWidths }) : -spacing)))
+  readonly property real keeps: keepsIn(values, slotWidths.reduce((sum, width) => sum + width + spacing, 0) + (actions.visible ? actionsWanted : -spacing), room)
+  readonly property real actionsWanted: Fit.wants({ head: headRoom, actions: compact ? measured.folded : labelledWidths, gap: actions.spacing, legends: legendWidths })
+  // Centred, each half's values share its own room.
+  readonly property real leftKeeps: centred ? keepsIn(Array.from(actions.children).reduce((all, row) => row.visible && row.values ? all.concat(row.values) : all, leftSlot.values), leftWanted, half) : keeps
+  readonly property real rightKeeps: centred ? keepsIn(rightSlot.values, rightSlot.wanted, half) : keeps
+
+  function keepsIn(values, wanted, room) {
+    return Fit.waterline(values, values.reduce((sum, width) => sum + width, room - wanted));
+  }
 
   // With `menu.splitBar`, each island draws its part apart: the actions, then each slot's runs.
   readonly property var parts: [actions].concat(leftSlot.pills, centreSlot.pills, rightSlot.pills)
@@ -147,7 +161,7 @@ RowLayout {
         yielded: level.yielded(item)
         hugs: true
         compact: bar.compact
-        keeps: bar.keeps
+        keeps: bar.leftKeeps
         inBar: true
         // Folded, as wide as it draws a value kept beside its glyph (Fit.keepsValue).
         readonly property real kept: (compact ? measured.folded : bar.labelledWidths)[index] ?? own
@@ -164,7 +178,7 @@ RowLayout {
 
     KeyLegend {
       // Its text cut, a bar holds the widest legend's room, so the cursor coming and going cuts nothing more or less.
-      readonly property real held: bar.keeps < Number.POSITIVE_INFINITY ? Math.max(0, ...bar.legendWidths) : 0
+      readonly property real held: bar.leftKeeps < Number.POSITIVE_INFINITY ? Math.max(0, ...bar.legendWidths) : 0
       visible: bar.menu.bar.legend.length > 0 || held > 0
       Layout.minimumWidth: held
       keys: bar.menu.bar.legend
@@ -200,9 +214,7 @@ RowLayout {
     menu: bar.menu
     menuBar: true
     gap: bar.spacing
-    keeps: bar.keeps
-    centred: bar.centred
-    sideMinimum: bar.centred ? bar.sideMinimum : contentMinimum
+    keeps: bar.leftKeeps
     items: bar.menu.bar.slots.left
   }
 
@@ -211,7 +223,8 @@ RowLayout {
     menu: bar.menu
     menuBar: true
     gap: bar.spacing
-    keeps: bar.keeps
+    keeps: bar.centred ? Number.POSITIVE_INFINITY : bar.keeps
+    Layout.minimumWidth: bar.centred ? wanted : contentMinimum
     alignment: Qt.AlignHCenter
     items: bar.menu.bar.slots.center
   }
@@ -222,9 +235,11 @@ RowLayout {
     menu: bar.menu
     menuBar: true
     gap: bar.spacing
-    keeps: bar.keeps
-    centred: bar.centred
-    sideMinimum: bar.centred ? bar.sideMinimum : contentMinimum
+    keeps: bar.rightKeeps
+    // Centred, as wide as its half, so the left side takes the other.
+    Layout.minimumWidth: bar.centred ? bar.half : contentMinimum
+    Layout.preferredWidth: bar.centred ? bar.half : wanted
+    Layout.maximumWidth: bar.centred ? bar.half : Number.POSITIVE_INFINITY
     alignment: Qt.AlignRight
     items: bar.menu.bar.slots.right
   }

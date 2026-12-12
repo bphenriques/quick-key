@@ -899,6 +899,37 @@ Fixture {
         }
       },
       {
+        name: "the centre holds the bar's middle while a side wants more than its half, as that side's text gives way within it",
+        start: () => {
+          root.acted = { step: 0 };
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { submenu: [], bar: { left: [{ key: "a", desc: "A", icon: Glyphs.search, cmd: "true" }], center: [{ desc: "Net", status: "calendar", format: "connected" }],
+            right: [{ desc: "Next", status: "calendar", format: root.neighbour }] } } });
+        },
+        until: () => {
+          const at = root.acted;
+          if (at.passed !== undefined) return at.passed;
+          const [centre, right] = [bar.rows[2], bar.rows[3]];
+          // Half way between the right side's least and all it wants.
+          if (at.step === 1) {
+            bar.room = centre.parent.wanted + 2 * bar.spacing + right.parent.contentMinimum + right.parent.wanted;
+            bar.width = bar.room;
+          }
+          if (++at.step <= 3) return false;
+          const middle = centre.parent.x + centre.x + centre.width / 2;
+          const item = Array.from(right.children).find(child => child instanceof BarItem);
+          const cut = item ? Array.from(item.content).find(child => child instanceof MenuStatus)?.cut : null;
+          at.passed = Math.abs(middle - bar.width / 2) < 1 && right.parent.width < right.parent.wanted && cut === true;
+          if (!at.passed) console.info("# " + [middle, bar.width / 2, right.parent.width, right.parent.wanted, cut].join(" | "));
+          bar.room = 300;
+          bar.width = Qt.binding(() => bar.implicitWidth);
+          menu.hide();
+          if (at.passed) root.acted = null;
+          return at.passed;
+        }
+      },
+      {
         name: "a body-less level's name leads its bar, its desc strong and its status's value right after it, before its actions; another level's bar has none",
         until: () => {
           menu.hide();

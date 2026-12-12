@@ -32,16 +32,13 @@ Item {
     void spans.made;
     return Array.from({ length: spans.count }, (_, i) => spans.itemAt(i)).filter(span => span);
   }
-  // On the sides: what their items need, or what either needs when there is a centre to keep centred.
-  property real sideMinimum: 0
-  property bool centred: false
   // Its items take the cursor (BarItem).
   property bool menuBar: false
 
   visible: slot.items.length > 0
   Layout.fillWidth: true
-  Layout.minimumWidth: centre ? contentMinimum : sideMinimum
-  Layout.preferredWidth: centre || !centred ? row.implicitWidth : sideMinimum
+  Layout.minimumWidth: contentMinimum
+  Layout.preferredWidth: row.implicitWidth
   Layout.maximumWidth: centre ? row.implicitWidth : Number.POSITIVE_INFINITY
   implicitHeight: row.implicitHeight
 
