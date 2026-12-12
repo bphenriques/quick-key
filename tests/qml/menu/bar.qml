@@ -98,7 +98,7 @@ Fixture {
           const back = menu.cursorOnBar && menu.bar.cursorItem?.desc === "Calendar" && menu.level?.entry?.list === "keyed";
           const up = menu.dispatch("Up") && !menu.cursorOnBar && menu.body.cursorItem?.id === "b" && menu.body.rows[1].current;
           // A click on an item gives it the cursor too, so Escape back from what it opened lands on it.
-          Array.from(bar.parts[1].children).find(child => child.item?.desc === "Calendar")?.activated();
+          Array.from(bar.rows[1].children).find(child => child.item?.desc === "Calendar")?.activated();
           menu.stepBack();
           const clicked = menu.cursorOnBar && menu.bar.cursorItem?.desc === "Calendar";
           if (!entered || !digit || !ctrl || !ctrlBack || !opened || !back || !up || !clicked) console.info("# " + [entered, digit, ctrl, ctrlBack, opened, back, up, clicked].join(" | "));
@@ -397,7 +397,7 @@ Fixture {
           menu.hide();
           menu.show();
           menu.push({ kind: "entry", entry: { list: "keyed", bar: { left: [{ key: "c", desc: "Calendar", status: "clock", view: "calendar" }] } } });
-          const click = () => Array.from(bar.parts[1].children).find(child => child.item?.desc === "Calendar")?.activated();
+          const click = () => Array.from(bar.rows[1].children).find(child => child.item?.desc === "Calendar")?.activated();
           menu.body.startFilter();
           click();
           menu.stepBack();
@@ -576,7 +576,7 @@ Fixture {
           menu.hide();
           menu.show();
           menu.push({ kind: "entry", entry: { submenu: [], bar: { right: [{ key: "a", desc: "Awake", action: "keepAwake", showWhen: "keepAwake" }, { key: "b", desc: "Asleep", action: "keepAwake", showWhen: "!keepAwake" }, "clock"] } } });
-          const drawn = (desc = "Awake") => Array.from(bar.parts).some(part => Array.from(part.children).some(child => child.item?.desc === desc && child.visible))
+          const drawn = (desc = "Awake") => Array.from(bar.rows).some(part => Array.from(part.children).some(child => child.item?.desc === desc && child.visible))
             && menu.bar.stops.some(stop => stop.item.desc === desc);
           const hidden = !drawn() && drawn("Asleep");
           menu.hold("Ctrl");
@@ -702,7 +702,7 @@ Fixture {
             bar.width = bar.room;
           }
           if (++at.step <= 3) return false;
-          const seen = Array.from(bar.parts[1].children).filter(child => child instanceof BarItem)
+          const seen = Array.from(bar.rows[1].children).filter(child => child instanceof BarItem)
             .map(item => Array.from(item.content).find(child => child instanceof MenuStatus)).map(status => status.text + (status.cut ? " cut" : ""));
           at.passed = seen.length === 2 && seen[0] === root.neighbour + " cut" && seen[1] === "connected";
           if (!at.passed) console.info("# " + seen.join(" | "));
@@ -824,7 +824,7 @@ Fixture {
         until: () => {
           const at = root.acted;
           const spacers = [[], ["spacer"], [{ spacer: 24 }]];
-          const items = Array.from(bar.parts[1].children).filter(child => child instanceof BarItem);
+          const items = Array.from(bar.rows[1].children).filter(child => child instanceof BarItem);
           const shown = name => items.find(child => child.item?.desc === name);
           if (at.step > 0) {
             const [a, b] = [shown("A"), shown("B")];
@@ -847,6 +847,35 @@ Fixture {
           menu.push({ kind: "entry", entry: { submenu: [{ key: "x", desc: "X", cmd: "true" }],
             bar: { left: [{ key: "a", desc: "A", icon: Glyphs.search, cmd: "true" }].concat(spacers[at.step], [{ key: "b", desc: "B", icon: Glyphs.search, cmd: "true" }]) } } });
           at.step++;
+          return false;
+        }
+      },
+      {
+        name: "a group stands the slot's gap apart from its neighbours, counted in the slot's width; one all hidden adds nothing",
+        start: () => {
+          if (KeepAwake.enabled) KeepAwake.toggle();
+          root.acted = { step: 0, seen: [] };
+        },
+        // A step a poll, as the bar lays out each level's slots between them.
+        until: () => {
+          const at = root.acted;
+          const item = key => ({ key, desc: key.toUpperCase(), icon: Glyphs.search, cmd: "true" });
+          const hidden = { group: [Object.assign(item("c"), { showWhen: "keepAwake" })] };
+          const bars = [[item("a"), item("b")], [item("a"), { group: [item("b")] }, hidden], [hidden, { group: [item("a")] }, item("b")]];
+          if (at.step > 0) {
+            const items = Array.from(bar.rows[1].children).filter(child => child instanceof BarItem && child.visible);
+            at.seen.push(items.length === 2 ? Math.round(items[1].x - items[0].x - items[0].width) + ":" + Math.round(bar.slotWidths[0] - items[0].width - items[1].width) : "");
+          }
+          if (at.step === bars.length) {
+            menu.hide();
+            root.acted = null;
+            const want = ["0:0", bar.spacing + ":" + bar.spacing, bar.spacing + ":" + bar.spacing].join();
+            if (at.seen.join() !== want) console.info("# " + at.seen.join(" | "));
+            return at.seen.join() === want;
+          }
+          menu.hide();
+          menu.show();
+          menu.push({ kind: "entry", entry: { submenu: [], bar: { left: bars[at.step++] } } });
           return false;
         }
       },

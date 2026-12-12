@@ -408,8 +408,8 @@ Fixture {
           // Only the menu's bar shows the cursor, never a panel's strip of statuses.
           barItem.item = menu.bar.items.find(item => item.key === "x");
           const onBar = menu.dispatch("Down") && menu.cursorOnBar && menu.bar.cursorItem?.key === "x" && !menu.body.bodyActions[1].current
-            && xOf(bar.parts[1].children)?.current && !barItem.current && menu.dispatch("Right") && menu.bar.cursorItem?.desc === "Volume" && menu.dispatch("Left");
-          const up = menu.dispatch("Up") && !menu.cursorOnBar && menu.body.cursor.current === "t" && menu.body.bodyActions[1].current && !xOf(bar.parts[1].children)?.current
+            && xOf(bar.rows[1].children)?.current && !barItem.current && menu.dispatch("Right") && menu.bar.cursorItem?.desc === "Volume" && menu.dispatch("Left");
+          const up = menu.dispatch("Up") && !menu.cursorOnBar && menu.body.cursor.current === "t" && menu.body.bodyActions[1].current && !xOf(bar.rows[1].children)?.current
             && menu.dispatch("Left");
           if (!moved || !onBar || !up) console.info("# " + [moved, onBar, up, (menu.bar.stops ?? []).map(stop => stop.id)].join(" | "));
           const opened = menu.dispatch("Return") && menu.level?.entry?.desc === "Audio" && !menu.body.cursorItem;

@@ -171,6 +171,7 @@ In a bar, an entry shows its status, else its icon, else its `desc`. A level tha
 An entry with a `list` shows each item: the tray shows each app's icon, up to its `limit`, and `+N` on `C-0` shows them all. Its `hide` leaves out the apps it names by their tray id (`[ "blueman" ]`). With a `key`, the entry shows as one item instead, opening its level (`{ key = "b"; desc = "Bluetooth"; status = "bluetooth"; list = "bluetooth"; }` on `C-b`).
 
 `"spacer"` adds an empty gap as wide as the one between two items, and `{ spacer = 24; }` one of that many pixels.
+`{ group = [ ... ]; }` holds entries and names as a slot does, as far from its neighbours as two slots are; one showing nothing leaves no gap.
 
 ## Input
 

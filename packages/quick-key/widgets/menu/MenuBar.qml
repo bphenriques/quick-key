@@ -84,7 +84,9 @@ RowLayout {
     - (actions.visible ? Fit.wants({ head: headRoom, actions: compact ? measured.folded : labelledWidths, gap: actions.spacing, legends: legendWidths }) : -spacing)))
 
   // With `menu.splitBar`, each island draws its part apart.
-  readonly property var parts: [actions, leftSlot.content, centreSlot.content, rightSlot.content]
+  readonly property var parts: rows
+  // Its actions and slots, for the tests.
+  readonly property var rows: [actions, leftSlot.content, centreSlot.content, rightSlot.content]
 
   signal picked(var key)
 
@@ -197,6 +199,7 @@ RowLayout {
     visible: items.length > 0 || centreSlot.visible
     menu: bar.menu
     menuBar: true
+    gap: bar.spacing
     keeps: bar.keeps
     centred: bar.centred
     sideMinimum: bar.centred ? bar.sideMinimum : contentMinimum
@@ -207,6 +210,7 @@ RowLayout {
     id: centreSlot
     menu: bar.menu
     menuBar: true
+    gap: bar.spacing
     keeps: bar.keeps
     alignment: Qt.AlignHCenter
     items: bar.menu.bar.slots.center
@@ -217,6 +221,7 @@ RowLayout {
     visible: items.length > 0 || centreSlot.visible
     menu: bar.menu
     menuBar: true
+    gap: bar.spacing
     keeps: bar.keeps
     centred: bar.centred
     sideMinimum: bar.centred ? bar.sideMinimum : contentMinimum

@@ -77,9 +77,10 @@ Singleton {
 
   readonly property var barSlots: ["left", "center", "right"]
 
-  // A slot of another kind is its own problem.
+  // A slot of another kind is its own problem; a group's members follow it, a group in one only refused (contract.js).
   function barParts(bar) {
-    return barSlots.reduce((parts, slot) => parts.concat(Config.kind(bar?.[slot]) === "list" ? Array.from(bar[slot]) : []), []);
+    return barSlots.reduce((parts, slot) => parts.concat(Config.kind(bar?.[slot]) !== "list" ? []
+      : Array.from(bar[slot]).reduce((all, part) => all.concat([part], Config.kind(part?.group) === "list" ? Array.from(part.group) : []), [])), []);
   }
 
   // Each at most once in a layout.
@@ -386,6 +387,7 @@ Singleton {
   // By desc and key, two of one desc told apart, else its key, else what it shows or runs, as a bar entry may have neither.
   function called(entry) {
     const key = [].concat(entry.key ?? []).filter(key => typeof key === "string").join(", ");
+    if (entry.group != null) return "a group";
     if (typeof entry.desc === "string") return "'" + entry.desc + "'" + (key ? " (" + key + ")" : "");
     if (key) return "the entry on '" + key + "'";
     if (entry.spacer != null) return "a spacer";
@@ -448,9 +450,10 @@ Singleton {
 
   // In a bar an entry needs no key and may only show its status; past what `fields` says, what spans fields. `shown`: what its level's layout shows.
   function entryProblems(entry, plugins, inBar, list, shown, pinned) {
-    if (entry.spacer != null) {
-      const others = Object.keys(entry).filter(key => key !== "spacer");
-      return fieldProblems({ spacer: entry.spacer }, plugins, inBar ? "bar" : "row").concat(others.length ? ["sets " + others.join(", ") + " beside spacer, which draws nothing"] : []);
+    for (const [field, why] of [["spacer", "draws nothing"], ["group", "takes nothing else"]]) {
+      if (entry[field] == null) continue;
+      const others = Object.keys(entry).filter(key => key !== field);
+      return fieldProblems({ [field]: entry[field] }, plugins, inBar ? "bar" : "row").concat(others.length ? ["sets " + others.join(", ") + " beside " + field + ", which " + why] : []);
     }
     const found = [];
     const unknown = Object.keys(entry).filter(key => !(key in fields));

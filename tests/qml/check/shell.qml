@@ -157,6 +157,10 @@ ShellRoot {
     ["two entries of one desc, told apart by their keys", menu([{ key: "v", desc: "Volume", icon: "x", cmd: "true" }, { key: "w", desc: "Volume", icon: "x", cmd: "true", closes: 1 }]),
       "menu: 'Volume' (w) in the top level sets closes to a number"],
     ["a spacer of no width", { menu: { bar: { left: [{ spacer: 0 }] } } }, "menu: a spacer in the top level's bar sets spacer to 0, not "],
+    ["an empty group", { menu: { bar: { right: [{ group: [] }] } } }, "menu: a group in the top level's bar holds nothing"],
+    ["a group in a group", { menu: { bar: { right: [{ group: [{ group: ["battery"] }] }] } } }, "menu: a group in the top level's bar holds a group, as groups do not nest"],
+    ["a group with a desc", { menu: { bar: { right: [{ group: ["battery"], desc: "Power" }] } } }, "menu: a group in the top level's bar sets desc beside group, which takes nothing else"],
+    ["a group's member checked as the slot's", { menu: { bar: { right: [{ group: ["nope"] }] } } }, "'nope' in the top level's bar is neither a status ("],
     ["a spacer of no whole pixels", { menu: { bar: { left: [{ spacer: 4.5 }] } } }, "menu: a spacer in the top level's bar sets spacer to 4.5, not a whole number"],
     ["a spacer's width as text", { menu: { bar: { left: [{ spacer: "8" }] } } }, "menu: a spacer in the top level's bar sets spacer to a string, not a number"],
     ["a spacer that also runs", { menu: { bar: { left: [{ spacer: 8, desc: "Gap", cmd: "true" }] } } }, "menu: 'Gap' in the top level's bar sets desc, cmd beside spacer, which draws nothing"],
@@ -313,6 +317,12 @@ ShellRoot {
         timeout: 0,
         until: () => root.names({ menu: { bar: { left: ["spacer", { spacer: 24 }], right: ["clock", "spacer", "battery"] },
           entries: [{ key: "a", desc: "A", icon: "x", submenu: [], bar: { center: [{ spacer: 4 }, "spacer"] } }] } }, [])
+      },
+      {
+        name: "groups of names and entries, a spacer in one, in the top level's bar and a level's, have nothing wrong",
+        timeout: 0,
+        until: () => root.names({ menu: { bar: { right: [{ group: ["clock", "spacer", { desc: "Tray", list: "tray" }] }, "battery", { group: ["battery"] }] },
+          entries: [{ key: "a", desc: "A", icon: "x", submenu: [], bar: { left: [{ group: [{ key: "b", desc: "B", cmd: "true" }] }] } }] } }, [])
       },
       {
         name: "the tray hiding items, in a bar and on a level, has nothing wrong",

@@ -112,6 +112,10 @@ function fields(given) {
     bar: { kind: "map", on: opens },
     // A gap of this many pixels in a bar, drawing nothing and taking nothing else; "spacer" by name is the gap between two items.
     spacer: { kind: "number", on: ["bar"], range: [1], whole: true },
+    // Entries and names held together, as a slot holds them, the slot's gap apart from their neighbours; with menu.splitBar, on an island of their own.
+    group: { kind: "list", on: ["bar"], invalid: members => !members.length ? "holds nothing"
+      : !Array.from(members).every(member => typeof member === "string" || given.kind(member) === "map") ? "takes each member as an entry or a name"
+      : Array.from(members).some(member => given.kind(member) === "map" && member.group != null) ? "holds a group, as groups do not nest" : "" },
     // Its compositor key (Mod+N), only a label: shown while Super is held.
     shortcut: { kind: "string", on: ["bar", "barLevel"] },
     // The most items of its list a bar shows (without a key) or its docked level; past it, a bar's rest on 0, a docked level's by /.

@@ -102,9 +102,10 @@ QtObject {
   }
 
   // A name is a status or plugin, an entry with a list and no key each of its items; `uid` is what the view follows an item by.
-  function barOf(slot) {
-    return Array.from(slot ?? []).reduce((items, part, index) => items.concat(part === "spacer" || part.spacer != null
-      ? [{ key: "", desc: "", status: "", spacer: part.spacer ?? 2 * Metrics.itemPaddingX, uid: "spacer:" + index }]
+  // A group's items, `within` its place, carry it as their `pill` (BarSlot).
+  function barOf(slot, within = "") {
+    return Array.from(slot ?? []).reduce((items, part, index) => items.concat(part.group ? barOf(part.group, index + ":").map(item => Object.assign({}, item, { pill: index + ":" }))
+      : part === "spacer" || part.spacer != null ? [{ key: "", desc: "", status: "", spacer: part.spacer ?? 2 * Metrics.itemPaddingX, uid: within + "spacer:" + index }]
       : typeof part === "string" ? [{ key: "", desc: Plugins.get(part)?.title ?? part, status: part, uid: part }]
       : part.list && !part.key ? barList(part).map(item => Object.assign({}, item, { uid: part.list + ":" + (item.id ?? "more") }))
       : [Object.assign(menu.body.itemOf(part), { uid: part.key || part.desc })]), []);

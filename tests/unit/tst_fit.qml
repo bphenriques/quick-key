@@ -82,4 +82,13 @@ TestCase {
     // None to give way, a crowded bar keeps none, so its labels shorten.
     compare(Fit.waterline([], -10), 0);
   }
+
+  // A run per pill from its first shown item to its last; ungrouped items ("") on either side of a hidden group run together.
+  function test_runs() {
+    const part = (pill, shown = true) => ({ pill, shown });
+    compare(Fit.runs([]), []);
+    compare(Fit.runs([part(""), part(""), part("1:"), part("1:", false), part("1:"), part("")]), [[0, 1], [2, 4], [5, 5]]);
+    compare(Fit.runs([part("0:", false), part(""), part("2:", false), part(""), part("4:"), part("5:")]), [[1, 3], [4, 4], [5, 5]]);
+    compare(Fit.runs([part("", false), part("1:", false)]), []);
+  }
 }

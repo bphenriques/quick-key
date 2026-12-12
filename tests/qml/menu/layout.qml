@@ -437,7 +437,7 @@ Fixture {
           root.pinning(1);
           const shown = () => Array.from(bar.parts[0].children).filter(child => child.item?.desc).map(child => child.item.desc).join();
           const legend = () => Array.from(bar.parts[0].children).find(child => child.keys)?.keys.map(key => [].concat(key.key).join("+")).join() ?? "";
-          const slots = () => JSON.stringify(menu.bar.slots) + Array.from(bar.parts[1].children).filter(child => child.item).length;
+          const slots = () => JSON.stringify(menu.bar.slots) + Array.from(bar.rows[1].children).filter(child => child.item).length;
           const listed = () => menu.help.some(key => key.key === "f" && key.desc === "Flip");
           const [bodyActions, bodySlots, bodyLegend, ctrl] = [shown(), slots(), legend(), menu.holds.Ctrl.length];
           const body = bodyActions === "" && bodyLegend === "?" && listed() && menu.dispatch("f") && flipped === 1 && menu.focused === menu.body && slots().endsWith("3");

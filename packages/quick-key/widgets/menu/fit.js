@@ -36,6 +36,17 @@ function details(detail, choices, shownOf) {
   return each.includes(detail) ? [detail].concat(each.filter(other => other !== detail)) : [detail];
 }
 
+// A slot's runs, each [first, last] of its shown items: a group's (`pill`) apart, the items outside groups ("") together, a run of none shown left out.
+function runs(parts) {
+  return Array.from(parts ?? []).reduce((all, part, i) => {
+    if (!part.shown) return all;
+    const last = all[all.length - 1];
+    if (last && parts[last[1]].pill === part.pill) last[1] = i;
+    else all.push([i, i]);
+    return all;
+  }, []);
+}
+
 // What each value in a crowded bar keeps, so the longest give way first and a short one only once they are as short; Infinity while all fit, 0 when none can give.
 // `values`: each value's whole width; `room`: what they share.
 function waterline(values, room) {
