@@ -185,15 +185,19 @@ Scope {
               over: part
               at: Qt.point(island.x + part.x, island.y + part.y)
             }
-            visible: modelData.visible && modelData.width > 0
+            // A span goes before the list naming it does.
+            visible: !!modelData?.visible && modelData.width > 0
             // Read again as any holder moves; widened by the island's padding, so the outer parts meet its edges.
-            x: {
+            readonly property real from: {
               let x = content.x;
               for (let item = modelData; item && item !== content; item = item.parent)
                 x += item.x;
               return x - island.side;
             }
-            width: modelData.width + 2 * island.side
+            // Its edges on whole physical pixels, in the window's ratio (Surface).
+            readonly property real ratio: QsWindow.window?.devicePixelRatio ?? 1
+            x: Math.round((island.x + from) * ratio) / ratio - island.x
+            width: Math.round((island.x + from + (modelData?.width ?? 0) + 2 * island.side) * ratio) / ratio - island.x - x
             height: island.height
             tone: island.modelData.tone
             raised: island.modelData.raised

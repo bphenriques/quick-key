@@ -522,7 +522,7 @@ For text a script writes, give `file` instead ([State a script writes](#state-a-
 
 ### A bar as islands
 
-The bar's left, center and right, each on an island of its own.
+The bar's left, center and right, each on an island of its own, and each `group` in them ([Bars](menu.md#bars)).
 
 ![The menu's bar split into islands over the body](images/islands.png)
 

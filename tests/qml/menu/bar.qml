@@ -880,6 +880,25 @@ Fixture {
         }
       },
       {
+        name: "a split bar's parts are its actions and each run of a slot's items, from its first shown item to its last; a group all hidden adds none",
+        start: () => {
+          if (KeepAwake.enabled) KeepAwake.toggle();
+          menu.hide();
+          menu.show();
+          const item = key => ({ key, desc: key.toUpperCase(), icon: Glyphs.search, cmd: "true" });
+          menu.push({ kind: "entry", entry: { submenu: [], bar: { left: [item("a"), "spacer", item("b"), { group: [item("c"), "spacer", item("d")] }, { group: [Object.assign(item("e"), { showWhen: "keepAwake" })] }],
+            right: [{ group: [item("f")] }, item("g")] } } });
+        },
+        until: () => {
+          const shown = desc => Array.from(bar.rows[1].children).concat(Array.from(bar.rows[3].children)).find(child => child.item?.desc === desc);
+          const spans = [["A", "B"], ["C", "D"], ["F", "F"], ["G", "G"]].map(([first, last]) => [shown(first).x, shown(last).x + shown(last).width - shown(first).x].map(Math.round).join());
+          const seen = bar.parts.slice(1).map(part => [part.x - bar.rows[part.parent === bar.rows[1].parent ? 1 : 3].x, part.width].map(Math.round).join());
+          const passed = bar.parts.length === 5 && bar.parts[0] === bar.rows[0] && seen.join(" ") === spans.join(" ");
+          if (!passed) console.info("# " + bar.parts.length + " | " + seen.join(" ") + " | " + spans.join(" "));
+          return passed;
+        }
+      },
+      {
         name: "a body-less level's name leads its bar, its desc strong and its status's value right after it, before its actions; another level's bar has none",
         until: () => {
           menu.hide();

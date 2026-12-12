@@ -83,9 +83,9 @@ RowLayout {
   readonly property real keeps: Fit.waterline(values, values.reduce((sum, width) => sum + width, room - slotWidths.reduce((sum, width) => sum + width + spacing, 0)
     - (actions.visible ? Fit.wants({ head: headRoom, actions: compact ? measured.folded : labelledWidths, gap: actions.spacing, legends: legendWidths }) : -spacing)))
 
-  // With `menu.splitBar`, each island draws its part apart.
-  readonly property var parts: rows
-  // Its actions and slots, for the tests.
+  // With `menu.splitBar`, each island draws its part apart: the actions, then each slot's runs.
+  readonly property var parts: [actions].concat(leftSlot.pills, centreSlot.pills, rightSlot.pills)
+  // Its actions and slots' items, for the tests.
   readonly property var rows: [actions, leftSlot.content, centreSlot.content, rightSlot.content]
 
   signal picked(var key)

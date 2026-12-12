@@ -19,7 +19,7 @@ Item {
   // Its items' values' whole widths, and what a crowded bar leaves each (BarItem).
   readonly property var values: Array.from(row.children).reduce((all, item) => item.visible && item.values ? all.concat(item.values) : all, [])
   property real keeps: 0
-  // For an island behind it.
+  // Its items, for the tests.
   readonly property Item content: row
   // Each group's shown items, and those outside groups between them, as [first, last], `gap` apart (Fit.runs).
   readonly property var runs: {
@@ -27,6 +27,11 @@ Item {
     return Fit.runs(items.map(item => ({ pill: item.item.pill ?? "", shown: item.visible && !item.item.spacer }))).map(([first, last]) => [items[first], items[last]]);
   }
   property real gap: 0
+  // For an island behind each run.
+  readonly property var pills: {
+    void spans.made;
+    return Array.from({ length: spans.count }, (_, i) => spans.itemAt(i)).filter(span => span);
+  }
   // On the sides: what their items need, or what either needs when there is a centre to keep centred.
   property real sideMinimum: 0
   property bool centred: false
@@ -39,6 +44,22 @@ Item {
   Layout.preferredWidth: centre || !centred ? row.implicitWidth : sideMinimum
   Layout.maximumWidth: centre ? row.implicitWidth : Number.POSITIVE_INFINITY
   implicitHeight: row.implicitHeight
+
+  Repeater {
+    id: spans
+    property int made: 0
+    onItemAdded: made++
+    model: slot.runs.length
+
+    Item {
+      required property int index
+      readonly property var run: slot.runs[index] ?? []
+      x: row.x + (run[0]?.x ?? 0)
+      y: row.y
+      width: run[1] ? run[1].x + run[1].width - run[0].x : 0
+      height: row.height
+    }
+  }
 
   RowLayout {
     id: row

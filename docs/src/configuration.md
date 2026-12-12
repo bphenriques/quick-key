@@ -31,7 +31,7 @@ The defaults are a suggested setup. A size in pixels that you leave unset follow
 
 The check bounds each value, and the layout keeps every surface within its screen: no margin past a quarter of it, no menu taller, no more columns than its width holds. So no setting breaks the menu or its keys.
 
-`menu.splitBar` draws the bar's left, center and right each on its own island. The gaps take width, so a crowded bar needs a wider menu.
+`menu.splitBar` draws the bar's left, center and right each on its own island, and each group in them, the entries between groups on theirs. The gaps take width, so a crowded bar needs a wider menu.
 
 ## Checking a config
 
