@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Window
 import Quickshell
 import qs
 import qs.services
@@ -13,9 +12,11 @@ Row {
 
   property var plugin: null
   readonly property var map: plugin?.map ?? null
+  // The window's own ratio: Screen.devicePixelRatio rounds a fractional scale up (2 at 1.75).
+  readonly property real ratio: QsWindow.window?.devicePixelRatio ?? 1
   // Sizes in whole physical pixels, so each dot and outline draws alike wherever it lands.
   readonly property real line: snap(Metrics.line)
-  readonly property real strip: Math.max(1 / Screen.devicePixelRatio, snap(Metrics.line / 8))
+  readonly property real strip: Math.max(1 / ratio, snap(Metrics.line / 8))
   readonly property real outline: snap(Config.theme.borderWidth)
   readonly property real gap: snap(2 * Config.theme.borderWidth)
   readonly property var screen: Quickshell.screens.find(screen => screen.name === Compositor.focusedOutput) ?? Quickshell.screens[0] ?? null
@@ -26,7 +27,7 @@ Row {
   }
 
   function snap(size) {
-    return Math.round(size * Screen.devicePixelRatio) / Screen.devicePixelRatio;
+    return Math.round(size * ratio) / ratio;
   }
 
   spacing: 2 * strip
