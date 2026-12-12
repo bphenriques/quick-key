@@ -45,22 +45,6 @@ Row {
     y: view.snap(view.place("y")) - view.place("y")
   }
 
-  component Fade: Gradient {
-    property color tone
-
-    orientation: Gradient.Horizontal
-
-    GradientStop {
-      position: 0
-      color: tone
-    }
-
-    GradientStop {
-      position: 1
-      color: Qt.rgba(tone.r, tone.g, tone.b, 0)
-    }
-  }
-
   // The next column's inner end fading out, where more lie past those drawn. Its room held while hidden, so the columns hold still.
   component Peek: Item {
     id: peek
@@ -78,17 +62,7 @@ Row {
       origin.x: peek.width / 2
     }
 
-    Rectangle {
-      visible: peek.shown && !peek.outlined
-      anchors.fill: parent
-      topLeftRadius: Config.theme.borderWidth
-      bottomLeftRadius: Config.theme.borderWidth
-      gradient: Fade {
-        tone: peek.tone
-      }
-    }
-
-    // An outline's inner end as a column's, its top and bottom edges fading.
+    // An outline's inner end as a column's.
     Item {
       visible: peek.shown && peek.outlined
       width: view.outline
@@ -105,18 +79,30 @@ Row {
       }
     }
 
+    // A neighbour's whole end, or an outline's top and bottom edges. Square, as a rounded gradient costs the renderer some 9 MB.
     Repeater {
-      model: peek.shown && peek.outlined ? 2 : 0
+      model: !peek.shown ? 0 : peek.outlined ? 2 : 1
 
       Rectangle {
         required property int index
 
-        x: view.outline
+        x: peek.outlined ? view.outline : 0
         y: index * (peek.height - height)
         width: peek.width - x
-        height: view.outline
-        gradient: Fade {
-          tone: peek.tone
+        height: peek.outlined ? view.outline : peek.height
+
+        gradient: Gradient {
+          orientation: Gradient.Horizontal
+
+          GradientStop {
+            position: 0
+            color: peek.tone
+          }
+
+          GradientStop {
+            position: 1
+            color: Qt.rgba(peek.tone.r, peek.tone.g, peek.tone.b, 0)
+          }
         }
       }
     }
