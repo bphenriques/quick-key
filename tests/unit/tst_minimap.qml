@@ -13,7 +13,7 @@ TestCase {
   }
 
   function started() {
-    const tracked = { workspaces: {}, windows: {} };
+    const tracked = { workspaces: {}, windows: {}, views: {} };
     const events = [
       { WorkspacesChanged: { workspaces: [
         { id: 1, idx: 1, output: "eDP-1", is_active: true, is_focused: true, active_window_id: 11 },
@@ -22,67 +22,84 @@ TestCase {
       ] } },
       { WindowsChanged: { windows: [window(10, 1, 1, 1, 640), window(11, 1, 2, 1, 1280), window(12, 1, 2, 2, 1000), window(13, 1, null, null, 300), window(21, 2, 1, 1, 1920)] } }
     ];
-    for (const event of events) verify(Minimap.handle(tracked, event));
+    for (const event of events) verify(Minimap.handle(tracked, event, widthOf));
     return tracked;
   }
 
   function test_columns() {
     const tracked = started();
     // Two windows stacked in one column take the wider; a floating one is in none.
-    compare(Minimap.map(tracked, "eDP-1", 5), {
+    compare(Minimap.map(tracked, "eDP-1", 1920, 5), {
       index: 1, count: 2, focused: 2,
       active: { columns: [{ width: 640, focused: false }, { width: 1280, focused: true }], before: false, after: false },
       above: { columns: [], before: false, after: false }, below: { columns: [{ width: 1920, focused: true }], before: false, after: false },
       workspaces: { count: 2, active: 0, before: false, after: false }
     });
-    compare(Minimap.tooltip(Minimap.map(tracked, "eDP-1", 5)), "Workspace 1, column 2 of 2");
-    compare(Minimap.map(tracked, "HDMI-1", 5), null);
+    compare(Minimap.tooltip(Minimap.map(tracked, "eDP-1", 1920, 5)), "Workspace 1, column 2 of 2");
+    compare(Minimap.map(tracked, "HDMI-1", 1920, 5), null);
   }
 
   function test_focus() {
     const tracked = started();
-    verify(Minimap.handle(tracked, { WorkspaceActiveWindowChanged: { workspace_id: 1, active_window_id: 10 } }));
-    compare(Minimap.map(tracked, "eDP-1", 5).focused, 1);
+    verify(Minimap.handle(tracked, { WorkspaceActiveWindowChanged: { workspace_id: 1, active_window_id: 10 } }, widthOf));
+    compare(Minimap.map(tracked, "eDP-1", 1920, 5).focused, 1);
     // A floating window focused: no column is.
-    Minimap.handle(tracked, { WorkspaceActiveWindowChanged: { workspace_id: 1, active_window_id: 13 } });
-    compare(Minimap.tooltip(Minimap.map(tracked, "eDP-1", 5)), "Workspace 1");
-    verify(!Minimap.handle(tracked, { WindowFocusChanged: { id: 10 } }));
+    Minimap.handle(tracked, { WorkspaceActiveWindowChanged: { workspace_id: 1, active_window_id: 13 } }, widthOf);
+    compare(Minimap.tooltip(Minimap.map(tracked, "eDP-1", 1920, 5)), "Workspace 1");
+    verify(!Minimap.handle(tracked, { WindowFocusChanged: { id: 10 } }, widthOf));
   }
 
   function test_neighbours() {
     const tracked = started();
-    verify(Minimap.handle(tracked, { WorkspaceActivated: { id: 2, focused: true } }));
-    const map = Minimap.map(tracked, "eDP-1", 5);
+    verify(Minimap.handle(tracked, { WorkspaceActivated: { id: 2, focused: true } }, widthOf));
+    const map = Minimap.map(tracked, "eDP-1", 1920, 5);
     compare([map.index, map.above.columns.length, map.active.columns.length, map.below.columns.length], [2, 2, 1, 0]);
     // Another output's workspace leaves this one's active.
-    Minimap.handle(tracked, { WorkspaceActivated: { id: 3, focused: true } });
-    compare(Minimap.map(tracked, "eDP-1", 5).index, 2);
-    compare(Minimap.map(tracked, "DP-1", 5), { index: 1, count: 0, focused: 0, active: none, above: none, below: none,
+    Minimap.handle(tracked, { WorkspaceActivated: { id: 3, focused: true } }, widthOf);
+    compare(Minimap.map(tracked, "eDP-1", 1920, 5).index, 2);
+    compare(Minimap.map(tracked, "DP-1", 1920, 5), { index: 1, count: 0, focused: 0, active: none, above: none, below: none,
       workspaces: { count: 1, active: 0, before: false, after: false } });
   }
 
   function test_changes() {
     const tracked = started();
-    verify(Minimap.handle(tracked, { WindowOpenedOrChanged: { window: window(14, 1, 3, 1, 960) } }));
-    verify(Minimap.handle(tracked, { WindowLayoutsChanged: { changes: [[10, { pos_in_scrolling_layout: [1, 1], tile_size: [320, 500] }]] } }));
-    compare(Minimap.map(tracked, "eDP-1", 5).active.columns.map(column => column.width), [320, 1280, 960]);
-    verify(Minimap.handle(tracked, { WindowClosed: { id: 10 } }));
+    verify(Minimap.handle(tracked, { WindowOpenedOrChanged: { window: window(14, 1, 3, 1, 960) } }, widthOf));
+    verify(Minimap.handle(tracked, { WindowLayoutsChanged: { changes: [[10, { pos_in_scrolling_layout: [1, 1], tile_size: [320, 500] }]] } }, widthOf));
+    compare(Minimap.map(tracked, "eDP-1", 1920, 5).active.columns.map(column => column.width), [320, 1280, 960]);
+    verify(Minimap.handle(tracked, { WindowClosed: { id: 10 } }, widthOf));
     // Before niri renumbers, the hole it left is skipped.
-    compare(Minimap.map(tracked, "eDP-1", 5).active.columns.map(column => column.width), [1280, 960]);
+    compare(Minimap.map(tracked, "eDP-1", 1920, 5).active.columns.map(column => column.width), [1280, 960]);
   }
 
-  // Twelve columns, the focused one at `at` (none below 0), windowed to five: the widths shown and the markers.
-  function windowed(at) {
-    const shown = Minimap.strip(Array.from({ length: 12 }, (_, i) => ({ width: i, focused: i === at })), 5);
-    return [shown.columns.map(column => column.width).join(), shown.before, shown.after];
+  function widthOf(output) {
+    return 1920;
+  }
+
+  // Six columns 800 wide on a 1920 screen, window 30 + n in column n: how many show, which is focused among them, and the markers.
+  function focused(tracked, id) {
+    Minimap.handle(tracked, { WorkspaceActiveWindowChanged: { workspace_id: 1, active_window_id: id } }, widthOf);
+    const shown = Minimap.map(tracked, "eDP-1", 1920, 5).active;
+    return [shown.columns.length, shown.columns.findIndex(column => column.focused), shown.before, shown.after];
   }
 
   function test_window() {
-    compare(windowed(5), ["3,4,5,6,7", true, true]);
-    compare(windowed(1), ["0,1,2,3,4", false, true]);
-    compare(windowed(10), ["7,8,9,10,11", true, false]);
-    compare(windowed(-1), ["0,1,2,3,4", false, true]);
-    compare(Minimap.strip([{ width: 1, focused: true }], 5), { columns: [{ width: 1, focused: true }], before: false, after: false });
+    const tracked = { workspaces: {}, windows: {}, views: {} };
+    Minimap.handle(tracked, { WorkspacesChanged: { workspaces: [{ id: 1, idx: 1, output: "eDP-1", is_active: true, active_window_id: 31 }] } }, widthOf);
+    Minimap.handle(tracked, { WindowsChanged: { windows: [1, 2, 3, 4, 5, 6].map(n => window(30 + n, 1, n, 1, 800)) } }, widthOf);
+    // In view from 0: two whole and the third's start, then one more.
+    compare(focused(tracked, 31), [4, 0, false, true]);
+    // The view moves only as far as shows the focused column whole, and only when it must.
+    compare(focused(tracked, 33), [4, 2, false, true]);
+    compare(focused(tracked, 34), [5, 3, false, true]);
+    compare(focused(tracked, 36), [4, 3, true, false]);
+    compare(focused(tracked, 35), [4, 2, true, false]);
+    // A column closed before it, the view keeps beside the focused one.
+    Minimap.handle(tracked, { WindowClosed: { id: 31 } }, widthOf);
+    compare(focused(tracked, 36), [4, 3, true, false]);
+    compare(focused(tracked, 32), [4, 0, false, true]);
+    // One wider than the screen starts the view.
+    Minimap.handle(tracked, { WindowLayoutsChanged: { changes: [[33, { pos_in_scrolling_layout: [3, 1], tile_size: [2400, 500] }]] } }, widthOf);
+    compare(focused(tracked, 33), [3, 1, false, true]);
   }
 
   // Seven workspaces, the active one at `at`, as five dots: the active dot and the markers.

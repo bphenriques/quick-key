@@ -1,7 +1,7 @@
 // niri's events folded into what the minimap draws: an output's active workspace's columns and its neighbours'.
 
-// Into `tracked` ({ workspaces, windows }, each by id); whether it was an event the map follows.
-function handle(tracked, event) {
+// Into `tracked` ({ workspaces, windows, views }, each by id), given an output's width by its name; whether it was an event the map follows.
+function handle(tracked, event, widthOf) {
   if (event.WorkspacesChanged) {
     tracked.workspaces = byId(event.WorkspacesChanged.workspaces);
   } else if (event.WorkspaceActivated) {
@@ -22,7 +22,28 @@ function handle(tracked, event) {
   } else {
     return false;
   }
+  for (const workspace of Object.values(tracked.workspaces)) follow(tracked, workspace, widthOf(workspace.output));
   return true;
+}
+
+// niri reports no tiled window's place in its view, so the view is followed as niri scrolls by default (gaps taken as none):
+// just far enough to show the focused column whole, else left-aligned to one wider than it; kept beside the focused window's column.
+function follow(tracked, workspace, width) {
+  const columns = columnsOf(tracked.windows, workspace);
+  const column = columns.find(column => column.focused);
+  if (!column || !width) return;
+  const was = viewOf(tracked, workspace, columns) ?? column.x;
+  const left = column.width >= width ? column.x
+    : was <= column.x && column.x + column.width <= was + width ? was
+    : Math.abs(was - column.x) <= Math.abs(was + width - column.x - column.width) ? column.x : column.x + column.width - width;
+  tracked.views[workspace.id] = { window: workspace.active_window_id, offset: left - column.x };
+}
+
+// The view's left edge, from the column it was kept beside; null before it was ever followed.
+function viewOf(tracked, workspace, columns) {
+  const view = tracked.views[workspace?.id];
+  const column = columns.find(column => column.ids.includes(view?.window));
+  return column ? column.x + view.offset : null;
 }
 
 function byId(list) {
@@ -33,18 +54,22 @@ function byId(list) {
 
 // The output's active workspace: its idx, how many columns and which is focused (from 1, else 0), its strip and its neighbours' (strip),
 // then its workspaces' dots (dots).
-function map(tracked, output, limit) {
+function map(tracked, output, width, limit) {
   const workspaces = Object.values(tracked.workspaces).filter(workspace => workspace.output === output).sort((a, b) => a.idx - b.idx);
   const at = workspaces.findIndex(workspace => workspace.is_active);
   if (at < 0) return null;
   const columns = columnsOf(tracked.windows, workspaces[at]);
+  const shown = workspace => {
+    const columns = columnsOf(tracked.windows, workspace);
+    return strip(columns, viewOf(tracked, workspace, columns) ?? 0, width);
+  };
   return {
     index: workspaces[at].idx,
     count: columns.length,
     focused: columns.findIndex(column => column.focused) + 1,
-    active: strip(columns, limit),
-    above: strip(columnsOf(tracked.windows, workspaces[at - 1]), limit),
-    below: strip(columnsOf(tracked.windows, workspaces[at + 1]), limit),
+    active: shown(workspaces[at]),
+    above: shown(workspaces[at - 1]),
+    below: shown(workspaces[at + 1]),
     workspaces: dots(workspaces.length, at, limit)
   };
 }
@@ -56,16 +81,23 @@ function columnsOf(windows, workspace) {
     const position = window.layout?.pos_in_scrolling_layout;
     if (!position || window.workspace_id !== workspace?.id) continue;
     const was = columns[position[0] - 1];
-    columns[position[0] - 1] = { width: Math.max(Math.round(window.layout.tile_size[0]), was?.width ?? 0), focused: window.id === workspace.active_window_id || !!was?.focused };
+    columns[position[0] - 1] = {
+      width: Math.max(Math.round(window.layout.tile_size[0]), was?.width ?? 0),
+      focused: window.id === workspace.active_window_id || !!was?.focused,
+      ids: [...was?.ids ?? [], window.id]
+    };
   }
-  // Holes appear for a moment while windows move between columns.
-  return Array.from(columns).filter(column => column);
+  // Holes appear for a moment while windows move between columns. Each starts where the one before it ends (x).
+  let x = 0;
+  return Array.from(columns).filter(column => column).map(column => Object.assign(column, { x: (x += column.width) - column.width }));
 }
 
-// At most `limit` columns around the focused one (else the first), as niri's strip has no end, and whether more lie before or after.
-function strip(columns, limit) {
-  const shown = around(columns.length, Math.max(columns.findIndex(column => column.focused), 0), limit);
-  return { columns: columns.slice(shown.start, shown.start + limit), before: shown.before, after: shown.after };
+// The columns in a view from `left` as wide as `width`, and one each side, as niri's strip has no end; whether more lie before or after.
+function strip(columns, left, width) {
+  const seen = columns.map((column, index) => column.x < left + width && column.x + column.width > left ? index : -1).filter(index => index >= 0);
+  const start = Math.max(0, (seen[0] ?? 0) - 1);
+  const end = Math.min(columns.length, (seen[seen.length - 1] ?? -1) + 2);
+  return { columns: columns.slice(start, end).map(column => ({ width: column.width, focused: column.focused })), before: start > 0, after: end < columns.length };
 }
 
 // At most `limit` of `count` workspaces around the active one (at, from 0): how many, which is active among them, and whether more lie above or below.

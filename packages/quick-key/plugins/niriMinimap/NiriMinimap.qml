@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs
 import qs.services
 import qs.services.compositor
@@ -9,7 +10,7 @@ import "minimap.js" as Lib
 Plugin {
   id: root
 
-  // At most this many columns a workspace, and workspaces, the focused one and two each side, so it never crowds the bar.
+  // At most this many workspaces, the focused one and two each side, so it never crowds the bar.
   readonly property int limit: 5
   property var map: null
 
@@ -17,15 +18,20 @@ Plugin {
   icon: map ? Glyphs.window : ""
   tooltip: map ? Lib.tooltip(map) : ""
 
+  // An output's width in logical pixels, as niri lays out its columns.
+  function widthOf(name) {
+    return Quickshell.screens.find(screen => screen.name === name)?.width ?? 0;
+  }
+
   // Called as the menu opens.
   function refresh() {
-    const next = Lib.map(internal.tracked, Compositor.focusedOutput, limit);
+    const next = Lib.map(internal.tracked, Compositor.focusedOutput, root.widthOf(Compositor.focusedOutput), limit);
     if (JSON.stringify(next) !== JSON.stringify(map)) map = next;
   }
 
   QtObject {
     id: internal
-    property var tracked: ({ workspaces: {}, windows: {} })
+    property var tracked: ({ workspaces: {}, windows: {}, views: {} })
   }
 
   // niri replays its state only on connect, so events are folded in while closed; the map is built only while a surface shows.
@@ -33,7 +39,7 @@ Plugin {
     target: Compositor.backend === "niri" ? Niri : null
 
     function onReceived(event) {
-      if (Lib.handle(internal.tracked, event) && Panels.top !== null) root.refresh();
+      if (Lib.handle(internal.tracked, event, root.widthOf) && Panels.top !== null) root.refresh();
     }
   }
 }
