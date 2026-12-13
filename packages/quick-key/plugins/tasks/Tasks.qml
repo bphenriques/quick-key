@@ -121,7 +121,7 @@ Plugin {
   glyphs: late.length > 0 ? [Glyphs.late] : []
   error: [failure, state.error ?? ""].filter(line => line).join("\n")
   // Whatever the order chosen: late first, then by due.
-  fields: ({ title: (late.length > 0 ? late : due).slice().sort((a, b) => Lib.order(a.due, b.due))[0]?.title ?? "", count: detail, updated: updated ? Words.updated(Clock.when(updated, true)) : "" })
+  fields: ({ title: (late.length > 0 ? late : due).slice().sort((a, b) => Lib.order(a.due, b.due))[0]?.title ?? "", count: detail, updated: updated ? Clock.recent(updated) : "" })
   fieldTones: ({ updated: Clock.stale(updated, settings.staleAfter) ? "warning" : "" })
   items: {
     const [day, completed, settled, manyLists] = [root.day, root.completedShown, root.settled, root.manyLists];

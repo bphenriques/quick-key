@@ -26,10 +26,6 @@ Singleton {
     return "Nothing matches \"" + text + "\"";
   }
 
-  function updated(when) {
-    return "updated " + when;
-  }
-
   // When an event runs: all day, from one time to another, or to when it ends.
   readonly property string allDay: "All day"
   function range(from, to) {

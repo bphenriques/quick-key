@@ -260,6 +260,16 @@ ShellRoot {
         }
       },
       {
+        name: "the last sync reads its time today, read after a Sync label",
+        start: () => write({ events: [], updated: Clock.dayKey(new Date()) + "T08:30" }),
+        until: () => Statuses.builtin.calendar.fields().updated === Clock.time(new Date(2000, 0, 1, 8, 30))
+      },
+      {
+        name: "the last sync reads its day before today",
+        start: () => write({ events: [], updated: Clock.dayKey(Clock.moved(new Date(), 0, 0, -1)) + "T08:30" }),
+        until: () => Statuses.builtin.calendar.fields().updated === "yesterday"
+      },
+      {
         name: "a sync under way says it runs, read after a Sync label",
         start: () => write({ events: [], syncing: true }),
         until: () => Calendar.syncing && Statuses.builtin.calendar.fields().updated === "running..."
