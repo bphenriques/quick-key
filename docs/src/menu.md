@@ -113,7 +113,7 @@ An action brings its icon and what lights it, and dims while it has nothing to a
 
 An action with choices either steps to the next one on its key (`powerProfile`, the tasks' `sort`), or opens them on digits. `cycle = true` or `cycle = false` on its entry picks the other, and the check refuses it on an action without choices. Some choices are toggles (the tasks' `lists`): a digit flips one and they stay open.
 
-Open choices hang beside the level they act on, which keeps drawing, so a pick shows there at once: a list shown brings back its tasks. They take the cursor, the digits and the arrows, and the keys beneath dim. A plugin's may preview the one under the cursor, and `ESC` closes them, putting back the one in use. A key path picks the same every time.
+Open choices hang beside the level they act on, which keeps drawing, so a pick shows there at once: a list shown brings back its tasks. They take the cursor, the digits and the arrows, and the keys beneath dim. `ESC` closes them. A key path picks the same every time.
 
 ### Levels
 

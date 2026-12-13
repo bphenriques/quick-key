@@ -164,7 +164,6 @@ As a list:
 An action with named states takes `choices`, `[{ id, desc, icon, active, brief }]` as items are, and `choose(id)` in place of `run`.
 
 - Its key opens them as [choices](menu.md#actions), the one marked `active` in use. A digit runs `choose` and closes them.
-- An optional `preview(id)` shows the choice the cursor lands on, so the level beneath shows it before a pick. As they close without a pick, it is called with `null` to put back the one in use; on a pick, with `null` before `choose`. A key path only calls `choose`.
 - They show nine at most; the log warns once of the rest.
 - Its entry's label takes an ellipsis unless it cycles, and dims while there are none.
 - A choice's optional `brief` names what the action's `detail` returns while that choice is in use, when that is not its `desc` lowercased.
@@ -184,7 +183,7 @@ actions: ({
 })
 ```
 
-With `multiple: true` its choices are toggles, each `active` while on, a checkbox and its `dot` on each row. A digit runs `choose` and they stay open. They never preview, and `cycle` does not apply.
+With `multiple: true` its choices are toggles, each `active` while on, a checkbox and its `dot` on each row. A digit runs `choose` and they stay open. `cycle` does not apply.
 
 ### Prompt
 
