@@ -238,6 +238,8 @@ Singleton {
         property real highlightOpacity: 0.25
         // The row under the cursor or pointer: "normal", a grey leaving colour to keys and state, or "primary", tinted.
         property string highlight: "normal"
+        // Dividers' opacity over the border's, so a rule inside an island is quieter than its edge.
+        property real dividerOpacity: 0.64
         // Secondary text's opacity (values, legends, dim glyphs): 0.8 keeps it near WCAG AA's 4.5:1 on a dark theme.
         property real dimOpacity: 0.8
         // The opacity a row that cannot run now fades to.

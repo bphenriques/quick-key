@@ -27,6 +27,7 @@ ShellRoot {
     ["a level of 40 columns", { menu: { entries: [{ key: "a", desc: "A", icon: "x", submenu: [], columns: 40 }] } }, "sets columns to 40, not 1 to 9"],
     ["an app icon mode that is none", { theme: { appIcons: "gray" } }, "theme.appIcons is 'gray', not one of colour, grey, tint"],
     ["an island gap past any screen", { theme: { islandGap: 100 } }, "theme.islandGap is 100, not 0 to 50"],
+    ["a divider opacity past one", { theme: { dividerOpacity: 2 } }, "theme.dividerOpacity is 2, not 0 to 1"],
     ["a highlight in a tone rows do not take", { theme: { highlight: "alert" } }, "theme.highlight is 'alert', not one of normal, primary"],
     ["a misspelt setting beside a wrong value and a wrong entry", { theme: { accnt: "#fff", fontSize: 500 }, colour: 1, menu: { entries: [{ key: "Escape", desc: "X", icon: "x", cmd: "true" }] } },
       ["theme.accnt is not a setting", "colour is not a setting", "theme.fontSize is 500", "keys reserved for the menu in the top level: Escape"]],

@@ -8,5 +8,5 @@ Rectangle {
 
   implicitHeight: thickness
   implicitWidth: thickness
-  color: Config.colors.border
+  color: Qt.alpha(Config.colors.border, Config.colors.border.a * Config.theme.dividerOpacity)
 }
