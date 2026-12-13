@@ -60,6 +60,8 @@ For a config written by hand or a package of your own, `nix run github:bphenriqu
 
 `raised` sets an action's choices, such as a filter or a sort, apart from the menu beneath: it is their background, where the body and docked levels keep `background`. Unset, it is the background; the presets set their palette's next shade. Only the background changes, so the outline stays the one sign of the cursor.
 
+The row under the cursor is lit grey, leaving `primary` to keys and state; `theme.highlight = "primary"` tints it instead.
+
 `glyphs` overrides any icon by its name in the kit's `Glyphs`, in the shape of its default: one glyph, a list (`batteryLevels`, one per 10%), or a map (`{ "audioDevices": { "headset": "󰋎" } }`).
 
 ### stylix

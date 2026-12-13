@@ -25,4 +25,10 @@ Singleton {
   function wash(tone, strength = 1) {
     return Qt.alpha(color(tone), strength * Config.theme.highlightOpacity);
   }
+
+  // A row's, in theme.highlight's tone: the foreground, brighter than an accent, at 0.6 of the strength.
+  function highlight(pressed = false) {
+    const tone = Config.theme.highlight;
+    return wash(tone, (pressed ? 2 : 1) * (tone === "primary" ? 1 : 0.6));
+  }
 }

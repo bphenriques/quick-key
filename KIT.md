@@ -31,7 +31,7 @@ Tone goes to what reports, never to a label beside it. Outlines stay calm in `bo
 ## Text and colour
 
 - **`Label`:** all text, coloured by `tone`: `normal`, `dim`, `primary`, `warning` or `alert`. It is bold when `strong`, for the one to find first (a heading, the clock, the item in use).
-- **`Tone`:** the colour of each tone, `dim` being the normal colour at reduced alpha. Also a panel's background, and a tone washed behind something (a highlight, a track).
+- **`Tone`:** the colour of each tone, `dim` being the normal colour at reduced alpha. Also a panel's background, and a tone washed behind something (a track), and a row's highlight in `theme.highlight`'s tone.
 - **`Phase`:** work as Rex's Program Status Protocol names it, one vocabulary for every surface: `idle`, `working`, `blocked` on you, `done`, `error`. `of` reads one a source gave, and `tone` draws it (blocked warns, error alerts, done is lit).
 - **`Words`:** the words the surfaces share, one per meaning: the one ellipsis, what a key does in a legend, how many of a show-or-hide list show (`shownOf`: `2/3`, nothing while all do), and what an empty list giving no reason says (`emptyList`).
 - **`Metrics`:** sizes given in characters, lines or rows.

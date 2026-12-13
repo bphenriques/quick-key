@@ -42,7 +42,7 @@ Rectangle {
   radius: Config.theme.itemRadius
   opacity: enabled || !dimsWhenDisabled ? 1 : Config.theme.disabledOpacity
   // Lit on hover only while it takes a click (a disabled item hovers for its tip); no easing, which trails a pointer.
-  color: mouse.pressed ? Tone.wash("primary", 2) : current || hovered && enabled && !dim ? Tone.wash("primary") : "transparent"
+  color: mouse.pressed ? Tone.highlight(true) : current || hovered && enabled && !dim ? Tone.highlight() : "transparent"
 
   RowLayout {
     id: row

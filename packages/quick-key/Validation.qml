@@ -170,7 +170,8 @@ Singleton {
 
   // By path.
   readonly property var choices: ({
-      "theme.appIcons": ["colour", "grey", "tint"]
+      "theme.appIcons": ["colour", "grey", "tint"],
+      "theme.highlight": ["normal", "primary"]
     })
 
   // As Contract.valueProblems reads a rule.

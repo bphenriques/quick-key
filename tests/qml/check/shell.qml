@@ -26,6 +26,7 @@ ShellRoot {
     ["padding past any screen", { theme: { padding: 5000 } }, "theme.padding is 5000, not 0 to 50"],
     ["a level of 40 columns", { menu: { entries: [{ key: "a", desc: "A", icon: "x", submenu: [], columns: 40 }] } }, "sets columns to 40, not 1 to 9"],
     ["an app icon mode that is none", { theme: { appIcons: "gray" } }, "theme.appIcons is 'gray', not one of colour, grey, tint"],
+    ["a highlight in a tone rows do not take", { theme: { highlight: "alert" } }, "theme.highlight is 'alert', not one of normal, primary"],
     ["a misspelt setting beside a wrong value and a wrong entry", { theme: { accnt: "#fff", fontSize: 500 }, colour: 1, menu: { entries: [{ key: "Escape", desc: "X", icon: "x", cmd: "true" }] } },
       ["theme.accnt is not a setting", "colour is not a setting", "theme.fontSize is 500", "keys reserved for the menu in the top level: Escape"]],
     ["a setting of the wrong kind beside a misspelt one and a wrong entry", { theme: { fontSize: "12", accnt: "#fff" }, menu: { entries: [{ key: "Escape", desc: "X", icon: "x", cmd: "true" }] } },
@@ -269,6 +270,11 @@ ShellRoot {
         name: "an input handing a command its text, on a view in a bar, has nothing wrong",
         timeout: 0,
         until: () => root.names({ menu: { bar: { left: [{ key: "c", desc: "Calendar", status: "clock", view: "calendar", input: { desc: "Add an event", cmd: "true" } }] } } }, [])
+      },
+      {
+        name: "a primary highlight has nothing wrong",
+        timeout: 0,
+        until: () => root.names({ theme: { highlight: "primary" } }, [])
       },
       {
         name: "a top-level input handing a command its text has nothing wrong",
