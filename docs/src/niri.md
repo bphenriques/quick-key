@@ -6,7 +6,7 @@ What to add to niri's `config.kdl` for quick-key, checked with `niri validate` o
 
 ```kdl
 binds {
-    Mod+Space repeat=false { spawn "qs" "-c" "quick-key" "ipc" "call" "menu" "toggle"; }
+    Mod+Space repeat=false allow-inhibiting=false { spawn "qs" "-c" "quick-key" "ipc" "call" "menu" "toggle"; }
     Mod+P repeat=false { spawn "qs" "-c" "quick-key" "ipc" "call" "menu" "toggleEntry" "d"; }
     Mod+F2 repeat=false { spawn "qs" "-c" "quick-key" "ipc" "call" "menu" "press" "a 2"; }
 }
@@ -16,14 +16,14 @@ binds {
 - The second opens the entry on `d`.
 - The third runs the key path `a 2` (the second audio output) as typing it would.
 
-`repeat=false` keeps a held key from toggling the menu over and over.
+`repeat=false` keeps a held key from toggling the menu over and over. `allow-inhibiting=false` keeps the key from a fullscreen game, browser or VM that grabs shortcuts, so the menu opens over it.
 
 With Nix, call the socket's client instead, which reaches the menu about 50 ms sooner ([A faster client](getting-started.md#a-faster-client)). The module has no niri options. It gives the client's path as `exec.send`, for the KDL wherever your config writes it:
 
 ```nix
 ''
   binds {
-      Mod+Space repeat=false { spawn "${config.programs.quick-key.exec.send}" "menu" "toggle"; }
+      Mod+Space repeat=false allow-inhibiting=false { spawn "${config.programs.quick-key.exec.send}" "menu" "toggle"; }
       Mod+P repeat=false { spawn "${config.programs.quick-key.exec.send}" "menu" "toggleEntry" "d"; }
   }
 ''

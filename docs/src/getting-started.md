@@ -59,7 +59,7 @@ One key opens the menu:
 ```kdl
 // niri
 binds {
-    Mod+Space { spawn "qs" "-c" "quick-key" "ipc" "call" "menu" "toggle"; }
+    Mod+Space repeat=false allow-inhibiting=false { spawn "qs" "-c" "quick-key" "ipc" "call" "menu" "toggle"; }
 }
 ```
 
@@ -76,7 +76,7 @@ The reference lists every [IPC call](options.md#ipc-calls).
 `qs ipc` starts a Quickshell process of its own, about 50 ms before the menu hears the call. The flake's `quick-key-send` skips that process. It writes its arguments to the shell's socket and prints the answer, and exits 1 with a message when no shell listens:
 
 ```kdl
-Mod+Space { spawn "quick-key-send" "menu" "toggle"; }
+Mod+Space repeat=false allow-inhibiting=false { spawn "quick-key-send" "menu" "toggle"; }
 Mod+F2 { spawn "quick-key-send" "menu" "press" "a 2"; }
 ```
 

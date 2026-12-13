@@ -32,7 +32,7 @@ Example:
 }
 ```
 
-Then bind your compositor to it (only niri was tested): `Mod+Space { spawn "${config.programs.quick-key.exec.send}" "menu" "toggle"; }`. Without Nix, it is a plain Quickshell config with an optional `config.json`. More in the [docs](https://bphenriques.github.io/quick-key).
+Then bind your compositor to it (only niri was tested): `Mod+Space repeat=false allow-inhibiting=false { spawn "${config.programs.quick-key.exec.send}" "menu" "toggle"; }`. Without Nix, it is a plain Quickshell config with an optional `config.json`. More in the [docs](https://bphenriques.github.io/quick-key).
 
 ## Scope
 
