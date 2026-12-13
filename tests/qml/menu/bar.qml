@@ -900,13 +900,13 @@ Fixture {
         }
       },
       {
-        name: "a bar with a group splits into pills, its gaps wider by the islands' padding; a level's bar without one stays one island",
+        name: "a bar with a group splits into pills, its gaps an island gap plus the islands' padding; a level's bar without one stays one island",
         until: () => {
           const was = Config.menu.bar.right;
           Config.menu.bar.right = [{ group: [{ key: "z", desc: "Z", icon: Glyphs.search, cmd: "true" }] }];
           menu.hide();
           menu.show();
-          const top = menu.bar.split && bar.spacing === Config.theme.spacing + 2 * Config.theme.padding;
+          const top = menu.bar.split && bar.spacing === Config.theme.islandGap + 2 * Config.theme.padding;
           menu.push({ kind: "entry", entry: { submenu: [], bar: { left: [{ key: "a", desc: "A", icon: Glyphs.search, cmd: "true" }] } } });
           const level = !menu.bar.split && bar.spacing === Config.theme.spacing;
           menu.hide();

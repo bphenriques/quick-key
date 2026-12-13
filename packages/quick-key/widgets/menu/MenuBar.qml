@@ -105,8 +105,8 @@ RowLayout {
 
   signal picked(var key)
 
-  // Wider apart by the padding each island adds on either side.
-  spacing: Config.theme.spacing + (menu.bar.split ? 2 * Config.theme.padding : 0)
+  // Pills stand an island gap apart, as the islands do; their padding reaches into the gap.
+  spacing: menu.bar.split ? Config.theme.islandGap + 2 * Config.theme.padding : Config.theme.spacing
 
   // As their rows draw them, keeping icon, state and value, after the name of a level of a bar alone; filtering, the filter's keys alone.
   RowLayout {
