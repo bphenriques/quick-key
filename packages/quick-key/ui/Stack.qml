@@ -106,10 +106,11 @@ Scope {
       const items = Array.from({ length: islands.count }, (_, i) => islands.itemAt(i));
       return Array.from(root.islands).map(given => items.find(island => island?.modelData.name === given.name) ?? null);
     }
+    readonly property real gap: Places.snap(Config.theme.islandGap, QsWindow.window?.devicePixelRatio ?? 1)
     readonly property var shown: Places.shown(surfaces.map(island => island?.modelData.empty ?? true))
     // One hanging beside another takes no room in the stack.
     readonly property var places: Places.of(surfaces.map(island => island?.natural ?? 0), shown.map((each, i) => each && !(surfaces[i]?.hangs ?? false)),
-      surfaces.findIndex(island => island?.modelData.cut ?? false), height, root.home?.edgeMargin ?? 0, Config.theme.spacing / 2)
+      surfaces.findIndex(island => island?.modelData.cut ?? false), height, root.home?.edgeMargin ?? 0, frame.gap)
 
     Repeater {
       id: islands
@@ -146,7 +147,7 @@ Scope {
         }
         readonly property var place: frame.places[frame.surfaces.indexOf(island)] ?? ({ y: 0, height: 0 })
         readonly property Item anchor: modelData.beside ? frame.surfaces.find(each => each?.modelData.name === modelData.beside) ?? null : null
-        readonly property real besideX: anchor ? Places.beside(anchor.x + anchor.width, width, frame.width, root.home?.edgeMargin ?? 0, Config.theme.spacing / 2) : -1
+        readonly property real besideX: anchor ? Places.beside(anchor.x + anchor.width, width, frame.width, root.home?.edgeMargin ?? 0, frame.gap) : -1
         readonly property bool hangs: besideX >= 0
         readonly property Region blur: Region {
           item: island.visible && !island.modelData.split ? island : null

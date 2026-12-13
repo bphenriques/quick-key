@@ -614,7 +614,7 @@ ShellRoot {
           const over = menu.layout.join() === "input,choices,body,bar" && menu.focused === menu.choices && menu.body.level?.entry?.list === "tasks"
             && menu.body.rows.length > 1 && menu.body.rows.every(menu.body.yielded) && !menu.choices.bodyActions.some(menu.choices.yielded)
             && menu.choices.width < Math.round(Config.menu.width / 3) && menu.actedOn === "body"
-            && root.besideX(2560) === Math.round((2560 - menu.body.width) / 2) + menu.body.width + Config.theme.spacing / 2 && !menu.dispatch("Tab");
+            && root.besideX(2560) === Math.round((2560 - menu.body.width) / 2) + menu.body.width + Config.theme.islandGap && !menu.dispatch("Tab");
           menu.dispatch("2");
           const picked = tasks.sort === "priority" && !menu.choosing && menu.layout.join() === "input,body,bar" && ids() !== due && !menu.body.rows.some(menu.body.yielded);
           menu.dispatch("l");
@@ -1232,7 +1232,7 @@ ShellRoot {
   // As the Stack places open choices on a screen `screen` wide: x past the centred island they act on, -1 stacking right above it.
   function besideX(screen) {
     const anchor = menu.actedOn ? menu.modelOf(menu.actedOn).width : 0;
-    return anchor ? Places.beside(Math.round((screen - anchor) / 2) + anchor, menu.choices.width, screen, Config.theme.edgeMargin, Config.theme.spacing / 2) : -1;
+    return anchor ? Places.beside(Math.round((screen - anchor) / 2) + anchor, menu.choices.width, screen, Config.theme.edgeMargin, Config.theme.islandGap) : -1;
   }
 
   function tasks(...args) {

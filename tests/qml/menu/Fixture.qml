@@ -87,7 +87,7 @@ ShellRoot {
   // As the Stack places open choices on a screen `screen` wide: x past the centred island they act on, -1 stacking right above it.
   function besideX(screen) {
     const anchor = menu.actedOn ? menu.modelOf(menu.actedOn).width : 0;
-    return anchor ? Places.beside(Math.round((screen - anchor) / 2) + anchor, menu.choices.width, screen, Config.theme.edgeMargin, Config.theme.spacing / 2) : -1;
+    return anchor ? Places.beside(Math.round((screen - anchor) / 2) + anchor, menu.choices.width, screen, Config.theme.edgeMargin, Config.theme.islandGap) : -1;
   }
 
   function unpinning() {

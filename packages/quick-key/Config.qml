@@ -262,6 +262,8 @@ Singleton {
         property int borderWidth: 1
         // The gap between items, in pixels.
         property int spacing: 8
+        // The gap between islands, in pixels, rounded to whole device pixels.
+        property int islandGap: 6
         // The space inside an island's or a panel's edge, in pixels.
         property int padding: 14
         // The distance from the screen's edge to the menu, its panels and pop-ups, in pixels.

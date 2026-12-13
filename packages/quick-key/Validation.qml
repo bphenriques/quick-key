@@ -147,6 +147,7 @@ Singleton {
       "theme.iconSize": [4, 128],
       "theme.padding": [0, 50],
       "theme.spacing": [0, 50],
+      "theme.islandGap": [0, 50],
       "theme.borderWidth": [0, 20],
       "theme.radius": [0, 100],
       "theme.itemRadius": [0, 100],
