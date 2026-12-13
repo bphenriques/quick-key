@@ -163,7 +163,8 @@ pkgs.runCommand "quick-key-calendar-sync"
     jq -e '.calendars == [{ name: "work", color: "#3366ff", hidden: false }] and .events[0].calendar == "work"' events/events.json > /dev/null \
       || efail "a sync lists its calendars, shown unless the list hides them, and each event's calendar"
     jq -e '.updated and (has("error") | not) and (has("syncing") | not)' events/events.json > /dev/null || efail "a sync done says when, and no longer that it syncs"
-    jq -e --arg from "$(date -d "@$(( $(date +%s) - 62 * 86400 ))" +%F)" --arg to "$(date -d '365 days' +%F)" '.synced == { from: $from, to: $to }' events/events.json > /dev/null || efail "a sync says the days it covers"
+    # The script subtracts 62 days in the offset of now, so across a clock change its day is read in that offset too.
+    jq -e --arg from "$(TZ=UTC$(date +%z | sed -E 's/^\+/-/;t;s/^-/+/' | cut -c1-3) date -d "@$(( $(date +%s) - 62 * 86400 ))" +%F)" --arg to "$(date -d '365 days' +%F)" '.synced == { from: $from, to: $to }' events/events.json > /dev/null || efail "a sync says the days it covers"
 
     gets() { grep -c 'GET /work.ics' server.log; }
     before=$(gets); quick-key-calendar-sync work.yaml events/events.json; once=$(( $(gets) - before ))
