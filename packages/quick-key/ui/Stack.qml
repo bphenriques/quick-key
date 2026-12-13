@@ -124,6 +124,8 @@ Scope {
         id: island
         required property Island modelData
         readonly property real side: Config.theme.padding + modelData.inset
+        // The window's ratio: Screen.devicePixelRatio rounds a fractional scale up (2 at 1.75).
+        readonly property real ratio: QsWindow.window?.devicePixelRatio ?? 1
         readonly property real own: content.implicitHeight + 2 * modelData.padding
         readonly property real fit: Math.max(modelData.minimumHeight, own)
         readonly property real natural: Math.max(fit, held)
@@ -152,12 +154,12 @@ Scope {
           regions: parts.regions
         }
         visible: frame.shown[frame.surfaces.indexOf(island)] ?? false
-        // On whole pixels, so a layer inside is not resampled.
-        x: hangs ? besideX : Math.round((frame.width - width) / 2)
-        y: hangs ? anchor.y : Math.round(place.y)
-        width: modelData.fits ? Math.min(Math.ceil(content.implicitWidth) + 2 * side, root.room) : modelData.width < 0 ? root.room : Math.min(modelData.width, frame.width - 2 * (root.home?.edgeMargin ?? 0))
+        // Its edges on whole device pixels, so its outline draws sharp and a layer inside is not resampled.
+        x: Places.snap(hangs ? besideX : (frame.width - width) / 2, ratio)
+        y: Places.snap(hangs ? anchor.y : place.y, ratio)
+        width: Places.snap(modelData.fits ? Math.min(Math.ceil(content.implicitWidth) + 2 * side, root.room) : modelData.width < 0 ? root.room : Math.min(modelData.width, frame.width - 2 * (root.home?.edgeMargin ?? 0)), ratio)
         // Hanging, it runs down past its anchor as far as the screen's margin.
-        height: hangs ? Math.min(natural, frame.height - (root.home?.edgeMargin ?? 0) - y) : place.height
+        height: Places.snap(hangs ? Math.min(natural, frame.height - (root.home?.edgeMargin ?? 0) - y) : place.height, ratio)
         clip: own > height
 
         Surface {
@@ -194,10 +196,9 @@ Scope {
                 x += item.x;
               return x - island.side;
             }
-            // Its edges on whole physical pixels, in the window's ratio (Surface).
-            readonly property real ratio: QsWindow.window?.devicePixelRatio ?? 1
-            x: Math.round((island.x + from) * ratio) / ratio - island.x
-            width: Math.round((island.x + from + (modelData?.width ?? 0) + 2 * island.side) * ratio) / ratio - island.x - x
+            // Its edges on whole device pixels, as the island's.
+            x: Places.snap(island.x + from, island.ratio) - island.x
+            width: Places.snap(island.x + from + (modelData?.width ?? 0) + 2 * island.side, island.ratio) - island.x - x
             height: island.height
             tone: island.modelData.tone
             raised: island.modelData.raised

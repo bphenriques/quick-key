@@ -64,4 +64,17 @@ TestCase {
     compare(Places.fitted(900, 100, 96, 373), 373);
     compare(Places.fitted(900, 100, 96, 150), 196);
   }
+
+  // A whole logical pixel at 1.75 lands mid-pixel (343 is 600.25): snapped, an edge is on a whole device pixel, the nearest one.
+  function test_snap() {
+    compare(Places.snap(342.5, 1), 343);
+    for (const ratio of [1, 1.25, 1.5, 1.75, 2]) {
+      for (const length of [0, 0.3, 129.7, 342.5, 343, 960, 1599.9]) {
+        const device = Places.snap(length, ratio) * ratio;
+        fuzzyCompare(device, Math.round(device), 1e-9, `${length} at ${ratio}`);
+        verify(Math.abs(Places.snap(length, ratio) - length) <= 0.5 / ratio + 1e-9, `${length} at ${ratio}`);
+      }
+    }
+    fuzzyCompare(Places.snap(343, 1.75) * 1.75, 600, 1e-9);
+  }
 }

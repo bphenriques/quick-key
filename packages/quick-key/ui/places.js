@@ -32,6 +32,11 @@ function fitted(widest, chrome, floor, cap) {
   return Math.ceil(Math.max(chrome + floor, Math.min(chrome + widest, cap)));
 }
 
+// The nearest length on whole device pixels at `ratio`: at 1.75 a whole logical pixel often is not, and an edge there blurs over two.
+function snap(length, ratio) {
+  return Math.round(length * ratio) / ratio;
+}
+
 // How far an island `height` tall moves its content (`own`, padded) from centre: down to the screen's edge, or up `fromTop`; none when it fits.
 function offset(height, own, fromTop) {
   return (fromTop ? -1 : 1) * Math.max(0, height - own) / 2;
