@@ -86,7 +86,7 @@ One line, so the plugin reads it as its state:
 {"updated": "2026-11-17T14:30", "error": "personal: could not sync",
  "lists": [{"name": "personal", "color": "#ff8c00"}, {"name": "work", "color": "#4285f4"}], "tasks": [
   {"id": "12", "title": "Pay the electricity", "due": "2026-11-20T18:00", "done": false, "list": "personal", "priority": 1, "color": "#ff8c00"},
-  {"id": "13", "title": "Call the plumber", "due": "2026-11-18", "done": true, "completed": "2026-11-17T09:12", "list": "personal", "color": "#ff8c00"}]}
+  {"id": "13", "title": "Call the plumber", "due": "2026-11-18", "done": true, "list": "personal", "color": "#ff8c00"}]}
 ```
 
 - `updated` is when the lists last synced, left out until one has. `error` is why the last sync failed. A tick or an add writes neither, so a file that cannot sync shows its age.

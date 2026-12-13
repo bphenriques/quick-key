@@ -40,7 +40,6 @@ pkgs.runCommand "quick-key-calendar-sync"
     tick done "$id" "Pay the bills"
     [ "$(task | jq .done)" = true ] || fail "done ticks it off in the tasks file"
     [ "$(task | jq -r .id)" = "$id" ] || fail "a task's id stays the same after a tick, though todoman numbers it anew"
-    task | jq -r .completed | grep -q "^$(date +%Y-%m-%d)" || fail "done says when, so the done ones can be shown"
     diff <(others ${./personal/bills.ics}) <(others state/vdirs/personal/bills.ics) && completed state/vdirs/personal/bills.ics \
       || fail "done marks the file completed, every other line as it was, a start not before the due date included"
     ! grep -qv $'\r$' state/vdirs/personal/bills.ics || fail "done keeps a file's line endings"

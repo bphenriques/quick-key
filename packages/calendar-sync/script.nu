@@ -165,7 +165,6 @@ def write-tasks [calendars: list, state: path, --synced, --error: string] {
     title: $t.summary
     due: (if $t.due == null { null } else { local-time $t.due })
     done: $t.completed
-    completed: (if $t.completed_at == null { null } else { local-time $t.completed_at })
     list: $t.list
     priority: ($t.priority | default 0)
     color: ($colors | get --optional $t.list | default "")
