@@ -253,7 +253,7 @@ Singleton {
         // Corner radius of islands and panels, in pixels.
         property int radius: 10
         // Corner radius of rows, highlights and tips, in pixels.
-        property int itemRadius: 6
+        property int itemRadius: 8
         // An icon's size, in pixels; unset, it follows the font, 24 at 11 points.
         property int iconSize: Math.round(24 * fontSize / 11)
         // Apps' icons (the tray's): "colour" as drawn, "grey" like the glyphs beside, or "tint", symbolic ones in the text's colour (white reads on light), else grey.

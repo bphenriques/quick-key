@@ -559,7 +559,6 @@ A preset of your choice, rounder, more see-through and roomier.
 theme = {
   name = "tokyo-night";
   radius = 16;
-  itemRadius = 8;
   surfaceOpacity = 0.85;
   padding = 18;
 };
