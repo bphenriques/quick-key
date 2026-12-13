@@ -17,25 +17,22 @@ PluginSettings {
   property int syncAfter: 5
   // Minutes after which the last sync shows in warning.
   property int staleAfter: 120
-  // The order to start in; the `sort` action picks another.
+  // The order to start in; the `sort` action switches to the other.
   property string sort: "due"
-  // What the done ones show at the start; the `completed` action picks another.
+  // Whether the done ones show at the start; the `completed` action switches.
   property string completed: "hidden"
   // The `sort` action's icon, by the order in use.
   property var sortIcons: ({
     due: "\u{F1547}", // md-sort_calendar_ascending
-    priority: "\u{F1389}", // md-sort_numeric_ascending
-    title: "\u{F05BD}", // md-sort_alphabetical_ascending
-    list: "\u{F1860}" // md-format_list_group
+    priority: "\u{F1389}" // md-sort_numeric_ascending
   })
-  // The `completed` action's icon, by what the done ones show.
+  // The `completed` action's icon, by whether the done ones show.
   property var completedIcons: ({
     hidden: "\u{F06D1}", // md-eye_off_outline
-    shown: "\u{F06D0}", // md-eye_outline
-    only: "\u{F012D}" // md-check_all
+    shown: "\u{F06D0}" // md-eye_outline
   })
   // Given a title and a time, as a timed task falls due; unset, no reminders.
   property string remind
   // What sort and completed take, in the order their actions list them.
-  readonly property var choices: ({ sort: ["due", "priority", "title", "list"], completed: ["hidden", "shown", "only"] })
+  readonly property var choices: ({ sort: ["due", "priority"], completed: ["hidden", "shown"] })
 }

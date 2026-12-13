@@ -13,11 +13,10 @@ Plugin {
   words: ({
     none: "No tasks",
     noneShown: "No tasks in the lists shown",
-    noneDone: "No completed tasks",
-    sort: { due: "By due date", priority: "By priority", title: "By title", list: "By list" },
-    completed: { hidden: "Hide done", shown: "Show done", only: "Only done" },
+    sort: { due: "By due date", priority: "By priority" },
+    completed: { hidden: "Hide done", shown: "Show done" },
     // How an action's detail reads while that choice is current, its label reading alone.
-    briefs: { completed: { hidden: "hidden", shown: "shown", only: "only" } },
+    briefs: { completed: { hidden: "hidden", shown: "shown" } },
     prompt: "Title @due, ! first for high",
     // Each with its command's last line on stderr, the reason, when it gave one.
     addFailed: (what, why) => "Could not add \"" + what + "\"" + (why ? ": " + why : ""),
@@ -33,7 +32,7 @@ Plugin {
   }
   // Those of hidden lists left out everywhere, the status too; done ones last: a tick keeps its digit till it leaves, so the same key unticks it.
   readonly property var tasks: {
-    const [hidden, sort, settled, added] = [root.hiddenLists, root.sortShown, root.settled, root.added];
+    const [hidden, sort, settled, added] = [root.hiddenLists, root.sort, root.settled, root.added];
     return allTasks.filter(task => !hidden.includes(task.list)).sort((a, b) => Lib.compare(a, b, sort, settled, added));
   }
   readonly property var hiddenLists: Array.from(keptHidden.value ?? [])
@@ -41,10 +40,6 @@ Plugin {
   // Kept over a reload or a restart once the level's actions step it.
   readonly property string sort: keptSort.value ?? settings.sort
   readonly property string completed: keptCompleted.value ?? settings.completed
-  // The choice under the menu's cursor ({ sort } or { completed }), which the tasks show until it is picked or put back; never kept.
-  property var previewing: ({})
-  readonly property string sortShown: previewing.sort ?? sort
-  readonly property string completedShown: previewing.completed ?? completed
   // Not in the file yet; their commands run one at a time.
   property var pending: ({})
   property var queue: []
@@ -77,22 +72,23 @@ Plugin {
   readonly property string swatch: manyLists ? state.lists?.[0]?.color ?? "" : ""
 
   text: ""
-  empty: completedShown === "only" ? words.noneDone : lists.some(list => !list.active) ? words.noneShown : words.none
+  empty: lists.some(list => !list.active) ? words.noneShown : words.none
+  // Two each, so a press switches; an entry's `cycle = false` opens them as choices.
   actions: ({
     sort: {
       icon: () => root.settings.sortIcons[root.sort] ?? "",
       detail: () => root.words.sort[root.sort].toLowerCase(),
       available: () => true,
+      cycle: true,
       choices: () => root.choicesOf("sort", root.settings.sortIcons),
-      preview: id => root.previewing = id === null ? {} : { sort: id },
       choose: id => Kept.set(root.name + ".sort", id)
     },
     completed: {
       icon: () => root.settings.completedIcons[root.completed] ?? "",
       detail: () => root.words.briefs.completed[root.completed],
       available: () => true,
+      cycle: true,
       choices: () => root.choicesOf("completed", root.settings.completedIcons),
-      preview: id => root.previewing = id === null ? {} : { completed: id },
       choose: id => Kept.set(root.name + ".completed", id)
     },
     lists: {
@@ -124,7 +120,7 @@ Plugin {
   fields: ({ title: (late.length > 0 ? late : due).slice().sort((a, b) => Lib.order(a.due, b.due))[0]?.title ?? "", count: detail, updated: updated ? Clock.recent(updated) : "" })
   fieldTones: ({ updated: Clock.stale(updated, settings.staleAfter) ? "warning" : "" })
   items: {
-    const [day, completed, settled, manyLists] = [root.day, root.completedShown, root.settled, root.manyLists];
+    const [day, hiding, settled, manyLists] = [root.day, root.completed === "hidden", root.settled, root.manyLists];
     const lateIds = new Set(JSON.parse(root.lateIds));
     const sentRows = root.sent.map(add => ({ sent: true, busy: true, desc: add.title, detail: add.due, glyphs: root.high(add), swatch: root.swatch }));
     // A task the file lists while its add runs stays behind its busy row, so it lands once, where that row stood.
@@ -137,12 +133,10 @@ Plugin {
         desc: task.title,
         icon: Glyphs.checkboxOf(task.done),
         glyphs: (priority ? [Glyphs.priorities[priority]] : []).concat(late ? [Glyphs.late] : []),
-        // Showing only the done ones, when each was done.
-        detail: completed === "only" && task.done && task.completed ? Clock.recent(Clock.parse(task.completed), day)
-          : task.due ? Clock.when(Clock.parse(task.due), task.due.includes("T"), day) : "",
+        detail: task.due ? Clock.when(Clock.parse(task.due), task.due.includes("T"), day) : "",
         swatch: manyLists ? task.color ?? "" : "",
         done: !!task.done,
-        hidden: completed === "hidden" ? !!task.done && settled.has(task.id) : completed === "only" && !task.done && !settled.has(task.id),
+        hidden: hiding && !!task.done && settled.has(task.id),
         class: late ? "warning" : "",
         verb: task.done ? "untick" : "tick"
       };
@@ -166,7 +160,7 @@ Plugin {
     if (!task) return;
     failure = "";
     pending = Object.assign({}, pending, { [id]: !task.done });
-    ticked = task.done || completedShown !== "hidden" ? ticked.filter(other => other !== id) : ticked.concat([id]);
+    ticked = task.done || completed !== "hidden" ? ticked.filter(other => other !== id) : ticked.concat([id]);
     leave.restart();
     queue = queue.some(job => ticks(job, id)) ? queue.filter(job => !ticks(job, id)) : queue.concat([{ verb: task.done ? "reopen" : "done", arg: id, title: task.title, args: [id, task.title] }]);
     next();

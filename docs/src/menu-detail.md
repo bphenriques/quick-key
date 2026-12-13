@@ -71,7 +71,7 @@ A level's `legend` names those of its keys to show in its bar too (`[ "Ctrl+Up" 
 - They are as wide as their entry's `width`, else as their longest label.
 - While they are open, nothing beneath, a view included, takes a click or the wheel, so no key reaches two things. `Ctrl` still reaches the bar's keys, and the input stays where it was, its key dimmed.
 - A preview follows the cursor, moved by the arrows or the pointer. A key path picks without previewing.
-- `ESC` gives the cursor back to the level beneath, or closes the menu when a compositor shortcut opened them. A key path comes back the same way (`t s 2` sorts by priority and comes back).
+- `ESC` gives the cursor back to the level beneath, or closes the menu when a compositor shortcut opened them. A key path comes back the same way.
 
 ## Statuses
 

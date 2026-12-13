@@ -103,11 +103,11 @@ TestCase {
 
   // An island's actions folded to glyphs on the bar, or off it with the cursor elsewhere, are named on `?` with their value.
   function test_unshown_actions() {
-    const sorted = [{ key: "s", desc: "Sort...", detail: "by list" }, { key: "1", desc: "Task", listed: true }];
-    const sort = (islands, folded) => Keymap.help(Keymap.rest({ islands, words: words }), folded).filter(entry => entry.desc === "Sort...").map(entry => entry.detail);
+    const sorted = [{ key: "s", desc: "Sort", detail: "by priority" }, { key: "1", desc: "Task", listed: true }];
+    const sort = (islands, folded) => Keymap.help(Keymap.rest({ islands, words: words }), folded).filter(entry => entry.desc === "Sort").map(entry => entry.detail);
     compare(sort([{ name: "body", items: sorted, onBar: true, focused: true }]), []);
-    compare(sort([{ name: "body", items: sorted, onBar: true, focused: true }], "body"), ["by list"]);
-    compare(sort([{ name: "t", items: sorted, onBar: true }, { name: "body", items: letters, focused: true }]), ["by list"]);
+    compare(sort([{ name: "body", items: sorted, onBar: true, focused: true }], "body"), ["by priority"]);
+    compare(sort([{ name: "t", items: sorted, onBar: true }, { name: "body", items: letters, focused: true }]), ["by priority"]);
     // Only one whose actions sit on the bar: a top level's entries are rows of their own.
     compare(sort([{ name: "body", items: sorted, focused: true }], "body"), []);
   }

@@ -265,7 +265,7 @@ ShellRoot {
           && Plugins.get("tasks").items.map(item => item.id).join() === "a,f,b,c,d,e"
       },
       {
-        name: "the sort action picks due, priority (none last), title or list, the done ones last under each, the one in use its value; completed hidden, shown or only the done ones, each with when it was done",
+        name: "the sort action picks due or priority (none last), the done ones last under each, the one in use its value; completed hides or shows the done ones",
         until: () => {
           const tasks = Plugins.get("tasks");
           Kept.set("tasks.sort", "due");
@@ -273,20 +273,45 @@ ShellRoot {
           const ids = () => tasks.items.map(item => item.id).join();
           const shown = () => tasks.items.filter(item => !item.hidden).map(item => item.id).join();
           const sorts = [];
-          for (const id of ["priority", "title", "list", "due"]) {
+          for (const id of ["priority", "due"]) {
             tasks.actions.sort.choose(id);
             sorts.push(tasks.actions.sort.detail() + " " + ids() + " " + tasks.fields.title);
           }
           const shows = [];
-          const details = [];
-          for (const id of ["shown", "only", "hidden"]) {
+          for (const id of ["shown", "hidden"]) {
             tasks.actions.completed.choose(id);
-            shows.push(tasks.completed + " " + shown());
-            details.push(tasks.items.find(item => item.id === "e").detail);
+            shows.push(tasks.actions.completed.detail() + " " + shown());
           }
-          return sorts.join() === "by priority b,a,f,c,d,e Late,by title a,c,b,f,d,e Late,by list f,b,d,a,c,e Late,by due date a,f,b,c,d,e Late"
-            && shows.join() === "shown a,f,b,c,d,e,only e,hidden a,f,b,c,d" && details.join() === "yesterday," + Clock.time(new Date(2000, 0, 1, 9, 0)) + ",yesterday"
+          return sorts.join() === "by priority b,a,f,c,d,e Late,by due date a,f,b,c,d,e Late" && shows.join() === "shown a,f,b,c,d,e,hidden a,f,b,c,d"
+            && tasks.items.find(item => item.id === "e").detail === "yesterday"
             && tasks.actions.completed.icon() === tasks.settings.completedIcons.hidden && tasks.actions.sort.icon() === tasks.settings.sortIcons.due;
+        }
+      },
+      {
+        name: "the tasks' sort and done switch on a press between their two, the level staying, the one in use beside each; an entry's cycle false opens them as choices",
+        until: () => {
+          const tasks = Plugins.get("tasks");
+          const entries = Config.menu.entries;
+          Kept.set("tasks.sort", "due");
+          Kept.set("tasks.completed", "hidden");
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort", action: "sort" }, { key: "h", desc: "Done", action: "completed" }] }];
+          menu.show();
+          menu.dispatch("k");
+          menu.dispatch("s");
+          menu.dispatch("h");
+          const switched = !menu.choosing && menu.level?.entry?.list === "tasks" && tasks.sort === "priority" && tasks.completed === "shown"
+            && tasks.actions.sort.detail() === "by priority" && tasks.actions.completed.detail() === "shown";
+          menu.dispatch("s");
+          menu.dispatch("h");
+          const back = !menu.choosing && tasks.sort === "due" && tasks.completed === "hidden";
+          menu.hide();
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort", cycle: false }] }];
+          menu.press("k s");
+          const opened = menu.choosing;
+          menu.hide();
+          Config.menu.entries = entries;
+          if (!switched || !back || !opened) console.info("# " + [switched, back, opened, tasks.sort, tasks.completed].join(" | "));
+          return switched && back && opened;
         }
       },
       {
@@ -295,8 +320,8 @@ ShellRoot {
           const done = Plugins.get("tasks").actions.completed;
           Kept.set("tasks.completed", "hidden");
           const choices = done.choices();
-          return choices.map(choice => choice.desc).join() === "Hide done,Show done,Only done" && done.detail() === "hidden"
-            && Fit.details(done.detail(), choices).join() === "hidden,shown,only";
+          return choices.map(choice => choice.desc).join() === "Hide done,Show done" && done.detail() === "hidden"
+            && Fit.details(done.detail(), choices).join() === "hidden,shown";
         }
       },
       {
@@ -305,23 +330,23 @@ ShellRoot {
           const tasks = Plugins.get("tasks");
           const entries = Config.menu.entries;
           Kept.set("tasks.sort", "due");
-          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }] }];
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort", cycle: false }] }];
           menu.press("k s");
           const rows = menu.choices.bodyActions;
           const opened = menu.level?.kind === "choices" && menu.bar.slots.left[0]?.desc === "Sort..." && menu.choices.columns === 1 && tasks.actions.sort.choices()[0].active === true
-            && rows.map(row => row.key + " " + row.desc).join() === "1 By due date,2 By priority,3 By title,4 By list"
+            && rows.map(row => row.key + " " + row.desc).join() === "1 By due date,2 By priority"
             && rows[0].active && rows[0].glyphs.join() === Glyphs.check && !rows[1].active && rows[1].glyphs.length === 0;
           menu.dispatch("2");
           const back = menu.level?.entry?.list === "tasks" && tasks.sort === "priority";
           menu.hide();
           const paths = [];
           for (let i = 0; i < 2; i++) {
-            menu.press("k s 3");
+            menu.press("k s 1");
             paths.push(tasks.sort + " " + menu.open);
           }
           Config.menu.entries = entries;
           Kept.set("tasks.sort", "due");
-          return opened && back && paths.join() === "title false,title false";
+          return opened && back && paths.join() === "due false,due false";
         }
       },
       {
@@ -334,48 +359,19 @@ ShellRoot {
           const unknown = tasks.callAction("sort size");
           const kept = tasks.sort === "priority";
           Kept.set("tasks.sort", "due");
-          return picked && kept && missing === "sort needs a choice; one of due, priority, title, list" && unknown === "no such choice: size; one of due, priority, title, list";
-        }
-      },
-      {
-        name: "the tasks show the sort or done choice under the cursor at once, never kept; ESC or closing the menu puts back the one in use, a digit saves it",
-        until: () => {
-          const tasks = Plugins.get("tasks");
-          const entries = Config.menu.entries;
-          Kept.set("tasks.sort", "due");
-          Kept.set("tasks.completed", "hidden");
-          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }, { key: "d", desc: "Done...", action: "completed" }] }];
-          const shown = () => tasks.items.filter(item => !item.hidden).map(item => item.id).join();
-          const saved = () => Kept.value("tasks.sort") + " " + Kept.value("tasks.completed");
-          menu.press("k s");
-          menu.dispatch("Down");
-          const previewed = shown() === "b,a,f,c,d" && saved() === "due hidden" && menu.choices.bodyActions[0].active;
-          menu.dispatch("Escape");
-          const escaped = shown() === "a,f,b,c,d" && saved() === "due hidden";
-          menu.press("k s");
-          menu.dispatch("Down");
-          menu.dispatch("2");
-          const picked = shown() === "b,a,f,c,d" && saved() === "priority hidden" && menu.open;
-          menu.dispatch("d");
-          menu.dispatch("Down");
-          const done = shown() === "b,a,f,c,d,e" && saved() === "priority hidden";
-          menu.hide();
-          const closed = shown() === "b,a,f,c,d" && saved() === "priority hidden";
-          if (!previewed || !escaped || !picked || !done || !closed) console.info("# " + [previewed, escaped, picked, done, closed, shown(), saved()].join(" | "));
-          Config.menu.entries = entries;
-          Kept.set("tasks.sort", "due");
-          return previewed && escaped && picked && done && closed;
+          return picked && kept && missing === "sort needs a choice; one of due, priority" && unknown === "no such choice: size; one of due, priority";
         }
       },
       {
         name: "in an action's choices, the first arrow moves from the one in use",
         until: () => {
           const entries = Config.menu.entries;
-          Kept.set("tasks.sort", "priority");
-          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }] }];
+          Kept.set("tasks.sort", "due");
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort", cycle: false }] }];
           menu.press("k s");
-          const down = menu.dispatch("Down") && menu.choices.cursorItem?.desc === "By title";
+          const down = menu.dispatch("Down") && menu.choices.cursorItem?.desc === "By priority";
           menu.hide();
+          Kept.set("tasks.sort", "priority");
           menu.press("k s");
           const up = menu.dispatch("Up") && menu.choices.cursorItem?.desc === "By due date";
           menu.hide();
@@ -396,7 +392,7 @@ ShellRoot {
           menu.dispatch("s");
           const stepped = tasks.sort === "priority" && menu.level?.entry?.list === "tasks";
           menu.hide();
-          Kept.set("tasks.sort", "list");
+          Kept.set("tasks.sort", "priority");
           menu.press("k s");
           const wrapped = tasks.sort === "due" && !menu.open;
           Config.menu.entries = entries;
@@ -591,7 +587,7 @@ ShellRoot {
         name: "open choices dim the rows beneath without replacing them, so no row's bindings rebuild",
         until: () => {
           const entries = Config.menu.entries;
-          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }] }];
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort", cycle: false }] }];
           menu.press("k");
           const rows = menu.body.rows.filter(row => !row.current);
           menu.dispatch("s");
@@ -607,7 +603,7 @@ ShellRoot {
           const tasks = Plugins.get("tasks");
           const entries = Config.menu.entries;
           Kept.set("tasks.sort", "due");
-          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }, { key: "l", desc: "Lists...", action: "lists" }] }];
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort", cycle: false }, { key: "l", desc: "Lists...", action: "lists" }] }];
           menu.press("k s");
           const ids = () => menu.body.rows.map(row => row.id).join();
           const due = ids();
@@ -637,7 +633,7 @@ ShellRoot {
           const entries = Config.menu.entries;
           Kept.set("tasks.sort", "due");
           menu.hide();
-          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", limit: 3, submenu: [{ key: "s", desc: "Sort...", action: "sort" }] }, { key: "a", desc: "Audio", submenu: [] }];
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", limit: 3, submenu: [{ key: "s", desc: "Sort...", action: "sort", cycle: false }] }, { key: "a", desc: "Audio", submenu: [] }];
           Config.menu.layout = ["input", { level: "k" }, "body", "bar"];
           menu.show();
           menu.dispatch("k");
@@ -669,7 +665,7 @@ ShellRoot {
           const entries = Config.menu.entries;
           Kept.set("tasks.sort", "due");
           menu.hide();
-          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }] }, { key: "a", desc: "Audio", submenu: [] }];
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort", cycle: false }] }, { key: "a", desc: "Audio", submenu: [] }];
           Config.menu.layout = ["input", { level: "k" }, "body", "bar"];
           menu.show();
           const opened = menu.focused === menu.body && menu.dispatch("s") && menu.layout.join() === "input,choices,k,body,bar" && menu.actedOn === "k" && root.besideX(2560) > 0;
@@ -686,7 +682,7 @@ ShellRoot {
         name: "on a screen without the room beside the level, an action's choices stack right above it",
         until: () => {
           const entries = Config.menu.entries;
-          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }] }];
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort", cycle: false }] }];
           menu.press("k s");
           const narrow = menu.body.width + 2 * Config.theme.edgeMargin;
           const above = menu.choosing && menu.actedOn === "body" && root.besideX(narrow) === -1 && root.besideX(2560) > 0 && menu.layout.join() === "input,choices,body,bar";
@@ -701,7 +697,7 @@ ShellRoot {
           const entries = Config.menu.entries;
           let steps = 0;
           const wheel = () => menu.act(Object.assign({}, menu.body.rows[0], { adjust: () => steps++ }), true, menu.body);
-          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }] }];
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort", cycle: false }] }];
           menu.show();
           menu.dispatch("k");
           menu.dispatch("s");
@@ -723,7 +719,7 @@ ShellRoot {
           const entries = Config.menu.entries;
           const rest = Config.menu.height ?? 0;
           menu.hide();
-          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "l", desc: "Lists...", action: "lists" }], bar: { left: [{ key: "o", desc: "Sort...", action: "sort" }] } }];
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "l", desc: "Lists...", action: "lists" }], bar: { left: [{ key: "o", desc: "Sort...", action: "sort", cycle: false }] } }];
           menu.show();
           menu.dispatch("k");
           const rows = menu.body.rows.length;
@@ -741,32 +737,33 @@ ShellRoot {
         }
       },
       {
-        name: "the body beneath an action's choices never grows either: previewing done tasks keeps its rows and height, the rest behind a scroll hint, others replacing them holding the same, until they close",
+        name: "the body beneath an action's choices never grows either: a hidden list shown keeps its rows and height, the rest behind a scroll hint, others replacing them holding the same, until they close",
         start: () => {
           root.heldFrom = { entries: Config.menu.entries };
           Kept.set("tasks.completed", "hidden");
+          Kept.set("tasks.hiddenLists", ["work"]);
           menu.hide();
-          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "d", desc: "Done...", action: "completed" }],
-            bar: { left: [{ key: "o", desc: "Sort...", action: "sort" }] } }];
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "l", desc: "Lists...", action: "lists" }],
+            bar: { left: [{ key: "o", desc: "Sort...", action: "sort", cycle: false }] } }];
           menu.show();
           menu.dispatch("k");
         },
         until: () => {
           const rows = menu.body.rows.length;
           if (root.heldFrom.height === undefined) {
-            if (rows !== 5 || bodyView.implicitHeight < rows * Metrics.row) return false;
+            if (rows !== 3 || bodyView.implicitHeight < rows * Metrics.row) return false;
             root.heldFrom.height = bodyView.implicitHeight;
-            menu.dispatch("d");
-            menu.dispatch("Down");
+            menu.dispatch("l");
+            menu.dispatch("2");
             return false;
           }
-          if (menu.choosing && menu.level.entry.action === "completed") {
-            if (rows !== 6 || menu.body.shownRows !== 5 || menu.body.shownFraction !== 5 / 6 || bodyView.implicitHeight !== root.heldFrom.height) return false;
+          if (menu.choosing && menu.level.entry.action === "lists") {
+            if (rows !== 5 || menu.body.shownRows !== 3 || menu.body.shownFraction !== 3 / 5 || bodyView.implicitHeight !== root.heldFrom.height) return false;
             menu.dispatch("Ctrl+o");
             return false;
           }
           if (menu.choosing) {
-            if (menu.level.heldRows !== 5 || bodyView.implicitHeight !== root.heldFrom.height) return false;
+            if (menu.level.heldRows !== 3 || bodyView.implicitHeight !== root.heldFrom.height) return false;
             menu.dispatch("Escape");
             return false;
           }
@@ -835,13 +832,13 @@ ShellRoot {
           const entries = Config.menu.entries;
           Kept.set("tasks.sort", "due");
           menu.hide();
-          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort" }] }];
+          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort", cycle: false }] }];
           menu.show();
           menu.dispatch("k");
           const before = menu.body.cursor.current;
           menu.dispatch("s");
-          for (let i = 0; i < 4; i++) menu.dispatch("Down");
-          const kept = menu.choosing && menu.focused === menu.choices && menu.choices.cursorItem?.desc === "By list" && menu.body.cursor.current === before;
+          for (let i = 0; i < 3; i++) menu.dispatch("Down");
+          const kept = menu.choosing && menu.focused === menu.choices && menu.choices.cursorItem?.desc === "By priority" && menu.body.cursor.current === before;
           if (!kept) console.info("# " + [menu.choices.cursorItem?.desc, before, menu.body.cursor.current].join(" | "));
           menu.hide();
           Config.menu.entries = entries;

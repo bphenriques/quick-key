@@ -157,22 +157,22 @@ As a list:
 - `items`, `select(id)` and `run(id, key)` (an action from an item's menu) for an entry whose `list` is its name. An item may bring a `meter` (0 to 1).
 - `empty`: why its list is empty, by default its state's.
 - `pruned`: a count to bump as the user's own action takes items out of its list (a ticked task leaving), so a docked one shrinks to what is left. Items changing alone hold its height.
-- `actions`: actions by name, as the built-in ones (`{ icon, detail, available, run }`), which an entry of a level listing it names in its `action` (the tasks' `sort`). Two states are a toggle that lights, three or more are `choices` ([below](#choices)), and one taking text has `prompt` ([below](#prompt)).
+- `actions`: actions by name, as the built-in ones (`{ icon, detail, available, run }`), which an entry of a level listing it names in its `action` (the tasks' `sort`). On and off are a toggle that lights, named states `choices` ([below](#choices)), and one taking text has `prompt` ([below](#prompt)).
 
 ### Choices
 
-An action with three or more states takes `choices`, `[{ id, desc, icon, active, brief }]` as items are, and `choose(id)` in place of `run`.
+An action with named states takes `choices`, `[{ id, desc, icon, active, brief }]` as items are, and `choose(id)` in place of `run`.
 
 - Its key opens them as [choices](menu.md#actions), the one marked `active` in use. A digit runs `choose` and closes them.
 - An optional `preview(id)` shows the choice the cursor lands on, so the level beneath shows it before a pick. As they close without a pick, it is called with `null` to put back the one in use; on a pick, with `null` before `choose`. A key path only calls `choose`.
 - They show nine at most; the log warns once of the rest.
-- Its entry's label takes an ellipsis, and dims while there are none.
+- Its entry's label takes an ellipsis unless it cycles, and dims while there are none.
 - A choice's optional `brief` names what the action's `detail` returns while that choice is in use, when that is not its `desc` lowercased.
 
 With `cycle: true` its key steps to the one after the one in use instead, as the built-in `powerProfile` does. An entry's `cycle` overrides either way.
 
 ```qml
-readonly property var sorts: ({ due: "By due date", title: "By title" })
+readonly property var sorts: ({ due: "By due date", priority: "By priority" })
 actions: ({
   sort: {
     icon: () => root.settings.sortIcons[root.sort],

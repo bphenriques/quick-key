@@ -26,10 +26,7 @@ function compare(a, b, sort, settled, added = new Set()) {
   const done = settled.has(a.id) - settled.has(b.id);
   if (done) return done;
   const due = order(a.due ?? "~", b.due ?? "~");
-  if (sort === "title") return a.title.localeCompare(b.title) || due;
-  if (sort === "priority") return rank(a) - rank(b) || due || a.title.localeCompare(b.title);
-  if (sort === "list") return order(a.list ?? "", b.list ?? "") || due || a.title.localeCompare(b.title);
-  return due || a.title.localeCompare(b.title);
+  return (sort === "priority" ? rank(a) - rank(b) : 0) || due || a.title.localeCompare(b.title);
 }
 
 function rank(task) {

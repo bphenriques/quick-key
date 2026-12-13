@@ -38,8 +38,6 @@ TestCase {
     compare(sorted("due", ["e"], ["Undated"]), "d,a,f,b,c,e");
     compare(sorted("due", ["e"]), "a,f,b,c,d,e");
     compare(sorted("priority", ["e"]), "b,a,f,c,d,e");
-    compare(sorted("title", ["e"]), "a,c,b,f,d,e");
-    compare(sorted("list", ["e"]), "f,b,d,a,c,e");
   }
 
   // The done ones as the menu opens; the same Set while they are the same, so nothing sorts again.

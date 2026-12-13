@@ -13,8 +13,8 @@ plugins.tasks = {
 };
 menu.layout = [ "input" { level = "t"; } "body" "bar" ];
 menu.entries = [ { key = "t"; desc = "Tasks"; list = "tasks"; submenu = [
-  { key = "s"; desc = "Sort..."; action = "sort"; }
-  { key = "d"; desc = "Done..."; action = "completed"; }
+  { key = "s"; desc = "Sort"; action = "sort"; }
+  { key = "d"; desc = "Done"; action = "completed"; }
   { key = "l"; desc = "Lists..."; action = "lists"; }
   { key = "+"; desc = "New task..."; action = "add"; }
 ]; } ];
@@ -55,11 +55,11 @@ The status counts the late tasks beside an alarm, in the warning colour, when th
 
 ## Sort and done
 
-`sort` orders the tasks: `due` (undated last), `priority` (highest first, unset last), `title`, or `list` (by list, then due). Under each, those done before the menu opened come after the open ones.
+`sort` orders the tasks: `due` (undated last) or `priority` (highest first, unset last). Under each, those done before the menu opened come after the open ones.
 
-`completed` says what the done ones show: `hidden` hides those done before the menu opened or ticked in it, which filtering still finds; `shown` shows them; `only` shows only them, each with when it was done in place of its due date.
+`completed` says whether the done ones show: `hidden` hides those done before the menu opened or ticked in it, which filtering still finds; `shown` shows them.
 
-The `sort` and `completed` actions open these as [choices](menu.md#actions) beside the tasks, kept over a restart: `t s 2` always sorts by priority. The one in use shows beside the action (`Sort... by due date`) and as its icon (`sortIcons` and `completedIcons`).
+The `sort` and `completed` actions switch to the other on a press, kept over a restart; `cycle = false` on the entry opens them as [choices](menu.md#actions) instead. The one in use shows beside the action (`Sort by due date`) and as its icon (`sortIcons` and `completedIcons`).
 
 ## Lists
 

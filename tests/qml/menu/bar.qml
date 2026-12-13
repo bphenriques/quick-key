@@ -717,11 +717,11 @@ Fixture {
         { key: "n", desc: "New task...", cmd: "true" }, { key: "y", desc: "Sync", status: "calendar", format: root.neighbour, cmd: "true" }] },
         "Sort...,New task...,Sync" + root.neighbour + " cut"),
       // A six-character value stays whole, so the long one alone gives way, down to two characters before a label does.
-      root.keptLabels("a crowded bar's labels hold while its long value can still give way, a short one whole", 4, { list: "refusing", submenu: [{ key: "s", desc: "Sort...", action: "sort" },
-        { key: "d", desc: "Done...", action: "completed" }, { key: "n", desc: "New task...", action: "add" }] }, "Sort...by due date cut,Done...hidden,New task..."),
+      root.keptLabels("a crowded bar's labels hold while its long value can still give way, a short one whole", 4, { list: "refusing", submenu: [{ key: "s", desc: "Sort", action: "sort" },
+        { key: "d", desc: "Done", action: "completed" }, { key: "n", desc: "New task...", action: "add" }] }, "Sortby due date cut,Donehidden,New task..."),
       // As short as the cursor's `RET tick` leaves the Tasks bar at 960 px.
-      root.keptLabels("a crowded bar's labels hold while its long value gives down to two characters", 6, { list: "refusing", submenu: [{ key: "s", desc: "Sort...", action: "sort" },
-        { key: "d", desc: "Done...", action: "completed" }, { key: "n", desc: "New task...", action: "add" }] }, "Sort...by due date cut,Done...hidden,New task..."),
+      root.keptLabels("a crowded bar's labels hold while its long value gives down to two characters", 6, { list: "refusing", submenu: [{ key: "s", desc: "Sort", action: "sort" },
+        { key: "d", desc: "Done", action: "completed" }, { key: "n", desc: "New task...", action: "add" }] }, "Sortby due date cut,Donehidden,New task..."),
       {
         name: "a list level's bar whose actions fit only without the legend cuts the same text at rest, with the cursor on a row and on the bar",
         start: () => {
