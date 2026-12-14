@@ -82,10 +82,8 @@ ShellRoot {
       ["sets a layout that docks 't', which no entry of its level binds", "docks 'y z', a key path", "docks 'b', a bar entry", "docks 'c', which opens no level"]],
     ["an entry's docked entry's layout", menu([{ key: "x", desc: "X", icon: "x", layout: ["body", { level: "t" }], submenu: [{ key: "t", desc: "T", list: "tray", layout: ["body"] }] }]),
       "'T' (t) in the top level > X sets layout, which does nothing on a docked level: it works on a row or bar entry opening a level"],
-    ["a docked level binding another docked level's key", { menu: { layout: ["body", { level: "t" }, { level: "w" }], entries: [{ key: "t", desc: "T", submenu: [{ key: "w", desc: "W", icon: "x", cmd: "true" }] }, { key: "w", desc: "Wi-Fi", list: "wifi" }] } },
-      "menu: the top level puts two things on w: 'Wi-Fi' and 'W' on docked t"],
-    ["a docked level's letter on a letter of the body", { menu: { layout: ["body", { level: "t" }], entries: [{ key: "c", desc: "Calendar", icon: "x", cmd: "true" }, { key: "t", desc: "Tasks", list: "tray", submenu: [{ key: "c", desc: "Done", icon: "x", cmd: "true" }] }] } },
-      "menu: the top level puts two things on c: 'Calendar' and 'Done' on docked t"],
+    ["a docked level's letter twice", { menu: { layout: ["body", { level: "t" }], entries: [{ key: "t", desc: "Tasks", list: "tray", submenu: [{ key: "c", desc: "Done", icon: "x", cmd: "true" }, { key: "c", desc: "Clear", icon: "x", cmd: "true" }] }] } },
+      "menu: the top level > Tasks puts two things on c: 'Done' and 'Clear'"],
     ["two docked lists, their digits on one screen", { menu: { layout: ["body", { level: "t" }, { level: "w" }], entries: [{ key: "t", desc: "Tray", list: "tray", limit: 2 }, { key: "w", desc: "Wi-Fi", list: "wifi", limit: 3 }] } },
       "menu: the top level puts two things on 1, 2: 'Tray' on docked t and 'Wi-Fi' on docked w"],
     ["a docked level's row on a bar key with Ctrl", { menu: { layout: ["body", { level: "t" }], bar: { left: [{ key: "x", desc: "X", icon: "x", cmd: "true" }] }, entries: [{ key: "t", desc: "Tasks", list: "tray", submenu: [{ key: "Ctrl+x", desc: "Cut", icon: "x", cmd: "true" }] }] } },
@@ -283,6 +281,12 @@ ShellRoot {
         name: "a top-level input handing a command its text has nothing wrong",
         timeout: 0,
         until: () => root.names({ menu: { input: { desc: "Note", cmd: "true" } } }, [])
+      },
+      {
+        name: "a docked level's letters on the body's, on its own key and on another docked level's have nothing wrong, as they act only with its cursor",
+        timeout: 0,
+        until: () => root.names({ menu: { layout: ["body", { level: "t" }, { level: "w" }], entries: [{ key: "c", desc: "Calendar", icon: "x", cmd: "true" }, { key: "w", desc: "Wi-Fi", submenu: [] },
+            { key: "t", desc: "Tasks", list: "tray", submenu: ["c", "t", "n", "w"].map(key => ({ key, desc: key, icon: "x", cmd: "true" })) }] } }, [])
       },
       {
         name: "a layout in any order, or without an input or a bar, has nothing wrong",

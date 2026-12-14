@@ -614,7 +614,7 @@ ShellRoot {
         }
       },
       {
-        name: "a docked level's choices opened with the cursor on the body hang beside the pin, and ESC gives the cursor back to the body",
+        name: "a docked level's choices hang beside the pin, its letter acting only with its cursor, and ESC gives the cursor back to it",
         until: () => {
           const entries = Config.menu.entries;
           Kept.set("tasks.sort", "due");
@@ -622,9 +622,9 @@ ShellRoot {
           Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort", cycle: false }] }, { key: "a", desc: "Audio", submenu: [] }];
           Config.menu.layout = ["input", { level: "k" }, "body", "bar"];
           menu.show();
-          const opened = menu.focused === menu.body && menu.dispatch("s") && menu.layout.join() === "input,choices,k,body,bar" && menu.actedOn === "k" && root.besideX(2560) > 0;
+          const opened = !menu.dispatch("s") && menu.dispatch("k") && menu.dispatch("s") && menu.layout.join() === "input,choices,k,body,bar" && menu.actedOn === "k" && root.besideX(2560) > 0;
           menu.dispatch("Escape");
-          const back = !menu.choosing && menu.focused === menu.body;
+          const back = !menu.choosing && menu.focused === menu.modelOf("k");
           if (!opened || !back) console.info("# " + [opened, back, menu.layout.join(), menu.focused.island].join(" | "));
           menu.hide();
           Config.menu.layout = ["input", "body", "bar"];

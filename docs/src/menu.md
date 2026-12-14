@@ -57,7 +57,7 @@ By convention, device levels put Power on `p` and Configure... on `c`, and what 
 
 ### One key map
 
-The islands on screen hold one key map, with no key on two of them. A key goes to the island that shows it, wherever the cursor is. Under `[ "input" { level = "t"; } "body" "bar" ]`, `2` ticks the second task and `a` opens Audio output as the menu opens. [The check](configuration.md#checking-a-config) refuses [two things on one key](menu-detail.md#one-key-map) on one screen.
+The islands on screen hold one key map. Digits act wherever the cursor is; a docked level's letters act while it has the cursor, before the body's. Under `[ "input" { level = "t"; } "body" "bar" ]`, `2` ticks the second task and `a` opens Audio output as the menu opens, and `t s` sorts the tasks. [The check](configuration.md#checking-a-config) refuses [two things on one key](menu-detail.md#one-key-map) on one screen.
 
 ### The bar's keys
 
@@ -87,13 +87,13 @@ Two keys with a command or action each (`[ "Left" "Right" ]`) share a row, named
 - A key that closes the menu ends the path.
 - A path that opened the menu closes it after the action it ends on, unless that entry sets `closes = false`.
 - A digit is the same item only while it is in `pins`.
-- A path runs the same through a docked level (`t 2`), and its keys need no path through it (`2`).
+- A path runs the same through a docked level (`t 2`), and its digits need no path through it (`2`).
 
 `menu toggleEntry <key>` opens a top-level entry, for a compositor shortcut. The reference lists every [IPC call](options.md#ipc-calls).
 
 ## The cursor
 
-The arrows move a cursor over the rows, and past an island's edge onto the next island or the bar. `RET` runs the row under it, and `M-RET` opens an item's menu. Letters and digits act wherever the cursor is, and a key path never moves it.
+The arrows move a cursor over the rows, and past an island's edge onto the next island or the bar. `RET` runs the row under it, and `M-RET` opens an item's menu. Letters and digits act wherever the cursor is, a docked level's letters only there, and a key path never moves it.
 
 One island has the cursor: the body as the menu opens, or a docked level once its key or a click gives it the cursor, outlined in the primary colour. The input and the bar are those of the island with the cursor. On the bar, `←→` move across what a click would run ([more](menu-detail.md#the-cursor)).
 

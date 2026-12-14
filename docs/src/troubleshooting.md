@@ -16,7 +16,7 @@ With Nix this fails the build, so the running session keeps its last good config
 
 ## A key does nothing
 
-- Another island holds it. A key goes to the island that shows it, wherever the cursor is, so a digit picks from a docked list before the body's (see [One key map](menu.md#one-key-map)).
+- Another island holds it. A digit goes to the island that shows it, wherever the cursor is, so it picks from a docked list before the body's. A docked level's letters act only while it has the cursor (see [One key map](menu.md#one-key-map)).
 - It is a bar key. A bar entry's key takes Ctrl (`C-c`), as do its list's digits (see [The bar's keys](menu.md#the-bars-keys)).
 - The compositor never sends it. niri refuses a whole config that binds a key twice (`niri validate` names it), and without `allow-inhibiting=false` a fullscreen app that grabs shortcuts keeps the menu key ([niri](niri.md)).
 

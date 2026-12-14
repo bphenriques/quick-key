@@ -324,7 +324,7 @@ Fixture {
         }
       },
       {
-        name: "a key goes to the island holding it wherever the cursor is: the docked level's action from the body, the body's letter from the docked level",
+        name: "a docked level's letter acts only while it has the cursor; the top level's letters act from it too",
         until: () => {
           const plugin = Plugins.get("devices");
           if (!plugin) return false;
@@ -332,12 +332,35 @@ Fixture {
           plugin.actions = { flip: { icon: () => "", available: () => true, run: () => flipped++ } };
           root.pinning(2);
           const key = (code, text) => ({ key: code, modifiers: Qt.NoModifier, text });
-          const ran = menu.handleKey(key(Qt.Key_F, "f")) && flipped === 1 && menu.focused === menu.body && menu.levels.length === 0;
+          menu.handleKey(key(Qt.Key_F, "f"));
+          const unbound = flipped === 0 && menu.focused === menu.body && menu.levels.length === 0;
           menu.handleKey(key(Qt.Key_T, "t"));
           const pinned = menu.focused === menu.modelOf("t");
+          const ran = menu.handleKey(key(Qt.Key_F, "f")) && flipped === 1;
           const opened = menu.handleKey(key(Qt.Key_A, "a")) && menu.level?.entry?.desc === "Audio";
           plugin.actions = {};
-          return ran && pinned && opened && root.unpinning();
+          if (!unbound || !pinned || !ran || !opened) console.info("# " + [flipped, unbound, pinned, ran, opened].join(" | "));
+          return unbound && pinned && ran && opened && root.unpinning();
+        }
+      },
+      {
+        name: "with a docked level's cursor its own key runs its row on that key, as the path t t does; t alone only gives it the cursor",
+        start: () => {
+          root.acted = null;
+          Quickshell.execDetached(["sh", "-c", "echo none > \"$XDG_RUNTIME_DIR/picked\""]);
+        },
+        until: () => {
+          if (root.acted === null) {
+            if (Plugins.get("picked")?.text !== "none") return false;
+            root.pinning(2);
+            menu.hide();
+            Config.menu.entries = [Object.assign({}, Config.menu.entries[0], { submenu: [{ key: "t", desc: "New task", cmd: "echo new > \"$XDG_RUNTIME_DIR/picked\"" }] }), Config.menu.entries[1]];
+            const focused = menu.press("t") && menu.open && menu.focused === menu.modelOf("t") && menu.levels.length === 0;
+            menu.hide();
+            root.acted = focused && menu.press("t t");
+            return false;
+          }
+          return root.acted && Plugins.get("picked")?.text === "new" && root.unpinning();
         }
       },
       {
@@ -375,16 +398,18 @@ Fixture {
         }
       },
       {
-        name: "a docked list's + from the body gives it the cursor with the input for its new task, as t + does",
+        name: "a docked list's + acts only with its cursor, then giving it the input for its new task, as n + does",
         start: () => {
           root.pinning(2, [{ key: "n", desc: "Notes", list: "refusing", submenu: [{ key: "+", desc: "New task...", action: "add" }] }]);
+          root.acted = !menu.dispatch("+") && menu.focused === menu.body && !menu.inputFocused;
+          menu.dispatch("n");
           menu.dispatch("+");
         },
         until: () => {
           const pin = menu.modelOf("n");
           const moved = !!pin && menu.focused === pin && menu.inputFocused && menu.asking?.island === "n" && !menu.inputEmpty;
           if (moved) menu.stepBack();
-          return moved && root.unpinning();
+          return root.acted && moved && root.unpinning();
         }
       },
       {
@@ -428,7 +453,7 @@ Fixture {
         }
       },
       {
-        name: "the bar is the cursor island's: its actions and legend, then its level's slots, so a docked level's is its keys alone; Ctrl still reaches the body's bar, and a docked level's actions act from the body as ? lists them",
+        name: "the bar is the cursor island's: its actions and legend, then its level's slots, so a docked level's is its keys alone; Ctrl still reaches the body's bar, and a docked level's actions neither act from the body nor show on its ?",
         until: () => {
           const plugin = Plugins.get("devices");
           if (!plugin) return false;
@@ -440,7 +465,7 @@ Fixture {
           const slots = () => JSON.stringify(menu.bar.slots) + Array.from(bar.rows[1].children).filter(child => child.item).length;
           const listed = () => menu.help.some(key => key.key === "f" && key.desc === "Flip");
           const [bodyActions, bodySlots, bodyLegend, ctrl] = [shown(), slots(), legend(), menu.holds.Ctrl.length];
-          const body = bodyActions === "" && bodyLegend === "?" && listed() && menu.dispatch("f") && flipped === 1 && menu.focused === menu.body && slots().endsWith("3");
+          const body = bodyActions === "" && bodyLegend === "?" && !listed() && !menu.dispatch("f") && flipped === 0 && menu.focused === menu.body && slots().endsWith("3");
           menu.dispatch("t");
           const pinned = shown() === "Flip" && legend().split(",").includes("/") && legend().split(",").filter(key => key === "?").length === 1 && !listed()
             && menu.bar.items.length === 0 && slots().endsWith("0") && menu.holds.Ctrl.length === ctrl && menu.dispatch("Ctrl+Down") && menu.open && menu.focused.island === "t" && !menu.bar.empty;

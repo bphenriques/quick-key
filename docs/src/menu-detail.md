@@ -18,7 +18,6 @@ The rules behind [Menu](menu.md)'s edge cases, one each, for when the menu does 
 The check refuses two things on one key on one screen:
 
 - two lists (both docked, or one docked on a level that lists);
-- a docked level's letter on one of the body's;
 - a docked level's row on a bar key with Ctrl;
 - a key the view takes, on a row or a docked level.
 
@@ -40,8 +39,9 @@ A level's `legend` names those of its keys to show in its bar too (`[ "Ctrl+Up" 
 
 ## The cursor
 
-- A docked level takes the cursor by its key on the level that docks it, a click, or an action of its own taking text (`+` from the body). It is then outlined in the primary colour. The body never is, so nothing is outlined as the menu opens.
-- The bar holds the actions and legend of the island with the cursor, then its level's left, center and right, so a docked level's bar is its keys alone. `?` lists every key on screen.
+- A docked level takes the cursor by its key on the level that docks it or a click. It is then outlined in the primary colour. The body never is, so nothing is outlined as the menu opens.
+- The bar holds the actions and legend of the island with the cursor, then its level's left, center and right, so a docked level's bar is its keys alone. `?` lists every key that acts.
+- A docked level's letters act while it or its bar has the cursor, before the body's, which take a letter it leaves. Its own key then runs its row on that key, if it has one (`t t`).
 - `/` filters a docked list and gives it the cursor, as the filter is typed in the input.
 - What a docked level opens (an app's menu) opens in the body. Stepping back puts the cursor back where it was.
 - The arrows move the cursor only where the level binds neither key of the pair: on Audio output `←→` step the volume.

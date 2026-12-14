@@ -125,6 +125,7 @@ Scope {
       filters: model.slashFilters,
       focused: model.focused,
       barShows: model === focused,
+      docked: pinnedLevels.includes(model),
       free: model.cursor.free,
       onBar: model.actionsOnBar,
       cursorItem: model.cursorItem
