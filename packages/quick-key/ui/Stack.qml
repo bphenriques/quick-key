@@ -179,7 +179,10 @@ Scope {
             return Array.from({ length: count }, (_, i) => itemAt(i)?.region);
           }
           onItemAdded: made++
-          model: island.modelData.split ? content.item?.parts ?? [] : []
+          // By item, so a bar laid out again keeps its parts' surfaces rather than making them anew.
+          model: ScriptModel {
+            values: island.modelData.split ? Array.from(content.item?.parts ?? []) : []
+          }
 
           Surface {
             id: part
