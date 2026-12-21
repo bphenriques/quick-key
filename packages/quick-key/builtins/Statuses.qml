@@ -187,10 +187,6 @@ Singleton {
   readonly property var none: ({ glyph: "", text: "", detail: "", glyphs: [], fields: {}, fieldTones: {}, tone: "", phase: "idle", active: false,
     strong: false, brief: false, barFormat: "", meter: -1, muted: false, popup: "", popupWidth: 0, change: null, ready: false, adjust: "", toggle: "", output: "", tooltip: "" })
 
-  function formatted(format, fields) {
-    return Lib.formatted(format, fields);
-  }
-
   // A built-in's, else the plugin's, else none's, in one shape: what a bar, a row and the pop-up all show for it.
   function of(name, pinned = (id, label) => label) {
     const status = builtin[name];

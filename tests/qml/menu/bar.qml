@@ -585,10 +585,6 @@ Fixture {
           && [Words.disconnected, Words.noInternet, Words.noDevice].every(word => word === word.toLowerCase())
       },
       {
-        name: "a format fills its fields, and a field without a value leaves nothing",
-        until: () => Statuses.formatted("{title} · {when}", { title: "Lunch", when: "13:00" }) === "Lunch · 13:00" && Statuses.formatted("{none} x", {}) === "x"
-      },
-      {
         name: "a middle click on a bar item or a row runs its status's toggle, and on a status without one nothing",
         until: () => {
           const awake = KeepAwake.enabled;
