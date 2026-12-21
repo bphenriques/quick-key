@@ -1,4 +1,4 @@
-# The design rules a text search can hold (DESIGN.md), run on every build from the shell's root.
+# The rules a text search can hold (ARCHITECTURE.md, Rules the code follows), run on every build from the shell's root.
 failed=0
 fail() {
   printf '%s\n' "$1" >&2
