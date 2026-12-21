@@ -13,17 +13,20 @@ let
   # So the check finds them as the shell will.
   besides = dir: lib.filterAttrs (name: _: lib.hasPrefix "quick-key/${dir}/" name) config.xdg.configFile;
   # The shell checks the settings it is given, so a wrong one fails the build, not the session.
+  check = pkgs.callPackage (self + "/packages/check") {
+    quick-key = cfg.package;
+    quickshell = config.programs.quickshell.package;
+  };
   configFile =
     pkgs.runCommand "quick-key-config.json"
       {
         nativeBuildInputs = [
-          config.programs.quickshell.package
+          check
           pkgs.jq
         ];
         settings = json.generate "quick-key-settings.json" cfg.settings;
       }
       ''
-        export HOME=$TMPDIR XDG_CONFIG_HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR QT_QPA_PLATFORM=offscreen LC_ALL=C.UTF-8
         install -D $settings $TMPDIR/quick-key/config.json
         unread=()
         ${lib.concatStrings (
@@ -42,7 +45,7 @@ let
         if [ ''${#unread[@]} -gt 0 ]; then
           jq --args '.plugins |= ((. // {}) | with_entries(if (.value.type // .key) | IN($ARGS.positional[]) then .value = { type: "command" } else . end))' "''${unread[@]}" < $settings > $TMPDIR/quick-key/config.json
         fi
-        timeout 60 qs -p ${cfg.package}/share/quick-key/check.qml
+        quick-key-check $TMPDIR/quick-key/config.json
         cp $settings $out
       '';
   themeFiles = lib.mapAttrs (

@@ -6,7 +6,6 @@
 }:
 let
   inherit (pkgs) lib;
-  shell = "${packages.quick-key}/share/quick-key";
   starter = (lib.importJSON "${self}/packages/quick-key/menu.json").menu;
   blocks =
     lib.concatMap
@@ -41,15 +40,13 @@ in
 pkgs.runCommand "quick-key-recipes"
   {
     nativeBuildInputs = [
-      pkgs.quickshell
+      packages.quick-key-check
     ];
   }
   ''
-    export HOME=$TMPDIR XDG_CONFIG_HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR QT_QPA_PLATFORM=offscreen LC_ALL=C.UTF-8
     ${lib.concatImapStrings (i: settings: ''
       echo "recipe ${toString i}"
-      install -Dm644 ${(pkgs.formats.json { }).generate "recipe-${toString i}.json" settings} $TMPDIR/quick-key/config.json
-      timeout 60 qs -p ${shell}/check.qml
+      quick-key-check ${(pkgs.formats.json { }).generate "recipe-${toString i}.json" settings}
     '') recipes}
     touch $out
   ''
