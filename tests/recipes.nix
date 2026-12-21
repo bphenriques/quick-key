@@ -1,9 +1,12 @@
 # Each nix block of the recipes and tasks.md over the starter, through the shell's check, so a block passes as pasted.
-{ pkgs, self }:
+{
+  pkgs,
+  self,
+  packages,
+}:
 let
   inherit (pkgs) lib;
-  system = pkgs.stdenv.hostPlatform.system;
-  shell = "${self.packages.${system}.quick-key}/share/quick-key";
+  shell = "${packages.quick-key}/share/quick-key";
   starter = (lib.importJSON "${self}/packages/quick-key/menu.json").menu;
   blocks =
     lib.concatMap

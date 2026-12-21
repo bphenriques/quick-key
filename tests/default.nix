@@ -5,6 +5,7 @@
   home-manager,
 }:
 let
+  packages = self.packages.${pkgs.stdenv.hostPlatform.system};
   # Without the check that throws on a failed assertion, so tests can read config.assertions.
   hmLib = import "${home-manager}/modules/lib/stdlib-extended.nix" pkgs.lib;
   evalHome =
@@ -35,9 +36,9 @@ in
   module-eval = import ./module.nix { inherit pkgs evalHome; };
   comments = import ./comments.nix { inherit pkgs self; };
   docs-budget = import ./docs.nix { inherit pkgs self; };
-  lint = import ./lint.nix { inherit pkgs self; };
-  recipes = import ./recipes.nix { inherit pkgs self; };
-  unit = import ./unit.nix { inherit pkgs self; };
-  calendar-sync = import ./calendar-sync { inherit pkgs self; };
+  lint = import ./lint.nix { inherit pkgs packages; };
+  recipes = import ./recipes.nix { inherit pkgs self packages; };
+  unit = import ./unit.nix { inherit pkgs packages; };
+  calendar-sync = import ./calendar-sync { inherit pkgs packages; };
 }
-// import ./qml { inherit pkgs self; }
+// import ./qml { inherit pkgs packages; }

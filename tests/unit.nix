@@ -1,5 +1,5 @@
 # Each tests/unit/tst_*.qml beside the JS library it tests, all the shell's in one folder, so their names are unique.
-{ pkgs, self }:
+{ pkgs, packages }:
 pkgs.runCommand "quick-key-unit"
   {
     nativeBuildInputs = [ pkgs.qt6.qtdeclarative ];
@@ -10,7 +10,7 @@ pkgs.runCommand "quick-key-unit"
     export HOME=$TMPDIR QT_QPA_PLATFORM=offscreen LC_ALL=C.UTF-8 TZ=Europe/Lisbon
     export QML_IMPORT_PATH=${pkgs.qt6.qtdeclarative}/${pkgs.qt6.qtbase.qtQmlPrefix} QT_PLUGIN_PATH=${pkgs.qt6.qtbase}/${pkgs.qt6.qtbase.qtPluginPrefix}
     mkdir tests
-    find ${self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key}/share/quick-key -name '*.js' -exec cp {} tests \;
+    find ${packages.quick-key}/share/quick-key -name '*.js' -exec cp {} tests \;
     cp ${./unit}/tst_*.qml tests
     qmltestrunner -input tests
     touch $out

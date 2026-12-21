@@ -1,10 +1,10 @@
 # calendar-sync offline: todoman's fields, a tasks file from a folder written as the iPhone writes, a tick, an untick, a repeating task refused and an add;
 # then a whole sync of events from a calendar served on loopback, and one whose server is gone.
-{ pkgs, self }:
+{ pkgs, packages }:
 pkgs.runCommand "quick-key-calendar-sync"
   {
     nativeBuildInputs = [
-      self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key-calendar-sync
+      packages.quick-key-calendar-sync
       pkgs.jq
       pkgs.python3
       pkgs.todoman

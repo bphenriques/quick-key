@@ -1,7 +1,7 @@
 # The shell's logic in a real Quickshell, headless, a check per folder: its shell.qml replaces the shipped one and runs its cases through Suite.qml.
 # A TypeError, ReferenceError, use before declaration or binding loop fails it, as does a view not created for any reason but its window, which needs a session.
 # A folder with a Fixture.qml holds several suites instead, each a check of its own on the folder's config and its Fixture.qml.
-{ pkgs, self }:
+{ pkgs, packages }:
 let
   inherit (pkgs) lib;
   # This suite runs on a session bus of its own: music played by mpv over MPRIS.
@@ -18,7 +18,7 @@ let
       {
         nativeBuildInputs = [
           pkgs.quickshell
-          self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key-send
+          packages.quick-key-send
         ]
         ++ lib.optionals (python folder) [ pkgs.python3 ]
         ++ lib.optionals (bus name) [
@@ -32,13 +32,13 @@ let
         mkdir -p $XDG_RUNTIME_DIR $TMPDIR/home
         cp -r ${./. + "/${folder}"} $TMPDIR/home/quick-key
         chmod u+w $TMPDIR/home/quick-key
-        cp -r ${self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key}/share/quick-key shell
+        cp -r ${packages.quick-key}/share/quick-key shell
         chmod -R u+w shell
         cp ${./Suite.qml} shell/Suite.qml
         ${lib.optionalString (fixture folder) "cp ${./. + "/${folder}/Fixture.qml"} shell/Fixture.qml"}
         cp ${./. + "/${folder}/${suite}.qml"} shell/shell.qml
         ${lib.optionalString (pinned name) ''
-          export LD_PRELOAD=${self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key-preview.clock}/lib/clock.so
+          export LD_PRELOAD=${packages.quick-key-preview.clock}/lib/clock.so
           export PREVIEW_EPOCH=$(date -d "2026-11-12 12:00" +%s)
         ''}
         ${lib.optionalString (bus name) "dbus-run-session --config-file=${pkgs.dbus}/share/dbus-1/session.conf -- "}timeout 60 qs -p shell 2>&1 | tee log

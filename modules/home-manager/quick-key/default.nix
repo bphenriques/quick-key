@@ -7,6 +7,7 @@ self:
 }:
 let
   cfg = config.programs.quick-key;
+  packages = self.packages.${pkgs.stdenv.hostPlatform.system};
 
   json = pkgs.formats.json { };
   # So the check finds them as the shell will.
@@ -89,7 +90,7 @@ in
 
     package = lib.mkOption {
       type = lib.types.package;
-      default = self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key;
+      default = packages.quick-key;
       defaultText = lib.literalExpression "quick-key.packages.\${pkgs.stdenv.hostPlatform.system}.quick-key";
       description = "Shell package, its QML under share/quick-key";
     };
@@ -135,7 +136,7 @@ in
 
     exec.send = lib.mkOption {
       type = lib.types.str;
-      default = lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.quick-key-send;
+      default = lib.getExe packages.quick-key-send;
       defaultText = lib.literalExpression "lib.getExe quick-key.packages.\${pkgs.stdenv.hostPlatform.system}.quick-key-send";
       description = "Client for the shell's socket, quicker to start than `exec.ipc`; give it the target, the call and its argument, e.g. `menu toggle`";
     };
