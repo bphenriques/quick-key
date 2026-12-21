@@ -21,7 +21,6 @@ Scope {
   // A click past its islands reaches the windows beneath instead of dismissing it.
   property bool passesClicks: false
   readonly property real room: home ? Math.min(width, home.area.width - 2 * home.edgeMargin) : width
-  readonly property real screenHeight: home?.area.height ?? 0
   // The compositor's focused output as it opens, so the islands never move while open.
   readonly property var screen: Quickshell.screens.find(each => each.name === internal.output) ?? Quickshell.screens[0] ?? null
   readonly property var home: Array.from(windows.instances).find(window => window.modelData === screen) ?? null
