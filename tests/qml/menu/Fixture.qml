@@ -63,7 +63,7 @@ ShellRoot {
   property var entries: null
 
   // A top level whose list on t, Tasks, is docked between the input and the body, showing `limit` of its items.
-  function pinning(limit, more = []) {
+  function docking(limit, more = []) {
     menu.hide();
     if (!root.entries) root.entries = Config.menu.entries;
     Config.menu.entries = [{ key: "t", desc: "Tasks", list: "devices", limit, input: { desc: "Add a task...", cmd: "true" }, submenu: [{ key: "f", desc: "Flip", action: "flip" }] },
@@ -77,7 +77,7 @@ ShellRoot {
   function routing() {
     const calendar = { key: "c", desc: "Calendar", layout: ["input", { level: "e" }, "body", "bar"], submenu: [{ key: "e", desc: "Events", list: "devices", limit: 2,
       input: { desc: "Add an event...", cmd: "true" }, submenu: [{ key: "g", desc: "Go", cmd: "true" }] }, { key: "d", desc: "Day", submenu: [] }] };
-    root.pinning(2, []);
+    root.docking(2, []);
     menu.hide();
     Config.menu.entries = [Object.assign({}, Config.menu.entries[0], { submenu: [Object.assign({}, calendar, { key: "o" })] }), Config.menu.entries[1], calendar];
     menu.show();
@@ -90,7 +90,7 @@ ShellRoot {
     return anchor ? Places.beside(Math.round((screen - anchor) / 2) + anchor, menu.choices.width, screen, Config.theme.edgeMargin, Config.theme.islandGap) : -1;
   }
 
-  function unpinning() {
+  function undocking() {
     menu.hide();
     Config.menu.layout = ["input", "body", "bar"];
     Config.menu.entries = root.entries;

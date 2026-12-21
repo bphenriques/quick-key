@@ -161,14 +161,14 @@ Fixture {
         until: () => {
           menu.hide();
           menu.show();
-          const top = !menu.barOnly;
+          const top = !menu.bodyless;
           menu.push({ kind: "entry", entry: { layout: ["bar"], submenu: [{ key: "s", desc: "Sub", icon: "x", submenu: [] }] } });
-          const alone = menu.barOnly;
+          const alone = menu.bodyless;
           menu.dispatch("?");
-          const listing = menu.barOnly;
+          const listing = menu.bodyless;
           menu.dispatch("x");
           menu.dispatch("s");
-          const child = !menu.barOnly;
+          const child = !menu.bodyless;
           menu.hide();
           return top && alone && listing && child;
         }
@@ -241,20 +241,20 @@ Fixture {
       {
         name: "↑ past the body's first row lands on the docked level's last row, ↓ past its last back on the body's first; nothing lies above it, and ←→ never cross",
         until: () => {
-          const pin = root.pinning(2);
+          const pin = root.docking(2);
           const key = code => menu.handleKey({ key: code, modifiers: Qt.NoModifier, text: "" });
           const onBody = key(Qt.Key_Down) && menu.body.cursor.current === "a" && key(Qt.Key_Left) && menu.focused === menu.body;
           const up = key(Qt.Key_Up) && menu.focused === pin && pin.cursor.current === "b-2" && pin.rows[1].current;
           const top = key(Qt.Key_Up) && key(Qt.Key_Up) && menu.focused === pin && pin.cursor.current === "a-1";
           const down = key(Qt.Key_Down) && key(Qt.Key_Down) && menu.focused === menu.body && menu.body.cursor.current === "a" && !pin.rows.some(row => row.current);
-          return onBody && up && top && down && root.unpinning();
+          return onBody && up && top && down && root.undocking();
         }
       },
       {
         name: "TAB visits the input of the island with the cursor, then each other on screen top to bottom, then the rows it left; S-TAB the reverse",
         until: () => {
           Config.menu.input = { desc: "Note", cmd: "true" };
-          const pin = root.pinning(2);
+          const pin = root.docking(2);
           const tab = { key: Qt.Key_Tab, modifiers: Qt.NoModifier, text: "\t" };
           const backtab = { key: Qt.Key_Backtab, modifiers: Qt.ShiftModifier, text: "" };
           const at = () => menu.inputFocused ? menu.input.input?.desc : menu.focused === menu.body ? "body" : menu.focused.island;
@@ -263,7 +263,7 @@ Fixture {
           const fromPin = [tab, tab, tab].map(key => menu.handleKey(key) && at());
           Config.menu.input = null;
           if (steps.join() !== "Note,Add a task...,body,Add a task...,Note,body" || fromPin.join() !== "Add a task...,Note,t") console.info("# " + steps.join() + " / " + fromPin.join());
-          return steps.join() === "Note,Add a task...,body,Add a task...,Note,body" && fromPin.join() === "Add a task...,Note,t" && pin.focused && root.unpinning();
+          return steps.join() === "Note,Add a task...,body,Add a task...,Note,body" && fromPin.join() === "Add a task...,Note,t" && pin.focused && root.undocking();
         }
       },
       {
@@ -271,14 +271,14 @@ Fixture {
         until: () => {
           if (Lists.items("devices").length !== 2) return false;
           const pins = [{ match: "b-*", desc: "Bee" }];
-          root.pinning(1);
+          root.docking(1);
           menu.hide();
           Config.menu.entries = [Object.assign({}, Config.menu.entries[0], { pins })].concat(Config.menu.entries.slice(1));
           menu.show();
           const labels = model => model.filter.items.map(item => item.desc).join();
           menu.dispatch("t");
           const pinned = menu.dispatch("/") && labels(menu.modelOf("t")) === "Bee,a-1";
-          root.unpinning();
+          root.undocking();
           menu.show();
           menu.bar.barOf([{ desc: "D", list: "devices", limit: 1, pins }]).find(item => item.key === "0")?.select();
           const barred = menu.level?.picking && labels(menu.body) === "Bee,a-1";
@@ -290,22 +290,22 @@ Fixture {
       {
         name: "a key path through a docked entry runs what it runs undocked, closing the menu it opened",
         start: () => {
-          root.pinning(2);
+          root.docking(2);
           menu.hide();
           root.pathRan = menu.press("t 2");
           root.pathClosed = !menu.open;
         },
-        until: () => root.pathRan && root.pathClosed && Plugins.get("picked")?.text === "b-2" && root.unpinning()
+        until: () => root.pathRan && root.pathClosed && Plugins.get("picked")?.text === "b-2" && root.undocking()
       },
       {
         name: "a docked entry leaves the top level's rows for its island: its key gives it the cursor, where a digit runs its item",
         start: () => {
-          const pin = root.pinning(2);
+          const pin = root.docking(2);
           const left = !menu.body.items.some(item => item.key === "t") && pin.rows.length === 2 && pin.rows[1].key === "2";
           const focused = menu.dispatch("t") && menu.focused === pin && menu.levels.length === 0 && pin.focused && !menu.body.focused;
           root.acted = left && focused && menu.dispatch("1");
         },
-        until: () => root.acted && Plugins.get("picked")?.text === "a-1" && root.unpinning()
+        until: () => root.acted && Plugins.get("picked")?.text === "a-1" && root.undocking()
       },
       {
         name: "with a level docked, its digit at open runs its item, the cursor staying in the body",
@@ -316,11 +316,11 @@ Fixture {
         until: () => {
           if (root.acted === null) {
             if (Plugins.get("picked")?.text !== "none") return false;
-            root.pinning(2);
+            root.docking(2);
             root.acted = menu.handleKey({ key: Qt.Key_2, modifiers: Qt.NoModifier, text: "2" }) && menu.focused === menu.body && menu.levels.length === 0;
             return false;
           }
-          return root.acted && Plugins.get("picked")?.text === "b-2" && root.unpinning();
+          return root.acted && Plugins.get("picked")?.text === "b-2" && root.undocking();
         }
       },
       {
@@ -330,7 +330,7 @@ Fixture {
           if (!plugin) return false;
           let flipped = 0;
           plugin.actions = { flip: { icon: () => "", available: () => true, run: () => flipped++ } };
-          root.pinning(2);
+          root.docking(2);
           const key = (code, text) => ({ key: code, modifiers: Qt.NoModifier, text });
           menu.handleKey(key(Qt.Key_F, "f"));
           const unbound = flipped === 0 && menu.focused === menu.body && menu.levels.length === 0;
@@ -340,7 +340,7 @@ Fixture {
           const opened = menu.handleKey(key(Qt.Key_A, "a")) && menu.level?.entry?.desc === "Audio";
           plugin.actions = {};
           if (!unbound || !pinned || !ran || !opened) console.info("# " + [flipped, unbound, pinned, ran, opened].join(" | "));
-          return unbound && pinned && ran && opened && root.unpinning();
+          return unbound && pinned && ran && opened && root.undocking();
         }
       },
       {
@@ -352,7 +352,7 @@ Fixture {
         until: () => {
           if (root.acted === null) {
             if (Plugins.get("picked")?.text !== "none") return false;
-            root.pinning(2);
+            root.docking(2);
             menu.hide();
             Config.menu.entries = [Object.assign({}, Config.menu.entries[0], { submenu: [{ key: "t", desc: "New task", cmd: "echo new > \"$XDG_RUNTIME_DIR/picked\"" }] }), Config.menu.entries[1]];
             const focused = menu.press("t") && menu.open && menu.focused === menu.modelOf("t") && menu.levels.length === 0;
@@ -360,7 +360,7 @@ Fixture {
             root.acted = focused && menu.press("t t");
             return false;
           }
-          return root.acted && Plugins.get("picked")?.text === "new" && root.unpinning();
+          return root.acted && Plugins.get("picked")?.text === "new" && root.undocking();
         }
       },
       {
@@ -372,12 +372,12 @@ Fixture {
         until: () => {
           if (root.acted === null) {
             if (Plugins.get("picked")?.text !== "none") return false;
-            root.pinning(2);
+            root.docking(2);
             menu.hide();
             root.acted = menu.press("1") && !menu.open;
             return false;
           }
-          return root.acted && Plugins.get("picked")?.text === "a-1" && root.unpinning();
+          return root.acted && Plugins.get("picked")?.text === "a-1" && root.undocking();
         }
       },
       {
@@ -394,13 +394,13 @@ Fixture {
           menu.dispatch("Down");
           const pinned = menu.focused === menu.modelOf("e") && returns() === Words.pick;
           if (!body || !pinned) console.info("# " + returns());
-          return body && pinned && root.unpinning();
+          return body && pinned && root.undocking();
         }
       },
       {
         name: "a docked list's + acts only with its cursor, then giving it the input for its new task, as n + does",
         start: () => {
-          root.pinning(2, [{ key: "n", desc: "Notes", list: "refusing", submenu: [{ key: "+", desc: "New task...", action: "add" }] }]);
+          root.docking(2, [{ key: "n", desc: "Notes", list: "refusing", submenu: [{ key: "+", desc: "New task...", action: "add" }] }]);
           root.acted = !menu.dispatch("+") && menu.focused === menu.body && !menu.inputFocused;
           menu.dispatch("n");
           menu.dispatch("+");
@@ -409,30 +409,30 @@ Fixture {
           const pin = menu.modelOf("n");
           const moved = !!pin && menu.focused === pin && menu.inputFocused && menu.asking?.island === "n" && !menu.inputEmpty;
           if (moved) menu.stepBack();
-          return root.acted && moved && root.unpinning();
+          return root.acted && moved && root.undocking();
         }
       },
       {
         name: "/ from the body filters the docked list, which takes the cursor, as its filter is typed in the input",
         until: () => {
-          const pin = root.pinning(2);
+          const pin = root.docking(2);
           const filtering = menu.handleKey({ key: Qt.Key_Slash, modifiers: Qt.NoModifier, text: "/" }) && menu.focused === pin && pin.filtering && !menu.inputEmpty;
           menu.stepBack();
-          return filtering && !pin.filtering && root.unpinning();
+          return filtering && !pin.filtering && root.undocking();
         }
       },
       {
         name: "? lists the keys no row shows on every island: the docked list's / beside the body's arrows, and the key of each docked level",
         until: () => {
-          root.pinning(2);
+          root.docking(2);
           const listed = menu.help.map(key => [].concat(key.key).join()).join(" ");
-          return listed.includes("/") && menu.help.some(key => key.key === "t" && key.desc === "Tasks") && listed.includes("Up,Down,Left,Right") && root.unpinning();
+          return listed.includes("/") && menu.help.some(key => key.key === "t" && key.desc === "Tasks") && listed.includes("Up,Down,Left,Right") && root.undocking();
         }
       },
       {
         name: "Escape leaves a docked level's input for its island, its filter, then the docked level for the body, then closes; the keys moving stop a filter",
         until: () => {
-          const pin = root.pinning(2);
+          const pin = root.docking(2);
           menu.dispatch("t");
           const typing = menu.dispatch("Tab") && menu.inputFocused && menu.input.input.desc === "Add a task...";
           menu.stepBack();
@@ -445,11 +445,11 @@ Fixture {
           const body = menu.focused === menu.body && menu.open;
           menu.stepBack();
           const closed = !menu.open;
-          root.pinning(2);
+          root.docking(2);
           menu.dispatch("t");
           pin.startFilter();
           menu.focusIsland("body");
-          return typing && island && filtered && body && closed && !pin.filtering && root.unpinning();
+          return typing && island && filtered && body && closed && !pin.filtering && root.undocking();
         }
       },
       {
@@ -459,7 +459,7 @@ Fixture {
           if (!plugin) return false;
           let flipped = 0;
           plugin.actions = { flip: { icon: () => "", available: () => true, run: () => flipped++ } };
-          root.pinning(1);
+          root.docking(1);
           const shown = () => Array.from(bar.parts[0].children).filter(child => child.item?.desc).map(child => child.item.desc).join();
           const legend = () => Array.from(bar.parts[0].children).find(child => child.keys)?.keys.map(key => [].concat(key.key).join("+")).join() ?? "";
           const slots = () => JSON.stringify(menu.bar.slots) + Array.from(bar.rows[1].children).filter(child => child.item).length;
@@ -474,7 +474,7 @@ Fixture {
           const back = shown() === "" && legend() === bodyLegend && slots() === bodySlots;
           if (!body || !pinned || !back) console.info("# " + [bodyActions, bodyLegend, listed(), flipped, pinnedLegend, shown()].join(" | "));
           plugin.actions = {};
-          return body && pinned && back && root.unpinning();
+          return body && pinned && back && root.undocking();
         }
       },
       {
@@ -483,7 +483,7 @@ Fixture {
           const was = [Config.menu.bar.left, Config.menu.bar.center, Config.menu.bar.right];
           Config.menu.bar.left = Config.menu.bar.center = Config.menu.bar.right = [];
           Config.menu.keysHint = false;
-          root.pinning(2);
+          root.docking(2);
           const onBody = !menu.bar.empty;
           menu.dispatch("t");
           const onPin = !menu.bar.empty;
@@ -491,13 +491,13 @@ Fixture {
           Config.menu.bar.center = was[1];
           Config.menu.bar.right = was[2];
           Config.menu.keysHint = true;
-          return onBody && onPin && root.unpinning();
+          return onBody && onPin && root.undocking();
         }
       },
       {
         name: "under [ body {t} bar ] ↓ past the docked level's last row enters its bar, its keys alone, and Escape gives the cursor back to the docked level, then to the body",
         until: () => {
-          root.pinning(2);
+          root.docking(2);
           menu.hide();
           Config.menu.layout = ["body", { level: "t" }, "bar"];
           menu.show();
@@ -510,13 +510,13 @@ Fixture {
           menu.stepBack();
           const toBody = menu.focused === menu.body;
           if (!entered || !toPin || !toBody) console.info("# " + [entered, toPin, toBody, (menu.bar.stops ?? []).map(stop => stop.id)].join(" | "));
-          return entered && toPin && toBody && root.unpinning();
+          return entered && toPin && toBody && root.undocking();
         }
       },
       {
         name: "an island with nothing shows empty while one farther from the edge shows: a docked level stays put over an empty input as the keys move, and a filter fills the input",
         until: () => {
-          root.pinning(2);
+          root.docking(2);
           const shown = () => Places.shown(menu.layout.map(island => island === "input" ? menu.inputEmpty : island === "bar" ? menu.bar.empty : false));
           // Each island as tall whichever has the keys, so only which show moves the docked level.
           const pinY = () => Places.of([30, 60, 200, 40], shown(), menu.layout.indexOf("body"), 1000, 35, 4)[menu.layout.indexOf("t")].y;
@@ -531,13 +531,13 @@ Fixture {
           const bare = menu.inputEmpty;
           menu.body.startFilter();
           const filtering = menu.body.filtering && !menu.inputEmpty;
-          return held && bare && filtering && root.unpinning();
+          return held && bare && filtering && root.undocking();
         }
       },
       {
         name: "a right click on a docked level's row gives the docked level the keys, so stepping back from the item's menu returns to it",
         until: () => {
-          const pin = root.pinning(2);
+          const pin = root.docking(2);
           pinRow.level = pin;
           pinRow.item = { key: "1", desc: "A", actions: [{ key: "d", desc: "Delete", select: () => {} }] };
           pinRow.secondaryActivated();
@@ -545,23 +545,23 @@ Fixture {
           menu.stepBack();
           const back = menu.levels.length === 0 && menu.focused === pin;
           pinRow.level = menu.body;
-          return opened && back && root.unpinning();
+          return opened && back && root.undocking();
         }
       },
       {
         name: "a docked list setting no limit shows nine items, its legend offering / with the range its limit shows",
-        start: () => root.pinning(1, [{ key: "m", desc: "Many", list: "many" }]),
+        start: () => root.docking(1, [{ key: "m", desc: "Many", list: "many" }]),
         until: () => {
           const pin = menu.modelOf("m");
           return pin?.rows.length === 9 && pin.legend.map(key => key.key + " " + key.what)[0] === "/ 1-9 of 10000" && !pin.legend.some(key => key.key === "0")
-            && menu.modelOf("t").legend.map(key => key.key + " " + key.what).join().startsWith("/ 1 of 2") && root.unpinning();
+            && menu.modelOf("t").legend.map(key => key.key + " " + key.what).join().startsWith("/ 1 of 2") && root.undocking();
         }
       },
       {
         name: "a docked list past its limit shows its thumb beside rows as wide as its island, no hint among them; within it, nothing moves",
         start: () => {
           root.acted = null;
-          root.pinning(2, [{ key: "k", desc: "Keyed", list: "keyed", limit: 3 }]);
+          root.docking(2, [{ key: "k", desc: "Keyed", list: "keyed", limit: 3 }]);
         },
         until: () => {
           const plugin = Plugins.get("keyed"), pin = menu.modelOf("k");
@@ -586,12 +586,12 @@ Fixture {
           plugin.items = root.acted.was;
           pinView.level = menu.body;
           root.acted = null;
-          return root.unpinning();
+          return root.undocking();
         }
       },
       {
         name: "a docked list filters on ten rows, or as many as it has, the tenth on 0, paging by ten; at rest again it holds its limit",
-        start: () => root.pinning(2, [{ key: "k", desc: "Keyed", list: "keyed", limit: 3 }]),
+        start: () => root.docking(2, [{ key: "k", desc: "Keyed", list: "keyed", limit: 3 }]),
         until: () => {
           const plugin = Plugins.get("keyed"), pin = menu.modelOf("k");
           if (!plugin || !pin) return false;
@@ -613,14 +613,14 @@ Fixture {
           const rest = pin.rows.length === 3;
           plugin.items = was;
           if (many !== "10,10,Page_Down 1-10 of 14" || few !== "5,5," || !zero || !paged || !rest) console.info("# " + [many, few, zero, paged, rest].join(" | "));
-          return many === "10,10,Page_Down 1-10 of 14" && few === "5,5," && zero && paged && rest && root.unpinning();
+          return many === "10,10,Page_Down 1-10 of 14" && few === "5,5," && zero && paged && rest && root.undocking();
         }
       },
       {
         name: "a docked list's thumb stays a line long, from the top, however long the list",
         start: () => {
           root.acted = null;
-          root.pinning(2, [{ key: "k", desc: "Keyed", list: "keyed", limit: 3 }]);
+          root.docking(2, [{ key: "k", desc: "Keyed", list: "keyed", limit: 3 }]);
         },
         until: () => {
           const plugin = Plugins.get("keyed"), pin = menu.modelOf("k");
@@ -636,22 +636,22 @@ Fixture {
           plugin.items = root.acted.was;
           pinView.level = menu.body;
           root.acted = null;
-          return seen && root.unpinning();
+          return seen && root.undocking();
         }
       },
       {
         name: "past a docked level's limit 0 opens nothing, / being its one way to the rest",
         until: () => {
-          const pin = root.pinning(1);
+          const pin = root.docking(1);
           menu.dispatch("t");
           const limited = pin.rows.length === 1 && !pin.legend.some(key => key.key === "0");
-          return limited && !menu.dispatch("0") && menu.levels.length === 0 && menu.focused === pin && root.unpinning();
+          return limited && !menu.dispatch("0") && menu.levels.length === 0 && menu.focused === pin && root.undocking();
         }
       },
       {
         name: "while a docked level shows, the level island with the cursor is outlined only if a docked level: none at rest, the docked level after its key, none on the input or a level opened from it",
         until: () => {
-          const pin = root.pinning(2);
+          const pin = root.docking(2);
           const rest = menu.focused === menu.body && menu.outlined === null;
           menu.dispatch("t");
           const pinned = menu.outlined === pin;
@@ -661,7 +661,7 @@ Fixture {
           const opened = menu.dispatch("a") && menu.level?.entry?.desc === "Audio" && menu.outlined === null;
           menu.stepBack();
           const back = menu.outlined === pin;
-          root.unpinning();
+          root.undocking();
           menu.show();
           const unpinned = menu.outlined === null;
           menu.hide();
@@ -671,29 +671,29 @@ Fixture {
       {
         name: "toggleEntry on a docked entry gives its island the keys, and hides the menu once it has them",
         until: () => {
-          const pin = root.pinning(2);
+          const pin = root.docking(2);
           menu.hide();
           menu.toggleEntry("t");
           const focused = menu.open && menu.focused === pin && menu.levels.length === 0;
           menu.toggleEntry("t");
-          return focused && !menu.open && root.unpinning();
+          return focused && !menu.open && root.undocking();
         }
       },
       {
         name: "a docked Wi-Fi list scans while the menu shows, and a docked level leaving the layout gives the keys back to the body",
         until: () => {
-          root.pinning(2, [{ key: "w", desc: "Wi-Fi", list: "wifi" }]);
+          root.docking(2, [{ key: "w", desc: "Wi-Fi", list: "wifi" }]);
           const scanning = Lists.scanning;
           menu.dispatch("t");
           Config.menu.layout = ["input", "body", "bar"];
-          return scanning && menu.focused === menu.body && root.unpinning() && !Lists.scanning;
+          return scanning && menu.focused === menu.body && root.undocking() && !Lists.scanning;
         }
       },
       {
         name: "an entry without a layout opens in the body, the docked levels stepping aside until Escape brings them back as they were; one with a layout replaces the islands until Escape, which restores them and the island with the keys",
         until: () => {
           const tasks = root.routing();
-          const aside = menu.dispatch("a") && menu.level?.entry?.desc === "Audio" && menu.layout.join() === "input,body,bar" && menu.pinnedLevels.length === 0 && !menu.modelOf("t");
+          const aside = menu.dispatch("a") && menu.level?.entry?.desc === "Audio" && menu.layout.join() === "input,body,bar" && menu.dockedLevels.length === 0 && !menu.modelOf("t");
           menu.stepBack();
           const kept = menu.layout.join() === "input,t,body,bar" && menu.modelOf("t") === tasks && menu.focused === menu.body;
           menu.dispatch("t");
@@ -704,7 +704,7 @@ Fixture {
           menu.dispatch("c");
           menu.stepBack();
           const body = menu.layout.includes("t") && menu.focused === menu.body;
-          return aside && kept && replaced && restored && body && root.unpinning();
+          return aside && kept && replaced && restored && body && root.undocking();
         }
       },
       {
@@ -779,13 +779,13 @@ Fixture {
           const back = menu.level?.entry?.desc === "Calendar" && menu.modelOf("e") === events && menu.focused === menu.body;
           menu.toggleEntry("t");
           const toggled = menu.open && menu.levels.length === 0 && menu.focused === menu.modelOf("t");
-          return left && focused && under && back && toggled && root.unpinning();
+          return left && focused && under && back && toggled && root.undocking();
         }
       },
       {
         name: "reopened from the input of a docked level, the menu rests on the body, its height before a held key its own",
         start: () => {
-          const tasks = root.pinning(2);
+          const tasks = root.docking(2);
           menu.focusIsland(tasks.island);
           menu.focusOn("input");
           bodyView.restHeight = 999;
@@ -794,7 +794,7 @@ Fixture {
         },
         until: () => {
           const rests = menu.focused === menu.body && !menu.inputFocused && !menu.cursorOnBar && bodyView.restHeight === bodyView.implicitHeight;
-          if (rests) root.unpinning();
+          if (rests) root.undocking();
           return rests;
         }
       },
@@ -821,7 +821,7 @@ Fixture {
           const closed = !menu.choosing && menu.layout.join() === "input,body,bar" && menu.focused === menu.body && Calendar.eventsOn(day).length === 1
             && Clock.dayKey(month.selected) === "2099-01-01";
           if (!over || !hidden || !closed) console.info("# " + [over, hidden, closed, menu.layout.join(), Clock.dayKey(month.selected)].join(" | "));
-          root.unpinning();
+          root.undocking();
           return over && hidden && closed;
         }
       },
@@ -904,7 +904,7 @@ Fixture {
           menu.dispatch("Escape");
           const closed = !menu.choosing && !covered();
           if (!open || !opened || !closed) console.info("# " + [open, opened, closed].join(" | "));
-          root.unpinning();
+          root.undocking();
           return open && opened && closed;
         }
       },
@@ -927,7 +927,7 @@ Fixture {
           menu.dispatch("Escape");
           const kept = !menu.choosing && month.focused === focused && month.details;
           if (!before || !kept) console.info("# " + [before, kept, focused, month.focused, month.details].join(" | "));
-          root.unpinning();
+          root.undocking();
           return before && kept;
         }
       }

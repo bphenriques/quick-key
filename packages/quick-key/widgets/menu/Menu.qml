@@ -11,7 +11,7 @@ Scope {
   id: root
 
   readonly property MenuModel menu: MenuModel {}
-  readonly property var islands: menu.layout.map(name => ({ input: inputIsland, body: bodyIsland, bar: barIsland, keys: keysIsland, [menu.choices.island]: choicesIsland })[name] ?? Array.from(pinnedIslands.instances).find(island => island.name === name)).filter(island => island)
+  readonly property var islands: menu.layout.map(name => ({ input: inputIsland, body: bodyIsland, bar: barIsland, keys: keysIsland, [menu.choices.island]: choicesIsland })[name] ?? Array.from(dockedIslands.instances).find(island => island.name === name)).filter(island => island)
 
   function modifier(event) {
     if (event.key === Qt.Key_Control) return "Ctrl";
@@ -70,7 +70,7 @@ Scope {
     width: root.menu.body.width
     focus: root.menu.inputFocused || root.menu.focused.filtering ? "input" : "body"
     // A level of a bar alone leaves the screen free, so a click past its islands reaches the window behind; what opens over it changes nothing.
-    passesClicks: root.menu.barOnly
+    passesClicks: root.menu.bodyless
     onDismissed: root.menu.hide()
     onKeyPressed: event => {
       if (root.modifier(event) && !event.isAutoRepeat) {
@@ -117,11 +117,11 @@ Scope {
 
   // As wide as its entry; never shrinking while its layout shows but as LevelModel.holdKey changes, made anew as it comes back.
   Variants {
-    id: pinnedIslands
-    model: root.menu.pinnedLevels
+    id: dockedIslands
+    model: root.menu.dockedLevels
 
     Island {
-      id: pin
+      id: dock
       required property LevelModel modelData
       // Its level goes first as a layout changes.
       name: modelData?.island ?? ""
@@ -132,7 +132,7 @@ Scope {
       onClicked: root.menu.focusIsland(modelData.island)
       content: MenuBody {
         menu: root.menu
-        level: pin.modelData
+        level: dock.modelData
       }
     }
   }

@@ -20,12 +20,12 @@ function valueProblems(subject, value, rule) {
 }
 
 // Where an entry sits, as a field's `on` lists them: a row or a bar entry, opening a level or not, a docked level, a list in a bar without a key.
-const places = ["row", "level", "pinned", "bar", "barLevel", "barList"];
+const places = ["row", "level", "docked", "bar", "barLevel", "barList"];
 
 // One docked that opens no level is the layout's problem, so it checks as a row.
-function placeOf(entry, inBar, pinned) {
+function placeOf(entry, inBar, docked) {
   const level = entry.submenu != null || entry.list != null || entry.view != null;
-  if (pinned && level) return "pinned";
+  if (docked && level) return "docked";
   if (inBar && entry.list != null && [].concat(entry.key ?? []).length === 0) return "barList";
   if (inBar) return level ? "barLevel" : "bar";
   return level ? "level" : "row";
@@ -34,7 +34,7 @@ function placeOf(entry, inBar, pinned) {
 // The widest first, so a field taking both rows and bar entries says so once.
 const groups = [[["row", "level", "bar", "barLevel"], "a row or bar entry"], [["row", "level"], "a row"], [["bar", "barLevel"], "a bar entry"],
   [["row", "bar"], "a row or bar entry opening no level"], [["level", "barLevel"], "a row or bar entry opening a level"], [["row"], "a row opening no level"],
-  [["level"], "a row opening a level"], [["pinned"], "a docked level"], [["bar"], "a bar entry opening no level"], [["barLevel"], "a bar entry opening a level"],
+  [["level"], "a row opening a level"], [["docked"], "a docked level"], [["bar"], "a bar entry opening no level"], [["barLevel"], "a bar entry opening a level"],
   [["barList"], "a keyless list in a bar"]];
 
 // As the check and the reference join alternatives: "a, b or c".
@@ -59,14 +59,14 @@ function placesSaid(given) {
 // `range`, `whole` and `choices`, as a setting's rule; `invalid`, what else is wrong with its value, else "".
 function fields(given) {
   const entries = ["row", "level", "bar", "barLevel"];
-  const levels = ["level", "pinned", "barLevel"];
+  const levels = ["level", "docked", "barLevel"];
   // By role: an entry that runs something, one opening a level, a docked level aside, and a level or bar list listing items.
   const runs = ["row", "bar"];
   const opens = ["level", "barLevel"];
   const lists = levels.concat("barList");
   return Object.assign(Object.create(null), {
     // Its key, or a pair of keys sharing a row (["Down", "Up"]); a bar entry needs none.
-    key: { kind: ["string", "list"], on: entries.concat("pinned") },
+    key: { kind: ["string", "list"], on: entries.concat("docked") },
     // Its label, which never changes.
     desc: { kind: "string", on: places },
     // A shell command; a list pairs one with each key.
@@ -78,7 +78,7 @@ function fields(given) {
     // Its glyph; an action brings its own.
     icon: { kind: "string", on: entries },
     // Its level's width in pixels, over menu.width or a bar alone's fitted width; its action's choices', over their fitted width.
-    width: { kind: "number", on: entries.concat("pinned"), range: [1] },
+    width: { kind: "number", on: entries.concat("docked"), range: [1] },
     // The rows its level's body holds at least, over menu.height: unset, it fits what it shows.
     height: { kind: "number", on: opens, needs: ["submenu", "list"], excludes: ["view"], range: [1], whole: true },
     // Its level's entries.
@@ -119,7 +119,7 @@ function fields(given) {
     // Its compositor key (Mod+N), only a label: shown while Super is held.
     shortcut: { kind: "string", on: ["bar", "barLevel"] },
     // The most items of its list a bar shows (without a key) or its docked level; past it, a bar's rest on 0, a docked level's by /.
-    limit: { kind: "number", on: ["pinned", "barList"], needs: ["list"], range: [1, 9], whole: true },
+    limit: { kind: "number", on: ["docked", "barList"], needs: ["list"], range: [1, 9], whole: true },
     // A line of text over its level, given to a command: { desc, cmd }.
     input: { kind: "map", on: levels },
     // Its level's islands, as menu.layout, until ESC; unset, it opens in the nearest layout with a body.

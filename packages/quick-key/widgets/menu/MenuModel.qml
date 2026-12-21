@@ -33,13 +33,13 @@ Scope {
   readonly property var homeLayout: layoutOf(home)
   // A docked level shows on its declaring level only, stepping aside on those opened from it.
   readonly property var levelLayout: under === home ? homeLayout : homeLayout.filter(name => Validation.islands.includes(name))
-  readonly property var pinnedKeys: pinsOf(levelLayout)
+  readonly property var dockedKeys: dockedIn(levelLayout)
   // The island open choices act on, theirs while it shows, else the body; they hang beside it (Island.beside), none while closed.
   readonly property string actedOn: !choosing ? "" : levelLayout.includes(level.over) ? level.over : "body"
-  // The showing layout has no body; LevelModel.barOnly, per level, also stays false on a top layout without one, which the check refuses.
-  readonly property bool barOnly: !levelLayout.includes("body")
+  // The showing layout has no body: a level of a bar alone (LevelModel.barOnly), or a top layout the check refuses.
+  readonly property bool bodyless: !levelLayout.includes("body")
   // A held key's list where the body draws nowhere: on an island of its own right above the bar (Menu's keys).
-  readonly property bool hintsApart: held !== "" && !choosing && barOnly
+  readonly property bool hintsApart: held !== "" && !choosing && bodyless
   // Choices listed right above the island they act on, where they stack on a screen without the room beside it.
   readonly property var layout: {
     if (hintsApart) {
@@ -71,11 +71,11 @@ Scope {
   // An arrow past the island above, a click, or Escape back from a level opened there puts it there; its keys act as ever.
   readonly property bool cursorOnBar: internal.cursorOnBar && bar.stops.length > 0
   readonly property var cursorAt: cursorOnBar ? bar : focused
-  readonly property var pinnedLevels: Array.from(pinnedModels.instances).filter(model => pinnedKeys.includes(model.island))
+  readonly property var dockedLevels: Array.from(dockedModels.instances).filter(model => dockedKeys.includes(model.island))
   // Never the body: the input, a filter and the bar mark the cursor themselves.
   readonly property var outlined: focused !== body && !cursorOnBar && !inputFocused && !focused.filtering ? focused : null
   // For a list that works while shown (Lists.scanning).
-  readonly property var lists: [body].concat(pinnedLevels).map(model => model.level?.entry?.list ?? "")
+  readonly property var lists: [body].concat(dockedLevels).map(model => model.level?.entry?.list ?? "")
   readonly property InputModel input: InputModel {
     menu: root
   }
@@ -85,7 +85,7 @@ Scope {
   // It then shows empty, unless at either end (Places.shown).
   readonly property bool inputEmpty: input.input === null && !focused.filtering
   // A level of a bar alone draws its body nowhere, its keys acting from the bar (LevelModel.barOnly).
-  readonly property var shown: (barOnly ? [body] : []).concat(layout.map(name => modelOf(name)).filter(model => model))
+  readonly property var shown: (bodyless ? [body] : []).concat(layout.map(name => modelOf(name)).filter(model => model))
   // Whose keys act: open choices alone, those beneath dimmed (yields), so no key reaches two.
   readonly property var live: choosing ? [choices] : shown
   readonly property var inputs: layout.includes("input") ? live.filter(model => model.input).map(model => model.island) : []
@@ -120,12 +120,12 @@ Scope {
     return {
       name: model.island,
       items: model.items,
-      pins: model === body ? pinnedLevels.map(pin => ({ key: pin.island, desc: pin.level.entry.desc })) : [],
+      docks: model === body ? dockedLevels.map(dock => ({ key: dock.island, desc: dock.level.entry.desc })) : [],
       view: model.viewModel?.keys ?? [],
       filters: model.slashFilters,
       focused: model.focused,
       barShows: model === focused,
-      docked: pinnedLevels.includes(model),
+      docked: dockedLevels.includes(model),
       free: model.cursor.free,
       onBar: model.actionsOnBar,
       cursorItem: model.cursorItem
@@ -140,7 +140,7 @@ Scope {
       view: (binding, name, model) => model.viewModel.handleKey(name),
       row: (binding, name, model) => activate(binding.item, name, model),
       fine: (binding, name, model) => binding.item.enabled !== false && run(binding.item.entry, binding.name, model, 1) !== false,
-      pin: binding => focusIsland(binding.key),
+      dock: binding => focusIsland(binding.key),
       // Typed in the input, which shows the cursor island's.
       filter: (binding, name, model) => {
         focusIsland(model.island);
@@ -177,18 +177,18 @@ Scope {
       .filter((name, index, all) => name && all.indexOf(name) === index);
   }
 
-  function pinsOf(layout) {
+  function dockedIn(layout) {
     return layout.filter(name => !Validation.islands.includes(name));
   }
 
   function modelOf(name) {
-    return name === "body" ? body : name === choices.island ? (choosing ? choices : null) : pinnedLevels.find(model => model.island === name) ?? null;
+    return name === "body" ? body : name === choices.island ? (choosing ? choices : null) : dockedLevels.find(model => model.island === name) ?? null;
   }
 
   // Kept by key while its declaring level is open, so it comes back as it was; a reload, or another layout docking that key, makes it anew.
   Variants {
-    id: pinnedModels
-    model: root.pinsOf(root.homeLayout)
+    id: dockedModels
+    model: root.dockedIn(root.homeLayout)
 
     LevelModel {
       required property string modelData
@@ -222,21 +222,21 @@ Scope {
   // A row, docked level or bar entry by its top-level key (without Ctrl), as a compositor shortcut opens it; a docked level takes the cursor.
   function toggleEntry(key) {
     // Whichever layout shows.
-    const pins = pinsOf(layoutOf(null));
-    const rows = entries.filter(entry => !pins.includes(entry.key)).map(entry => body.itemOf(entry));
-    const top = Keymap.rest({ islands: [{ name: "body", items: rows, pins: pins.map(key => ({ key })) }], bar: bar.itemsOf(bar.slotsOf(bar.top)) });
-    const binding = [key, "Ctrl+" + key].map(name => Keymap.route(top, name)).find(binding => ["row", "pin", "bar"].includes(binding?.what));
+    const docks = dockedIn(layoutOf(null));
+    const rows = entries.filter(entry => !docks.includes(entry.key)).map(entry => body.itemOf(entry));
+    const top = Keymap.rest({ islands: [{ name: "body", items: rows, docks: docks.map(key => ({ key })) }], bar: bar.itemsOf(bar.slotsOf(bar.top)) });
+    const binding = [key, "Ctrl+" + key].map(name => Keymap.route(top, name)).find(binding => ["row", "dock", "bar"].includes(binding?.what));
     if (!binding) return;
-    const pin = binding.what === "pin";
+    const dock = binding.what === "dock";
     // A bar list's item has no entry to toggle: it runs.
-    if (pin ? open && !home && focused.island === key : binding.item.entry && level?.entry === binding.item.entry) {
+    if (dock ? open && !home && focused.island === key : binding.item.entry && level?.entry === binding.item.entry) {
       hide();
       return;
     }
     levels = [];
     if (!open) show();
-    focusIsland(pin ? key : "body");
-    if (!pin) activate(binding.item, key, body);
+    focusIsland(dock ? key : "body");
+    if (!dock) activate(binding.item, key, body);
     base = levels.length;
   }
 
@@ -326,7 +326,7 @@ Scope {
   function reset() {
     levels = [];
     base = 0;
-    for (const model of [body].concat(pinnedLevels)) {
+    for (const model of [body].concat(dockedLevels)) {
       model.stopFilter();
       model.cursor.point(undefined);
     }

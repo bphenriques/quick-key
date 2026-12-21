@@ -36,7 +36,7 @@ Fixture {
           const typing = menu.inputFocused && lit();
           menu.focusOn("body");
           const back = lit();
-          const pinned = root.pinning(2);
+          const pinned = root.docking(2);
           menu.focusIsland("t");
           pinned.startFilter();
           const audio = () => menu.body.bodyActions.some(row => row.key === "a" && menu.body.yielded(row));
@@ -264,7 +264,7 @@ Fixture {
         name: "the input is the focused island's, as the keys move between islands",
         until: () => {
           Config.menu.input = { desc: "Note", cmd: "true" };
-          root.pinning(2);
+          root.docking(2);
           const visit = menu.visit;
           const top = menu.input.input.desc === "Note";
           menu.dispatch("t");
@@ -273,7 +273,7 @@ Fixture {
           const back = menu.input.input.desc === "Note";
           menu.hide();
           Config.menu.input = null;
-          return visit !== "" && top && tasks && back && root.unpinning();
+          return visit !== "" && top && tasks && back && root.undocking();
         }
       },
       {
@@ -389,7 +389,7 @@ Fixture {
           const back = !menu.choosing && !menu.inputEmpty && !menu.input.yielded;
           if (!over || !back) console.info("# " + [over, back, menu.inputEmpty].join(" | "));
           Config.menu.input = null;
-          return over && back && root.unpinning();
+          return over && back && root.undocking();
         }
       },
       {
@@ -413,7 +413,7 @@ Fixture {
           if (!atRest || !over) console.info("# " + [atRest, over, keys().join()].join(" | "));
           menu.hide();
           Config.menu.input = null;
-          return atRest && over && root.unpinning();
+          return atRest && over && root.undocking();
         }
       }
     ]

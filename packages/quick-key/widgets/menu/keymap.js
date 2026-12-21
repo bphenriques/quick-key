@@ -2,7 +2,7 @@
 
 // The menu's one key map, pure: a binding per key on screen, reached from anywhere (docked letters with their cursor), `?` lists and the check refuses twice.
 // A binding: { key, island, what: its handler, desc, detail: on `?`, label: its holder, item: its row, name: a bar or fine key's own, cursor: no key path's }.
-// An island (the bar too, while the cursor may stand on it): { name, items, pins: [{ key, desc }], view: [{ key, desc, label }], filters: `/`, focused,
+// An island (the bar too, while the cursor may stand on it): { name, items, docks: [{ key, desc }], view: [{ key, desc, label }], filters: `/`, focused,
 // barShows: the cursor on it or its bar, docked, free: the arrows it takes, takes: those before rows (the bar's ←→), onBar, cursorItem: Return's row }.
 
 // Keys of the island with the cursor alone, a view's too.
@@ -16,7 +16,7 @@ function hasMenu(item) {
   return item?.actions?.length > 0 || !!item?.app?.hasMenu;
 }
 
-// At rest: `?`, view keys, the holds `?` lists, every island's rows and pins, the bar's with Ctrl, the cursor, item menus, `/`, Tab, Escape.
+// At rest: `?`, view keys, the holds `?` lists, every island's rows and docked levels' keys, the bar's with Ctrl, the cursor, item menus, `/`, Tab, Escape.
 // Where two meet, the first wins: the arrows the cursor's island takes, a view, rows, then the bar and the cursor.
 // `at`: { islands, bar: its items, holds: { Ctrl, Super } while each lists something, tab: an input to go to, words: Words }.
 function rest(at) {
@@ -45,7 +45,7 @@ function rest(at) {
       const desc = words.fine ? words.fine(item.desc) : undefined;
       for (const name of fine(item)) add("Ctrl+" + name, island.name, "fine", { item, name, label: desc ?? item.desc, desc });
     }
-    for (const pin of island.pins ?? []) add(pin.key, island.name, "pin", { label: pin.desc, desc: pin.desc });
+    for (const dock of island.docks ?? []) add(dock.key, island.name, "dock", { label: dock.desc, desc: dock.desc });
   }
   out.push(...barred(at.bar, words));
   if (focused?.free?.length) {
@@ -153,19 +153,19 @@ function overlaps(bindings) {
 }
 
 // The keys a level of the config puts on screen at once, for the check: rows, fine steps, view keys, docked entries' digits and view keys, the bar's.
-// `level`: { entries, pinned: the keys its layout pins, bar: its entries, view, list }; `views`: Views.builtin; `actions`: Actions.builtin; `words`: Words.
+// `level`: { entries, docked: the keys its layout docks, bar: its entries, view, list }; `views`: Views.builtin; `actions`: Actions.builtin; `words`: Words.
 function ofLevel(level, views, actions, words) {
   const entries = Array.from(level.entries ?? []).filter(entry => entry && typeof entry === "object");
-  const pinned = [...new Set(level.pinned ?? [])];
+  const docked = [...new Set(level.docked ?? [])];
   const viewOf = name => Array.from(views[name]?.keys ?? []).map(entry => ({ key: entry.key, label: "the " + name + " view" }));
-  const pins = pinned.map(key => entries.find(entry => entry.key === key)).filter(entry => entry);
+  const docks = docked.map(key => entries.find(entry => entry.key === key)).filter(entry => entry);
   const digits = (list, limit, desc) => list ? Array.from({ length: Math.min(9, limit ?? 9) }, (_, i) => ({ key: String(i + 1), desc })) : [];
   const stepping = entry => actions?.[entry.action]?.fine ? Object.assign({ fine: true, paired: true }, entry) : entry;
   const rows = entry => Array.from(entry.submenu ?? []).filter(row => row && typeof row === "object").map(stepping).concat(digits(entry.list, entry.limit, entry.desc));
   // Its own list's digits only beside a docked level: a row of its own on a digit is its entry's problem ("binds a digit").
-  const body = entries.filter(entry => !pins.includes(entry)).map(stepping).concat(pins.length ? digits(level.list, 9, level.list) : []);
-  const islands = [{ name: "body", focused: true, items: body, pins: pins.map(entry => ({ key: entry.key, desc: entry.desc })), view: viewOf(level.view) }]
-    .concat(pins.map(entry => ({ name: entry.key, items: rows(entry), view: viewOf(entry.view), docked: true })));
+  const body = entries.filter(entry => !docks.includes(entry)).map(stepping).concat(docks.length ? digits(level.list, 9, level.list) : []);
+  const islands = [{ name: "body", focused: true, items: body, docks: docks.map(entry => ({ key: entry.key, desc: entry.desc })), view: viewOf(level.view) }]
+    .concat(docks.map(entry => ({ name: entry.key, items: rows(entry), view: viewOf(entry.view), docked: true })));
   return rest({ islands, bar: Array.from(level.bar ?? []).filter(entry => entry && typeof entry === "object"), words })
-    .filter(binding => ["view", "row", "fine", "pin", "bar"].includes(binding.what));
+    .filter(binding => ["view", "row", "fine", "dock", "bar"].includes(binding.what));
 }

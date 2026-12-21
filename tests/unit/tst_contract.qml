@@ -32,7 +32,7 @@ TestCase {
   function test_placeOf() {
     compare(Contract.placeOf({ key: "a", cmd: "x" }, false, false), "row");
     compare(Contract.placeOf({ key: "a", submenu: [] }, false, false), "level");
-    compare(Contract.placeOf({ key: "t", list: "tray" }, false, true), "pinned");
+    compare(Contract.placeOf({ key: "t", list: "tray" }, false, true), "docked");
     compare(Contract.placeOf({ key: "x", cmd: "x" }, false, true), "row");
     compare(Contract.placeOf({ status: "clock" }, true, false), "bar");
     compare(Contract.placeOf({ key: "c", view: "calendar" }, true, false), "barLevel");
@@ -44,8 +44,8 @@ TestCase {
     compare(Contract.placesSaid(["row", "level", "bar", "barLevel"]), "a row or bar entry");
     compare(Contract.placesSaid(["row", "bar"]), "a row or bar entry opening no level");
     compare(Contract.placesSaid(["bar", "barLevel"]), "a bar entry");
-    compare(Contract.placesSaid(["level", "pinned", "barLevel", "barList"]), "a row or bar entry opening a level, a docked level or a keyless list in a bar");
-    compare(Contract.placesSaid(["pinned"]), "a docked level");
+    compare(Contract.placesSaid(["level", "docked", "barLevel", "barList"]), "a row or bar entry opening a level, a docked level or a keyless list in a bar");
+    compare(Contract.placesSaid(["docked"]), "a docked level");
   }
 
   // Deny by default: every field says where it works, each a place there is.

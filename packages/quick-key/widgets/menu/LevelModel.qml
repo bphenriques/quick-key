@@ -205,7 +205,7 @@ Scope {
   // A docked entry's row leaves the level declaring the layout for its island.
   function itemsOf(level) {
     const items = level === null ? menu.entries.map(itemOf) : kinds[level.kind].items(level);
-    return level === menu.home ? items.filter(item => !item.entry || !menu.pinnedKeys.includes(item.entry.key)) : items;
+    return level === menu.home ? items.filter(item => !item.entry || !menu.dockedKeys.includes(item.entry.key)) : items;
   }
 
   function viewModelOf(name) {

@@ -65,7 +65,7 @@ Singleton {
     return values.concat(pluginProblems(json.plugins ?? {}), glyphProblems(json.glyphs ?? {}), patternProblems(json.music?.titleMatch ?? ""), clockProblems(json.clock?.format ?? ""),
       // Anything else would sit armed on nothing.
       (json.popups?.show ?? []).filter(name => !(name in Statuses.builtin) && !plugins.includes(name)).map(name => "popups.show: '" + name + "' " + noStatus()),
-      levelProblems("the top level", json.menu?.entries ?? [], bar, plugins, null, layout, pinsOf(json.menu?.layout).map(pin => pin.level)), input,
+      levelProblems("the top level", json.menu?.entries ?? [], bar, plugins, null, layout, docksOf(json.menu?.layout).map(dock => dock.level)), input,
       json.menu?.layout == null ? [] : layoutProblems("menu.layout", "menu.layout's", json.menu.layout, json.menu.entries ?? Config.starterEntries, bar, "top-level entry"),
       json.menu?.height == null ? [] : Config.kind(json.menu.height) === "number" ? Contract.valueProblems("menu.height is ", json.menu.height, fields.height) : ["menu.height takes a number"]);
   }
@@ -94,7 +94,7 @@ Singleton {
   }
 
   // Each { level = "t"; }.
-  function pinsOf(layout) {
+  function docksOf(layout) {
     return Config.kind(layout) === "list" ? Array.from(layout).filter(island => Config.kind(island) === "map") : [];
   }
 
@@ -107,18 +107,18 @@ Singleton {
     found.push(...islands.filter(name => layout.filter(island => island === name).length > 1).map(name => said + " shows " + name + " more than once"));
     const entries = Array.from(given).filter(entry => Config.kind(entry) === "map");
     const barred = barParts(bar);
-    const keys = pinsOf(layout).map(pin => pin.level);
-    for (const [i, pin] of pinsOf(layout).entries()) {
-      const entry = entries.find(entry => entry.key === pin.level);
-      const pins = said + " docks '" + pin.level + "'";
-      const unknown = Object.keys(pin).filter(field => field !== "level");
-      const named = typeof pin.level === "string";
-      if (unknown.length) found.push(whose + " docked level " + (named ? "on '" + pin.level + "'" : i + 1) + " sets " + unknown.join(", ") + ", which a docked level does not take" + (named ? ": set it on its entry" : ""));
+    const keys = docksOf(layout).map(dock => dock.level);
+    for (const [i, dock] of docksOf(layout).entries()) {
+      const entry = entries.find(entry => entry.key === dock.level);
+      const docking = said + " docks '" + dock.level + "'";
+      const unknown = Object.keys(dock).filter(field => field !== "level");
+      const named = typeof dock.level === "string";
+      if (unknown.length) found.push(whose + " docked level " + (named ? "on '" + dock.level + "'" : i + 1) + " sets " + unknown.join(", ") + ", which a docked level does not take" + (named ? ": set it on its entry" : ""));
       if (!named) found.push(whose + " docked level " + (i + 1) + " takes a key: { level = \"t\"; } docks the " + where + " on t");
-      else if (/\s/.test(pin.level)) found.push(pins + ", a key path: a docked level takes the key of one " + where);
-      else if (!entry) found.push(pins + (barred.some(part => part?.key === pin.level) ? ", a bar entry: a docked level takes one " + where : ", which no " + where + " binds"));
-      else if (entry.submenu == null && entry.list == null && entry.view == null) found.push(pins + ", which opens no level");
-      else if (keys.indexOf(pin.level) < i) found.push(pins + " more than once");
+      else if (/\s/.test(dock.level)) found.push(docking + ", a key path: a docked level takes the key of one " + where);
+      else if (!entry) found.push(docking + (barred.some(part => part?.key === dock.level) ? ", a bar entry: a docked level takes one " + where : ", which no " + where + " binds"));
+      else if (entry.submenu == null && entry.list == null && entry.view == null) found.push(docking + ", which opens no level");
+      else if (keys.indexOf(dock.level) < i) found.push(docking + " more than once");
     }
     return found;
   }
@@ -134,7 +134,7 @@ Singleton {
     const drawn = ["list", "view", "height", "columns"].filter(field => entry[field] != null);
     const rows = Array.from(given).filter(row => Config.kind(row) === "map" && onDigit(row));
     return (drawn.length ? [said + " shows no body, which its " + drawn.join(", ") + (drawn.length > 1 ? " need: add \"body\" to it, or drop them" : " needs: add \"body\" to it, or drop it")] : [])
-      .concat(pinsOf(layout).length ? [said + " shows no body, which a docked level sits beside: add \"body\" to it"] : [])
+      .concat(docksOf(layout).length ? [said + " shows no body, which a docked level sits beside: add \"body\" to it"] : [])
       // Its levels open in the layout it opened from, input included, so its own input would stay empty.
       .concat(shows.input ? [said + " shows no body, so its input shows nothing: drop \"input\" from it"] : [])
       .concat(entry.list == null && entry.view == null && !given.length && !barParts(entry.bar).length ? [said + " shows its bar alone, which shows only its name, as its level has no entries"] : [])
@@ -327,8 +327,8 @@ Singleton {
   }
 
   // A level's shape, its keys in its body and its bar, then each entry and the level under it.
-  // `layout`: what the layout its entries open in shows (shownBy), a body always; `pinned`: the keys of its entries the layout docks; `view`: what it shows.
-  function levelProblems(path, given, bar, plugins, list, layout, pinned = [], view = "") {
+  // `layout`: what the layout its entries open in shows (shownBy), a body always; `docked`: the keys of its entries the layout docks; `view`: what it shows.
+  function levelProblems(path, given, bar, plugins, list, layout, docked = [], view = "") {
     if (Config.kind(given) !== "list") return ["menu: " + path + " takes a list of entries"];
     const entries = Array.from(given).filter(entry => Config.kind(entry) === "map");
     const parts = barParts(bar);
@@ -355,7 +355,7 @@ Singleton {
     const clashes = new Map();
     const owner = binding => (binding.what === "view" ? binding.label : "'" + (binding.label ?? binding.key) + "'")
       + (binding.island === "bar" ? " on the bar" : binding.island === "body" ? "" : " on docked " + binding.island);
-    for (const { key, held } of Keymap.overlaps(Keymap.ofLevel({ entries, pinned, bar: barEntries, view, list }, Views.builtin, Actions.builtin, Words))) {
+    for (const { key, held } of Keymap.overlaps(Keymap.ofLevel({ entries, docked, bar: barEntries, view, list }, Views.builtin, Actions.builtin, Words))) {
       const owners = held.map(owner).join(" and ");
       if (!held.every(binding => binding.island === held[0].island && !["body", "bar"].includes(binding.island))) clashes.set(owners, (clashes.get(owners) ?? []).concat(key));
     }
@@ -378,10 +378,10 @@ Singleton {
     for (const [entry, inBar] of entries.map(entry => [entry, false]).concat(barEntries.map(entry => [entry, true]))) {
       // Its level shows in its own layout, else in the one it opens from; one without a body opens its levels in the one it opened from (MenuModel.home).
       const shown = shownBy(entry.layout, "its level's layout") ?? layout;
-      found.push(...entryProblems(entry, plugins, inBar, list, shown, !inBar && pinned.includes(entry.key)).map(problem => "menu: " + called(entry) + " in " + path + (inBar ? "'s bar " : " ") + problem));
+      found.push(...entryProblems(entry, plugins, inBar, list, shown, !inBar && docked.includes(entry.key)).map(problem => "menu: " + called(entry) + " in " + path + (inBar ? "'s bar " : " ") + problem));
       // A submenu of another kind is its entry's own problem (fields).
       if (entry.submenu || entry.bar) found.push(...levelProblems(path + " > " + (typeof entry.desc === "string" ? entry.desc : called(entry)), Config.kind(entry.submenu) === "list" ? entry.submenu : [], entry.bar, plugins, entry.list,
-        shown.body ? shown : layout, pinsOf(entry.layout).map(pin => pin.level), entry.view));
+        shown.body ? shown : layout, docksOf(entry.layout).map(dock => dock.level), entry.view));
     }
     return found;
   }
@@ -451,7 +451,7 @@ Singleton {
   }
 
   // In a bar an entry needs no key and may only show its status; past what `fields` says, what spans fields. `shown`: what its level's layout shows.
-  function entryProblems(entry, plugins, inBar, list, shown, pinned) {
+  function entryProblems(entry, plugins, inBar, list, shown, docked) {
     for (const [field, why] of [["spacer", "draws nothing"], ["group", "takes nothing else"]]) {
       if (entry[field] == null) continue;
       const others = Object.keys(entry).filter(key => key !== field);
@@ -473,7 +473,7 @@ Singleton {
     if (!inBar && !keys.length) found.push("needs a key");
     // A plugin's actions are its own, known only once it runs: on a level listing one, any name may be one.
     if (entry.action != null && !action && !plugins.includes(list)) found.push("runs action '" + entry.action + "', which is neither built in nor its level's plugin's");
-    const place = Contract.placeOf(entry, inBar, pinned);
+    const place = Contract.placeOf(entry, inBar, docked);
     const works = field => entry[field] != null && fields[field].on.includes(place);
     found.push(...fieldProblems(entry, plugins, place));
     if (entry.cycle != null && action && !action.choices) found.push("sets cycle, but '" + entry.action + "' has no choices");

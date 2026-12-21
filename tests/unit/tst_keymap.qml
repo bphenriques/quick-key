@@ -12,7 +12,7 @@ TestCase {
   readonly property var owner: Keymap.rest({
     islands: [
       { name: "t", items: tasks, filters: true, onBar: true, docked: true },
-      { name: "body", items: letters, pins: [{ key: "t", desc: "Tasks" }], focused: true, free: ["Up", "Down", "Left", "Right"] }
+      { name: "body", items: letters, docks: [{ key: "t", desc: "Tasks" }], focused: true, free: ["Up", "Down", "Left", "Right"] }
     ],
     bar: [{ key: "x", desc: "X" }, { key: "1", desc: "Tray", app: { hasMenu: true } }],
     holds: { Ctrl: true },
@@ -33,7 +33,7 @@ TestCase {
     compare(Keymap.route(owner, "2").item.desc, "Task 2");
     compare(to(owner, "a"), "body:row");
     compare(to(owner, "s"), "");
-    compare(to(owner, "t"), "body:pin");
+    compare(to(owner, "t"), "body:dock");
     compare(to(owner, "0"), "");
     compare(to(owner, "/"), "t:filter");
     compare(to(owner, "Ctrl+x"), "bar:bar");
@@ -51,7 +51,7 @@ TestCase {
     const at = (cursor, more = []) => Keymap.rest({
       islands: [
         { name: "t", items: tasks.concat(more), docked: true, onBar: true, focused: cursor === "t", barShows: cursor !== "body" },
-        { name: "body", items: letters.concat([{ key: "s", desc: "Search" }]), pins: [{ key: "t", desc: "Tasks" }], focused: cursor === "body" }
+        { name: "body", items: letters.concat([{ key: "s", desc: "Search" }]), docks: [{ key: "t", desc: "Tasks" }], focused: cursor === "body" }
       ],
       words: words
     });
@@ -60,17 +60,17 @@ TestCase {
     compare(to(at("body"), "c"), "");
     compare(to(at("body", shift), "N"), "");
     compare(to(at("body"), "2"), "t:row");
-    compare(to(at("body"), "t"), "body:pin");
+    compare(to(at("body"), "t"), "body:dock");
     compare(to(at("t"), "s"), "t:row");
     compare(to(at("bar"), "s"), "t:row");
     compare(to(at("t", shift), "N"), "t:row");
     compare(to(at("t"), "a"), "body:row");
     compare(to(at("t"), "2"), "t:row");
-    compare(to(at("t"), "t"), "body:pin");
+    compare(to(at("t"), "t"), "body:dock");
     const newTask = [{ key: "t", desc: "New task" }];
     compare(to(at("t", newTask), "t"), "t:row");
     compare(Keymap.route(at("t", newTask), "t").item.desc, "New task");
-    compare(to(at("body", newTask), "t"), "body:pin");
+    compare(to(at("body", newTask), "t"), "body:dock");
   }
 
   // A key path never presses the cursor's keys: they say so.
@@ -104,10 +104,10 @@ TestCase {
 
   // A view's arrows and Return are its cursor: only while its island has it.
   function test_view_cursor() {
-    const pinned = Keymap.rest({ islands: [{ name: "e", view: calendar }, { name: "body", items: letters, focused: true, free: ["Up", "Down"] }] });
-    compare(to(pinned, "Up"), "body:cursor");
-    compare(to(pinned, "Ctrl+Up"), "e:view");
-    compare(to(pinned, "t"), "e:view");
+    const docked = Keymap.rest({ islands: [{ name: "e", view: calendar }, { name: "body", items: letters, focused: true, free: ["Up", "Down"] }] });
+    compare(to(docked, "Up"), "body:cursor");
+    compare(to(docked, "Ctrl+Up"), "e:view");
+    compare(to(docked, "t"), "e:view");
   }
 
   // The cursor on the bar: the island whose bar it is keeps its actions there, off `?`; the bar takes the arrows and Return, digits and Ctrl keeping their targets.
@@ -217,26 +217,26 @@ TestCase {
         { key: "t", desc: "Tasks", list: "tasks", limit: 3, submenu: [{ key: "c", desc: "Done" }] },
         { key: "n", desc: "Notes", list: "notes", limit: 2 }
       ],
-      pinned: ["t", "n"],
+      docked: ["t", "n"],
       bar: [{ key: "x", desc: "X" }]
     }, {}));
     compare(clash.map(overlap => overlap.key + ":" + overlap.held.map(binding => binding.island + " " + binding.label).join("+")),
       ["Ctrl+x:body Cut+bar X", "1:t Tasks+n Notes", "2:t Tasks+n Notes"]);
-    const viewed = Keymap.overlaps(Keymap.ofLevel({ entries: [{ key: "t", desc: "Tasks", list: "tasks" }], pinned: ["t"], view: "calendar" }, { calendar: { keys: calendar } }));
+    const viewed = Keymap.overlaps(Keymap.ofLevel({ entries: [{ key: "t", desc: "Tasks", list: "tasks" }], docked: ["t"], view: "calendar" }, { calendar: { keys: calendar } }));
     compare(viewed.map(overlap => overlap.key + ":" + overlap.held.map(binding => binding.label).join("+")), ["t:the calendar view+Tasks"]);
     // A docked list on a level whose body lists too.
-    const lists = Keymap.overlaps(Keymap.ofLevel({ entries: [{ key: "e", desc: "Events", list: "events", limit: 2 }], pinned: ["e"], list: "wifi" }, {}));
+    const lists = Keymap.overlaps(Keymap.ofLevel({ entries: [{ key: "e", desc: "Events", list: "events", limit: 2 }], docked: ["e"], list: "wifi" }, {}));
     compare(lists.map(overlap => overlap.key + ":" + overlap.held.map(binding => binding.island).join("+")), ["1:body+e", "2:body+e"]);
     // A second entry on a docked key stays a row of the body.
-    const twice = Keymap.overlaps(Keymap.ofLevel({ entries: [{ key: "t", desc: "Tasks", list: "tasks" }, { key: "t", desc: "Tea", cmd: "true" }], pinned: ["t"] }, {}));
-    compare(twice.map(overlap => overlap.key + ":" + overlap.held.map(binding => binding.what + " " + binding.label).join("+")), ["t:row Tea+pin Tasks"]);
+    const twice = Keymap.overlaps(Keymap.ofLevel({ entries: [{ key: "t", desc: "Tasks", list: "tasks" }, { key: "t", desc: "Tea", cmd: "true" }], docked: ["t"] }, {}));
+    compare(twice.map(overlap => overlap.key + ":" + overlap.held.map(binding => binding.what + " " + binding.label).join("+")), ["t:row Tea+dock Tasks"]);
   }
 
   // A docked level's letters meet neither the body's nor its own key: they act only with its cursor.
   function test_owner_layout_passes() {
-    const level = Keymap.ofLevel({ entries: letters.concat([{ key: "t", desc: "Tasks", list: "tasks", limit: 3, submenu: [{ key: "s" }, { key: "c" }, { key: "y" }, { key: "t" }, { key: "a" }, { key: "N" }] }]), pinned: ["t"], bar: [{ key: "x" }] }, {});
+    const level = Keymap.ofLevel({ entries: letters.concat([{ key: "t", desc: "Tasks", list: "tasks", limit: 3, submenu: [{ key: "s" }, { key: "c" }, { key: "y" }, { key: "t" }, { key: "a" }, { key: "N" }] }]), docked: ["t"], bar: [{ key: "x" }] }, {});
     compare(Keymap.overlaps(level), []);
     compare(to(level, "2"), "t:row");
-    compare(to(level, "t"), "body:pin");
+    compare(to(level, "t"), "body:dock");
   }
 }
