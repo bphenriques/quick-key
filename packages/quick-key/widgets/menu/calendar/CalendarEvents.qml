@@ -93,7 +93,7 @@ ListView {
   }
   readonly property real swatchWidth: Config.theme.fontSize / 4
   // Below about 12 characters left for titles, the times fold into each title's second line.
-  readonly property bool folded: width - 2 * Metrics.itemPaddingX - swatchWidth - timeChars * Metrics.cell - 2 * Config.theme.spacing < 12 * Metrics.cell
+  readonly property bool folded: width - 2 * Metrics.itemPaddingX - swatchWidth - timeChars * Metrics.cell - 2 * Config.theme.spacing < Metrics.labelMin
 
   // Two for an end, a place, or times folded under the title.
   function lineCount(row) {

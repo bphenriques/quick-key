@@ -45,7 +45,7 @@ QtObject {
   property var settled: null
 
   function fit(level, wanted) {
-    const width = Places.fitted(wanted, 2 * Config.theme.padding, 12 * Metrics.cell, Config.menu.width);
+    const width = Places.fitted(wanted, 2 * Config.theme.padding, Metrics.labelMin, Config.menu.width);
     fitted = { level, width: settled === level && fitted?.level === level ? Math.max(fitted.width, width) : width };
   }
 
@@ -130,7 +130,7 @@ QtObject {
   // `limit` items on digits, then 0 for the rest, filtered on a level of its own.
   function barList(entry) {
     const all = Lists.items(entry.list, entry.hide);
-    const shown = menu.body.numbered(entry.list, entry.pins, all).slice(0, entry.limit ?? 9);
+    const shown = menu.body.numbered(entry.list, entry.pins, all).slice(0, entry.limit ?? Metrics.digits);
     const onBar = shown.map(item => item.id);
     const more = all.filter(item => !item.hidden && !onBar.includes(item.id)).length;
     return more > 0 ? shown.concat({ key: "0", desc: "+" + more, select: () => menu.pickList(entry.list, entry.hide, entry.pins) }) : shown;

@@ -17,7 +17,7 @@ Scope {
   // The body, or a docked level by its key.
   property string island: "body"
   // On digits: a docked level's `limit`.
-  property int limit: 9
+  property int limit: Metrics.digits
   readonly property bool focused: menu.cursorAt === root
   readonly property var input: menu.asking?.island === island ? menu.asking : level === null ? Config.menu.input ?? null : level.entry?.input ?? null
   // Its input taking an action's text (MenuModel.ask), the bar showing the input's keys alone.
@@ -30,7 +30,7 @@ Scope {
   property bool filterOn: false
   readonly property bool filtering: (filterOn || !!level?.picking) && !!level?.entry?.list
   // While filtering, so the body keeps its height; a docked list grows to ten, as its limit is for at rest.
-  property int filterSlots: 9
+  property int filterSlots: Metrics.digits
   readonly property ListFilter filter: ListFilter {
     size: root.filterSlots
     items: root.filtering ? root.ordered(root.level.entry.list, root.level.entry.pins, root.levelList).filter(item => item.id !== undefined) : []
@@ -74,7 +74,7 @@ Scope {
   // A docked island keeps its tallest till this changes: a visit, a filter, or the user's own hand taking items from its list.
   readonly property string holdKey: menu.visit + (filtering ? " filtering" : "") + (pruned ? " " + pruned : "")
   // About twelve characters each.
-  readonly property int columns: picks ? 1 : Math.max(1, Math.min(level?.entry?.columns ?? Config.menu.columns, Math.floor(width / (12 * Metrics.cell))))
+  readonly property int columns: picks ? 1 : Math.max(1, Math.min(level?.entry?.columns ?? Config.menu.columns, Math.floor(width / Metrics.labelMin)))
   readonly property string emptyText: level?.entry?.list && rows.length === 0 ? (filtering && filter.emptyText) || Lists.empty(level.entry.list) : ""
   // Only with something to filter, hidden items included; the legend and `?` both read it.
   readonly property bool slashFilters: levelList.length > 0 && !menu.find(items, "/") && menu.layout.includes("input")
@@ -170,7 +170,7 @@ Scope {
         content: () => false,
         picks: true,
         bar: level => ({ left: [{ key: "", desc: root.choicesTitle(level), icon: level.entry.icon ?? (level.action.icon ? level.action.icon() : ""), named: true }], center: [], right: [] }),
-        items: level => Array.from(level.action.choices()).slice(0, 9).map((choice, i) => root.choiceOf(level, choice, String(i + 1)))
+        items: level => Array.from(level.action.choices()).slice(0, Metrics.digits).map((choice, i) => root.choiceOf(level, choice, String(i + 1)))
       }
     })
 
@@ -198,7 +198,7 @@ Scope {
   // Its entry's label, then what its entry shows beside it: toggles' value (`Lists... 2/3`), as they have no one in use, else the one in use past nine.
   function choicesTitle(level) {
     const action = level.action;
-    const past = action.multiple ? null : Array.from(action.choices()).slice(9).find(choice => choice.active);
+    const past = action.multiple ? null : Array.from(action.choices()).slice(Metrics.digits).find(choice => choice.active);
     const value = action.multiple ? action.detail ? action.detail(menu.modelOf(level.over)?.levelList ?? []) : "" : past ? past.desc ?? past.id : "";
     return [level.entry.desc ?? "", value].filter(part => part).join(" ");
   }

@@ -9,7 +9,6 @@ Rectangle {
 
   color: Tone.surface(undefined, raised)
   border.color: tone ? Tone.color(tone) : Config.colors.border
-  // The window's ratio: Screen.devicePixelRatio rounds a fractional scale up (2 at 1.75), short of a whole pixel.
-  border.width: Config.theme.borderWidth / (QsWindow.window?.devicePixelRatio ?? 1)
+  border.width: Config.theme.borderWidth / Metrics.ratio(QsWindow.window)
   radius: Config.theme.radius
 }

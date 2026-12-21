@@ -13,8 +13,7 @@ Row {
 
   property var plugin: null
   readonly property var map: plugin?.map ?? null
-  // The window's own ratio: Screen.devicePixelRatio rounds a fractional scale up (2 at 1.75).
-  readonly property real ratio: QsWindow.window?.devicePixelRatio ?? 1
+  readonly property real ratio: Metrics.ratio(QsWindow.window)
   // Sizes in whole physical pixels, so each dot and outline draws alike wherever it lands.
   readonly property real line: snap(Metrics.line)
   readonly property real strip: Math.max(1 / ratio, snap(Metrics.line / 8))

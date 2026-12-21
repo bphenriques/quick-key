@@ -197,7 +197,7 @@ Scope {
       menu: root
       island: modelData
       level: ({ kind: "entry", entry: entry, width: entry.width })
-      limit: entry.limit ?? 9
+      limit: entry.limit ?? Metrics.digits
     }
   }
 
@@ -419,7 +419,7 @@ Scope {
 
   function pickList(list, hide, pins) {
     push({ kind: "entry", entry: { list: list, hide: hide, pins: pins }, picking: true, width: Config.menu.width });
-    body.filterSlots = 9;
+    body.filterSlots = Metrics.digits;
   }
 
   // Once the input is cleared: an input or the bar gives the keys back to its island first, and a docked level to the body.
@@ -479,7 +479,7 @@ Scope {
     // The body holds the rows it had while they show (LevelModel.minRows), replaced ones included, so they never move.
     const heldRows = choosing ? level.heldRows : body.rows.length;
     if (choosing) back();
-    push({ kind: "choices", entry: entry, action: action, width: entry.width ?? choicesWidth(action, Array.from(action.choices()).slice(0, 9)), over: from.island, heldRows: heldRows });
+    push({ kind: "choices", entry: entry, action: action, width: entry.width ?? choicesWidth(action, Array.from(action.choices()).slice(0, Metrics.digits)), over: from.island, heldRows: heldRows });
   }
 
   // The widest label with its glyphs (the one in use's check) past a row's key, icon and any dot (MenuRow): twelve characters to a third of a level.
@@ -491,12 +491,12 @@ Scope {
     const glyph = Config.theme.spacing + Math.ceil(Metrics.line);
     const glyphs = choice => Array.from(choice.glyphs ?? []).length + (choice.active && !action.multiple ? 1 : 0);
     const widest = Math.max(0, ...choices.map(choice => Math.ceil(Metrics.advance(String(choice.desc ?? choice.id ?? ""))) + glyphs(choice) * glyph));
-    return Places.fitted(widest, chrome, 12 * Metrics.cell, Math.round(Config.menu.width / 3));
+    return Places.fitted(widest, chrome, Metrics.labelMin, Math.round(Config.menu.width / 3));
   }
 
   // Once per action, as the rest have no digit; whether it warned.
   function warnsChoices(owner, name, count) {
-    return count > 9 && warnsOnce(owner + " " + name, owner + ": " + name + " has " + count + " choices; the menu shows the first 9");
+    return count > Metrics.digits && warnsOnce(owner + " " + name, owner + ": " + name + " has " + count + " choices; the menu shows the first " + Metrics.digits);
   }
 
   // A plugin's action is known only as it runs, so the check cannot refuse this; whether it warned.
@@ -566,7 +566,7 @@ Scope {
     function bar(slots, prefix, depth) {
       for (const part of Validation.barParts(slots)) {
         if (typeof part === "string" || !part.key && !part.list) continue;
-        const shown = Math.min(part.limit ?? 9, 9);
+        const shown = Math.min(part.limit ?? Metrics.digits, Metrics.digits);
         const names = part.key ? MenuKeys.names(part.key) : [shown > 1 ? "1-" + shown : "1", "0"];
         const keys = names.map(name => "`" + (prefix + " Ctrl+" + name).trim() + "`").join(" ");
         lines.push("  ".repeat(depth) + "- " + keys + " " + (part.desc ?? part.status ?? ""));

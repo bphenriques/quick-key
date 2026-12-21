@@ -13,7 +13,7 @@ QtObject {
   readonly property string current: internal.current
 
   // The level's own at rest, so its body keeps its height.
-  property int size: 9
+  property int size: Metrics.digits
   // Folded once per change of the list, not per key.
   readonly property var labels: items.map(item => fold(String(item.desc ?? "")))
   readonly property var words: fold(query).split(/\s+/).filter(word => word !== "")

@@ -18,6 +18,10 @@ Singleton {
   readonly property real prompt: Math.max(Math.ceil(line), row - Config.theme.padding / 2)
   // Between columns of rows (a level's, the keys a modifier reaches).
   readonly property real columnGap: Math.max(Config.theme.padding, cell)
+  // About twelve characters: a column of actions, the least a fitted island's label takes, a title before its times fold.
+  readonly property real labelMin: 12 * cell
+  // The items a list numbers on its digits, 1 to 9.
+  readonly property int digits: 9
   // Also its length in a row.
   readonly property int meterThickness: 6
   readonly property int meterLength: 48
@@ -25,6 +29,11 @@ Singleton {
   // The pop-up's level length and icon size: 160 and 28 at 11 points.
   readonly property int osdLength: Math.round(160 * Config.theme.fontSize / 11)
   readonly property int osdIconSize: Math.round(28 * Config.theme.fontSize / 11)
+
+  // The window's own ratio of physical to logical pixels: Screen.devicePixelRatio rounds a fractional scale up (2 at 1.75).
+  function ratio(window) {
+    return window?.devicePixelRatio ?? 1;
+  }
 
   // Its ink, whatever cell its font gives it; reading the font keeps a binding on it.
   function glyphWidth(glyph, size) {
