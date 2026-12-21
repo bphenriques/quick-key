@@ -293,8 +293,7 @@ Fixture {
           prompt.text = "a/";
           const typed = prompt.text === "a/" && menu.body.filter.query === "a/";
           prompt.text = "";
-          if (!(swallowed && typed)) console.info("# " + [swallowed, typed, prompt.text, menu.body.filter.query].join(" | "));
-          return swallowed && typed;
+          return suite.holds({ swallowed, typed }, prompt.text, menu.body.filter.query);
         }
       },
       {
@@ -411,12 +410,12 @@ Fixture {
             && xOf(bar.rows[1].children)?.current && !barItem.current && menu.dispatch("Right") && menu.bar.cursorItem?.desc === "Volume" && menu.dispatch("Left");
           const up = menu.dispatch("Up") && !menu.cursorOnBar && menu.body.cursor.current === "t" && menu.body.bodyActions[1].current && !xOf(bar.rows[1].children)?.current
             && menu.dispatch("Left");
-          if (!moved || !onBar || !up) console.info("# " + [moved, onBar, up, (menu.bar.stops ?? []).map(stop => stop.id)].join(" | "));
+          const reached = suite.holds({ moved, onBar, up }, (menu.bar.stops ?? []).map(stop => stop.id));
           const opened = menu.dispatch("Return") && menu.level?.entry?.desc === "Audio" && !menu.body.cursorItem;
           menu.stepBack();
           const kept = menu.level === null && menu.body.cursor.current === "a";
           menu.hide();
-          return moved && onBar && up && opened && kept;
+          return reached && opened && kept;
         }
       },
       {
@@ -596,8 +595,7 @@ Fixture {
           });
           menu.hide();
           plugin.actions = {};
-          if (stays.join() !== "false,true,true,true,true,true,false,false") console.info("# " + stays.join());
-          return ran === 2 && stays.join() === "false,true,true,true,true,true,false,false";
+          return suite.holds({ ran: ran === 2, stays: stays.join() === "false,true,true,true,true,true,false,false" }, stays.join());
         }
       },
       {
@@ -624,8 +622,7 @@ Fixture {
           const closed = !menu.open;
           menu.hide();
           plugin.actions = {};
-          if (picks.join() !== "true,false" || !kept || !closed) console.info("# " + [picks.join(), kept, closed].join(" | "));
-          return picks.join() === "true,false" && kept && closed && chosen.join() === "a,a,b,b";
+          return suite.holds({ picks: picks.join() === "true,false", kept, closed, chosen: chosen.join() === "a,a,b,b" }, picks.join());
         }
       },
       {

@@ -45,8 +45,7 @@ Fixture {
           Config.menu.entries = root.entries;
           Config.menu.layout = ["input", "body", "bar"];
           plugin.items = was;
-          if (!(rest === "1,f,?" && typing === "1 dim,f dim,? dim" && back === rest && filtering)) console.info("# " + [rest, typing, back, filtering].join(" | "));
-          return rest === "1,f,?" && typing === "1 dim,f dim,? dim" && back === rest && filtering;
+          return suite.holds({ rest: rest === "1,f,?", typing: typing === "1 dim,f dim,? dim", back: back === rest, filtering }, rest, typing, back);
         }
       },
       {
@@ -367,8 +366,7 @@ Fixture {
           // An object, as a key event is: a plain one reaches the handler copied.
           const event = Qt.createQmlObject("import QtQuick; QtObject { property int key: Qt.Key_Return; property int modifiers: Qt.ShiftModifier; property bool accepted }", root);
           Array.from(prompt.children).find(child => child instanceof TextArea).keyPressed(event);
-          const kept = event.accepted && prompt.text === "a line" && menu.inputFocused;
-          if (!kept) console.info("# " + [event.accepted, prompt.text, menu.inputFocused].join(" | "));
+          const kept = suite.holds({ accepted: event.accepted, text: prompt.text === "a line", focused: menu.inputFocused }, prompt.text);
           prompt.clear();
           menu.hide();
           Config.menu.input = null;
@@ -387,9 +385,9 @@ Fixture {
           const over = menu.dispatch("l") && menu.choosing && menu.layout.join() === "input,choices,body,bar" && menu.actedOn === "body" && root.besideX(2560) > 0 && !menu.inputEmpty && menu.input.yielded && !menu.dispatch("Tab") && !menu.inputFocused;
           menu.dispatch("Escape");
           const back = !menu.choosing && !menu.inputEmpty && !menu.input.yielded;
-          if (!over || !back) console.info("# " + [over, back, menu.inputEmpty].join(" | "));
+          const passed = suite.holds({ over, back }, menu.inputEmpty);
           Config.menu.input = null;
-          return over && back && root.undocking();
+          return passed && root.undocking();
         }
       },
       {
@@ -410,10 +408,10 @@ Fixture {
           menu.dispatch("?");
           const over = menu.choosing && menu.held === "Help" && !keys().some(key => typing.includes(key)) && keys().includes("Escape") && menu.hinted === menu.choices
             && menu.body.bodyActions.length > 0 && menu.body.bodyActions.every(row => menu.body.yielded(row));
-          if (!atRest || !over) console.info("# " + [atRest, over, keys().join()].join(" | "));
+          const passed = suite.holds({ atRest, over }, keys().join());
           menu.hide();
           Config.menu.input = null;
-          return atRest && over && root.undocking();
+          return passed && root.undocking();
         }
       }
     ]

@@ -79,27 +79,25 @@ Fixture {
         name: "the tasks' sort and done switch on a press between their two, the level staying, the one in use beside each; an entry's cycle false opens them as choices",
         until: () => {
           const tasks = Plugins.get("tasks");
-          const entries = Config.menu.entries;
           Kept.set("tasks.sort", "due");
           Kept.set("tasks.completed", "hidden");
-          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort", action: "sort" }, { key: "h", desc: "Done", action: "completed" }] }];
-          menu.show();
-          menu.dispatch("k");
-          menu.dispatch("s");
-          menu.dispatch("h");
-          const switched = !menu.choosing && menu.level?.entry?.list === "tasks" && tasks.sort === "priority" && tasks.completed === "shown"
-            && tasks.actions.sort.detail() === "by priority" && tasks.actions.completed.detail() === "shown";
-          menu.dispatch("s");
-          menu.dispatch("h");
-          const back = !menu.choosing && tasks.sort === "due" && tasks.completed === "hidden";
-          menu.hide();
-          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort", cycle: false }] }];
-          menu.press("k s");
-          const opened = menu.choosing;
-          menu.hide();
-          Config.menu.entries = entries;
-          if (!switched || !back || !opened) console.info("# " + [switched, back, opened, tasks.sort, tasks.completed].join(" | "));
-          return switched && back && opened;
+          return suite.withEntries([{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort", action: "sort" }, { key: "h", desc: "Done", action: "completed" }] }], () => {
+            menu.show();
+            menu.dispatch("k");
+            menu.dispatch("s");
+            menu.dispatch("h");
+            const switched = !menu.choosing && menu.level?.entry?.list === "tasks" && tasks.sort === "priority" && tasks.completed === "shown"
+              && tasks.actions.sort.detail() === "by priority" && tasks.actions.completed.detail() === "shown";
+            menu.dispatch("s");
+            menu.dispatch("h");
+            const back = !menu.choosing && tasks.sort === "due" && tasks.completed === "hidden";
+            menu.hide();
+            Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort...", action: "sort", cycle: false }] }];
+            menu.press("k s");
+            const opened = menu.choosing;
+            menu.hide();
+            return suite.holds({ switched, back, opened }, tasks.sort, tasks.completed);
+          });
         }
       },
       {
@@ -116,24 +114,23 @@ Fixture {
         name: "the tasks' lists action lists those the file names, in its order with their colours, an empty one too, a digit hiding one everywhere, its status and late count too, the action saying how many show and the empty list that lists are hidden",
         until: () => {
           const tasks = Plugins.get("tasks");
-          const entries = Config.menu.entries;
-          Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "l", desc: "Lists...", action: "lists" }] }];
-          const listed = tasks.lists.map(list => list.id + " " + list.dot + " " + list.active).join() === "home #ff8c00 true,work #4285f4 true,empty #00ff00 true" && tasks.actions.lists.detail() === "" && tasks.actions.lists.available();
-          menu.press("k l");
-          menu.dispatch("2");
-          const hidden = menu.level?.kind === "choices" && tasks.hiddenLists.join() === "work" && menu.choices.bodyActions[1].icon === Glyphs.checkbox
-            && !tasks.items.some(item => item.id === "a" || item.id === "c") && tasks.late.length === 0 && tasks.tone === "" && tasks.fields.title !== "Late"
-            && tasks.actions.lists.detail() === "2/3" && menu.bar.slots.left[0]?.desc === "Lists... 2/3";
-          menu.dispatch("1");
-          menu.dispatch("3");
-          const none = tasks.items.length === 0 && tasks.empty === "No tasks in the lists shown";
-          menu.dispatch("1");
-          menu.dispatch("3");
-          menu.dispatch("2");
-          const shown = tasks.hiddenLists.length === 0 && tasks.items.some(item => item.id === "a") && tasks.tone === "warning" && tasks.empty === "No tasks";
-          menu.hide();
-          Config.menu.entries = entries;
-          return listed && hidden && none && shown;
+          return suite.withEntries([{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "l", desc: "Lists...", action: "lists" }] }], () => {
+            const listed = tasks.lists.map(list => list.id + " " + list.dot + " " + list.active).join() === "home #ff8c00 true,work #4285f4 true,empty #00ff00 true" && tasks.actions.lists.detail() === "" && tasks.actions.lists.available();
+            menu.press("k l");
+            menu.dispatch("2");
+            const hidden = menu.level?.kind === "choices" && tasks.hiddenLists.join() === "work" && menu.choices.bodyActions[1].icon === Glyphs.checkbox
+              && !tasks.items.some(item => item.id === "a" || item.id === "c") && tasks.late.length === 0 && tasks.tone === "" && tasks.fields.title !== "Late"
+              && tasks.actions.lists.detail() === "2/3" && menu.bar.slots.left[0]?.desc === "Lists... 2/3";
+            menu.dispatch("1");
+            menu.dispatch("3");
+            const none = tasks.items.length === 0 && tasks.empty === "No tasks in the lists shown";
+            menu.dispatch("1");
+            menu.dispatch("3");
+            menu.dispatch("2");
+            const shown = tasks.hiddenLists.length === 0 && tasks.items.some(item => item.id === "a") && tasks.tone === "warning" && tasks.empty === "No tasks";
+            menu.hide();
+            return listed && hidden && none && shown;
+          });
         }
       },
       {
@@ -435,8 +432,7 @@ Fixture {
             return false;
           }
           if (pin.rows.length !== 1) return false;
-          const kept = pin.holdKey === root.heldFrom.dropped && !root.leftEarly;
-          if (!kept) console.info("# " + [root.leftEarly, root.heldFrom.key, root.heldFrom.dropped, pin.holdKey].join(" | "));
+          const kept = suite.holds({ onTime: !root.leftEarly, dropped: pin.holdKey === root.heldFrom.dropped }, root.heldFrom.key, root.heldFrom.dropped, pin.holdKey);
           menu.hide();
           Config.menu.layout = root.heldFrom.layout;
           Config.menu.entries = root.heldFrom.entries;

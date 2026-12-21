@@ -15,6 +15,24 @@ Scope {
   property bool ready: true
   onReadyChanged: if (ready && index < 0) Qt.callLater(next)
 
+  // Whether every named check holds; if not, logs the names of those that fail, then `seen`.
+  function holds(checks, ...seen) {
+    const failed = Object.keys(checks).filter(name => !checks[name]);
+    if (failed.length > 0) console.info("# " + failed.concat(seen).join(" | "));
+    return failed.length === 0;
+  }
+
+  // What `fn` returns, run with the menu's entries set to `entries`, which are set back after.
+  function withEntries(entries, fn) {
+    const kept = Config.menu.entries;
+    Config.menu.entries = entries;
+    try {
+      return fn();
+    } finally {
+      Config.menu.entries = kept;
+    }
+  }
+
   function next() {
     index++;
     if (index === cases.length) {

@@ -101,10 +101,9 @@ Fixture {
           Array.from(bar.rows[1].children).find(child => child.item?.desc === "Calendar")?.activated();
           menu.stepBack();
           const clicked = menu.cursorOnBar && menu.bar.cursorItem?.desc === "Calendar";
-          if (!entered || !digit || !ctrl || !ctrlBack || !opened || !back || !up || !clicked) console.info("# " + [entered, digit, ctrl, ctrlBack, opened, back, up, clicked].join(" | "));
           menu.hide();
           plugin.items = was;
-          return entered && digit && ctrl && ctrlBack && opened && back && up && clicked;
+          return suite.holds({ entered, digit, ctrl, ctrlBack, opened, back, up, clicked });
         }
       },
       {
@@ -134,8 +133,7 @@ Fixture {
           if (at.step === 5) bar.room -= 1;
           if (++at.step <= 6) return false;
           const still = at.seen.length === 4 && at.seen.every(seen => seen === at.seen[0]) && !at.seen[0].includes(" ") && menu.cursorOnBar;
-          at.passed = still && bar.compact && bar.labelledWidths.length === 2;
-          if (!at.passed) console.info("# " + [at.seen, menu.cursorOnBar, bar.compact].join(" | "));
+          at.passed = suite.holds({ still, compact: bar.compact, labelled: bar.labelledWidths.length === 2 }, at.seen, menu.cursorOnBar);
           bar.room = 300;
           bar.width = Qt.binding(() => bar.implicitWidth);
           menu.hide();
@@ -155,8 +153,7 @@ Fixture {
           menu.show();
           menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", cmd: "true" }] } });
           const widest = Math.max(...bar.legendWidths);
-          const counted = widest > 0 && bar.needed >= widest + bar.parts[0].spacing;
-          if (!counted) console.info("# " + [widest, bar.needed].join(" | "));
+          const counted = suite.holds({ widest: widest > 0, counted: bar.needed >= widest + bar.parts[0].spacing }, widest, bar.needed);
           menu.hide();
           plugin.items = was;
           return counted;
@@ -191,8 +188,7 @@ Fixture {
             menu.push({ kind: "entry", entry: { list: "keyed", submenu: [{ key: "m", desc: "Mute", icon: "x", cmd: "true" }, { key: "s", desc: "Speakers and headphones", icon: "x", cmd: "true" }] } });
           }
           if (++at.step <= 7) return false;
-          at.passed = at.folded && at.held && !bar.compact;
-          if (!at.passed) console.info("# " + [at.folded, at.held, bar.compact, bar.crowded].join(" | "));
+          at.passed = suite.holds({ folded: at.folded, held: at.held, labelled: !bar.compact }, bar.crowded);
           bar.room = 300;
           bar.width = Qt.binding(() => bar.implicitWidth);
           menu.hide();
@@ -219,8 +215,7 @@ Fixture {
             bar.width = bar.room;
           }
           if (++at.step <= 3) return false;
-          at.passed = bar.labelledWidths.length === 2 && bar.slotWidths.length === 0 && !bar.compact;
-          if (!at.passed) console.info("# " + [bar.slotWidths, bar.compact].join(" | "));
+          at.passed = suite.holds({ labelled: bar.labelledWidths.length === 2 && !bar.compact, slotless: bar.slotWidths.length === 0 }, bar.slotWidths);
           bar.room = 300;
           bar.width = Qt.binding(() => bar.implicitWidth);
           menu.hide();
@@ -246,8 +241,7 @@ Fixture {
           }
           if (++at.step <= 3) return false;
           const rows = Array.from(bar.parts[0].children).filter(child => child instanceof MenuRow);
-          at.passed = !bar.crowded && rows.length === 2 && rows.every(row => !row.compact) && rows[1].width < rows[1].own;
-          if (!at.passed) console.info("# " + [bar.crowded, bar.compact, rows.length].join(" | "));
+          at.passed = suite.holds({ roomy: !bar.crowded, cut: rows.length === 2 && rows.every(row => !row.compact) && rows[1].width < rows[1].own }, bar.compact, rows.length);
           bar.room = 300;
           bar.width = Qt.binding(() => bar.implicitWidth);
           menu.hide();
@@ -283,8 +277,7 @@ Fixture {
             menu.dispatch("2");
           }
           if (++at.step <= 2) return false;
-          at.passed = at.packed && root.ran === "b" && !bar.compact && place() === at.before;
-          if (!at.passed) console.info("# " + [at.packed, at.before, place(), root.ran, bar.compact].join(" | "));
+          at.passed = suite.holds({ packed: at.packed, ran: root.ran === "b", labelled: !bar.compact, still: place() === at.before }, at.before, place(), root.ran);
           bar.room = 300;
           bar.width = Qt.binding(() => bar.implicitWidth);
           menu.hide();
@@ -317,8 +310,7 @@ Fixture {
             root.ran = "b";
           }
           if (++at.step <= 2) return false;
-          at.passed = menu.bar.actions[0]?.item.detail === "2/3" && !bar.compact && place() === at.before;
-          if (!at.passed) console.info("# " + [at.before, place(), menu.bar.actions[0]?.item.detail, bar.compact].join(" | "));
+          at.passed = suite.holds({ detail: menu.bar.actions[0]?.item.detail === "2/3", labelled: !bar.compact, still: place() === at.before }, at.before, place(), menu.bar.actions[0]?.item.detail);
           bar.room = 300;
           bar.width = Qt.binding(() => bar.implicitWidth);
           menu.hide();
@@ -357,8 +349,7 @@ Fixture {
           menu.hold("Help");
           const named = menu.hints.find(entry => entry.desc === "Lists...")?.detail;
           menu.hold("");
-          at.passed = bar.compact && shown === "2/3" && named === "2/3" && place() === at.before;
-          if (!at.passed) console.info("# " + [at.before, place(), shown, named, bar.compact].join(" | "));
+          at.passed = suite.holds({ compact: bar.compact, shown: shown === "2/3", named: named === "2/3", still: place() === at.before }, at.before, place(), shown, named);
           bar.room = 300;
           bar.width = Qt.binding(() => bar.implicitWidth);
           menu.hide();
@@ -383,8 +374,7 @@ Fixture {
           const shown = menu.choosing && menu.choices.bodyActions.length === 9;
           menu.hide();
           plugin.actions = was;
-          if (!shown || ranges !== "") console.info("# " + [shown, ranges].join(" | "));
-          return shown && ranges === "";
+          return suite.holds({ shown, ranges: ranges === "" }, ranges);
         }
       },
       {
@@ -413,10 +403,9 @@ Fixture {
           plugin.items = [];
           plugin.items = [{ id: "a", actions: [{ key: "d" }] }];
           const gone = !menu.cursorOnBar;
-          if (!filter || !input || !on || !gone) console.info("# " + [filter, input, on, gone].join(" | "));
           menu.hide();
           plugin.items = was;
-          return filter && input && on && gone;
+          return suite.holds({ filter, input, on, gone });
         }
       },
       {
@@ -440,11 +429,11 @@ Fixture {
           const moved = menu.dispatch("Right") && steps === 0 && menu.bar.cursorItem?.desc === "Vee" && menu.dispatch("Left") && menu.bar.cursorItem?.desc === "Mute";
           const runs = menu.dispatch("Return") && mutes === 1 && menu.cursorOnBar;
           const rows = menu.dispatch("Up") && !menu.cursorOnBar && !dimmed() && moves() === "Up,Down" && menu.dispatch("Right") && steps === 1;
-          if (!(on && onBar && moved && runs && rows)) console.info("# " + [on, onBar, moved, runs, rows, moves(), steps].join(" | "));
+          const passed = suite.holds({ on, onBar, moved, runs, rows }, moves(), steps);
           menu.hide();
           plugin.items = was[0];
           plugin.actions = was[1];
-          return on && onBar && moved && runs && rows;
+          return passed;
         }
       },
       {
@@ -467,12 +456,12 @@ Fixture {
           filledRow.yielded = false;
           filledRow.click(Qt.LeftButton);
           const lit = mutes === 1;
-          if (!(mute && dimmed && lit)) console.info("# " + [!!mute, dimmed, lit, mutes].join(" | "));
+          const passed = suite.holds({ mute: !!mute, dimmed, lit }, mutes);
           menu.hide();
           plugin.items = was[0];
           plugin.actions = was[1];
           filledRow.item = was[2];
-          return !!mute && dimmed && lit;
+          return passed;
         }
       },
       {
@@ -545,9 +534,7 @@ Fixture {
           bluetooth.fields = was[0];
           barItem.item = was[1];
           filledRow.item = was[2];
-          const want = "| |off / Headset|80% Headset|80% / |off |off / off| |off";
-          if (seen !== want) console.info("# " + seen);
-          return seen === want;
+          return suite.holds({ seen: seen === "| |off / Headset|80% Headset|80% / |off |off / off| |off" }, seen);
         }
       },
       {
@@ -564,9 +551,7 @@ Fixture {
           };
           const seen = [shows("a"), shows("b"), shows("a", { icon: "x" })].join(" / ");
           [bluetooth.fields, bluetooth.glyph, barItem.item] = was;
-          const want = "a||Bluetooth, Headset, 80% / b||Bluetooth, Headset, 80% / x||Bluetooth, Headset, 80%";
-          if (seen !== want) console.info("# " + seen);
-          return seen === want;
+          return suite.holds({ seen: seen === "a||Bluetooth, Headset, 80% / b||Bluetooth, Headset, 80% / x||Bluetooth, Headset, 80%" }, seen);
         }
       },
       {
@@ -587,8 +572,7 @@ Fixture {
           KeepAwake.toggle();
           const gone = !drawn() && drawn("Asleep");
           menu.hide();
-          if (!hidden || !listed || !acted || !shown || !gone) console.info("# " + [hidden, listed, acted, shown, gone].join(" | "));
-          return hidden && listed && acted && shown && gone;
+          return suite.holds({ hidden, listed, acted, shown, gone });
         }
       },
       {
@@ -704,8 +688,7 @@ Fixture {
           if (++at.step <= 3) return false;
           const seen = Array.from(bar.rows[1].children).filter(child => child instanceof BarItem)
             .map(item => Array.from(item.content).find(child => child instanceof MenuStatus)).map(status => status.text + (status.cut ? " cut" : ""));
-          at.passed = seen.length === 2 && seen[0] === root.neighbour + " cut" && seen[1] === "connected";
-          if (!at.passed) console.info("# " + seen.join(" | "));
+          at.passed = suite.holds({ seen: seen.length === 2 && seen[0] === root.neighbour + " cut" && seen[1] === "connected" }, ...seen);
           bar.room = 300;
           bar.width = Qt.binding(() => bar.implicitWidth);
           menu.hide();
@@ -746,8 +729,7 @@ Fixture {
             .map(row => Array.from(row.content).find(child => child instanceof MenuStatus)).map(status => status.text + status.detail + ":" + Math.round(status.width)).join());
           if (at.step > 2 && at.step < 6) menu.dispatch("Down");
           if (++at.step <= 7) return false;
-          at.passed = menu.cursorOnBar && at.seen.length === 4 && at.seen.every(seen => seen === at.seen[0]) && at.seen[0].includes(root.neighbour);
-          if (!at.passed) console.info("# " + [menu.cursorOnBar, at.seen.join(" | ")].join(" | "));
+          at.passed = suite.holds({ onBar: menu.cursorOnBar, still: at.seen.length === 4 && at.seen.every(seen => seen === at.seen[0]) && at.seen[0].includes(root.neighbour) }, ...at.seen);
           bar.room = 300;
           bar.width = Qt.binding(() => bar.implicitWidth);
           menu.hide();
@@ -838,8 +820,7 @@ Fixture {
             const wider = at.wanted.slice(1).map(wanted => wanted - at.wanted[0]);
             const stops = menu.bar.stops.map(stop => stop.item.desc).join() === "A,B";
             const passes = menu.dispatch("Down") && menu.dispatch("Down") && menu.bar.cursorItem?.desc === "A" && menu.dispatch("Right") && menu.bar.cursorItem?.desc === "B";
-            const passed = gaps.join() === 2 * Metrics.itemPaddingX + ",24" && wider.join() === gaps.join() && stops && passes;
-            if (!passed) console.info("# " + [gaps, wider, stops, passes].join(" | "));
+            const passed = suite.holds({ gaps: gaps.join() === 2 * Metrics.itemPaddingX + ",24", wider: wider.join() === gaps.join(), stops, passes }, gaps, wider);
             menu.hide();
             root.acted = null;
             return passed;
@@ -870,9 +851,7 @@ Fixture {
           if (at.step === bars.length) {
             menu.hide();
             root.acted = null;
-            const want = at.gaps.map((gap, i) => i ? gap + ":" + gap : "0:0").join();
-            if (at.seen.join() !== want) console.info("# " + at.seen.join(" | "));
-            return at.seen.join() === want;
+            return suite.holds({ gaps: at.seen.join() === at.gaps.map((gap, i) => i ? gap + ":" + gap : "0:0").join() }, ...at.seen);
           }
           menu.hide();
           menu.show();
@@ -894,9 +873,7 @@ Fixture {
           const shown = desc => Array.from(bar.rows[1].children).concat(Array.from(bar.rows[3].children)).find(child => child.item?.desc === desc);
           const spans = [["A", "B"], ["C", "D"], ["F", "F"], ["G", "G"]].map(([first, last]) => [shown(first).x, shown(last).x + shown(last).width - shown(first).x].map(Math.round).join());
           const seen = bar.parts.slice(1).map(part => [part.x - bar.rows[part.parent === bar.rows[1].parent ? 1 : 3].x, part.width].map(Math.round).join());
-          const passed = bar.parts.length === 5 && bar.parts[0] === bar.rows[0] && seen.join(" ") === spans.join(" ");
-          if (!passed) console.info("# " + bar.parts.length + " | " + seen.join(" ") + " | " + spans.join(" "));
-          return passed;
+          return suite.holds({ parts: bar.parts.length === 5 && bar.parts[0] === bar.rows[0], spans: seen.join(" ") === spans.join(" ") }, bar.parts.length, seen.join(" "), spans.join(" "));
         }
       },
       {
@@ -911,8 +888,7 @@ Fixture {
           const level = !menu.bar.split && bar.spacing === Config.theme.spacing;
           menu.hide();
           Config.menu.bar.right = was;
-          if (!top || !level) console.info("# " + [top, level].join(" | "));
-          return top && level;
+          return suite.holds({ top, level });
         }
       },
       {
@@ -937,8 +913,7 @@ Fixture {
           const middle = centre.parent.x + centre.x + centre.width / 2;
           const item = Array.from(right.children).find(child => child instanceof BarItem);
           const cut = item ? Array.from(item.content).find(child => child instanceof MenuStatus)?.cut : null;
-          at.passed = Math.abs(middle - bar.width / 2) < 1 && right.parent.width < right.parent.wanted && cut === true;
-          if (!at.passed) console.info("# " + [middle, bar.width / 2, right.parent.width, right.parent.wanted, cut].join(" | "));
+          at.passed = suite.holds({ middle: Math.abs(middle - bar.width / 2) < 1, squeezed: right.parent.width < right.parent.wanted, cut: cut === true }, middle, bar.width / 2, right.parent.width, right.parent.wanted);
           bar.room = 300;
           bar.width = Qt.binding(() => bar.implicitWidth);
           menu.hide();
@@ -977,9 +952,8 @@ Fixture {
           const icons = menu.bar.folded && bar.compact && menu.bar.actions.length === 1 && named() && menu.dispatch("f") && menu.open;
           menu.push({ kind: "entry", entry: level(undefined) });
           const labels = menu.focused.fold === "" && menu.bar.folded === menu.bar.narrowed && menu.bar.actions.length === 1 && named() === menu.bar.folded;
-          if (!icons || !labels) console.info("# " + [icons, labels].join(" | "));
           menu.hide();
-          return icons && labels;
+          return suite.holds({ icons, labels });
         }
       },
       {

@@ -41,9 +41,9 @@ Fixture {
           menu.dispatch("Escape");
           menu.pickList("devices");
           const picker = menu.layout.join() === "input,body,bar" && menu.body.filtering;
-          if (!level || !acts || !child || !back || !choices || !picker) console.info("# " + [level, acts, child, back, choices, picker, menu.layout.join()].join(" | "));
+          const passed = suite.holds({ level, acts, child, back, choices, picker }, menu.layout.join());
           menu.hide();
-          return level && acts && child && back && choices && picker;
+          return passed;
         }
       },
       {
@@ -82,8 +82,7 @@ Fixture {
             menu.push({ kind: "entry", entry: { desc: "Resize", layout: ["bar"], submenu: [{ key: "f", desc: "Full width", icon: "x", cmd: "true" }] }, width: 500 });
           }
           if (++at.step <= 8) return false;
-          at.passed = at.fits && at.held && at.floor && menu.body.width === 500;
-          if (!at.passed) console.info("# " + [at.width, at.grown, bar.wanted, at.fits, at.held, at.floor, menu.body.width].join(" | "));
+          at.passed = suite.holds({ fits: at.fits, held: at.held, floor: at.floor, width: menu.body.width === 500 }, at.width, at.grown, bar.wanted, menu.body.width);
           menu.hide();
           if (at.passed) root.acted = null;
           return at.passed;
@@ -103,8 +102,7 @@ Fixture {
           if (at.fits !== undefined) return at.fits;
           if (at.step === 2) bar.valueWidest = 40.5;
           if (++at.step <= 4) return false;
-          at.fits = bar.wanted >= bar.implicitWidth;
-          if (!at.fits) console.info("# " + [bar.wanted, bar.implicitWidth].join(" | "));
+          at.fits = suite.holds({ fits: bar.wanted >= bar.implicitWidth }, bar.wanted, bar.implicitWidth);
           menu.hide();
           return at.fits;
         }
@@ -130,8 +128,7 @@ Fixture {
             value.text = "x";
           }
           if (++at.step <= 6) return false;
-          at.passed = at.grown > 0 && menu.body.width === at.grown;
-          if (!at.passed) console.info("# " + [at.width, at.grown, menu.body.width].join(" | "));
+          at.passed = suite.holds({ grown: at.grown > 0 && menu.body.width === at.grown }, at.width, at.grown, menu.body.width);
           value.text = Qt.binding(() => value.state.text ?? "");
           menu.hide();
           if (at.passed) root.acted = null;
@@ -151,9 +148,9 @@ Fixture {
           menu.push({ kind: "entry", entry: { submenu: [{ key: "f", desc: "Full width", icon: "x", cmd: "true" }] } });
           menu.dispatch("?");
           const body = menu.layout.join() === "input,body,bar" && menu.hinted === menu.body;
-          if (!apart || !closed || !body) console.info("# " + [apart, closed, body, menu.layout.join()].join(" | "));
+          const passed = suite.holds({ apart, closed, body }, menu.layout.join());
           menu.hide();
-          return apart && closed && body;
+          return passed;
         }
       },
       {
@@ -185,9 +182,9 @@ Fixture {
           const clicked = !!item && menu.open && !menu.cursorOnBar;
           menu.dispatch("Escape");
           const left = menu.open && menu.levels.length === 0;
-          if (!clicked || !left) console.info("# " + [clicked, left, menu.levels.length].join(" | "));
+          const passed = suite.holds({ clicked, left }, menu.levels.length);
           menu.hide();
-          return clicked && left;
+          return passed;
         }
       },
       {
@@ -262,8 +259,8 @@ Fixture {
           menu.dispatch("t");
           const fromPin = [tab, tab, tab].map(key => menu.handleKey(key) && at());
           Config.menu.input = null;
-          if (steps.join() !== "Note,Add a task...,body,Add a task...,Note,body" || fromPin.join() !== "Add a task...,Note,t") console.info("# " + steps.join() + " / " + fromPin.join());
-          return steps.join() === "Note,Add a task...,body,Add a task...,Note,body" && fromPin.join() === "Add a task...,Note,t" && pin.focused && root.undocking();
+          return suite.holds({ steps: steps.join() === "Note,Add a task...,body,Add a task...,Note,body", fromPin: fromPin.join() === "Add a task...,Note,t" }, steps.join(), fromPin.join())
+            && pin.focused && root.undocking();
         }
       },
       {
@@ -282,9 +279,9 @@ Fixture {
           menu.show();
           menu.bar.barOf([{ desc: "D", list: "devices", limit: 1, pins }]).find(item => item.key === "0")?.select();
           const barred = menu.level?.picking && labels(menu.body) === "Bee,a-1";
-          if (!pinned || !barred) console.info("# " + [pinned, barred, labels(menu.body)].join(" | "));
+          const passed = suite.holds({ pinned, barred }, labels(menu.body));
           menu.hide();
-          return pinned && barred;
+          return passed;
         }
       },
       {
@@ -339,8 +336,7 @@ Fixture {
           const ran = menu.handleKey(key(Qt.Key_F, "f")) && flipped === 1;
           const opened = menu.handleKey(key(Qt.Key_A, "a")) && menu.level?.entry?.desc === "Audio";
           plugin.actions = {};
-          if (!unbound || !pinned || !ran || !opened) console.info("# " + [flipped, unbound, pinned, ran, opened].join(" | "));
-          return unbound && pinned && ran && opened && root.undocking();
+          return suite.holds({ unbound, pinned, ran, opened }, flipped) && root.undocking();
         }
       },
       {
@@ -393,8 +389,7 @@ Fixture {
           menu.dispatch("e");
           menu.dispatch("Down");
           const pinned = menu.focused === menu.modelOf("e") && returns() === Words.pick;
-          if (!body || !pinned) console.info("# " + returns());
-          return body && pinned && root.undocking();
+          return suite.holds({ body, pinned }, returns()) && root.undocking();
         }
       },
       {
@@ -472,9 +467,9 @@ Fixture {
           const pinnedLegend = legend();
           menu.stepBack();
           const back = shown() === "" && legend() === bodyLegend && slots() === bodySlots;
-          if (!body || !pinned || !back) console.info("# " + [bodyActions, bodyLegend, listed(), flipped, pinnedLegend, shown()].join(" | "));
+          const passed = suite.holds({ body, pinned, back }, bodyActions, bodyLegend, listed(), flipped, pinnedLegend, shown());
           plugin.actions = {};
-          return body && pinned && back && root.undocking();
+          return passed && root.undocking();
         }
       },
       {
@@ -509,8 +504,7 @@ Fixture {
           const toPin = !menu.cursorOnBar && menu.focused === pin;
           menu.stepBack();
           const toBody = menu.focused === menu.body;
-          if (!entered || !toPin || !toBody) console.info("# " + [entered, toPin, toBody, (menu.bar.stops ?? []).map(stop => stop.id)].join(" | "));
-          return entered && toPin && toBody && root.undocking();
+          return suite.holds({ entered, toPin, toBody }, (menu.bar.stops ?? []).map(stop => stop.id)) && root.undocking();
         }
       },
       {
@@ -612,8 +606,7 @@ Fixture {
           pin.stopFilter();
           const rest = pin.rows.length === 3;
           plugin.items = was;
-          if (many !== "10,10,Page_Down 1-10 of 14" || few !== "5,5," || !zero || !paged || !rest) console.info("# " + [many, few, zero, paged, rest].join(" | "));
-          return many === "10,10,Page_Down 1-10 of 14" && few === "5,5," && zero && paged && rest && root.undocking();
+          return suite.holds({ many: many === "10,10,Page_Down 1-10 of 14", few: few === "5,5,", zero, paged, rest }, many, few) && root.undocking();
         }
       },
       {
@@ -820,9 +813,9 @@ Fixture {
           menu.dispatch("Escape");
           const closed = !menu.choosing && menu.layout.join() === "input,body,bar" && menu.focused === menu.body && Calendar.eventsOn(day).length === 1
             && Clock.dayKey(month.selected) === "2099-01-01";
-          if (!over || !hidden || !closed) console.info("# " + [over, hidden, closed, menu.layout.join(), Clock.dayKey(month.selected)].join(" | "));
+          const passed = suite.holds({ over, hidden, closed }, menu.layout.join(), Clock.dayKey(month.selected));
           root.undocking();
-          return over && hidden && closed;
+          return passed;
         }
       },
       {
@@ -850,8 +843,7 @@ Fixture {
           const label = root.findAll(row, child => child instanceof Label && child.visible && child.text === "Twelve chars")[0];
           const gap = Config.theme.spacing;
           const hugs = !!dot && !!icon && !!label && Math.abs(dot.x - icon.x - icon.width - gap) < 1 && Math.abs(label.x - dot.x - dot.width - gap) < 1;
-          const whole = menu.choosing && menu.choices.width < 600 && !row.cut && hugs;
-          if (!whole) console.info("# " + [menu.choices.width, pinView.width, row.implicitWidth, hugs].join(" | "));
+          const whole = suite.holds({ open: menu.choosing && menu.choices.width < 600, whole: !row.cut, hugs }, menu.choices.width, pinView.width, row.implicitWidth);
           pinView.level = menu.body;
           pinView.width = 300;
           menu.hide();
@@ -877,8 +869,7 @@ Fixture {
           const row = root.findAll(pinView, child => child instanceof MenuRow && child.visible && child.item.id === "a")[0];
           root.ran += ".";
           if (!row || row.width === 0 || root.ran.length < 4) return false;
-          const whole = menu.choosing && menu.choices.width > 30 * Metrics.cell && menu.choices.width < 600 && !row.cut;
-          if (!whole) console.info("# " + [menu.choices.width, pinView.width, row.implicitWidth].join(" | "));
+          const whole = suite.holds({ open: menu.choosing && menu.choices.width > 30 * Metrics.cell && menu.choices.width < 600, whole: !row.cut }, menu.choices.width, pinView.width, row.implicitWidth);
           pinView.level = menu.body;
           pinView.width = 300;
           menu.hide();
@@ -903,9 +894,8 @@ Fixture {
           const opened = menu.dispatch("l") && menu.choosing && covered();
           menu.dispatch("Escape");
           const closed = !menu.choosing && !covered();
-          if (!open || !opened || !closed) console.info("# " + [open, opened, closed].join(" | "));
           root.undocking();
-          return open && opened && closed;
+          return suite.holds({ open, opened, closed });
         }
       },
       {
@@ -926,9 +916,9 @@ Fixture {
           menu.dispatch("l");
           menu.dispatch("Escape");
           const kept = !menu.choosing && month.focused === focused && month.details;
-          if (!before || !kept) console.info("# " + [before, kept, focused, month.focused, month.details].join(" | "));
+          const passed = suite.holds({ before, kept }, focused, month.focused, month.details);
           root.undocking();
-          return before && kept;
+          return passed;
         }
       }
     ]
