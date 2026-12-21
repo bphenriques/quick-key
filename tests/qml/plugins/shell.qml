@@ -363,6 +363,16 @@ ShellRoot {
         }
       },
       {
+        name: "over IPC, an action not available now is refused, saying so, and does not run",
+        until: () => {
+          const custom = Plugins.get("custom");
+          custom.pickable = false;
+          const refused = custom.callAction("pick c2") === "pick is not available now" && custom.picked === "c1";
+          custom.pickable = true;
+          return refused;
+        }
+      },
+      {
         name: "in an action's choices, the first arrow moves from the one in use",
         until: () => {
           const entries = Config.menu.entries;

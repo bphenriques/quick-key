@@ -79,9 +79,9 @@ fileext = \".ics\""
 
 def khal-config [calendars: list, state: path]: nothing -> string {
   $calendars
-  | each {|c| $"[[($c.name)]]\npath = ($state | path join vdirs $c.name)\ncolor = \"($c.color)\"\nreadonly = True" }
+  | each {|c| $"[[($c.name)]]\npath = ($state | path join vdirs $c.name | to json --raw)\ncolor = \"($c.color)\"\nreadonly = True" }
   | prepend "[calendars]"
-  | append $"[sqlite]\npath = ($state | path join khal.db)"
+  | append $"[sqlite]\npath = ($state | path join khal.db | to json --raw)"
   | append $KHAL_LOCALE
   | str join "\n"
 }

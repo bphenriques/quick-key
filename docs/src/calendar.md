@@ -70,7 +70,7 @@ The `calendars` action's choices are the calendars the events file names, in its
 
 ## The events file
 
-The shell only reads `calendar.file`, watching it for changes. Until the file exists, the month shows alone. `calendarSync` writes it from a list of calendars (vdirsyncer, khal), but anything that writes this works:
+The shell only reads `calendar.file`, watching it for changes. Until the file exists, the month shows alone. Its folder must exist before the shell starts. `calendarSync` writes it from a list of calendars (vdirsyncer, khal), but anything that writes this works:
 
 ```json
 {

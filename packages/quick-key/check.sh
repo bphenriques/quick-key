@@ -89,6 +89,11 @@ for key in $(grep -rhoE '\bGlyphs\.[a-zA-Z]+' --include='*.qml' . | sed 's/^Glyp
   grep -qsE "(property [a-z]+|function) $key\b" ui/Glyphs.qml || fail "Glyphs.$key, which ui/Glyphs.qml does not declare"
 done
 
+# The kit draws: a glyph's codepoint is written in ui/Glyphs.qml, or as a plugin setting's default.
+for file in $(grep -rlE '\\u\{F' --include='*.qml' --include='*.js' . | grep -vE '^\./(ui/Glyphs|plugins/[^/]+/Settings)\.qml$'); do
+  fail "$file: a glyph outside ui/Glyphs.qml"
+done
+
 # Tools: commands come from the config, run with sh -c, never named in QML.
 for file in $(grep -rlE '(execDetached\(|command: |command = )\[ *"[^s"]|"sh", "-c", "' --include='*.qml' .); do
   fail "$file: runs a command named in QML"

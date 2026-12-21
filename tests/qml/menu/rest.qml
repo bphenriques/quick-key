@@ -288,6 +288,11 @@ Fixture {
         until: () => send.code === 2 && send.output.startsWith("quick-key-send: the socket's path is too long")
       },
       {
+        name: "the bundled client fails with no XDG_RUNTIME_DIR, never guessing a folder",
+        start: () => send.run(["menu", "press", "b", "3"], { XDG_RUNTIME_DIR: "" }),
+        until: () => send.code === 2 && send.output.startsWith("quick-key-send: XDG_RUNTIME_DIR is unset")
+      },
+      {
         name: "a call that throws is answered with its error, and the client fails with it",
         start: () => send.run(["menu", "broken"]),
         until: () => send.code === 1 && send.output === "quick-key-send: no menu\n"

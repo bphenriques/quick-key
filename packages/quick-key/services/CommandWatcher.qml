@@ -17,7 +17,10 @@ CommandProcess {
   Component.onCompleted: start()
 
   // A new command replaces the running one once it exits.
-  onShellChanged: if (running) running = false; else start()
+  onShellChanged: {
+    delay = 2000;
+    if (running) running = false; else start();
+  }
 
   property int delay: 2000
 

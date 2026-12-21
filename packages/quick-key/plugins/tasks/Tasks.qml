@@ -92,7 +92,7 @@ Plugin {
       choose: id => Kept.set(root.name + ".completed", id)
     },
     lists: {
-      icon: () => "\u{F0279}", // md-format_list_bulleted
+      icon: () => Glyphs.lists,
       detail: () => Words.shownOf(root.lists.filter(list => list.active).length, root.lists.length),
       // Nothing to choose with one list, unless it is hidden, which would leave it so.
       available: () => root.lists.length > 1 || root.lists.some(list => !list.active),

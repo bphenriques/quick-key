@@ -84,7 +84,14 @@ Singleton {
 
       parser: SplitParser {
         onRead: line => {
-          const reply = JSON.parse(line);
+          let reply;
+          try {
+            reply = JSON.parse(line);
+          } catch (error) {
+            console.warn("niri: the answer to", socket.message, "is no JSON:", error);
+            socket.connected = false;
+            return;
+          }
           if (!reply.Ok) console.warn("niri: refused", socket.message + ":", JSON.stringify(reply.Err ?? reply));
           else if (socket.callback) socket.callback(reply.Ok);
           socket.connected = false;
@@ -94,12 +101,25 @@ Singleton {
   }
 
   Socket {
+    id: events
+    property bool warned: false
+
     path: Quickshell.env("NIRI_SOCKET")
     connected: true
     onConnectedChanged: if (connected) write('"EventStream"\n')
 
     parser: SplitParser {
-      onRead: line => internal.handle(JSON.parse(line))
+      onRead: line => {
+        let event;
+        try {
+          event = JSON.parse(line);
+        } catch (error) {
+          if (!events.warned) console.warn("niri: an event is no JSON, skipped:", error);
+          events.warned = true;
+          return;
+        }
+        internal.handle(event);
+      }
     }
   }
 }

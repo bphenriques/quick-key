@@ -14,8 +14,12 @@ int main(int argc, char **argv) {
     return 2;
   }
   const char *dir = getenv("XDG_RUNTIME_DIR"), *display = getenv("WAYLAND_DISPLAY");
+  if (!dir || !*dir) {
+    fprintf(stderr, "quick-key-send: XDG_RUNTIME_DIR is unset, so there is no socket to find\n");
+    return 2;
+  }
   struct sockaddr_un addr = {.sun_family = AF_UNIX};
-  int needed = snprintf(addr.sun_path, sizeof addr.sun_path, "%s/quick-key-%s.sock", dir && *dir ? dir : "/tmp", display && *display ? display : "wayland-0");
+  int needed = snprintf(addr.sun_path, sizeof addr.sun_path, "%s/quick-key-%s.sock", dir, display && *display ? display : "wayland-0");
   if (needed < 0 || (size_t)needed >= sizeof addr.sun_path) {
     fprintf(stderr, "quick-key-send: the socket's path is too long for a Unix socket\n");
     return 2;
@@ -25,9 +29,13 @@ int main(int argc, char **argv) {
   struct timeval timeout = {.tv_sec = 5};
   signal(SIGPIPE, SIG_IGN);
   int fd = socket(AF_UNIX, SOCK_STREAM, 0);
+  if (fd < 0) {
+    perror("quick-key-send: socket");
+    return 1;
+  }
   setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof timeout);
   setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof timeout);
-  if (fd < 0 || connect(fd, (struct sockaddr *)&addr, sizeof addr) < 0) {
+  if (connect(fd, (struct sockaddr *)&addr, sizeof addr) < 0) {
     fprintf(stderr, "quick-key-send: no quick-key listens on %s\n", addr.sun_path);
     return 1;
   }

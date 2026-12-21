@@ -12,7 +12,10 @@ Scope {
   // Each call by name, given the rest of the line.
   required property var targets
   // One per Wayland display, as foot's server does, so a nested session's shell never answers the outer one.
-  readonly property string path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/quick-key-" + (Quickshell.env("WAYLAND_DISPLAY") || "wayland-0") + ".sock"
+  readonly property string runtimeDir: Quickshell.env("XDG_RUNTIME_DIR") || ""
+  readonly property string path: runtimeDir ? runtimeDir + "/quick-key-" + (Quickshell.env("WAYLAND_DISPLAY") || "wayland-0") + ".sock" : ""
+
+  Component.onCompleted: if (!runtimeDir) console.warn("socket: XDG_RUNTIME_DIR is unset, so there is no socket; only qs ipc answers");
 
   // Kept over a reload, which hands the socket on; a new process checks first.
   PersistentProperties {

@@ -67,16 +67,20 @@ Scope {
     const id = call.trim().slice(name.length).trim();
     const action = actions[name];
     if (!action) return "no such action: " + name + "; one of " + Object.keys(actions).join(", ");
+    const unavailable = name + " is not available now";
     if (action.prompt) {
       if (!id) return name + " needs text";
-      if (action.available([])) action.send(id);
+      if (!action.available([])) return unavailable;
+      action.send(id);
     } else if (action.choices) {
       const ids = Array.from(action.choices()).map(choice => choice.id);
       if (!ids.includes(id)) return (id ? "no such choice: " + id : name + " needs a choice") + "; one of " + ids.join(", ");
-      if (action.available([])) action.choose(id);
+      if (!action.available([])) return unavailable;
+      action.choose(id);
     } else if (id) {
       return name + " takes no choice";
-    } else if (action.run && action.available([])) {
+    } else if (action.run) {
+      if (!action.available([])) return unavailable;
       action.run(false, [], null);
     }
     return "";
