@@ -4,6 +4,7 @@ import qs.services
 import qs.ui
 import qs.builtins
 import "../../ui/places.js" as Places
+import "../../ui/cursor.js" as Steps
 
 // The bar (docs/src/menu.md#bars): its slots, Ctrl keys, left side and cursor stops; the menu keeps whether the cursor is on it.
 QtObject {
@@ -61,8 +62,7 @@ QtObject {
     ids: root.stops.map(stop => stop.id)
     columns: Math.max(1, ids.length)
     // ↑↓ only where no row on screen binds either; ←→ always, taken from a row binding them (a level's volume) while the cursor is here.
-    free: [["Up", "Down"]].filter(pair => root.stops.length && !pair.some(key => root.menu.shown.some(model => root.menu.find(model.items, key))))
-      .reduce((all, pair) => all.concat(pair), root.takes)
+    free: root.takes.concat(Steps.freed(root.stops.length ? [["Up", "Down"]] : [], key => root.menu.shown.some(model => root.menu.find(model.items, key))))
   }
   readonly property var takes: stops.length ? ["Left", "Right"] : []
   readonly property var cursorItem: stops.find(stop => stop.id === cursor.current)?.item ?? null

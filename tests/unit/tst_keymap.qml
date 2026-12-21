@@ -28,6 +28,11 @@ TestCase {
     return hit ? hit.island + ":" + hit.what : "";
   }
 
+  function test_isDigit() {
+    verify(Keymap.isDigit("0") && Keymap.isDigit("9"));
+    verify(!Keymap.isDigit("a") && !Keymap.isDigit("10") && !Keymap.isDigit("Alt+1") && !Keymap.isDigit(undefined));
+  }
+
   function test_owner_routes_by_owner() {
     compare(to(owner, "2"), "t:row");
     compare(Keymap.route(owner, "2").item.desc, "Task 2");

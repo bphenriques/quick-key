@@ -81,4 +81,11 @@ TestCase {
     compare(step(0, "constructor"), -1);
     compare(Steps.next(0, 2, -1, "Down", all), -1);
   }
+
+  function test_freed() {
+    const pairs = [["Up", "Down"], ["Left", "Right"]];
+    compare(Steps.freed(pairs, () => false), all);
+    compare(Steps.freed(pairs, key => key === "Right"), ["Up", "Down"]);
+    compare(Steps.freed([], () => false), []);
+  }
 }

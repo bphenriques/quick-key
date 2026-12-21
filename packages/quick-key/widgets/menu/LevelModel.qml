@@ -5,6 +5,7 @@ import qs.services
 import qs.ui
 import qs.builtins
 import "keymap.js" as Keymap
+import "../../ui/cursor.js" as Steps
 
 // What a level shows and does by itself; the menu keeps its history, bar and keys.
 Scope {
@@ -56,7 +57,7 @@ Scope {
   readonly property Cursor cursor: Cursor {
     ids: root.cursorRows.map(root.idOf)
     columns: root.content ? 1 : root.columns
-    free: [["Up", "Down"]].concat(root.content ? [] : [["Left", "Right"]]).filter(pair => root.cursorRows.length && !pair.some(key => root.menu.find(root.items, key))).reduce((all, pair) => all.concat(pair), [])
+    free: Steps.freed(root.cursorRows.length ? [["Up", "Down"]].concat(root.content ? [] : [["Left", "Right"]]) : [], key => root.menu.find(root.items, key))
     // The one in use, where a row marks it: a list's item or an action's choice; a menu's lit rows are toggles, not one in use.
     from: root.content || root.picks ? root.cursorRows.filter(row => row.active).map(root.idOf)[0] : undefined
   }
@@ -124,7 +125,7 @@ Scope {
         bar: level => root.menu.bar.slotsOf(level.entry.bar ?? {}),
         // Own rows by letter (inLevel: a value beside the label, with its meter), then the list by digit.
         items: level => Array.from(level.entry.submenu ?? [])
-          .map(entry => Object.assign(root.itemOf(entry), { listed: /^[0-9]$/.test(entry.key), inLevel: true }))
+          .map(entry => Object.assign(root.itemOf(entry), { listed: Keymap.isDigit(entry.key), inLevel: true }))
           .concat(root.numbered(level.entry.list, level.entry.pins, root.levelList))
       },
       menu: {

@@ -65,11 +65,20 @@ function settingRule(path, kind) {
 // Where an entry sits, as a field's `on` lists them: a row or a bar entry, opening a level or not, a docked level, a list in a bar without a key.
 const places = ["row", "level", "docked", "bar", "barLevel", "barList"];
 
+function opensLevel(entry) {
+  return entry.submenu != null || entry.list != null || entry.view != null;
+}
+
+// Its key, or each of a pair, of whatever kind given.
+function keysOf(entry) {
+  return [].concat(entry.key ?? []);
+}
+
 // One docked that opens no level is the layout's problem, so it checks as a row.
 function placeOf(entry, inBar, docked) {
-  const level = entry.submenu != null || entry.list != null || entry.view != null;
+  const level = opensLevel(entry);
   if (docked && level) return "docked";
-  if (inBar && entry.list != null && [].concat(entry.key ?? []).length === 0) return "barList";
+  if (inBar && entry.list != null && keysOf(entry).length === 0) return "barList";
   if (inBar) return level ? "barLevel" : "bar";
   return level ? "level" : "row";
 }

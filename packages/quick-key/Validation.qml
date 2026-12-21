@@ -111,14 +111,14 @@ Singleton {
       if (!named) found.push(whose + " docked level " + (i + 1) + " takes a key: { level = \"t\"; } docks the " + where + " on t");
       else if (/\s/.test(dock.level)) found.push(docking + ", a key path: a docked level takes the key of one " + where);
       else if (!entry) found.push(docking + (barred.some(part => part?.key === dock.level) ? ", a bar entry: a docked level takes one " + where : ", which no " + where + " binds"));
-      else if (entry.submenu == null && entry.list == null && entry.view == null) found.push(docking + ", which opens no level");
+      else if (!Contract.opensLevel(entry)) found.push(docking + ", which opens no level");
       else if (keys.indexOf(dock.level) < i) found.push(docking + " more than once");
     }
     return found;
   }
 
   function onDigit(row) {
-    return [].concat(row.key ?? []).some(key => /^[0-9]$/.test(key));
+    return Contract.keysOf(row).some(Keymap.isDigit);
   }
 
   // Without a body, a level's entries are its bar's actions: what only the body draws has nowhere to show.
@@ -289,8 +289,8 @@ Singleton {
     const parts = barParts(bar);
     const barEntries = parts.filter(part => Config.kind(part) === "map");
     // Key names only: one of another kind is its entry's own problem.
-    const keys = entries.reduce((keys, entry) => keys.concat(entry.key ?? []), []).filter(key => typeof key === "string");
-    const barKeys = barEntries.reduce((keys, entry) => keys.concat(entry.key ?? []), []).filter(key => typeof key === "string");
+    const keys = entries.reduce((keys, entry) => keys.concat(Contract.keysOf(entry)), []).filter(key => typeof key === "string");
+    const barKeys = barEntries.reduce((keys, entry) => keys.concat(Contract.keysOf(entry)), []).filter(key => typeof key === "string");
     const found = [];
     for (const slot of Object.keys(bar ?? {})) {
       if (!Contract.settings.barSlots.includes(slot)) found.push("menu: " + path + "'s bar sets " + slot + ", none of " + Contract.settings.barSlots.join(", "));
@@ -323,7 +323,7 @@ Singleton {
     wrong(keys.filter(key => Contract.settings.reservedKeys.includes(key)), "keys reserved for the menu");
     wrong(barKeys.filter(key => key !== "+" && key.includes("+")), "bar keys with a modifier, which Ctrl already takes");
     wrong(barKeys.filter(key => /^[^\sA-Za-z0-9]$/.test(key)), "bar keys on a symbol, which Ctrl gives no name");
-    wrong(barKeys.filter(key => /^[0-9]$/.test(key)), "bar keys on a digit, reserved for its lists");
+    wrong(barKeys.filter(Keymap.isDigit), "bar keys on a digit, reserved for its lists");
     // Each keyless list numbers its items from 1 (BarModel), so a second's digits would reach the first's.
     const lists = barEntries.filter(entry => entry.list != null && !entry.key).map(called);
     if (lists.length > 1) found.push("menu: " + path + "'s bar shows " + lists.join(" and ") + " as lists without a key, whose items would share its digits: give all but one a key");
@@ -343,7 +343,7 @@ Singleton {
 
   // By desc and key, two of one desc told apart, else its key, else what it shows or runs, as a bar entry may have neither.
   function called(entry) {
-    const key = [].concat(entry.key ?? []).filter(key => typeof key === "string").join(", ");
+    const key = Contract.keysOf(entry).filter(key => typeof key === "string").join(", ");
     if (entry.group != null) return "a group";
     if (typeof entry.desc === "string") return "'" + entry.desc + "'" + (key ? " (" + key + ")" : "");
     if (key) return "the entry on '" + key + "'";
@@ -414,11 +414,11 @@ Singleton {
     }
     const found = [];
     const unknown = Object.keys(entry).filter(key => !(key in fields));
-    const keys = [].concat(entry.key ?? []);
+    const keys = Contract.keysOf(entry);
     const rows = Config.kind(entry.submenu) === "list" ? Array.from(entry.submenu).filter(row => Config.kind(row) === "map") : [];
     if (Config.kind(entry.key) === "list" && !keys.every(key => typeof key === "string")) found.push("sets key to no key names");
     const action = Actions.builtin[entry.action];
-    const level = entry.submenu != null || entry.list != null || entry.view != null;
+    const level = Contract.opensLevel(entry);
     const does = [entry.cmd != null, entry.action != null, level].filter(set => set).length;
     if (unknown.length) found.push("sets " + unknown.join(", ") + ", which no entry takes");
     const status = Statuses.builtin[entry.status];

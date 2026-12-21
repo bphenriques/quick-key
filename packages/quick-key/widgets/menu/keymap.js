@@ -12,6 +12,11 @@ function names(key) {
   return (typeof key === "string" ? [key] : Array.from(key ?? [])).filter(name => typeof name === "string" && name !== "");
 }
 
+// A bare digit, which a list numbers its items by.
+function isDigit(key) {
+  return /^[0-9]$/.test(key);
+}
+
 function hasMenu(item) {
   return item?.actions?.length > 0 || !!item?.app?.hasMenu;
 }
@@ -55,7 +60,7 @@ function rest(at) {
   if (focused && hasMenu(focused.cursorItem)) add("Alt+Return", focused.name, "itemMenu", { item: focused.cursorItem, cursor: true });
   let menus = 0;
   for (const island of islands)
-    for (const item of island.items ?? []) if (/^[0-9]$/.test(item.key) && hasMenu(item)) add("Alt+" + item.key, island.name, "itemMenu", { item, desc: menus++ ? undefined : words.helpItemMenu });
+    for (const item of island.items ?? []) if (isDigit(item.key) && hasMenu(item)) add("Alt+" + item.key, island.name, "itemMenu", { item, desc: menus++ ? undefined : words.helpItemMenu });
   for (const island of islands) if (island.filters) add("/", island.name, "filter", { desc: words.helpFilter });
   if (at.tab) {
     add("Tab", "", "tab", { desc: words.helpTab, step: 1 });
@@ -76,7 +81,7 @@ function barred(bar, words) {
   let menus = 0;
   for (const item of bar ?? []) {
     for (const name of names(item.key)) out.push({ key: "Ctrl+" + name, island: "bar", what: "bar", item, name, label: item.desc });
-    if (/^[0-9]$/.test(item.key) && hasMenu(item)) out.push({ key: "Ctrl+Alt+" + item.key, island: "bar", what: "itemMenu", item, desc: menus++ ? undefined : words?.helpBarItemMenu });
+    if (isDigit(item.key) && hasMenu(item)) out.push({ key: "Ctrl+Alt+" + item.key, island: "bar", what: "itemMenu", item, desc: menus++ ? undefined : words?.helpBarItemMenu });
   }
   return out;
 }

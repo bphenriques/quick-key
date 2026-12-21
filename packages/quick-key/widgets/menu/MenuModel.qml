@@ -174,7 +174,7 @@ Scope {
   // Top to bottom, each once, a docked level by its entry's key (Validation names what else is wrong).
   function layoutOf(at) {
     return Array.from(at ? at.entry.layout : Config.menu.layout)
-      .map(part => typeof part === "string" ? part : entriesAt(at).some(entry => entry.key === part?.level && (entry.submenu || entry.list || entry.view)) ? part.level : "")
+      .map(part => typeof part === "string" ? part : entriesAt(at).some(entry => entry.key === part?.level && Contract.opensLevel(entry)) ? part.level : "")
       .filter((name, index, all) => name && all.indexOf(name) === index);
   }
 
@@ -444,7 +444,7 @@ Scope {
   // A name only shows, unless it is a plugin's, by name or an entry's status.
   function runs(item) {
     const entry = item.entry;
-    return !!(item.select || Plugins.get(item.status ?? "") || entry && (entry.cmd || entry.action || entry.submenu || entry.list || entry.view));
+    return !!(item.select || Plugins.get(item.status ?? "") || entry && (entry.cmd || entry.action || Contract.opensLevel(entry)));
   }
 
   function activate(item, name, from = focused) {
@@ -458,7 +458,7 @@ Scope {
     } else if (!item.entry) {
       internal.ran = item;
       Plugins.get(item.status)?.activate();
-    } else if (item.entry.submenu || item.entry.list || item.entry.view) {
+    } else if (Contract.opensLevel(item.entry)) {
       body.viewModelOf(item.entry.view)?.reset();
       push({ kind: "entry", entry: item.entry, width: item.entry.width });
     } else {

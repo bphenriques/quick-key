@@ -27,3 +27,8 @@ function paged(count, size, at, pages) {
   const next = Math.max(0, Math.min(pageOf(count, size, count - 1), page + pages * size));
   return next !== page ? next : pages > 0 ? Math.min(count, page + size) - 1 : page;
 }
+
+// The arrows of `pairs` that `taken` leaves free, each pair whole or not at all, as one list.
+function freed(pairs, taken) {
+  return pairs.filter(pair => !pair.some(key => taken(key))).reduce((all, pair) => all.concat(pair), []);
+}

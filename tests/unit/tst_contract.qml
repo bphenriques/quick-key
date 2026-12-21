@@ -37,6 +37,19 @@ TestCase {
     compare(fields.hide.invalid([3]), "takes each item's id as a string");
   }
 
+  function test_opensLevel() {
+    verify(Contract.opensLevel({ submenu: [] }));
+    verify(Contract.opensLevel({ list: "tray" }));
+    verify(Contract.opensLevel({ view: "calendar" }));
+    verify(!Contract.opensLevel({ cmd: "x", submenu: null }));
+  }
+
+  function test_keysOf() {
+    compare(Contract.keysOf({ key: "a" }), ["a"]);
+    compare(Contract.keysOf({ key: ["Down", "Up"] }), ["Down", "Up"]);
+    compare(Contract.keysOf({}), []);
+  }
+
   function test_placeOf() {
     compare(Contract.placeOf({ key: "a", cmd: "x" }, false, false), "row");
     compare(Contract.placeOf({ key: "a", submenu: [] }, false, false), "level");
