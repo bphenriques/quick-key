@@ -6,6 +6,7 @@ import qs.ui
 import qs.builtins
 import "keymap.js" as Keymap
 import "../../ui/places.js" as Places
+import "../../contract.js" as Contract
 
 Scope {
   id: root
@@ -32,7 +33,7 @@ Scope {
   readonly property var home: levels.filter(level => level.kind !== "choices" && Config.kind(level.entry?.layout) === "list" && (level === under || Array.from(level.entry.layout).includes("body"))).pop() ?? null
   readonly property var homeLayout: layoutOf(home)
   // A docked level shows on its declaring level only, stepping aside on those opened from it.
-  readonly property var levelLayout: under === home ? homeLayout : homeLayout.filter(name => Validation.islands.includes(name))
+  readonly property var levelLayout: under === home ? homeLayout : homeLayout.filter(name => Contract.settings.islands.includes(name))
   readonly property var dockedKeys: dockedIn(levelLayout)
   // The island open choices act on, theirs while it shows, else the body; they hang beside it (Island.beside), none while closed.
   readonly property string actedOn: !choosing ? "" : levelLayout.includes(level.over) ? level.over : "body"
@@ -178,7 +179,7 @@ Scope {
   }
 
   function dockedIn(layout) {
-    return layout.filter(name => !Validation.islands.includes(name));
+    return layout.filter(name => !Contract.settings.islands.includes(name));
   }
 
   function modelOf(name) {

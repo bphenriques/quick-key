@@ -19,6 +19,49 @@ function valueProblems(subject, value, rule) {
     rule.choices && !rule.choices.includes(value) ? "one of " + rule.choices.join(", ") : ""].filter(why => why).map(why => said + why);
 }
 
+// What a setting asks past its kind, which the check holds and the reference says: `ranges` past which no screen lays the shell out (a number else 0 or
+// more, an opacity at most 1), `wholes` (counts and point sizes, which a fraction would be cut from), `choices`, and `unsetKinds`, which a null default
+// cannot say. `islands`, each at most once in a layout; `barSlots`; `reservedKeys`, the menu's own.
+const settings = {
+  ranges: {
+    "theme.fontSize": [6, 32],
+    "theme.iconSize": [4, 128],
+    "theme.padding": [0, 50],
+    "theme.spacing": [0, 50],
+    "theme.islandGap": [0, 50],
+    "theme.borderWidth": [0, 20],
+    "theme.radius": [0, 100],
+    "theme.itemRadius": [0, 100],
+    "theme.dimOpacity": [0.2, 1],
+    "theme.disabledOpacity": [0.2, 1],
+    "theme.animationDuration": [0, 2000],
+    "popups.timeout": [100, 60000],
+    "theme.edgeMargin": [0, 400],
+    "menu.width": [200],
+    "menu.columns": [1, 9],
+    "audio.step": [1],
+    "audio.max": [1, 150],
+    "brightness.step": [1],
+    "clock.firstDayOfWeek": [-1, 6],
+    "battery.low": [0, 100],
+    "battery.critical": [0, 100]
+  },
+  wholes: ["theme.fontSize", "menu.columns"],
+  choices: {
+    "theme.appIcons": ["colour", "grey", "tint"],
+    "theme.highlight": ["normal", "primary"]
+  },
+  unsetKinds: { "menu.entries": "list", "menu.bar.left": "list", "menu.bar.center": "list", "menu.bar.right": "list", "menu.input": "map", "menu.height": "integer" },
+  islands: ["input", "body", "bar"],
+  barSlots: ["left", "center", "right"],
+  reservedKeys: ["Escape", "?", "Tab", "Backtab"]
+};
+
+// A setting's rule at `path`, as valueProblems reads one.
+function settingRule(path, kind) {
+  return kind === "number" ? { range: settings.ranges[path] ?? [0, path.endsWith("Opacity") ? 1 : Infinity], whole: settings.wholes.includes(path) } : { choices: settings.choices[path] };
+}
+
 // Where an entry sits, as a field's `on` lists them: a row or a bar entry, opening a level or not, a docked level, a list in a bar without a key.
 const places = ["row", "level", "docked", "bar", "barLevel", "barList"];
 
@@ -53,7 +96,7 @@ function placesSaid(given) {
   return either(said);
 }
 
-// Given { states, lists, views, statuses }, the built-in tables, `columns`, menu.columns' range, `kind`, Config.kind, and `legend`, a legend's problem.
+// Given { states, lists, views, statuses }, the built-in tables, `kind`, Config.kind, and `legend`, a legend's problem.
 // Each field an entry takes, its comment the docs' reference, and what it asks: `kind`, the kinds it takes; `on`, the places it works, refused elsewhere;
 // `needs`, one of these set; `names`, a table it names one of, else a plugin, after a `!` if `negates`; `excludes`, fields it cannot sit beside;
 // `range`, `whole` and `choices`, as a setting's rule; `invalid`, what else is wrong with its value, else "".
@@ -90,7 +133,7 @@ function fields(given) {
     // Shows it on its bar only while the state it names is on, or off after a `!`; its key works either way.
     showWhen: { kind: "string", on: ["bar", "barLevel"], names: given.states, negates: true },
     // The columns its level lays its actions out in, over menu.columns.
-    columns: { kind: "number", on: levels, range: given.columns, whole: true },
+    columns: { kind: "number", on: levels, range: settings.ranges["menu.columns"], whole: true },
     // Its level lists these items on digits.
     list: { kind: "string", on: lists, names: given.lists },
     // Items kept on their digits, in order, dim while absent: each { match, desc, icon }, a glob on the item's id, what it is called, and an optional icon.

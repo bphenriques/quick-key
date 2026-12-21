@@ -116,11 +116,11 @@ ShellRoot {
   }
 
   function type(value, declared, path) {
-    if (declared.type === "int" || Validation.wholes.includes(path)) return "integer";
-    return { real: "number", string: "string", bool: "boolean" }[declared.type] ?? (value == null ? Config.unsetKinds[path] ?? "any" : Config.kind(value));
+    if (declared.type === "int" || Contract.settings.wholes.includes(path)) return "integer";
+    return { real: "number", string: "string", bool: "boolean" }[declared.type] ?? (value == null ? Contract.settings.unsetKinds[path] ?? "any" : Config.kind(value));
   }
 
-  // Beyond its kind, by the rule Validation checks.
+  // Beyond its kind, by the rule the check holds.
   function allowed(rule) {
     return rule.choices ? rule.choices.map(choice => code(JSON.stringify(choice))).join(", ") : rule.range ? Contract.bounds(rule.range) : "";
   }
@@ -157,7 +157,7 @@ ShellRoot {
       const rows = leaves(Config[group], kinds, group + ".").sort(byLine).map(({ path, value }) => {
         const parent = path.replace(/\.[^.]*$/, "");
         const colour = path.startsWith("theme.") && path.slice(6) in Config.colors;
-        return [code(path), type(value, declared[path], path), shown(value, declared[path]), colour ? Validation.colourForms.replace(/#\w+/g, code) : allowed(Validation.rule(path, Config.kind(value))), prose(declared[path].comment || declared[parent]?.comment || "")];
+        return [code(path), type(value, declared[path], path), shown(value, declared[path]), colour ? Validation.colourForms.replace(/#\w+/g, code) : allowed(Contract.settingRule(path, Config.kind(value))), prose(declared[path].comment || declared[parent]?.comment || "")];
       });
       text += table(["Setting", "Type", "Default", "Allowed", "Description"], merged(rows)) + "\n";
       if (group === "theme") text += presets();

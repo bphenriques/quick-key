@@ -5,7 +5,7 @@ import "contract.js" as Contract
 TestCase {
   name: "contract"
 
-  readonly property var fields: Contract.fields({ states: {}, lists: {}, views: { calendar: {} }, statuses: {}, columns: [1, 9], kind: value => Array.isArray(value) ? "list" : value === null ? "object" : typeof value === "object" ? "map" : typeof value, legend: () => "" })
+  readonly property var fields: Contract.fields({ states: {}, lists: {}, views: { calendar: {} }, statuses: {}, kind: value => Array.isArray(value) ? "list" : value === null ? "object" : typeof value === "object" ? "map" : typeof value, legend: () => "" })
 
   function test_bounds() {
     compare(Contract.bounds([1]), "1 or more");
@@ -18,6 +18,14 @@ TestCase {
     compare(Contract.valueProblems("x is ", 0, { range: [1] }), ["x is 0, not 1 or more"]);
     compare(Contract.valueProblems("x is ", "a", { choices: ["b", "c"] }), ["x is 'a', not one of b, c"]);
     compare(Contract.valueProblems("x is ", 3, { range: [1, 9], whole: true }), []);
+  }
+
+  function test_settingRule() {
+    compare(Contract.settingRule("menu.columns", "number"), { range: [1, 9], whole: true });
+    compare(Contract.settingRule("theme.foo", "number"), { range: [0, Infinity], whole: false });
+    compare(Contract.settingRule("theme.fooOpacity", "number"), { range: [0, 1], whole: false });
+    compare(Contract.settingRule("theme.highlight", "string"), { choices: ["normal", "primary"] });
+    compare(fields.columns.range, [1, 9]);
   }
 
   function test_fields() {

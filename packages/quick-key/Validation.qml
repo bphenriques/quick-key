@@ -46,8 +46,6 @@ Singleton {
     property var problems: null
   }
 
-  readonly property var reservedKeys: ["Escape", "?", "Tab", "Backtab"]
-
   // Checks after the kinds read a value of another kind as unset.
   function check(json) {
     const kinds = Config.undeclared(json);
@@ -57,7 +55,7 @@ Singleton {
     const plugins = Object.keys(json.plugins ?? {});
     // The starter's slots included.
     const bar = Object.assign({}, json.menu?.bar);
-    for (const slot of barSlots) bar[slot] = bar[slot] ?? Config.starterBar[slot];
+    for (const slot of Contract.settings.barSlots) bar[slot] = bar[slot] ?? Config.starterBar[slot];
     // An input shows only on a layout's input island; one without a body is its own problem, the rest checked as if it had one.
     const layout = Object.assign({ said: "menu.layout", input: true, bar: true }, shownBy(json.menu?.layout, "menu.layout"), { body: true });
     const input = json.menu?.input == null ? [] : inputProblems(json.menu.input).map(problem => "menu.input " + problem)
@@ -75,16 +73,11 @@ Singleton {
     return "is neither a status (" + Object.keys(Statuses.builtin).join(", ") + ") nor a plugin under plugins";
   }
 
-  readonly property var barSlots: ["left", "center", "right"]
-
   // A slot of another kind is its own problem; a group's members follow it, a group in one only refused (contract.js).
   function barParts(bar) {
-    return barSlots.reduce((parts, slot) => parts.concat(Config.kind(bar?.[slot]) !== "list" ? []
+    return Contract.settings.barSlots.reduce((parts, slot) => parts.concat(Config.kind(bar?.[slot]) !== "list" ? []
       : Array.from(bar[slot]).reduce((all, part) => all.concat([part], Config.kind(part?.group) === "list" ? Array.from(part.group) : []), [])), []);
   }
-
-  // Each at most once in a layout.
-  readonly property var islands: ["input", "body", "bar"]
 
   // What a layout shows, `said` naming it; null for none, as a level without one shows the layout it opens in.
   function shownBy(layout, said) {
@@ -101,6 +94,7 @@ Singleton {
   // Each entry with a level docked at most once; `said` names it, `whose` its own, `where` what it docks, `entry` its level (none at the top).
   function layoutProblems(said, whose, layout, given, bar, where, entry = null) {
     layout = Array.from(layout);
+    const islands = Contract.settings.islands;
     const found = layout.filter(island => !islands.includes(island) && Config.kind(island) !== "map")
       .map(island => typeof island === "string" ? said + " names '" + island + "', none of " + islands.join(", ") : said + " holds a " + Config.kind(island) + ", not an island's name or a docked level");
     if (!shownBy(layout, said).body) found.push(...(entry ? barOnlyProblems(said, entry, layout, given) : [said + " shows no body, where levels draw"]));
@@ -141,50 +135,11 @@ Singleton {
       .concat(rows.map(row => said + " shows no body, so " + called(row) + " on a digit, a row, shows nowhere: give it a letter"));
   }
 
-  // Past these no screen lays the shell out, so a typo fails here, not on screen; a number is 0 or more, an opacity at most 1.
-  readonly property var ranges: ({
-      "theme.fontSize": [6, 32],
-      "theme.iconSize": [4, 128],
-      "theme.padding": [0, 50],
-      "theme.spacing": [0, 50],
-      "theme.islandGap": [0, 50],
-      "theme.borderWidth": [0, 20],
-      "theme.radius": [0, 100],
-      "theme.itemRadius": [0, 100],
-      "theme.dimOpacity": [0.2, 1],
-      "theme.disabledOpacity": [0.2, 1],
-      "theme.animationDuration": [0, 2000],
-      "popups.timeout": [100, 60000],
-      "theme.edgeMargin": [0, 400],
-      "menu.width": [200],
-      "menu.columns": [1, 9],
-      "audio.step": [1],
-      "audio.max": [1, 150],
-      "brightness.step": [1],
-      "clock.firstDayOfWeek": [-1, 6],
-      "battery.low": [0, 100],
-      "battery.critical": [0, 100]
-    })
-
-  // Counts and point sizes, which a fraction would be cut from.
-  readonly property var wholes: ["theme.fontSize", "menu.columns"]
-
-  // By path.
-  readonly property var choices: ({
-      "theme.appIcons": ["colour", "grey", "tint"],
-      "theme.highlight": ["normal", "primary"]
-    })
-
-  // As Contract.valueProblems reads a rule.
-  function rule(path, kind) {
-    return kind === "number" ? { range: ranges[path] ?? [0, path.endsWith("Opacity") ? 1 : Infinity], whole: wholes.includes(path) } : { choices: choices[path] };
-  }
-
   function settingProblems(json, removed) {
     const found = [];
     for (const [group, kinds] of Object.entries(Config.declaredKinds))
       if (typeof kinds === "object") for (const [name, kind] of Object.entries(kinds))
-        if (Config.kind(json[group]?.[name]) === kind) found.push(...Contract.valueProblems(group + "." + name + " is ", json[group][name], rule(group + "." + name, kind)));
+        if (Config.kind(json[group]?.[name]) === kind) found.push(...Contract.valueProblems(group + "." + name + " is ", json[group][name], Contract.settingRule(group + "." + name, kind)));
     const [low, critical] = [json.battery?.low ?? Config.battery.low, json.battery?.critical ?? Config.battery.critical];
     // A threshold of another kind reads as unset, and its default is no order the config chose.
     const set = !removed.some(path => /^battery(\.low|\.critical)?$/.test(path));
@@ -338,13 +293,13 @@ Singleton {
     const barKeys = barEntries.reduce((keys, entry) => keys.concat(entry.key ?? []), []).filter(key => typeof key === "string");
     const found = [];
     for (const slot of Object.keys(bar ?? {})) {
-      if (!barSlots.includes(slot)) found.push("menu: " + path + "'s bar sets " + slot + ", none of " + barSlots.join(", "));
+      if (!Contract.settings.barSlots.includes(slot)) found.push("menu: " + path + "'s bar sets " + slot + ", none of " + Contract.settings.barSlots.join(", "));
       else if (bar[slot] != null && Config.kind(bar[slot]) !== "list") found.push((path === "the top level" ? "menu.bar." : "menu: " + path + "'s bar.") + slot + " takes a list");
     }
     Array.from(given).forEach((entry, i) => {
       if (Config.kind(entry) !== "map") found.push("menu: " + path + "'s " + ordinal(i + 1) + " entry is not one");
     });
-    for (const slot of barSlots.filter(slot => Config.kind(bar?.[slot]) === "list"))
+    for (const slot of Contract.settings.barSlots.filter(slot => Config.kind(bar?.[slot]) === "list"))
       Array.from(bar[slot]).forEach((part, i) => {
         if (Config.kind(part) !== "map" && typeof part !== "string") found.push("menu: " + path + "'s bar." + slot + "'s " + ordinal(i + 1) + " entry is not one");
       });
@@ -365,7 +320,7 @@ Singleton {
     const sendable = key => new RegExp("^((Ctrl|Alt)\\+)*(" + named.join("|") + "|[A-Za-z0-9])$").test(key) || /^(Alt\+)?[^\sA-Za-z0-9]$/.test(key);
     wrong(keys.filter(key => !sendable(key)), "keys the menu does not take (an arrow, space, Return, BackSpace, a letter or a digit, after Ctrl+ or Alt+, or one symbol: C for Shift+c, Return for Enter, space for Space; Super is the compositor's)");
     wrong(keys.filter(key => /^((Ctrl|Alt)\+)+[0-9]$/.test(key)), "keys that reach a listed item's own menu or the bar's list");
-    wrong(keys.filter(key => reservedKeys.includes(key)), "keys reserved for the menu");
+    wrong(keys.filter(key => Contract.settings.reservedKeys.includes(key)), "keys reserved for the menu");
     wrong(barKeys.filter(key => key !== "+" && key.includes("+")), "bar keys with a modifier, which Ctrl already takes");
     wrong(barKeys.filter(key => /^[^\sA-Za-z0-9]$/.test(key)), "bar keys on a symbol, which Ctrl gives no name");
     wrong(barKeys.filter(key => /^[0-9]$/.test(key)), "bar keys on a digit, reserved for its lists");
@@ -420,7 +375,7 @@ Singleton {
   }
 
   // As contract.js says.
-  readonly property var fields: Contract.fields({ states: States.builtin, lists: Lists.builtin, views: Views.builtin, statuses: Statuses.builtin, columns: ranges["menu.columns"], kind: Config.kind, legend: legendProblem })
+  readonly property var fields: Contract.fields({ states: States.builtin, lists: Lists.builtin, views: Views.builtin, statuses: Statuses.builtin, kind: Config.kind, legend: legendProblem })
 
   // As `fields` says, at `place` (Contract.placeOf); one refused is told nothing else.
   function fieldProblems(entry, plugins, place) {

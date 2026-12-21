@@ -34,7 +34,7 @@ Under `packages/quick-key/`:
 
 ## The schema and its check
 
-`Config.qml` is the schema of `config.json`: each key, its kind and its default. What a schema cannot say (an entry's fields, a name that must exist) is a check in `Validation.qml`, which the shell logs as it starts and `check.qml` fails on; an entry's fields are a table in `contract.js` (`fields`), each listing the places it works and refused elsewhere, which the check and the reference read, only what spans fields written out in the check. A check is for a conflict or an error, never taste. Nothing else lists the settings or the built-in names.
+`Config.qml` is the schema of `config.json`: each key, its kind and its default. What a schema cannot say (an entry's fields, a name that must exist) is a check in `Validation.qml`, which the shell logs as it starts and `check.qml` fails on; an entry's fields are a table in `contract.js` (`fields`), each listing the places it works and refused elsewhere, and a setting's range or choices another (`settings`), both read by the check and the reference, only what spans fields written out in the check. A check is for a conflict or an error, never taste. Nothing else lists the settings or the built-in names.
 
 ## The rest
 
