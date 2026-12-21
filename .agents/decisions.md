@@ -113,7 +113,7 @@ Real but rare or low impact; reopen on a sighting in daily use.
 - A `width` on a row that is no level passes the check and does nothing.
 - `notify-send` bodies carry untrusted text into mako's Pango markup (cosmetic).
 - Qt's `textinput` warning, twice per close.
-- The plugins suite's tasks lists case failed once, then passed twice (2026-12-11).
+- The tasks lists case (now `qml-plugins-tasks`) failed once, then passed twice (2026-12-11).
 - A config reload drops about one socket call in flight; a second shell never takes over a held socket if the first exits; a silent connection is held till its client leaves; an answer past 64 KB is cut.
 - Two-screen focus switching while opening is untested in the preview; live it held.
 - `TAB` while filtering types a tab into the query.

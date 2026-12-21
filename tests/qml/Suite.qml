@@ -11,6 +11,9 @@ Scope {
   property int wait: 0
   property int waited: 0
   property int index: -1
+  // False holds the first case until what the suite sets up has loaded.
+  property bool ready: true
+  onReadyChanged: if (ready && index < 0) Qt.callLater(next)
 
   function next() {
     index++;
@@ -36,7 +39,7 @@ Scope {
     Qt.callLater(next);
   }
 
-  Component.onCompleted: Qt.callLater(next)
+  Component.onCompleted: if (ready) Qt.callLater(next)
 
   Timer {
     id: poll
