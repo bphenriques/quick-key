@@ -177,25 +177,19 @@ def local-time [seconds: int]: nothing -> string {
 # Open tasks, and those done in the last 14 days, so a tick stays to be undone and the done ones can be shown; a due in local time.
 def shown [at: record]: nothing -> list {
   let since = (date now) - 14day | format date "%Y-%m-%d"
-  let listed = ^todo --config $at.todoman --porcelain list --status ANY | from json
-  # The porcelain list leaves out the UID; the list just brought todoman's cache up to date.
-  let uids = open $at.todoman_db | query db "SELECT id, uid FROM todos"
-  $listed
-  | join $uids id
+  ^todo --config $at.todoman --porcelain list --status ANY
+  | from json
   | where {|t| not $t.completed or ($t.completed_at != null and (local-time $t.completed_at) >= $since) }
   | latest-copies
   | update due {|t| if $t.due == null { null } else { local-time $t.due } }
 }
 
-# Of a series' done copies, the latest only, as wristlist shows them (its snapshot.js): a copy is done, not repeating, and titled as an open series
-# of its list, else named one by wristlist's UID, which starts with its series'.
+# Of a series' done copies, which another app writes as it ticks one, the latest only: a copy is done, not repeating, and titled as an open series of its list.
 def latest-copies []: list -> list {
   let tasks = $in
   let open = $tasks | where {|t| $t.recurring and not $t.completed } | each {|t| [$t.list $t.summary] }
   let keyed = $tasks | insert series {|t|
-    if not $t.completed or $t.recurring { null } else if [$t.list $t.summary] in $open { [$t.list $t.summary] | to nuon } else {
-      $t.uid | parse --regex '^wristlist-done-(?<series>[0-9a-f]{8})-' | get series.0?
-    }
+    if $t.completed and not $t.recurring and [$t.list $t.summary] in $open { [$t.list $t.summary] | to nuon }
   }
   let latest = $keyed | where series != null | sort-by --reverse completed_at due | uniq-by series | get id
   $keyed | where {|t| $t.series == null or $t.id in $latest } | reject series
@@ -382,7 +376,7 @@ def "main tick" [how: string, calendars_file: path, events_file: path, id: strin
   if ($ics | parse --regex '(?m)^(BEGIN:VTODO)\r?$' | length) > 1 { refuse $"the file of ($title) holds more than one task: tick it in your calendar app" }
   # todoman's done writes the next one anew, losing what it does not read; an edit in place would end the series.
   if $task.recurring { refuse $"($title) repeats: tick it in another app" }
-  # wristlist ticks a repeat by writing such a copy and steps the series; reopened here, it would be an open task beside the series.
+  # A done copy another app writes, its UID so prefixed, as it ticks a repeat and steps the series; reopened here, it would be an open task beside the series.
   if $how == "reopen" and $ics =~ '(?m)^UID:wristlist-done-' { refuse $"($title) is a repeat's done copy: untick it in the app that ticked it" }
   # Edited in place, as todoman rewrites a task from its cache, losing what it does not read.
   # The lines a tick sets go with those folded onto them (RFC 5545), only the task's in a CalDAV file (RFC 4791), back after BEGIN:VTODO in its line endings.
