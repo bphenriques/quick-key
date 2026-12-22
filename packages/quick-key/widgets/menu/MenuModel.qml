@@ -555,7 +555,7 @@ Scope {
     const path = (prefix, key) => MenuKeys.names(key).map(name => "`" + (prefix + " " + name).trim() + "`").join(" ");
     // On Ctrl in their level: a list without a key on its digits, the rest on 0.
     function bar(slots, prefix, depth) {
-      for (const part of Validation.barParts(slots)) {
+      for (const part of MenuValidation.barParts(slots)) {
         if (typeof part === "string" || !part.key && !part.list) continue;
         const shown = Math.min(part.limit ?? Metrics.digits, Metrics.digits);
         const names = part.key ? MenuKeys.names(part.key) : [shown > 1 ? "1-" + shown : "1", "0"];

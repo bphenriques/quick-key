@@ -22,7 +22,7 @@ The rules that stand, settled with the owner up to v0.46.1 (2026-12-14); git kee
 
 - **One name per concept.** Entries, kept items and plugin items take `desc` and `icon`; old names fail as unknown keys.
 - **A Waybar custom module's output is a state line**, with Waybar's names (`class`, `alt`, `tooltip`, `percentage`), so its scripts work unchanged. No `format-alt`: labels hold still. The kit's `tone` stays.
-- **Places deny by default.** Each field in `contract.js` lists the places it works and the check refuses it elsewhere, naming them; only what spans fields is written out in `Validation.qml`.
+- **Places deny by default.** Each field in `contract.js` lists the places it works and the check refuses it elsewhere, naming them; only what spans fields is written out in `MenuValidation.qml`.
 - **A plugin may not take a name the shell uses** (`menu`, `drafts`, the built-ins); no prefix, which would break every binding.
 - **`theme.fontSize` stays whole**; stylix's size is rounded.
 - **`theme.raised` is a colour**, defaulting to the background (presets their next shade, stylix base01). Only an action's choices are raised; a docked level shares the body's background.

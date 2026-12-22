@@ -199,8 +199,8 @@ ShellRoot {
   function entries() {
     const declared = declarations("contract.js", false, "function fields(");
     const tables = [["status", "statuses", Statuses], ["list", "lists", Lists], ["state", "states", States]];
-    const rows = Object.keys(Validation.fields).map(field => {
-      const rule = Validation.fields[field];
+    const rows = Object.keys(MenuValidation.fields).map(field => {
+      const rule = MenuValidation.fields[field];
       const named = rule.names && tables.find(([, , table]) => Object.keys(table.builtin).join() === Object.keys(rule.names).join());
       const takes = [].concat(rule.whole ? "integer" : rule.kind).join(" or ") + (named ? ": a [" + named[0] + "](#" + named[1] + ") or a plugin" : "");
       const where = [rule.on.length < Contract.places.length ? Contract.placesSaid(rule.on) : "", rule.needs ? "with " + Contract.either(rule.needs.map(code)) : "", rule.excludes ? "without " + rule.excludes.map(code).join(" or ") : ""].filter(part => part).join(", ");

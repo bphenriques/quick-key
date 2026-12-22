@@ -32,7 +32,7 @@ Singleton {
 
     // Set from its part of config.json but `type`; a key it does not declare is logged and left out.
     function settings(name, component, spec) {
-      const file = Qt.createComponent(component.url.toString().replace(/[^/]*$/, "Settings.qml"));
+      const file = Qt.createComponent(Config.pluginSettingsUrl(component.url));
       const object = file.createObject(root);
       if (!object) {
         console.warn("plugin", name, "not loaded:", file.errorString());

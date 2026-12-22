@@ -120,6 +120,11 @@ Singleton {
     return paths.map(path => path.startsWith("/") ? "file://" + path : Quickshell.shellPath(path));
   }
 
+  // Its Settings.qml, beside a plugin's QML at `url` (pluginUrls).
+  function pluginSettingsUrl(url) {
+    return url.toString().replace(/[^/]*$/, "Settings.qml");
+  }
+
   ThemeFile {
     id: userTheme
     path: adapter.theme.name ? root.configDir + "/themes/" + adapter.theme.name + ".json" : ""

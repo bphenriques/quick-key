@@ -20,6 +20,13 @@ TestCase {
     compare(Contract.valueProblems("x is ", 3, { range: [1, 9], whole: true }), []);
   }
 
+  function test_endsInOperator() {
+    compare(Contract.endsInOperator("x", "notify-send hi;"), ["x ends in ';', so an argument given it would run as a command"]);
+    compare(Contract.endsInOperator("x", "a && b ||  "), ["x ends in '||', so an argument given it would run as a command"]);
+    compare(Contract.endsInOperator("x", "find . -exec rm {} \\;"), []);
+    compare(Contract.endsInOperator("x", 3), []);
+  }
+
   function test_settingRule() {
     compare(Contract.settingRule("menu.columns", "number"), { range: [1, 9], whole: true });
     compare(Contract.settingRule("theme.foo", "number"), { range: [0, Infinity], whole: false });

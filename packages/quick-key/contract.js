@@ -1,6 +1,6 @@
 .pragma library
 
-// What an entry of config.json takes, pure: Validation.qml checks a config by it, docs/reference.qml reads each field's comment here.
+// What an entry of config.json takes, pure: MenuValidation.qml checks a config by it, docs/reference.qml reads each field's comment here.
 
 // Whether a range has a most: undefined or Infinity for none.
 function capped([, most]) {
@@ -17,6 +17,12 @@ function valueProblems(subject, value, rule) {
   const said = subject + (typeof value === "string" ? "'" + value + "'" : value) + ", not ";
   return [rule.whole && !Number.isInteger(value) ? "a whole number" : "", rule.range && (value < rule.range[0] || value > (rule.range[1] ?? Infinity)) ? bounds(rule.range) : "",
     rule.choices && !rule.choices.includes(value) ? "one of " + rule.choices.join(", ") : ""].filter(why => why).map(why => said + why);
+}
+
+// Arguments follow the text ("$1" "$2"), so one ending in a control operator would run the first as a program; an escaped \; is none.
+function endsInOperator(path, text) {
+  const end = typeof text === "string" ? text.match(/[^\\\s]\s*([;&|]+)\s*$/) : null;
+  return end ? [path + " ends in '" + end[1] + "', so an argument given it would run as a command"] : [];
 }
 
 // What a setting asks past its kind, which the check holds and the reference says: `ranges` past which no screen lays the shell out (a number else 0 or
