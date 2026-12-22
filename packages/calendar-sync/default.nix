@@ -9,6 +9,8 @@
       pkgs.vdirsyncer
       pkgs.khal
       pkgs.todoman
+      # todoman's date parser, which says whether a typed due holds a time.
+      (pkgs.python3.withPackages (ps: [ ps.parsedatetime ]))
       pkgs.util-linux
       pkgs.coreutils
     ])

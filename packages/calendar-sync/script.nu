@@ -8,6 +8,11 @@ timeformat = %H:%M
 datetimeformat = %Y-%m-%dT%H:%M
 longdatetimeformat = %Y-%m-%dT%H:%M"
 
+# The day todoman's parser reads in a due with a date and no time, else nothing.
+const DAY_OF = "import sys, time, parsedatetime as p
+parsed, context = p.Calendar(version=p.VERSION_CONTEXT_STYLE).parse(sys.argv[1])
+print(time.strftime('%Y-%m-%d', parsed) if context.hasDate and not context.hasTime else '')"
+
 # The state folder's files, named once: `lists` is the folder of task lists todoman reads, `tasks` the file the shell reads.
 def paths [state: path]: nothing -> record {
   {
@@ -377,11 +382,17 @@ def "main add" [calendars_file: path, events_file: path, title: string, due: str
   locked $events_file create "--" $calendars_file $events_file $title $due $priority
 }
 
+# A due typed without a time as its day, where todoman would write 09:00 or this minute; any other as typed, for todoman to read or refuse.
+def typed-due [due: string]: nothing -> string {
+  let day = ^python3 -I -c $DAY_OF $due | str trim
+  if $day == "" { $due } else { $day }
+}
+
 # What add runs under the lock; todoman's default list is the first, and todoman reads the due, refusing one it cannot.
 def "main create" [calendars_file: path, events_file: path, title: string, due: string = "", priority: string = ""] {
   let state = $events_file | path dirname
   let at = paths $state
-  let flags = (if $due != "" { [--due $due] } else { [] }) ++ (if $priority != "" { [--priority $priority] } else { [] })
+  let flags = (if $due != "" { [--due (typed-due $due)] } else { [] }) ++ (if $priority != "" { [--priority $priority] } else { [] })
   let run = ^todo --config $at.todoman new ...$flags -- $title | complete
   if $run.exit_code != 0 { refuse ($run.stderr | str trim | lines | last | default "" | str replace --regex '^Error: ' '') }
   touch $at.changed

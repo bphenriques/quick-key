@@ -122,6 +122,12 @@ pkgs.runCommand "quick-key-calendar-sync"
       && grep -q '^PRIORITY:4' "$(grep -l '^SUMMARY:Pay rent' state/vdirs/personal/*.ics)" || fail "add gives todoman the due as typed and high priority, which it writes as 4"
     quick-key-calendar-sync add ${./calendars.yaml} state/events.json -- "Repot the fern" "fri 18:00" ""
     grep -q '^DUE[;:].*T180000' "$(grep -l '^SUMMARY:Repot the fern' state/vdirs/personal/*.ics)" || fail "add hands todoman a weekday and time, as tasks.md shows, written as its due"
+    for due in tomorrow "next week"; do
+      quick-key-calendar-sync add ${./calendars.yaml} state/events.json -- "Sow $due" "$due" ""
+      [ "$(jq -r --arg t "Sow $due" '.tasks[] | select(.title == $t) | .due' state/tasks.json)" = "$(date -d "$due" +%Y-%m-%d)" ] \
+        && grep -q "^DUE;VALUE=DATE:$(date -d "$due" +%Y%m%d)" "$(grep -l "^SUMMARY:Sow $due" state/vdirs/personal/*.ics)" \
+        || fail "add writes a due typed without a time as a day, where todoman would give it one: $due"
+    done
     jq -e '.lists | length == 1' state/tasks.json > /dev/null || fail "an add names the lists too"
     [ ! -e state/__pycache__ ] || fail "todoman leaves no bytecode beside its config"
     mkdir state/tasks.json.tmp
