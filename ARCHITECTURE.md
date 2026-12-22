@@ -32,6 +32,19 @@ Under `packages/quick-key/`:
 - `menu.json`: the starter menu, shaped as a `config.json` so users can copy it.
 - `check.sh`: the design rules a text search can hold, run on every build.
 
+## State
+
+What the menu changes while it shows, each written only where it lives; everything else is a binding over these.
+
+- `MenuModel`: `levels`, the stack, each level keeping the island, input and bar stop it opened from, and `base`, where `ESC` closes. In `internal`: the held modifier, which part has the keys (`focus`, `island`, `cursorOnBar`, `tabFrom`), the action taking text (`asking`), what the last key ran (`ran`, `stays`), and the level a held key repeats on (`pressedOn`).
+- `LevelModel`, one per island: `filterOn`, `filterSlots`, its `Cursor`'s row, and its views' models, made on first use.
+- `InputModel`: the drafts, in `Kept`, and the given text dropped since the last send.
+- `BarModel`: `narrowed`, folded for want of room for the visit, and `fitted` and `settled`, a bar alone's width, only growing once drawn.
+- `MenuBar`: `pushed`, the centre moved aside for the visit, and `valueWidest`; latches set by hand, as a binding over widths that follow them loops.
+- The tasks plugin: `pending` ticks, the command `queue`, `sent` adds, `unsynced` ticks, the visit's `settled`, `ticked` and `added`, and `failure`; written by `select`, `submit`, its timers and its command's exit.
+
+`MenuModel` holds the other models, and each reads `menu` back: its levels, layout, focus and `asking`. `BarModel` reads the focused `LevelModel`'s actions and legends, `LevelModel` reads `menu.bar.fitted` for a bar alone's width, and `MenuBar` reads `BarModel` and sets its latches through `crowd`, `fit` and `settle`.
+
 ## The schema and its check
 
 `Config.qml` is the schema of `config.json`: each key, its kind and its default. What a schema cannot say (an entry's fields, a name that must exist) is a check in `Validation.qml`, the menu's in `MenuValidation.qml`, which the shell logs as it starts and `check.qml` fails on; an entry's fields are a table in `contract.js` (`fields`), each listing the places it works and refused elsewhere, and a setting's range or choices another (`settings`), both read by the check and the reference, only what spans fields written out in the check. A check is for a conflict or an error, never taste. Nothing else lists the settings or the built-in names.
