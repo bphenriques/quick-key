@@ -42,7 +42,10 @@ let
           export PREVIEW_EPOCH=$(date -d "2026-11-12 12:00" +%s)
         ''}
         ${lib.optionalString (bus name) "dbus-run-session --config-file=${pkgs.dbus}/share/dbus-1/session.conf -- "}timeout 60 qs -p shell 2>&1 | tee log
-        grep -q '# done' log
+        # Every case declared reported once, so a case skipped or a suite cut short fails.
+        declared=$(sed -n 's/.*# done \([0-9]*\)$/\1/p' log)
+        reported=$(grep -cE ' (not )?ok [0-9]+ - ' log || true)
+        [ -n "$declared" ] && [ "$declared" -gt 0 ] && [ "$reported" = "$declared" ] || { echo "$reported of ''${declared:-?} cases reported"; exit 1; }
         if grep -qE 'not ok|TypeError|ReferenceError|usedbeforedeclared|Binding loop' log || grep 'not created' log | grep -vq 'unavailable$'; then exit 1; fi
         touch $out
       '';

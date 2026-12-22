@@ -36,7 +36,7 @@ Scope {
   function next() {
     index++;
     if (index === cases.length) {
-      console.info("# done");
+      console.info("# done " + cases.length);
       Qt.quit();
       return;
     }
