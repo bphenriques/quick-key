@@ -8,6 +8,11 @@ Process {
   property string complaint: ""
 
   onStarted: complaint = ""
+
+  // A command line from the config, as every one runs (ARCHITECTURE.md, tools).
+  function runLine(line) {
+    exec(["sh", "-c", line]);
+  }
   onExited: code => {
     if (code !== 0) console.warn("command exited " + code + (complaint ? " (" + complaint + ")" : "") + ":", String(command[2] ?? command).slice(0, 80));
   }

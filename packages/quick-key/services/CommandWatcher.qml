@@ -11,29 +11,32 @@ CommandProcess {
 
   function start() {
     if (!shell || running) return;
-    exec(["sh", "-c", shell]);
+    runLine(shell);
   }
 
   Component.onCompleted: start()
 
   // A new command replaces the running one once it exits.
   onShellChanged: {
-    delay = 2000;
+    delay = quickest;
     if (running) running = false; else start();
   }
 
-  property int delay: 2000
+  // Doubling on each exit; a line read starts it over.
+  readonly property int quickest: 2000
+  readonly property int slowest: 60000
+  property int delay: quickest
 
   onExited: {
     if (!shell) return;
     restart.interval = delay;
     restart.restart();
-    delay = Math.min(delay * 2, 60000);
+    delay = Math.min(delay * 2, slowest);
   }
 
   stdout: SplitParser {
     onRead: line => {
-      root.delay = 2000;
+      root.delay = root.quickest;
       root.read(line);
     }
   }

@@ -13,7 +13,7 @@ CommandProcess {
   function refresh() {
     if (!shell) return;
     if (running) pending = true;
-    else exec(["sh", "-c", shell]);
+    else runLine(shell);
   }
 
   // Both fire as it starts; callLater runs the read once.
@@ -22,7 +22,7 @@ CommandProcess {
 
   onExited: if (pending) {
     pending = false;
-    exec(["sh", "-c", shell]);
+    runLine(shell);
   }
 
   stdout: StdioCollector {

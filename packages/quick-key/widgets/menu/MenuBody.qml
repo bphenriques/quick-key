@@ -14,6 +14,8 @@ ColumnLayout {
   readonly property bool hinting: level === menu.hinted && menu.hints.length > 0
   // Kept while a held modifier's keys show, so the panel holds still.
   property real restHeight: 0
+  // A list's keys and the first column of actions, as wide as the wider, so their labels start together.
+  readonly property int firstChars: Math.max(menu.keyChars(level.rows), level.columnChars(0, actionsGrid.columns))
   onImplicitHeightChanged: if (!hinting) restHeight = implicitHeight
   spacing: Config.theme.padding
 
@@ -79,8 +81,7 @@ ColumnLayout {
           menu: body.menu
           level: body.level
           Layout.fillWidth: true
-          // As wide as the first column of actions too, so a list's labels start with theirs.
-          chars: Math.max(body.menu.keyChars(body.level.rows), body.level.bodyActions.length ? body.level.columnChars(0, actionsGrid.columns) : 1)
+          chars: body.firstChars
         }
       }
 
@@ -96,8 +97,12 @@ ColumnLayout {
     readonly property var view: body.level.view
     Layout.fillWidth: true
     visible: !body.hinting && item !== null
-    onViewChanged: setSource(view ? view.source : "", { model: body.level.viewModel })
-    Component.onCompleted: if (view) setSource(view.source, { model: body.level.viewModel })
+    onViewChanged: build()
+    Component.onCompleted: if (view) build()
+
+    function build() {
+      setSource(view ? view.source : "", { model: body.level.viewModel });
+    }
 
     // Over the view while choices act, as its keys reach nothing then; disabling the view instead would dim it.
     MouseArea {
@@ -134,7 +139,7 @@ ColumnLayout {
         Layout.preferredWidth: hugs ? -1 : 1
         Layout.maximumWidth: hugs ? Math.ceil(implicitWidth) : Number.POSITIVE_INFINITY
         readonly property int columnChars: body.level.columnChars(index, actionsGrid.columns)
-        chars: index % actionsGrid.columns === 0 && body.level.rows.length ? Math.max(columnChars, body.menu.keyChars(body.level.rows)) : columnChars
+        chars: index % actionsGrid.columns === 0 ? body.firstChars : columnChars
       }
     }
   }

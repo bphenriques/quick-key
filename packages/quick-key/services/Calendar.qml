@@ -84,7 +84,8 @@ Singleton {
     property string error: ""
     property var json: ({})
     // Every calendar's, as timeline() gives it; `synced` null when the file says none.
-    property var read: ({ events: [], synced: null, days: {}, rows: [] })
+    property var read: none
+    readonly property var none: ({ events: [], synced: null, days: {}, rows: [] })
     // Filtered once here for every reader.
     readonly property var shown: Lib.shown(read, root.calendars.filter(calendar => calendar.hidden).map(calendar => calendar.name))
     // Read for its change, which checks the reminders: a Connections to Clock fails qmllint once calendar.js imports clock.js.
@@ -102,7 +103,7 @@ Singleton {
 
     function clear() {
       json = {};
-      read = { events: [], synced: null, days: {}, rows: [] };
+      read = none;
       updated = null;
       syncing = false;
       error = "";

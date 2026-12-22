@@ -28,6 +28,8 @@ Singleton {
     // Joined, to tell when one turns on or off.
     property string on: ""
     property var focused: null
+    // Set by niri; Compositor picks niri by it.
+    readonly property string socketPath: Quickshell.env("NIRI_SOCKET")
 
     function handle(event) {
       const change = Lib.handle({ on: on, focused: focused }, event);
@@ -71,7 +73,7 @@ Singleton {
         }
       }
 
-      path: Quickshell.env("NIRI_SOCKET")
+      path: internal.socketPath
       connected: true
       onConnectedChanged: {
         if (connected) {
@@ -104,7 +106,7 @@ Singleton {
     id: events
     property bool warned: false
 
-    path: Quickshell.env("NIRI_SOCKET")
+    path: internal.socketPath
     connected: true
     onConnectedChanged: if (connected) write('"EventStream"\n')
 
