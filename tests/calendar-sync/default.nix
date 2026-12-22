@@ -69,7 +69,7 @@ pkgs.runCommand "quick-key-calendar-sync"
     tick reopen "$(task | jq -r .id)" "Pay the bills"
 
     id=$(jq -r '.tasks[] | select(.title == "Water the plants") | .id' state/tasks.json)
-    ! tick done "$id" "Water the plants" 2> err && grep -q "Water the plants repeats" err && cmp ${./personal/water.ics} state/vdirs/personal/water.ics \
+    ! tick done "$id" "Water the plants" 2> err && [ "$(tail -n 1 err)" = "Water the plants repeats: tick it in another app" ] && cmp ${./personal/water.ics} state/vdirs/personal/water.ics \
       || fail "a tick of a repeating task fails and says so, touching it not, as todoman's done loses what it does not read"
 
     # A long line folds onto the next after a space (RFC 5545): reopen drops a folded completion whole, the folded note beside it as it was.

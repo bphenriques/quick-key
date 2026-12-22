@@ -381,7 +381,7 @@ def "main tick" [how: string, calendars_file: path, events_file: path, id: strin
   let ics = open --raw $file
   if ($ics | parse --regex '(?m)^(BEGIN:VTODO)\r?$' | length) > 1 { refuse $"the file of ($title) holds more than one task: tick it in your calendar app" }
   # todoman's done writes the next one anew, losing what it does not read; an edit in place would end the series.
-  if $task.recurring { refuse $"($title) repeats: tick it in your calendar app" }
+  if $task.recurring { refuse $"($title) repeats: tick it in another app" }
   # Edited in place, as todoman rewrites a task from its cache, losing what it does not read.
   # The lines a tick sets go with those folded onto them (RFC 5545), only the task's in a CalDAV file (RFC 4791), back after BEGIN:VTODO in its line endings.
   # LAST-MODIFIED too, so another client takes this change as the newer.
