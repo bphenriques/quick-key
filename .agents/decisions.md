@@ -79,6 +79,7 @@ The rules that stand, settled with the owner up to v0.46.1 (2026-12-14); git kee
 - **Tasks keeps two switches:** `sort` (`due`, `priority`) and `completed` (`hidden`, `shown`), each switching on a press (`cycle`), the value beside its label. `{updated}` reads compact: today's time, else the day.
 - **Ticked tasks leave about two seconds after the last press**, dim and struck through meanwhile so the same key unticks; one timer restarted by every press. Under `hidden` the rows then close up and a docked island shrinks (`pruned`); a list whose items change alone (a Wi-Fi scan) holds its height for the visit. Adding holds no height.
 - **A task's id is its title**, todoman's number only between two of one title. A tick acts on the task of its title: of two alike, the one todoman numbers so, else the first. Only todoman's CLI and porcelain output. One tick running and one queued per task, a press taking back the queued one.
+- **A repeat ticks as wristlist ticks one** (2026-12-22, an approved exception to the freeze): the day's done copy under wristlist's UID, the series stepped in its file, the copy's untick undoing both. A repeat wristlist cannot step, and another app's copy, stay refused.
 
 ### Performance
 

@@ -1,0 +1,15 @@
+{
+  "name": "the last occurrence completes the series where it stands, with no copy",
+  "runs": [
+    { "expect": {} },
+    {
+      "ops": [{ "done": "Once more" }],
+      "changes": { "w": ["STATUS", "COMPLETED", "PERCENT-COMPLETE", "DTSTAMP"] },
+      "expect": {
+        "count": 1,
+        "tasks": { "Once more": { "done": true, "due": "2026-12-13" } },
+        "server": { "w": { "DUE": "20261213", "STATUS": "COMPLETED", "RRULE": "FREQ=DAILY;COUNT=1" }, "wristlist-done-*": null }
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "a COUNT series ticked and unticked ends on its first COUNT",
+  "runs": [
+    { "expect": {} },
+    {
+      "ops": [{ "done": "Water the plants" }],
+      "changes": { "w": ["DTSTART", "DUE", "STATUS", "RRULE", "DTSTAMP"] },
+      "expect": { "server": { "w": { "RRULE": "FREQ=DAILY;COUNT=2", "DUE": "20261214" } } }
+    },
+    {
+      "ops": [{ "reopen": "Water the plants" }],
+      "changes": { "w": ["DTSTART", "DUE", "RRULE", "DTSTAMP"] },
+      "expect": { "server": { "w": { "RRULE": "FREQ=DAILY;COUNT=3", "DUE": "20261213" }, "wristlist-done-*": null } }
+    }
+  ]
+}

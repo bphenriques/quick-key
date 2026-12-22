@@ -13,8 +13,11 @@ const DAY_OF = "import sys, time, parsedatetime as p
 parsed, context = p.Calendar(version=p.VERSION_CONTEXT_STYLE).parse(sys.argv[1])
 print(time.strftime('%Y-%m-%d', parsed) if context.hasDate and not context.hasTime else '')"
 
-# The UID prefix of the done copy another app writes as it ticks a repeat and steps the series.
-const REPEAT_DONE_COPY = "wristlist-done-"
+# The UID of the done copy wristlist writes as it ticks a repeat and steps the series, and this script as wristlist does: its hash of the series' UID first.
+const REPEAT_DONE_COPY = '^wristlist-done-([0-9a-f]{8})-[0-9a-f]{8}$'
+const DAY_NAMES = { MO: 0, TU: 1, WE: 2, TH: 3, FR: 4, SA: 5, SU: 6 }
+# A date or a time, local or in UTC: the dates wristlist steps.
+const DATE_VALUE = '^\d{8}(T\d{6}Z?)?$'
 
 # The state folder's files, named once: `lists` is the folder of task lists todoman reads, `tasks` the file the shell reads.
 def paths [state: path]: nothing -> record {
@@ -284,6 +287,242 @@ def locked [events_file: path, ...args] {
   ^flock (paths ($events_file | path dirname)).lock nu $env.CURRENT_FILE ...$args
 }
 
+# A repeat ticks as wristlist ticks one (its docs/rules/sync.md, rule 7), so each app reads the other's copies and steps.
+
+# An iCalendar text's lines, each with those folded onto it (RFC 5545): `raw` as written but its line end, `text` unfolded.
+def ical-lines [ics: string]: nothing -> list {
+  $ics | str replace --all "\r\n" "\n" | str replace --regex '\n$' '' | split row --regex '\n(?![ \t])'
+  | each {|raw| { raw: $raw, text: ($raw | str replace --all --regex '\n[ \t]' '') } }
+}
+
+def prop [text: string]: nothing -> any {
+  let p = $text | parse --regex '^(?<name>[A-Za-z0-9-]+)(?<params>(?:[^:"]|"[^"]*")*):(?<value>.*)$'
+  if ($p | is-empty) { null } else { $p.0 | update name { str uppercase } }
+}
+
+# The first VTODO's own properties with their line's index, its alarms' lines, and the line its components or its end begin on.
+def todo-block [lines: list]: nothing -> record {
+  mut depth = -1
+  mut alarm = false
+  mut own = []
+  mut alarms = []
+  mut nested = -1
+  for it in ($lines | enumerate) {
+    let t = $it.item.text
+    if $depth < 0 {
+      if $t =~ '(?i)^BEGIN:VTODO$' { $depth = 0 }
+      continue
+    }
+    if $depth == 0 and $t =~ '(?i)^END:VTODO$' {
+      if $nested < 0 { $nested = $it.index }
+      break
+    }
+    let begins = $t =~ '(?i)^BEGIN:'
+    if $depth == 0 and $begins {
+      if $nested < 0 { $nested = $it.index }
+      $alarm = $t =~ '(?i)^BEGIN:VALARM$'
+    }
+    if $depth > 0 or $begins {
+      if $alarm { $alarms = $alarms | append $it.index }
+    } else {
+      let p = prop $t
+      if $p != null { $own = $own | append ($p | insert index $it.index) }
+    }
+    if $begins { $depth += 1 } else if $t =~ '(?i)^END:' { $depth -= 1 }
+  }
+  { own: $own, alarms: $alarms, nested: $nested }
+}
+
+# wristlist's rewrite: the first VTODO's properties in `set` (a whole line, null to drop it; one it lacks goes before its components), LAST-MODIFIED and
+# DTSTAMP now, its alarms gone with --no-alarms; every other line as written. In CRLF, as wristlist writes.
+def rewrite [ics: string, set: record, now: string, --no-alarms]: nothing -> string {
+  let lines = ical-lines $ics
+  let todo = todo-block $lines
+  let names = $todo.own | each { get name }
+  let first = $todo.own | uniq-by name | each { get index }
+  let added = $set | items {|name, line| if $line != null and $name not-in $names { $line } } | compact
+  $lines | enumerate | each {|l|
+    let p = $todo.own | where index == $l.index | get 0?
+    let line = if $no_alarms and $l.index in $todo.alarms {
+      null
+    } else if $p != null and $p.name in ($set | columns) {
+      if $l.index in $first { $set | get $p.name }
+    } else if $p != null and $p.name in [LAST-MODIFIED DTSTAMP] {
+      $"($p.name):($now)"
+    } else { $l.item.raw }
+    (if $l.index == $todo.nested { $added } else { [] }) | append $line
+  } | flatten | compact | each { str replace --all "\n" "\r\n" } | append "" | str join "\r\n"
+}
+
+# An RRULE as wristlist reads it, else null: a part but FREQ, INTERVAL, BYDAY of plain days, COUNT, UNTIL and WKST, or a count of 0, it cannot step.
+def parse-rule [value: string]: nothing -> any {
+  let parts = $value | str uppercase | split row ';' | each { split row --number 2 '=' }
+  if ($parts | any {|p| ($p | length) < 2 or $p.0 not-in [FREQ INTERVAL BYDAY COUNT UNTIL WKST] }) { return null }
+  let r = $parts | reduce --fold {} {|p, r| $r | upsert $p.0 $p.1 }
+  let days = if $r.BYDAY? == null { [] } else { $r.BYDAY | split row ',' }
+  if ($days | any {|d| $d not-in ($DAY_NAMES | columns) }) { return null }
+  let number = {|v| if $v =~ '^\d+$' { $v | into int } else { 0 } }
+  let count = if $r.COUNT? != null { do $number $r.COUNT }
+  let rule = { freq: $r.FREQ?, interval: (do $number ($r.INTERVAL? | default "1")), days: ($days | each {|d| $DAY_NAMES | get $d } | uniq | sort), count: $count, until: $r.UNTIL? }
+  if $rule.interval < 1 or $rule.count == 0 { null } else { $rule }
+}
+
+# How wristlist's presets step: by `days`, by `months`, or to the next weekday in `set` (Monday 0); null for any other rule.
+def step-of [rule: record]: nothing -> any {
+  let plain = $rule.days | is-empty
+  match [$rule.freq $rule.interval] {
+    [DAILY 1] => (if $plain { { days: 1 } } else { { set: $rule.days } })
+    [WEEKLY 1] => (if $plain { { days: 7 } } else { { set: $rule.days } })
+    [WEEKLY 2] if $plain => { days: 14 }
+    [MONTHLY $n] if $plain and $n in [1 3 6] => { months: $n }
+    [YEARLY 1] if $plain => { months: 12 }
+    _ => null
+  }
+}
+
+def day-of [value: string]: nothing -> datetime {
+  $"($value | str substring 0..7)+0000" | into datetime --format "%Y%m%d%z"
+}
+
+def day-text []: datetime -> string {
+  format date "%Y%m%d"
+}
+
+# The same day n months on, or null when that month lacks it: RFC 5545 skips such dates.
+def add-months [day: datetime, n: int]: nothing -> any {
+  let d = $day | into record
+  let index = $d.year * 12 + $d.month - 1 + $n
+  try { $"($index // 12)-($index mod 12 + 1)-($d.day)+0000" | into datetime --format "%Y-%m-%d%z" } catch { null }
+}
+
+def next-day [day: datetime, step: record]: nothing -> datetime {
+  if $step.days? != null { return ($day + 1day * $step.days) }
+  if $step.set? != null { return (1..7 | each {|k| $day + 1day * $k } | where {|d| (($d | format date "%u" | into int) - 1) in $step.set } | first) }
+  1..100 | each {|i| add-months $day ($step.months * $i) } | compact | first
+}
+
+# Seconds since the epoch of a time in UTC, or of any other in the local zone, as wristlist reads a TZID; coreutils, as local-time says.
+def instant [value: string]: nothing -> int {
+  let t = $value | parse --regex '^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)(Z?)$' | first
+  ^date --date $"($t.capture0)-($t.capture1)-($t.capture2) ($t.capture3):($t.capture4):($t.capture5)(if $t.capture6 == 'Z' { ' UTC' })" +%s | into int
+}
+
+# Whether an occurrence is past UNTIL, which it may fall on; a date on either side compares by day.
+def past-until [value: string, until: any]: nothing -> bool {
+  if $until == null or $until !~ $DATE_VALUE { return false }
+  if ($value | str length) == 8 or ($until | str length) == 8 { return ((day-of $value) > (day-of $until)) }
+  (instant $value) > (instant $until)
+}
+
+# A date moved by whole days in its own form; a time in UTC keeps its local time of day, as wristlist's watch shows it.
+def shift [value: string, days: int]: nothing -> string {
+  let move = {|v| $"(day-of $v | $in + 1day * $days | day-text)($v | str substring 8..)" }
+  if not ($value | str ends-with Z) { return (do $move $value) }
+  let local = ^date --date $"@(instant $value)" "+%Y%m%dT%H%M%S"
+  ^date --utc --date $"@(instant (do $move $local))" "+%Y%m%dT%H%M%SZ"
+}
+
+# A date as wristlist writes one: a day as a DATE, a time in its form, a local one with the parameters of `model` (its TZID).
+def date-line [name: string, model: record, value: string]: nothing -> string {
+  if ($value | str length) == 8 { $"($name);VALUE=DATE:($value)" } else if ($value | str ends-with Z) { $"($name):($value)" } else { $"($name)($model.params):($value)" }
+}
+
+# wristlist's gate: one VTODO, one RRULE of its presets, no RDATE, EXDATE or override, and dates it reads; the series, else null.
+# DURATION is left out too, where wristlist reads one as the due.
+def series-of [ics: string]: nothing -> any {
+  let lines = ical-lines $ics
+  let own = (todo-block $lines).own
+  let names = $own | each { get name }
+  let todos = $lines | where {|l| $l.text =~ '(?i)^BEGIN:VTODO$' } | length
+  if $todos != 1 or ([RECURRENCE-ID RDATE EXDATE DURATION] | any {|n| $n in $names }) or ($names | where $it == RRULE | length) != 1 { return null }
+  let p = $own | uniq-by name | reduce --fold {} {|p, r| $r | insert $p.name $p }
+  let anchor = $p.DTSTART? | default $p.DUE?
+  if $anchor == null or ([$p.DTSTART? $p.DUE?] | compact | any {|d| $d.value !~ $DATE_VALUE }) { return null }
+  let at = try { day-of $anchor.value } catch { null }
+  let rule = parse-rule $p.RRULE.value
+  let step = if $rule != null { step-of $rule }
+  if $at == null or $step == null { return null }
+  let status = $p.STATUS?.value? | default "" | str uppercase
+  { uid: $p.UID?.value?, rule: $rule, text: $p.RRULE.value, step: $step, anchor: $anchor, at: $at, start: $p.DTSTART?, due: $p.DUE?, status: $status }
+}
+
+# FNV-1a of the UTF-8 bytes, as wristlist hashes a UID.
+def fnv1a32 [text: string]: nothing -> int {
+  $text | encode utf-8 | chunks 1 | reduce --fold 0x811c9dc5 {|b, h| ($h | bits xor ($b | into int)) * 0x01000193 | bits and 0xffffffff }
+}
+
+def hex8 [n: int]: nothing -> string {
+  $n | format number | get lowerhex | str substring 2.. | fill --alignment right --character '0' --width 8
+}
+
+# The done copy of the series' occurrence on that day: the same UID at every attempt, from either app.
+def copy-uid [uid: string, day: string]: nothing -> string {
+  $"wristlist-done-(hex8 (fnv1a32 $uid))-(hex8 (fnv1a32 $"($uid)\n($day)"))"
+}
+
+def status-set [done: bool, now: string]: nothing -> record {
+  if $done {
+    { STATUS: "STATUS:COMPLETED", COMPLETED: $"COMPLETED:($now)", "PERCENT-COMPLETE": "PERCENT-COMPLETE:100" }
+  } else { { STATUS: "STATUS:NEEDS-ACTION", COMPLETED: null, "PERCENT-COMPLETE": null } }
+}
+
+# The series' dates moved by whole days; one with only a start takes a due, as a tick on wristlist's watch gives it.
+def moved [s: record, days: int]: nothing -> record {
+  let due = $s.due | default $s.start
+  let start = if $s.start == null { {} } else { { DTSTART: (date-line DTSTART $s.start (shift $s.start.value $days)) } }
+  $start | insert DUE (date-line DUE $due (shift $due.value $days))
+}
+
+def counted [s: record, by: int]: nothing -> record {
+  if $s.rule.count == null or $by == 0 { return {} }
+  { RRULE: ("RRULE:" + ($s.text | str replace --regex '(?i)(^|;)COUNT=\d+' ('${1}COUNT=' + ($s.rule.count + $by | into string)))) }
+}
+
+def is-done [ics: string]: nothing -> bool {
+  let own = (todo-block (ical-lines $ics)).own
+  let status = $own | where name == STATUS | get 0?.value? | default "" | str uppercase
+  $status == COMPLETED or ($status == "" and COMPLETED in ($own | each { get name }))
+}
+
+# A series' tick: the occurrence's done copy beside it, once, then the series on its next date, COUNT down; the last occurrence completes where it stands.
+def tick-series [file: path, ics: string, s: record, now: string] {
+  let uid = copy-uid $s.uid ($s.at | day-text)
+  let copy = glob ($file | path dirname | path join "*.ics") | where {|f| (open --raw $f) =~ ('(?m)^UID:' + $uid + '\r?$') } | get 0?
+  let next = next-day $s.at $s.step
+  let days = ($next - $s.at) / 1day | math round
+  let last = $s.rule.count == 1 or (past-until $"($next | day-text)($s.anchor.value | str substring 8..)" $s.rule.until)
+  if $copy != null {
+    let c = open --raw $copy
+    if not ((is-done $c) or $c =~ '(?im)^STATUS:CANCELLED\r?$') { rewrite $c (status-set true $now) $now | save-whole $copy }
+  } else if not $last {
+    let set = { UID: $"UID:($uid)", RRULE: null, SEQUENCE: null } | merge (status-set true $now)
+    let set = $set | merge { DTSTAMP: $"DTSTAMP:($now)", CREATED: $"CREATED:($now)", "LAST-MODIFIED": $"LAST-MODIFIED:($now)" }
+    rewrite $ics $set $now --no-alarms | save-whole ($file | path dirname | path join $"($uid).ics")
+  }
+  let set = if $copy == null and $last { status-set true $now } else {
+    status-set false $now | merge (moved $s $days) | merge (counted $s (if $copy == null { -1 } else { 0 }))
+  }
+  rewrite $ics $set $now | save-whole $file
+}
+
+# The untick of wristlist's done copy of a series open in its list: the series back on the copy's dates if it stands past them, COUNT up, and the copy gone.
+# False, touching nothing, for another copy.
+def untick-copy [file: path, ics: string, now: string]: nothing -> bool {
+  let own = (todo-block (ical-lines $ics)).own
+  let hash = $own | where name == UID | get 0?.value? | default "" | parse --regex $REPEAT_DONE_COPY | get 0?.capture0?
+  let anchor = [DTSTART DUE] | each {|n| $own | where name == $n | get 0? } | compact | get 0?
+  if $hash == null or $anchor == null or $anchor.value !~ $DATE_VALUE { return false }
+  let series = glob ($file | path dirname | path join "*.ics") | each {|f| { file: $f, ics: (open --raw $f) } }
+  | where {|c| $c.ics =~ '(?im)^RRULE[;:]' } | insert s {|c| series-of $c.ics }
+  | where {|c| $c.s != null and $c.s.uid != null and $c.s.status not-in [COMPLETED CANCELLED] and (hex8 (fnv1a32 $c.s.uid)) == $hash }
+  if ($series | is-empty) { return false }
+  let c = $series | first
+  let days = ((day-of $anchor.value) - $c.s.at) / 1day | math round
+  if $days < 0 { rewrite $c.ics (moved $c.s $days | merge (counted $c.s 1)) $now | save-whole $c.file }
+  rm $file
+  true
+}
+
 # Why a tick or an add failed, alone on stderr's last line, which the tasks plugin shows; nushell's own report would end in its frame.
 def refuse [msg: string] {
   print -e $msg
@@ -381,19 +620,25 @@ def "main tick" [how: string, calendars_file: path, events_file: path, id: strin
   let file = ^todo --config $at.todoman path $id | str trim
   let ics = open --raw $file
   if ($ics | parse --regex '(?m)^(BEGIN:VTODO)\r?$' | length) > 1 { refuse $"the file of ($title) holds more than one task: tick it in your calendar app" }
-  # todoman's done writes the next one anew, losing what it does not read; an edit in place would end the series.
-  if $task.recurring { refuse $"($title) repeats: tick it in another app" }
-  # Reopened here, another app's done copy of a repeat would be an open task beside the series.
-  if $how == "reopen" and $ics =~ ('(?m)^UID:' + $REPEAT_DONE_COPY) { refuse $"($title) is a repeat's done copy: untick it in the app that ticked it" }
-  # Edited in place, as todoman rewrites a task from its cache, losing what it does not read.
-  # The lines a tick sets go with those folded onto them (RFC 5545), only the task's in a CalDAV file (RFC 4791), back after BEGIN:VTODO in its line endings.
-  # LAST-MODIFIED too, so another client takes this change as the newer.
   let now = date now | date to-timezone UTC | format date '%Y%m%dT%H%M%SZ'
-  let set = (if $how == "done" { [STATUS:COMPLETED $"COMPLETED:($now)" PERCENT-COMPLETE:100] } else { [STATUS:NEEDS-ACTION] }) | append $"LAST-MODIFIED:($now)"
-  $ics
-  | str replace --all --regex '(?m)^(STATUS|COMPLETED|PERCENT-COMPLETE|LAST-MODIFIED)[:;].*\n([ \t].*\n)*' ''
-  | str replace --regex '(?m)^BEGIN:VTODO(\r?)\n' ($set | prepend BEGIN:VTODO | each { $in + '${1}' + "\n" } | str join)
-  | save-whole $file
+  if $task.recurring {
+    # todoman's done writes the next one anew, losing what it does not read: a series wristlist cannot step is left to an app that keeps it whole.
+    let s = series-of $ics
+    if $s == null or $s.status == CANCELLED or ($how == "done" and $s.status == COMPLETED) { refuse $"($title) repeats: tick it in another app" }
+    # A series done reopens on the occurrence it completed on, its last.
+    if $how == "done" { tick-series $file $ics $s $now } else { rewrite $ics (status-set false $now) $now | save-whole $file }
+  } else if not ($how == "reopen" and (untick-copy $file $ics $now)) {
+    # Reopened here, a copy of a series gone or another app's would be an open task beside the series.
+    if $how == "reopen" and $ics =~ '(?m)^UID:wristlist-done-' { refuse $"($title) is a repeat's done copy: untick it in the app that ticked it" }
+    # Edited in place, as todoman rewrites a task from its cache, losing what it does not read.
+    # The lines a tick sets go with those folded onto them (RFC 5545), only the task's in a CalDAV file (RFC 4791), back after BEGIN:VTODO in its line endings.
+    # LAST-MODIFIED too, so another client takes this change as the newer.
+    let set = (if $how == "done" { [STATUS:COMPLETED $"COMPLETED:($now)" PERCENT-COMPLETE:100] } else { [STATUS:NEEDS-ACTION] }) | append $"LAST-MODIFIED:($now)"
+    $ics
+    | str replace --all --regex '(?m)^(STATUS|COMPLETED|PERCENT-COMPLETE|LAST-MODIFIED)[:;].*\n([ \t].*\n)*' ''
+    | str replace --regex '(?m)^BEGIN:VTODO(\r?)\n' ($set | prepend BEGIN:VTODO | each { $in + '${1}' + "\n" } | str join)
+    | save-whole $file
+  }
   touch $at.changed
   write-tasks (task-lists (read-calendars $calendars_file)) $state
 }

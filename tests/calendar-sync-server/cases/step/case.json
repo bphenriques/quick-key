@@ -1,0 +1,30 @@
+{
+  "name": "a tick of a repeat writes the occurrence's done copy under wristlist's UID and steps the series to its next date",
+  "runs": [
+    { "expect": { "tasks": { "Water the plants": { "done": false, "due": "2026-12-13" } } } },
+    {
+      "ops": [{ "done": "Water the plants" }],
+      "changes": { "w": ["DTSTART", "DUE", "STATUS", "DTSTAMP"] },
+      "expect": {
+        "count": 2,
+        "tasks": { "Water the plants": { "done": true, "due": "2026-12-13" } },
+        "server": {
+          "w": { "DTSTART": "20261214", "DUE": "20261214", "STATUS": "NEEDS-ACTION", "RRULE": "FREQ=DAILY", "COMPLETED": null },
+          "wristlist-done-f20c3f36-b4548ff5*": {
+            "href": "wristlist-done-f20c3f36-b4548ff5.ics",
+            "SUMMARY": "Water the plants",
+            "DTSTART": "20261213",
+            "DUE": "20261213",
+            "STATUS": "COMPLETED",
+            "COMPLETED": "@TODAY@T[0-9]{6}Z",
+            "PERCENT-COMPLETE": "100",
+            "CREATED": "@TODAY@T[0-9]{6}Z",
+            "LAST-MODIFIED": "@TODAY@T[0-9]{6}Z",
+            "RRULE": null
+          }
+        }
+      }
+    },
+    { "expect": { "count": 2, "tasks": { "Water the plants": { "done": false, "due": "2026-12-14" } } } }
+  ]
+}

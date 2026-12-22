@@ -1,0 +1,24 @@
+{
+  "name": "the untick of a repeat's done copy puts the series back on the occurrence and removes the copy; once more, nothing is left to untick",
+  "runs": [
+    { "expect": {} },
+    {
+      "ops": [{ "done": "Water the plants" }],
+      "changes": { "w": ["DTSTART", "DUE", "STATUS", "DTSTAMP"] },
+      "expect": { "count": 2, "server": { "wristlist-done-*": { "DUE": "20261213", "STATUS": "COMPLETED" } } }
+    },
+    {
+      "ops": [{ "reopen": "Water the plants" }],
+      "changes": { "w": ["DTSTART", "DUE", "DTSTAMP"] },
+      "expect": {
+        "count": 1,
+        "tasks": { "Water the plants": { "done": false, "due": "2026-12-13" } },
+        "server": { "w": { "DUE": "20261213", "DTSTART": "20261213", "STATUS": "NEEDS-ACTION" }, "wristlist-done-*": null }
+      }
+    },
+    {
+      "ops": [{ "reopen": "Water the plants", "refused": "tasks changed, try again" }],
+      "expect": { "count": 1, "server": { "w": { "DUE": "20261213" } } }
+    }
+  ]
+}

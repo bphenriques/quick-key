@@ -1,0 +1,24 @@
+{
+  "name": "tick, untick, tick: the copy's href is taken again after the delete, and the series ends on the next day with one copy",
+  "runs": [
+    { "expect": {} },
+    {
+      "ops": [{ "done": "Water the plants" }],
+      "changes": { "w": ["DTSTART", "DUE", "STATUS", "DTSTAMP"] },
+      "expect": { "count": 2 }
+    },
+    {
+      "ops": [{ "reopen": "Water the plants" }],
+      "changes": { "w": ["DTSTART", "DUE", "DTSTAMP"] },
+      "expect": { "count": 1, "server": { "wristlist-done-*": null } }
+    },
+    {
+      "ops": [{ "done": "Water the plants" }],
+      "changes": { "w": ["DTSTART", "DUE", "DTSTAMP"] },
+      "expect": {
+        "count": 2,
+        "server": { "w": { "DUE": "20261214" }, "wristlist-done-f20c3f36-b4548ff5*": { "DUE": "20261213", "STATUS": "COMPLETED" } }
+      }
+    }
+  ]
+}

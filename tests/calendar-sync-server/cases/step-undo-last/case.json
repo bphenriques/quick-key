@@ -1,0 +1,20 @@
+{
+  "name": "the last occurrence ticked, then unticked: the series open on it again, its rule kept",
+  "runs": [
+    { "expect": {} },
+    {
+      "ops": [{ "done": "Once more" }],
+      "changes": { "w": ["STATUS", "COMPLETED", "PERCENT-COMPLETE", "DTSTAMP"] },
+      "expect": { "tasks": { "Once more": { "done": true } } }
+    },
+    {
+      "ops": [{ "reopen": "Once more" }],
+      "changes": { "w": ["STATUS", "COMPLETED", "PERCENT-COMPLETE", "DTSTAMP"] },
+      "expect": {
+        "count": 1,
+        "tasks": { "Once more": { "done": false, "due": "2026-12-13" } },
+        "server": { "w": { "STATUS": "NEEDS-ACTION", "COMPLETED": null, "RRULE": "FREQ=DAILY;COUNT=1", "DUE": "20261213" }, "wristlist-done-*": null }
+      }
+    }
+  ]
+}

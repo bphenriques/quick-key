@@ -1,4 +1,4 @@
-# calendar-sync offline: todoman's fields, a tasks file from a folder written as the iPhone writes, a tick, an untick, a repeating task refused and an add;
+# calendar-sync offline: todoman's fields, a tasks file from a folder written as the iPhone writes, a tick, an untick, a repeat stepped and an add;
 # then a whole sync of events from a calendar served on loopback, and one whose server is gone.
 { pkgs, packages }:
 pkgs.runCommand "quick-key-calendar-sync"
@@ -8,6 +8,7 @@ pkgs.runCommand "quick-key-calendar-sync"
       pkgs.jq
       pkgs.python3
       pkgs.todoman
+      pkgs.nushell
     ];
     TZDIR = "${pkgs.tzdata}/share/zoneinfo";
   }
@@ -68,9 +69,19 @@ pkgs.runCommand "quick-key-calendar-sync"
       || fail "a tick acts on the task of its title, whatever its id names"
     tick reopen "$(task | jq -r .id)" "Pay the bills"
 
-    id=$(jq -r '.tasks[] | select(.title == "Water the plants") | .id' state/tasks.json)
-    ! tick done "$id" "Water the plants" 2> err && [ "$(tail -n 1 err)" = "Water the plants repeats: tick it in another app" ] && cmp ${./personal/water.ics} state/vdirs/personal/water.ics \
-      || fail "a tick of a repeating task fails and says so, touching it not, as todoman's done loses what it does not read"
+    # A repeat ticks as wristlist ticks one, its files checked in repeats.nu: here, as todoman lists them.
+    tick done "$(jq -r '.tasks[] | select(.title == "Water the plants") | .id' state/tasks.json)" "Water the plants"
+    [ "$(water)" = '[["2026-11-20",true],["2026-11-27",false]]' ] || fail "a tick of a repeat lists its done copy and the series on its next date"
+    tick reopen "$(jq -r '.tasks[] | select(.title == "Water the plants" and .done) | .id' state/tasks.json)" "Water the plants"
+    [ "$(water)" = "$before" ] && [ -z "$(find state/vdirs/personal -name 'wristlist-done-*')" ] || fail "the untick of a repeat's copy puts the series back on its date"
+    install -m 644 ${./added}/monthly.ics state/vdirs/personal/monthly.ics
+    sync tasks
+    ! tick done "$(jq -r '.tasks[] | select(.title == "Pay the rent") | .id' state/tasks.json)" "Pay the rent" 2> err \
+      && [ "$(tail -n 1 err)" = "Pay the rent repeats: tick it in another app" ] && cmp ${./added}/monthly.ics state/vdirs/personal/monthly.ics \
+      || fail "a tick of a repeat wristlist cannot step fails and says so, touching it not, as todoman's done loses what it does not read"
+    # wristlist's own cases: run after script.nu is sourced, each in a folder of its own here.
+    mkdir repeats
+    (cd repeats && CASES=${./repeats} nu --no-config-file -c "source ${../../packages/calendar-sync/script.nu}; source ${./repeats.nu}")
 
     # A long line folds onto the next after a space (RFC 5545): reopen drops a folded completion whole, the folded note beside it as it was.
     ! tick reopen "$(todo list --status ANY | jq '.[] | select(.summary == "Done long ago") | .id')" "Done long ago" 2> err && grep -q "tasks changed, try again" err \

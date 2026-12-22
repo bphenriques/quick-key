@@ -1,0 +1,16 @@
+{
+  "name": "the series deleted elsewhere: the untick of its done copy is refused, where wristlist reopens the copy as a one-off",
+  "runs": [
+    { "expect": {} },
+    {
+      "ops": [{ "done": "Water the plants" }],
+      "changes": { "w": ["DTSTART", "DUE", "STATUS", "DTSTAMP"] },
+      "expect": { "count": 2 }
+    },
+    { "before": [{ "remove": "w" }], "expect": { "count": 1, "server": { "w": null } } },
+    {
+      "ops": [{ "reopen": "Water the plants", "refused": "Water the plants is a repeat's done copy: untick it in the app that ticked it" }],
+      "expect": { "count": 1, "server": { "wristlist-done-*": { "STATUS": "COMPLETED" } } }
+    }
+  ]
+}

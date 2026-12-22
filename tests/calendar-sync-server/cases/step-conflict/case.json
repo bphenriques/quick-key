@@ -1,0 +1,22 @@
+{
+  "name": "another client edits the series before a tick here syncs: the server's series wins, unstepped, and the copy lands; ticked again, the copy is found and none added",
+  "runs": [
+    { "expect": {} },
+    {
+      "before": [{ "edit": "w", "set": { "DESCRIPTION": "Both pots" } }],
+      "ops": [{ "done": "Water the plants" }],
+      "expect": {
+        "count": 2,
+        "server": { "w": { "DUE": "20261213", "DESCRIPTION": "Both pots" }, "wristlist-done-*": { "DUE": "20261213", "STATUS": "COMPLETED" } }
+      }
+    },
+    {
+      "ops": [{ "done": "Water the plants" }],
+      "changes": { "w": ["DTSTART", "DUE", "STATUS", "DTSTAMP"] },
+      "expect": {
+        "count": 2,
+        "server": { "w": { "DUE": "20261214", "DESCRIPTION": "Both pots" }, "wristlist-done-*": { "DUE": "20261213", "STATUS": "COMPLETED" } }
+      }
+    }
+  ]
+}

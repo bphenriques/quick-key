@@ -1,5 +1,5 @@
 {
-  "name": "a tick of a repeat and a reopen of the done copy another app writes for it are refused, the server untouched",
+  "name": "a tick of a repeat wristlist cannot step and a reopen of another app's done copy are refused, the server untouched",
   "runs": [
     { "expect": { "tasks": { "Water the plants": { "done": false } } } },
     {
