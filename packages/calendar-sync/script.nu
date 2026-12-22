@@ -13,6 +13,9 @@ const DAY_OF = "import sys, time, parsedatetime as p
 parsed, context = p.Calendar(version=p.VERSION_CONTEXT_STYLE).parse(sys.argv[1])
 print(time.strftime('%Y-%m-%d', parsed) if context.hasDate and not context.hasTime else '')"
 
+# The UID prefix of the done copy another app writes as it ticks a repeat and steps the series.
+const REPEAT_DONE_COPY = "wristlist-done-"
+
 # The state folder's files, named once: `lists` is the folder of task lists todoman reads, `tasks` the file the shell reads.
 def paths [state: path]: nothing -> record {
   {
@@ -376,8 +379,8 @@ def "main tick" [how: string, calendars_file: path, events_file: path, id: strin
   if ($ics | parse --regex '(?m)^(BEGIN:VTODO)\r?$' | length) > 1 { refuse $"the file of ($title) holds more than one task: tick it in your calendar app" }
   # todoman's done writes the next one anew, losing what it does not read; an edit in place would end the series.
   if $task.recurring { refuse $"($title) repeats: tick it in another app" }
-  # A done copy another app writes, its UID so prefixed, as it ticks a repeat and steps the series; reopened here, it would be an open task beside the series.
-  if $how == "reopen" and $ics =~ '(?m)^UID:wristlist-done-' { refuse $"($title) is a repeat's done copy: untick it in the app that ticked it" }
+  # Reopened here, another app's done copy of a repeat would be an open task beside the series.
+  if $how == "reopen" and $ics =~ ('(?m)^UID:' + $REPEAT_DONE_COPY) { refuse $"($title) is a repeat's done copy: untick it in the app that ticked it" }
   # Edited in place, as todoman rewrites a task from its cache, losing what it does not read.
   # The lines a tick sets go with those folded onto them (RFC 5545), only the task's in a CalDAV file (RFC 4791), back after BEGIN:VTODO in its line endings.
   # LAST-MODIFIED too, so another client takes this change as the newer.
