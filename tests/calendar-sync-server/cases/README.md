@@ -27,5 +27,5 @@ Each folder is one case of calendar-sync against a radicale on loopback, run by 
   - `expect`:
     - `status`: the sync's exit (default 0); `error`: a regex both files' `error` matches (default none);
     - `tasks`: title to fields some task of that title in tasks.json has, or null when none;
-    - `server`: task to properties of its stored file (a regex the value matches whole, true present, null absent), or null when gone;
+    - `server`: task, or a UID prefix ending in `*`, to properties of its stored file (a regex the value matches whole, true present, null absent; `href` the path it is stored at), or null when gone;
     - `count`: the tasks the calendar holds.

@@ -29,12 +29,12 @@ has() { own "$1" | awk -v p="$2" 'index($0, p ";") == 1 || index($0, p ":") == 1
 prop() {
   own "$1" | awk -v p="$2" '!found && (index($0, p ";") == 1 || index($0, p ":") == 1) { sub(/^[A-Z0-9-]+(;([^:"]|"[^"]*")*)?:/, ""); print; found = 1 }'
 }
-# The stored file of a task: an input by its UID, an add by its title.
+# The stored file of a task: an input by its UID, a UID prefix ending in `*` by it, an add by its title.
 stored() {
   local field=SUMMARY want=$1 f
-  if [ -e "$dir/input/$1.ics" ]; then field=UID want=$(prop "$dir/input/$1.ics" UID); fi
+  if [ -e "$dir/input/$1.ics" ]; then field=UID want=$(prop "$dir/input/$1.ics" UID); elif [[ $1 == *'*' ]]; then field=UID; fi
   for f in "$storage/$name"/*.ics; do
-    if [ -e "$f" ] && [ "$(prop "$f" "$field")" = "$want" ]; then echo "$f"; fi
+    if [ -e "$f" ] && { [ "$(prop "$f" "$field")" = "$want" ] || { [[ $want == *'*' ]] && [[ $(prop "$f" "$field") == "${want%\*}"* ]]; }; }; then echo "$f"; fi
   done
 }
 # Another client's edit: the properties set, or dropped when null, on the task's own lines.
@@ -136,6 +136,10 @@ check() {
       mapfile -t props < <(jq -c '.value | to_entries[]' <<< "$s")
       for p in "${props[@]}"; do
         prop=$(jq -r .key <<< "$p") want=$(jq -r .value <<< "$p")
+        if [ "$prop" = href ]; then
+          [ "$(basename "$at")" = "$want" ] || fail "$key is at $want, not $(basename "$at")"
+          continue
+        fi
         case $want in
           true) has "$at" "$prop" || fail "$key has $prop" ;;
           null) ! has "$at" "$prop" || fail "$key has no $prop" ;;
