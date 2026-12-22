@@ -1,0 +1,16 @@
+{
+  "name": "a task deleted on the server leaves the tasks file, a tick of another still reaches it",
+  "runs": [
+    { "expect": { "count": 2 } },
+    {
+      "before": [{ "remove": "milk" }],
+      "ops": [{ "done": "Buy bread" }],
+      "changes": { "bread": ["STATUS", "COMPLETED", "PERCENT-COMPLETE", "LAST-MODIFIED"] },
+      "expect": {
+        "count": 1,
+        "server": { "milk": null, "bread": { "STATUS": "COMPLETED" } },
+        "tasks": { "Buy milk": null, "Buy bread": { "done": true } }
+      }
+    }
+  ]
+}

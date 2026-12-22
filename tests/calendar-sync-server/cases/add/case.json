@@ -1,0 +1,28 @@
+{
+  "name": "adds with a time, a day and high priority reach the server, a password given inline; a tick of one follows",
+  "auth": "password",
+  "runs": [
+    { "expect": { "count": 0 } },
+    {
+      "ops": [
+        { "add": "Pay rent", "due": "2026-12-20 18:00", "priority": "high" },
+        { "add": "Sow the beans", "due": "2026-12-20" }
+      ],
+      "expect": {
+        "count": 2,
+        "server": {
+          "Pay rent": { "STATUS": "NEEDS-ACTION", "PRIORITY": "4", "DUE": "20261220T180000Z?" },
+          "Sow the beans": { "DUE": "20261220", "PRIORITY": null }
+        },
+        "tasks": {
+          "Pay rent": { "done": false, "due": "2026-12-20T18:00", "priority": 4 },
+          "Sow the beans": { "done": false, "due": "2026-12-20", "priority": 0 }
+        }
+      }
+    },
+    {
+      "ops": [{ "done": "Pay rent" }],
+      "expect": { "count": 2, "server": { "Pay rent": { "STATUS": "COMPLETED" } }, "tasks": { "Pay rent": { "done": true } } }
+    }
+  ]
+}

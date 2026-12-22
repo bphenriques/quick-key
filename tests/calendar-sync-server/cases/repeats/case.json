@@ -1,0 +1,16 @@
+{
+  "name": "a tick of a repeat and a reopen of the done copy another app writes for it are refused, the server untouched",
+  "runs": [
+    { "expect": { "tasks": { "Water the plants": { "done": false } } } },
+    {
+      "ops": [
+        { "done": "Water the plants", "refused": "Water the plants repeats: tick it in another app" },
+        { "reopen": "Water the plants", "refused": "Water the plants is a repeat's done copy: untick it in the app that ticked it" }
+      ],
+      "expect": {
+        "count": 2,
+        "server": { "water": { "STATUS": "NEEDS-ACTION" }, "wristlist-done-0000000a-00000001": { "STATUS": "COMPLETED" } }
+      }
+    }
+  ]
+}

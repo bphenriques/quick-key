@@ -1,0 +1,19 @@
+{
+  "name": "another client edits the task after a sync, then a tick here: the server wins, the tick comes back open; a tick after reaches it",
+  "runs": [
+    { "expect": { "tasks": { "Buy milk": { "done": false } } } },
+    {
+      "before": [{ "edit": "milk", "set": { "DESCRIPTION": "Oat milk please" } }],
+      "ops": [{ "done": "Buy milk" }],
+      "expect": {
+        "server": { "milk": { "STATUS": "NEEDS-ACTION", "COMPLETED": null, "DESCRIPTION": "Oat milk please" } },
+        "tasks": { "Buy milk": { "done": false } }
+      }
+    },
+    {
+      "ops": [{ "done": "Buy milk" }],
+      "changes": { "milk": ["STATUS", "COMPLETED", "PERCENT-COMPLETE", "LAST-MODIFIED"] },
+      "expect": { "server": { "milk": { "STATUS": "COMPLETED", "DESCRIPTION": "Oat milk please" } }, "tasks": { "Buy milk": { "done": true } } }
+    }
+  ]
+}

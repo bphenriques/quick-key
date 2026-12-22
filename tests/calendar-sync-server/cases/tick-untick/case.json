@@ -1,0 +1,24 @@
+{
+  "name": "a tick and an untick reach the server, stamped LAST-MODIFIED, DTSTAMP and every other line kept; a quiet sync after writes nothing",
+  "runs": [
+    { "expect": { "tasks": { "Buy milk": { "done": false, "due": "2026-12-30" }, "Buy bread": { "done": true } } } },
+    {
+      "ops": [{ "done": "Buy milk" }, { "reopen": "Buy bread" }],
+      "changes": { "*": ["STATUS", "COMPLETED", "PERCENT-COMPLETE", "LAST-MODIFIED"] },
+      "expect": {
+        "tasks": { "Buy milk": { "done": true }, "Buy bread": { "done": false } },
+        "server": {
+          "milk": {
+            "STATUS": "COMPLETED",
+            "COMPLETED": "@TODAY@T[0-9]{6}Z",
+            "PERCENT-COMPLETE": "100",
+            "LAST-MODIFIED": "@TODAY@T[0-9]{6}Z",
+            "DTSTAMP": "20261201T000000Z"
+          },
+          "bread": { "STATUS": "NEEDS-ACTION", "COMPLETED": null, "PERCENT-COMPLETE": null, "LAST-MODIFIED": "@TODAY@T[0-9]{6}Z" }
+        }
+      }
+    },
+    { "expect": { "count": 2, "tasks": { "Buy milk": { "done": true }, "Buy bread": { "done": false } } } }
+  ]
+}

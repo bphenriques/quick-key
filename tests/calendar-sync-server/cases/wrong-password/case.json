@@ -1,0 +1,15 @@
+{
+  "name": "a passwordFile read at each sync: a wrong one fails naming the list, a tick waits here, and the right one takes it to the server",
+  "runs": [
+    { "expect": { "tasks": { "Buy milk": { "done": false } } } },
+    {
+      "password": "not-the-password",
+      "ops": [{ "done": "Buy milk" }],
+      "expect": { "status": 1, "error": "^personal: ", "server": { "milk": { "STATUS": "NEEDS-ACTION" } }, "tasks": { "Buy milk": { "done": true } } }
+    },
+    {
+      "changes": { "milk": ["STATUS", "COMPLETED", "PERCENT-COMPLETE", "LAST-MODIFIED"] },
+      "expect": { "server": { "milk": { "STATUS": "COMPLETED" } }, "tasks": { "Buy milk": { "done": true } } }
+    }
+  ]
+}

@@ -40,5 +40,6 @@ in
   recipes = import ./recipes.nix { inherit pkgs self packages; };
   unit = import ./unit.nix { inherit pkgs packages; };
   calendar-sync = import ./calendar-sync { inherit pkgs packages; };
+  calendar-sync-server = import ./calendar-sync-server { inherit pkgs packages; };
 }
 // import ./qml { inherit pkgs packages; }

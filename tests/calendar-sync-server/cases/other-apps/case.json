@@ -1,0 +1,64 @@
+{
+  "name": "tasks as other apps wrote them: ticked and unticked on the server, every line a tick does not set kept",
+  "runs": [
+    { "expect": { "count": 6 } },
+    {
+      "ops": [
+        { "done": "Buy olive oil" },
+        { "done": "Write the report" },
+        { "done": "Buy olive oil, bread and coffee beans for the weekend; check the market first" },
+        { "done": "Call the bank" },
+        { "done": "Water the plants" },
+        { "done": "Renew passport" }
+      ],
+      "changes": { "*": ["STATUS", "COMPLETED", "PERCENT-COMPLETE", "LAST-MODIFIED"] },
+      "expect": {
+        "server": {
+          "01ce101f73334131bb7a43ef0bb9517d@example": { "STATUS": "COMPLETED", "COMPLETED": true, "PERCENT-COMPLETE": "100" },
+          "duration": { "STATUS": "COMPLETED", "COMPLETED": true, "PERCENT-COMPLETE": "100" },
+          "ios-reminders": { "STATUS": "COMPLETED", "COMPLETED": true, "PERCENT-COMPLETE": "100" },
+          "quoted-tzid": { "STATUS": "COMPLETED", "COMPLETED": true, "PERCENT-COMPLETE": "100" },
+          "tasks-org": { "STATUS": "COMPLETED", "COMPLETED": true, "PERCENT-COMPLETE": "100" },
+          "thunderbird": { "STATUS": "COMPLETED", "COMPLETED": true, "PERCENT-COMPLETE": "100" }
+        },
+        "tasks": {
+          "Buy olive oil": { "done": true },
+          "Write the report": { "done": true },
+          "Buy olive oil, bread and coffee beans for the weekend; check the market first": { "done": true },
+          "Call the bank": { "done": true },
+          "Water the plants": { "done": true },
+          "Renew passport": { "done": true }
+        }
+      }
+    },
+    {
+      "ops": [
+        { "reopen": "Buy olive oil" },
+        { "reopen": "Write the report" },
+        { "reopen": "Buy olive oil, bread and coffee beans for the weekend; check the market first" },
+        { "reopen": "Call the bank" },
+        { "reopen": "Water the plants" },
+        { "reopen": "Renew passport" }
+      ],
+      "changes": { "*": ["STATUS", "COMPLETED", "PERCENT-COMPLETE", "LAST-MODIFIED"] },
+      "expect": {
+        "server": {
+          "01ce101f73334131bb7a43ef0bb9517d@example": { "STATUS": "NEEDS-ACTION", "COMPLETED": null },
+          "duration": { "STATUS": "NEEDS-ACTION", "COMPLETED": null },
+          "ios-reminders": { "STATUS": "NEEDS-ACTION", "COMPLETED": null },
+          "quoted-tzid": { "STATUS": "NEEDS-ACTION", "COMPLETED": null },
+          "tasks-org": { "STATUS": "NEEDS-ACTION", "COMPLETED": null },
+          "thunderbird": { "STATUS": "NEEDS-ACTION", "COMPLETED": null }
+        },
+        "tasks": {
+          "Buy olive oil": { "done": false },
+          "Write the report": { "done": false },
+          "Buy olive oil, bread and coffee beans for the weekend; check the market first": { "done": false },
+          "Call the bank": { "done": false },
+          "Water the plants": { "done": false },
+          "Renew passport": { "done": false }
+        }
+      }
+    }
+  ]
+}

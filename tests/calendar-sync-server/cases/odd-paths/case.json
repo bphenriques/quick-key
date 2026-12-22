@@ -1,0 +1,15 @@
+{
+  "name": "tasks at paths with @, a space and non-ASCII, as written on the wire: ticked at the same paths, then a quiet sync",
+  "runs": [
+    { "expect": { "count": 3 } },
+    {
+      "ops": [{ "done": "At an @ path" }, { "done": "At a path with a space" }, { "done": "At a café path" }],
+      "changes": { "*": ["STATUS", "COMPLETED", "PERCENT-COMPLETE", "LAST-MODIFIED"] },
+      "expect": {
+        "count": 3,
+        "server": { "x@y": { "STATUS": "COMPLETED" }, "with%20space": { "STATUS": "COMPLETED" }, "caf%C3%A9": { "STATUS": "COMPLETED" } }
+      }
+    },
+    { "expect": { "count": 3, "tasks": { "At an @ path": { "done": true } } } }
+  ]
+}
