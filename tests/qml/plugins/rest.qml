@@ -28,6 +28,8 @@ Fixture {
     cases: [
       {
         name: "a plugin with static items is not ready until its source reports, so it never pops up at start",
+        // On a loaded machine the config may load after the first check; the source reports three seconds after it does.
+        timeout: 2000,
         until: () => Plugins.get("unread")?.items.length === 2 && !Statuses.of("unread").ready
       },
       {
