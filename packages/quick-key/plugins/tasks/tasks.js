@@ -19,7 +19,7 @@ function priorityOf(task) {
 }
 
 // Titles in the Set `added` first, those in the Set `settled` (done as the menu opened) last, then by `sort`: the level, or the due's day
-// (undated last) then the level, as wristlist orders a day; then by due, then by title. The title only on a tie: localeCompare is a sort's dearest step.
+// (undated last) then the level; then by due, then by title. The title only on a tie: localeCompare is a sort's dearest step.
 function compare(a, b, sort, settled, added = new Set()) {
   const fresh = added.has(b.title) - added.has(a.title);
   if (fresh) return fresh;
