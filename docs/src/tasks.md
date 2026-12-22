@@ -100,7 +100,7 @@ One line, so the plugin reads it as its state:
 
 A calendar with `tasks: true` in [its list](calendar.md#calendarsync) syncs both ways over CalDAV, so a tick or an added task reaches its server. The others are only read, and new tasks go to the first. `exec.done`, `exec.reopen` and `exec.add` are the tasks plugin's commands. None waits on the network, and one made during a sync makes it sync again as it ends.
 
-It reads the tasks with todoman, whose config it keeps beside the events (`todoman.py`), so `todo --config` on that file sees the same tasks. `exec.add` gives todoman the due as typed (`2026-12-20 18:00`, `tomorrow`, `fri 18:00`, in English); one it cannot read fails the add. A due without a time is written as that day. `high` sets priority 4, the lowest of the high ones.
+It reads the tasks with todoman, whose config it keeps beside the events (`todoman.py`), so `todo --config` on that file sees the same tasks. `exec.add` gives todoman the due as typed (`2026-12-20 18:00`, `tomorrow`, `fri 18:00`, in English); one it cannot read fails the add. A due without a time is written as that day. `high` sets priority 4, the lowest of the high ones. Of the done copies another app writes as it ticks a repeating task, only the latest is listed.
 
 A tick changes only the task's status, completion and percent done, on the task the file lists with its title; of two alike, the one you ticked, else the first. Otherwise it fails ("tasks changed, try again") and touches nothing, as it does for a repeating task and a file holding a series. Tick those in your calendar app, which keeps a series whole.
 

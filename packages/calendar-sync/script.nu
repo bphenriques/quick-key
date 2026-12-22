@@ -177,10 +177,28 @@ def local-time [seconds: int]: nothing -> string {
 # Open tasks, and those done in the last 14 days, so a tick stays to be undone and the done ones can be shown; a due in local time.
 def shown [at: record]: nothing -> list {
   let since = (date now) - 14day | format date "%Y-%m-%d"
-  ^todo --config $at.todoman --porcelain list --status ANY
-  | from json
+  let listed = ^todo --config $at.todoman --porcelain list --status ANY | from json
+  # The porcelain list leaves out the UID; the list just brought todoman's cache up to date.
+  let uids = open $at.todoman_db | query db "SELECT id, uid FROM todos"
+  $listed
+  | join $uids id
   | where {|t| not $t.completed or ($t.completed_at != null and (local-time $t.completed_at) >= $since) }
+  | latest-copies
   | update due {|t| if $t.due == null { null } else { local-time $t.due } }
+}
+
+# Of a series' done copies, the latest only, as wristlist shows them (its snapshot.js): a copy is done, not repeating, and titled as an open series
+# of its list, else named one by wristlist's UID, which starts with its series'.
+def latest-copies []: list -> list {
+  let tasks = $in
+  let open = $tasks | where {|t| $t.recurring and not $t.completed } | each {|t| [$t.list $t.summary] }
+  let keyed = $tasks | insert series {|t|
+    if not $t.completed or $t.recurring { null } else if [$t.list $t.summary] in $open { [$t.list $t.summary] | to nuon } else {
+      $t.uid | parse --regex '^wristlist-done-(?<series>[0-9a-f]{8})-' | get series.0?
+    }
+  }
+  let latest = $keyed | where series != null | sort-by --reverse completed_at due | uniq-by series | get id
+  $keyed | where {|t| $t.series == null or $t.id in $latest } | reject series
 }
 
 # vdirsyncer's first error line, its addresses left out: one can be secret. A URL, a bare host:port, and Python's ('host', port).

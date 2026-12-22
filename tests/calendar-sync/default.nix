@@ -135,6 +135,21 @@ pkgs.runCommand "quick-key-calendar-sync"
       && grep -lq '^SUMMARY:Fix the tap' state/vdirs/personal/*.ics || fail "an add whose tasks file fails to write says it added, so a retry does not add it twice"
     rmdir state/tasks.json.tmp
 
+    # A series' done copies, as the iPhone (no repeat, the series' title) and wristlist (its UID) write them, then two plain tasks alike.
+    copy() { sed -e "s/@UID@/$1/" -e "s/@TITLE@/$2/" -e "s/@DUE@/$(date -d "$3" +%Y%m%d)/" ${./added/copy.ics} > "state/vdirs/personal/$1.ics"; }
+    copy water-1 "Water the plants" "3 days ago"
+    copy wristlist-done-0000000a-00000001 "Water the plants" "2 days ago"
+    copy wristlist-done-0000000a-00000002 "Water the plants" yesterday
+    copy wristlist-done-0000000b-00000001 "Feed the cat" "2 days ago"
+    copy wristlist-done-0000000b-00000002 "Feed the cat" yesterday
+    copy sweep-1 Sweep "2 days ago"
+    copy sweep-2 Sweep yesterday
+    sync tasks
+    copies() { jq -c --arg t "$1" '[.tasks[] | select(.title == $t and .done) | .due]' state/tasks.json; }
+    yesterday="[\"$(date -d yesterday +%F)\"]"
+    [ "$(copies "Water the plants")" = "$yesterday" ] && [ "$(copies "Feed the cat")" = "$yesterday" ] && [ "$(copies Sweep | jq length)" = 2 ] \
+      || fail "of a series' done copies only the latest is listed, by the series' title or wristlist's UID; plain tasks alike all are"
+
     # Whatever wrote the file since, it says when the lists last synced and how.
     jq -c '.updated = "2026-01-01T00:00" | .error = "personal: could not sync"' state/tasks.json > state/old.json && mv state/old.json state/tasks.json
     tick done "$(task | jq -r .id)" "Pay the bills"
