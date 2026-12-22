@@ -133,3 +133,107 @@ function split(text) {
   const high = head.startsWith("!");
   return { title: (high ? head.slice(1) : head).trim(), due: at < 0 ? "" : text.slice(at + 2).trim(), high };
 }
+
+// The write path: `pending` ticks, the `queue` and the job `running`, `sent` adds, `unsynced` ticks, the visit's `ticked`, `settled` and `added`,
+// `failures` ({ verb, title, why } or `elsewhere`), `unseen`, `givenBack` and `warned`.
+function initial() {
+  return { pending: {}, queue: [], running: null, sent: [], unsynced: [], ticked: [], settled: new Set(), added: new Set(), failures: [], unseen: false, givenBack: "", warned: false };
+}
+
+// Each event's step, by its `on`: its `tasks` the level's on a press, leave and open, else the file's; `closed` says whether the menu is.
+const on = {
+  // A tick shows at once; its command queues, as each takes the calendar's lock, which a sync may hold too.
+  press(state, { id, tasks, hiding }) {
+    const task = tasks.find(task => task.id === id);
+    if (!task) return { state, effects: [] };
+    const pending = Object.assign({}, state.pending, { [id]: !task.done });
+    return start(Object.assign({}, state, { failures: [], pending, ticked: ticked(state.ticked, task, hiding), queue: toggle(state.queue, task) }), [{ restart: "leave" }]);
+  },
+  // Busy at the top until the file lists it; refused without a title, the state as it was.
+  submit(state, { text, tasks, first, hidden }) {
+    const parts = split(text);
+    if (!parts.title) return { state, effects: [] };
+    const add = Object.assign({ text, running: true }, parts, { listed: listed(tasks, parts.title) });
+    const job = { verb: "add", add, args: [add.title, add.due, add.high ? "high" : ""] };
+    // An add goes to the first list (Settings.add), shown if hidden, else the task would vanish as it lands; only a file naming its lists says which.
+    const effects = hidden.includes(first) ? [{ show: first }] : [];
+    return start(Object.assign({}, state, { failures: [], givenBack: "", sent: state.sent.concat([add]), queue: state.queue.concat([job]) }), effects);
+  },
+  file(state, { tasks, updated, closed }) {
+    return { state: synced(arrive(land(state, tasks), tasks), tasks, updated, closed), effects: [] };
+  },
+  // In turn; the sync after the last takes them to the server.
+  exited(state, { code, complaint, tasks, updated, closed }) {
+    const job = state.running;
+    if (code === 0) {
+      const ran = job.add ? { sent: state.sent.map(add => add === job.add ? Object.assign({}, add, { running: false }) : add) }
+        : { unsynced: state.unsynced.filter(tick => tick.id !== job.arg).concat([{ id: job.arg, title: job.title, done: job.verb === "done", updated }]) };
+      return after(arrive(land(Object.assign({}, state, ran, { running: null }), tasks), tasks), [{ restart: "settle" }]);
+    }
+    if (job.add) {
+      const failures = [{ verb: "add", title: job.add.title, why: complaint }];
+      return after(Object.assign({}, state, { running: null, sent: state.sent.filter(add => add !== job.add), failures, givenBack: job.add.text, unseen: closed }), []);
+    }
+    // Its queued reverse goes too, which would run against the file's state and fail again.
+    const queue = state.queue.filter(other => !ticks(other, job.arg));
+    const failures = [{ verb: job.verb, title: job.title, why: complaint }];
+    return after(Object.assign({}, state, { running: null, queue, pending: kept(state.pending, id => id !== job.arg), failures }), []);
+  },
+  // Two seconds after the last press: those ticked under `hidden` and done since leave.
+  leave(state, { tasks }) {
+    const gone = tasks.filter(task => task.done && state.ticked.includes(task.id)).map(task => task.id);
+    if (gone.length === 0) return { state: Object.assign({}, state, { ticked: [] }), effects: [] };
+    return { state: Object.assign({}, state, { ticked: [], settled: new Set([...state.settled, ...gone]) }), effects: [{ prune: true }] };
+  },
+  // The file never saying so, the tick is dropped and the file's state shown again.
+  settle(state) {
+    const pending = kept(state.pending, id => ticking(state.queue, state.running, id));
+    return { state: Object.assign({}, state, { pending, sent: state.sent.filter(add => add.running) }), effects: [] };
+  },
+  // A failure with the menu closed stays over the next opening; `listed` says whether the file lists tasks at all.
+  open(state, event) {
+    const held = state.unseen;
+    const next = Object.assign({}, state, {
+      failures: held ? state.failures : [],
+      givenBack: held ? state.givenBack : "",
+      unseen: false,
+      added: state.added.size > 0 ? new Set() : state.added,
+      settled: settle(event.tasks, state.settled),
+      warned: state.warned || !event.listed
+    });
+    return { state: next, effects: !event.listed && !state.warned ? [{ warn: true }] : [] };
+  }
+};
+
+// The state after `event` and the effects to run, in order: { run: job }, { restart: timer }, { sync }, { show: list }, { prune }, { warn }.
+function step(state, event) {
+  return on[event.on](state, event);
+}
+
+function start(state, effects) {
+  if (state.running || state.queue.length === 0) return { state, effects };
+  return { state: Object.assign({}, state, { running: state.queue[0], queue: state.queue.slice(1) }), effects: effects.concat([{ run: state.queue[0] }]) };
+}
+
+function after(state, effects) {
+  return state.queue.length > 0 ? start(state, effects) : { state, effects: effects.concat([{ sync: true }]) };
+}
+
+// Once the file says the same with no command of its task left.
+function land(state, tasks) {
+  return Object.assign({}, state, { pending: waiting(state.pending, tasks, state.queue, state.running) });
+}
+
+function arrive(state, tasks) {
+  const found = arrived(state.sent, tasks);
+  return Object.assign({}, state, { sent: found.sent, added: found.landed.length > 0 ? new Set([...state.added, ...found.landed]) : state.added });
+}
+
+// A tick a sync gave back says so, as a failed one does.
+function synced(state, tasks, updated, closed) {
+  const found = undone(state.unsynced, tasks, updated);
+  if (found.ticks.length === state.unsynced.length) return state;
+  if (found.undone.length === 0) return Object.assign({}, state, { unsynced: found.ticks });
+  const failures = found.undone.map(tick => ({ verb: tick.done ? "done" : "reopen", title: tick.title, elsewhere: true }));
+  return Object.assign({}, state, { unsynced: found.ticks, failures, unseen: closed });
+}

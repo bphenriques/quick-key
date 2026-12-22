@@ -157,6 +157,169 @@ TestCase {
     compare(Tasks.flip(["home", "work"], "home"), ["work"]);
   }
 
+  // The write path's events, each step from the last: { state, effects } after the last, and every step's effects.
+  function steps(events, from = Tasks.initial()) {
+    return events.reduce((done, event) => {
+      const next = Tasks.step(done.state, event);
+      return { state: next.state, effects: next.effects, all: done.all.concat(next.effects) };
+    }, { state: from, effects: [], all: [] });
+  }
+
+  readonly property var file: [{ id: "a", title: "Pay rent", done: false }, { id: "b", title: "Call", done: true }, { id: "d", title: "Undated", done: false }]
+
+  function fileWith(id, done) {
+    return file.map(task => task.id === id ? Object.assign({}, task, { done }) : task);
+  }
+
+  // A tick shows at once and runs, the leave timer restarted; done, the settle timer restarts and a sync follows; the file saying so, it lands.
+  function test_step_tick() {
+    const pressed = steps([{ on: "press", id: "a", tasks: file, hiding: true }]);
+    compare(pressed.state.pending, { a: true });
+    const job = { verb: "done", arg: "a", title: "Pay rent", args: ["a", "Pay rent"] };
+    compare(pressed.state.running, job);
+    compare(pressed.state.queue, []);
+    compare(pressed.state.ticked, ["a"]);
+    compare(pressed.effects, [{ restart: "leave" }, { run: job }]);
+    const exited = steps([{ on: "exited", code: 0, tasks: file, updated: "T1" }], pressed.state);
+    compare(exited.state.running, null);
+    compare(exited.state.pending, { a: true });
+    compare(exited.state.unsynced, [{ id: "a", title: "Pay rent", done: true, updated: "T1" }]);
+    compare(exited.effects, [{ restart: "settle" }, { sync: true }]);
+    compare(steps([{ on: "file", tasks: fileWith("a", true), updated: "T1" }], exited.state).state.pending, {});
+    compare(steps([{ on: "press", id: "gone", tasks: file, hiding: true }]).effects, []);
+  }
+
+  // A second press takes back its queued tick, the row back as the file has it; a burst of four on one task runs two commands at most.
+  function test_step_untick() {
+    const busy = steps([{ on: "press", id: "d", tasks: file, hiding: true }]).state;
+    const back = steps([{ on: "press", id: "a", tasks: file, hiding: true }, { on: "press", id: "a", tasks: fileWith("a", true), hiding: true }], busy);
+    compare(back.state.queue, []);
+    compare(back.state.pending, { d: true, a: false });
+    compare(back.state.ticked, ["d"]);
+    const burst = steps(["a", "a", "a", "a"].map((id, i) => ({ on: "press", id, tasks: fileWith("a", i % 2 === 1), hiding: true })));
+    compare(burst.all.filter(effect => effect.run).length, 1);
+    compare(burst.state.queue.map(job => job.verb), ["reopen"]);
+    compare(burst.state.pending, { a: false });
+    const done = steps([{ on: "exited", code: 0, tasks: file, updated: "" }, { on: "exited", code: 0, tasks: file, updated: "" }], burst.state);
+    compare(done.all.filter(effect => effect.run).map(effect => effect.run.verb), ["reopen"]);
+    compare(done.state.pending, {});
+  }
+
+  // Commands run one at a time: an add queues behind a running tick, runs as it exits with no sync between, and the last one's exit syncs.
+  function test_step_queue() {
+    const queued = steps([{ on: "press", id: "a", tasks: file, hiding: false }, { on: "submit", text: "Mail @fri", tasks: file, first: "home", hidden: [] }]);
+    compare(queued.effects, []);
+    compare(queued.state.queue.map(job => job.verb), ["add"]);
+    compare(queued.state.queue[0].args, ["Mail", "fri", ""]);
+    const next = steps([{ on: "exited", code: 0, tasks: file, updated: "" }], queued.state);
+    compare(next.effects, [{ restart: "settle" }, { run: queued.state.queue[0] }]);
+    compare(steps([{ on: "exited", code: 0, tasks: file, updated: "" }], next.state).effects, [{ restart: "settle" }, { sync: true }]);
+  }
+
+  // A sent add is busy till its command is done and the file lists its title once more; landed, it joins `added`; the add held is never changed.
+  function test_step_arrived() {
+    const sent = steps([{ on: "submit", text: "! Call @mon", tasks: file, first: "home", hidden: [] }]);
+    const add = sent.state.sent[0];
+    compare(add, { text: "! Call @mon", running: true, title: "Call", due: "mon", high: true, listed: 1 });
+    compare(sent.effects, [{ run: { verb: "add", add, args: ["Call", "mon", "high"] } }]);
+    const twin = file.concat([{ id: "x", title: "Call" }]);
+    compare(steps([{ on: "file", tasks: twin, updated: "" }], sent.state).state.sent, [add]);
+    const exited = steps([{ on: "exited", code: 0, tasks: file, updated: "" }], sent.state);
+    compare(exited.state.sent, [Object.assign({}, add, { running: false })]);
+    verify(add.running);
+    const landed = steps([{ on: "file", tasks: twin, updated: "" }], exited.state).state;
+    compare(landed.sent, []);
+    compare(Array.from(landed.added), ["Call"]);
+    compare(steps([{ on: "exited", code: 0, tasks: twin, updated: "" }], sent.state).state.sent, []);
+  }
+
+  // Refused without a title, the state as it was; a hidden first list is shown as the add is asked, another hidden list left so.
+  function test_step_submit() {
+    const from = Tasks.initial();
+    verify(Tasks.step(from, { on: "submit", text: "! @fri", tasks: file, first: "home", hidden: ["home"] }).state === from);
+    compare(steps([{ on: "submit", text: "Mail", tasks: file, first: "home", hidden: ["work", "home"] }]).effects[0], { show: "home" });
+    compare(steps([{ on: "submit", text: "Mail", tasks: file, first: "home", hidden: ["work"] }]).effects.filter(effect => effect.show), []);
+    compare(steps([{ on: "submit", text: "Mail", tasks: file, first: undefined, hidden: ["work"] }]).effects.filter(effect => effect.show), []);
+  }
+
+  // The settle timer drops the ticks no command is left for, the file never saying so, and the sent adds whose command is done.
+  function test_step_kept() {
+    const two = steps([{ on: "press", id: "a", tasks: file, hiding: false }, { on: "press", id: "d", tasks: file, hiding: false },
+      { on: "submit", text: "Mail", tasks: file, first: "home", hidden: [] }]).state;
+    const settled = steps([{ on: "exited", code: 0, tasks: file, updated: "" }, { on: "settle" }], two).state;
+    compare(settled.pending, { d: true });
+    const stuck = steps([{ on: "exited", code: 0, tasks: file, updated: "" }, { on: "exited", code: 0, tasks: file, updated: "" }, { on: "settle" }], settled).state;
+    compare(stuck.pending, {});
+    compare(stuck.sent, []);
+    const running = steps([{ on: "submit", text: "Mail", tasks: file, first: "home", hidden: [] }, { on: "settle" }]).state;
+    compare(running.sent.length, 1);
+  }
+
+  // A failed tick shows the file's state again, its queued reverse dropped too, and says which and why; then the next runs, or a sync.
+  function test_step_failed_tick() {
+    const burst = steps([{ on: "press", id: "d", tasks: file, hiding: false }, { on: "press", id: "d", tasks: fileWith("d", true), hiding: false },
+      { on: "press", id: "a", tasks: file, hiding: false }]).state;
+    const failed = steps([{ on: "exited", code: 1, complaint: "tasks changed", tasks: file, updated: "" }], burst);
+    compare(failed.state.pending, { a: true });
+    compare(failed.state.failures, [{ verb: "done", title: "Undated", why: "tasks changed" }]);
+    compare(failed.effects.map(effect => effect.run?.arg), ["a"]);
+    compare(steps([{ on: "exited", code: 1, complaint: "", tasks: file, updated: "" }], failed.state).effects, [{ sync: true }]);
+    compare(steps([{ on: "press", id: "a", tasks: file, hiding: false }], failed.state).state.failures, []);
+  }
+
+  // A failed add drops its row and gives its text back, the failure kept over the next opening if the menu was closed.
+  function test_step_failed_add() {
+    const sent = steps([{ on: "submit", text: "Fail @someday", tasks: file, first: "home", hidden: [] }]).state;
+    const failed = steps([{ on: "exited", code: 1, complaint: "no such day", tasks: file, updated: "", closed: true }], sent);
+    compare(failed.state.sent, []);
+    compare(failed.state.failures, [{ verb: "add", title: "Fail", why: "no such day" }]);
+    compare(failed.state.givenBack, "Fail @someday");
+    compare(failed.effects, [{ sync: true }]);
+    const kept = steps([{ on: "open", tasks: file, listed: true }], failed.state).state;
+    compare([kept.failures.length, kept.givenBack, kept.unseen], [1, "Fail @someday", false]);
+    const gone = steps([{ on: "open", tasks: file, listed: true }], kept).state;
+    compare([gone.failures.length, gone.givenBack], [0, ""]);
+    compare(steps([{ on: "exited", code: 1, complaint: "", tasks: file, updated: "", closed: false }], sent).state.unseen, false);
+  }
+
+  // A sync after a tick that gives it back says so; one that keeps it says nothing; before a sync, nothing is checked.
+  function test_step_changed_elsewhere() {
+    const ticked = steps([{ on: "press", id: "a", tasks: file, hiding: false }, { on: "press", id: "b", tasks: file, hiding: false },
+      { on: "exited", code: 0, tasks: file, updated: "T1" }, { on: "exited", code: 0, tasks: file, updated: "T1" }]).state;
+    compare(ticked.unsynced.map(tick => tick.id), ["a", "b"]);
+    verify(steps([{ on: "file", tasks: file, updated: "T1" }], ticked).state.unsynced === ticked.unsynced);
+    const synced = steps([{ on: "file", tasks: fileWith("b", false), updated: "T2", closed: true }], ticked).state;
+    compare(synced.unsynced, []);
+    compare(synced.failures, [{ verb: "done", title: "Pay rent", elsewhere: true }]);
+    verify(synced.unseen);
+    compare(steps([{ on: "file", tasks: fileWith("a", true).map(task => task.id === "b" ? Object.assign({}, task, { done: false }) : task), updated: "T2" }], ticked).state.failures, []);
+  }
+
+  // Ticked under hidden, a task leaves as the leave timer fires and the level prunes; one ticked and unticked meanwhile stays.
+  function test_step_leave() {
+    const ticked = steps([{ on: "press", id: "a", tasks: file, hiding: true }, { on: "press", id: "d", tasks: file, hiding: true },
+      { on: "press", id: "d", tasks: fileWith("d", true), hiding: true }]).state;
+    const left = steps([{ on: "leave", tasks: fileWith("a", true) }], ticked);
+    compare(Array.from(left.state.settled), ["a"]);
+    compare(left.state.ticked, []);
+    compare(left.effects, [{ prune: true }]);
+    const none = steps([{ on: "leave", tasks: file }], ticked);
+    verify(none.state.settled === ticked.settled);
+    compare(none.effects, []);
+  }
+
+  // Opening: the visit's added go, the done ones settle, the same Set kept when they are the same; a missing file warns once.
+  function test_step_open() {
+    const opened = steps([{ on: "open", tasks: file, listed: false }, { on: "open", tasks: file, listed: false }]);
+    compare(opened.all, [{ warn: true }]);
+    verify(opened.state.warned);
+    compare(Array.from(opened.state.settled), ["b"]);
+    const again = Tasks.step(opened.state, { on: "open", tasks: file, listed: true }).state;
+    verify(again.settled === opened.state.settled && again.added === opened.state.added);
+    const landed = Object.assign({}, again, { added: new Set(["Call"]) });
+    compare(Tasks.step(landed, { on: "open", tasks: file, listed: true }).state.added.size, 0);
+  }
+
   // The due after the last ` @` whatever it says, a leading `!` alone marking it high; the rest is the title, trimmed.
   function test_split() {
     compare(Tasks.split("Pay rent @fri 18:00"), { title: "Pay rent", due: "fri 18:00", high: false });
