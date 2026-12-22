@@ -7,6 +7,7 @@ import qs.builtins
 import "keymap.js" as Keymap
 import "../../ui/places.js" as Places
 import "../../contract.js" as Contract
+import "islands.js" as Islands
 
 Scope {
   id: root
@@ -30,10 +31,10 @@ Scope {
 
   readonly property var entries: Array.from(Config.menu.entries ?? Config.starterEntries)
   // The level's own layout, else the nearest it opened from with a body, where it opens; null for menu.layout's.
-  readonly property var home: levels.filter(level => level.kind !== "choices" && Config.kind(level.entry?.layout) === "list" && (level === under || Array.from(level.entry.layout).includes("body"))).pop() ?? null
+  readonly property var home: Islands.home(levels, under)
   readonly property var homeLayout: layoutOf(home)
   // A docked level shows on its declaring level only, stepping aside on those opened from it.
-  readonly property var levelLayout: under === home ? homeLayout : homeLayout.filter(name => Contract.settings.islands.includes(name))
+  readonly property var levelLayout: Islands.shown(homeLayout, under === home, Contract.settings.islands)
   readonly property var dockedKeys: dockedIn(levelLayout)
   // The island open choices act on, theirs while it shows, else the body; they hang beside it (Island.beside), none while closed.
   readonly property string actedOn: !choosing ? "" : levelLayout.includes(level.over) ? level.over : "body"
@@ -42,15 +43,7 @@ Scope {
   // A held key's list where the body draws nowhere: on an island of its own right above the bar (Menu's keys).
   readonly property bool hintsApart: held !== "" && !choosing && bodyless
   // Choices listed right above the island they act on, where they stack on a screen without the room beside it.
-  readonly property var layout: {
-    if (hintsApart) {
-      const bar = Math.max(0, levelLayout.indexOf("bar"));
-      return levelLayout.slice(0, bar).concat(["keys"], levelLayout.slice(bar));
-    }
-    if (!choosing) return levelLayout;
-    const at = Math.max(0, levelLayout.indexOf(actedOn));
-    return levelLayout.slice(0, at).concat(["choices"], levelLayout.slice(at));
-  }
+  readonly property var layout: Islands.arranged(levelLayout, hintsApart, actedOn)
   // A docked level never shrinks within it.
   readonly property string visit: inStack ? JSON.stringify(homeLayout) : ""
   readonly property var level: levels[levels.length - 1] ?? null
@@ -173,13 +166,11 @@ Scope {
 
   // Top to bottom, each once, a docked level by its entry's key (Validation names what else is wrong).
   function layoutOf(at) {
-    return Array.from(at ? at.entry.layout : Config.menu.layout)
-      .map(part => typeof part === "string" ? part : entriesAt(at).some(entry => entry.key === part?.level && Contract.opensLevel(entry)) ? part.level : "")
-      .filter((name, index, all) => name && all.indexOf(name) === index);
+    return Islands.parts(at ? at.entry.layout : Config.menu.layout, entriesAt(at).filter(Contract.opensLevel).map(entry => entry.key));
   }
 
   function dockedIn(layout) {
-    return layout.filter(name => !Contract.settings.islands.includes(name));
+    return Islands.docked(layout, Contract.settings.islands);
   }
 
   function modelOf(name) {
