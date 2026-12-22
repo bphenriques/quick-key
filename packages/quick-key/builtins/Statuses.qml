@@ -104,9 +104,9 @@ Singleton {
       names: ["title", "when", "more", "updated"],
       glyph: () => Glyphs.calendar,
       fields: () => root.calendar(),
-      phase: () => Calendar.syncing ? "working" : Calendar.error ? "error" : "idle",
-      // A sync older than calendar.staleAfter warns, a format showing it or not.
-      fieldTones: () => ({ updated: !Calendar.syncing && Clock.stale(Calendar.updated, Config.calendar.staleAfter) ? "warning" : "" }),
+      phase: () => Calendar.syncing ? "working" : "idle",
+      // A failed sync alerts, one older than calendar.staleAfter warns, only where `updated` shows: the next event is no less sure.
+      fieldTones: () => ({ updated: Calendar.syncing ? "" : Calendar.error ? "alert" : Clock.stale(Calendar.updated, Config.calendar.staleAfter) ? "warning" : "" }),
       format: "|{when}"
     },
     // How many of the events file's calendars show, only while some are hidden (`2/3`), as the calendars action says beside it.

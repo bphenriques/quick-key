@@ -5,6 +5,7 @@ import qs
 import qs.builtins
 import qs.services
 import qs.ui
+import qs.widgets.menu
 import qs.widgets.menu.calendar
 
 // The events are events.json's, around 12 November 2026; the clock starts at noon that day (default.nix).
@@ -273,6 +274,12 @@ ShellRoot {
         name: "a sync under way says it runs, read after a Sync label",
         start: () => write({ events: [], syncing: true }),
         until: () => Calendar.syncing && Statuses.builtin.calendar.fields().updated === "running..."
+      },
+      {
+        name: "a failed sync alerts where the sync's age shows, never on the next event a row names",
+        start: () => write({ events: [{ uid: "late", title: "Late", start: "2026-11-12T23:00", end: "2026-11-12T23:30" }], updated: "2026-11-12T08:30", error: "work: could not sync" }),
+        until: () => suite.holds({ error: Calendar.error !== "", event: nextRow.text !== "" && nextRow.valueTone !== "alert", sync: syncRow.valueTone === "alert" },
+          nextRow.text, nextRow.valueTone, syncRow.valueTone)
       }
     ]
   }
@@ -309,6 +316,16 @@ ShellRoot {
 
   CalendarModel {
     id: calendar
+  }
+
+  MenuStatus {
+    id: nextRow
+    item: ({ desc: "Calendar", status: "calendar", format: "{when} {title}|{more}" })
+  }
+
+  MenuStatus {
+    id: syncRow
+    item: ({ desc: "Sync", status: "calendar", format: "{updated}" })
   }
 
   // Made once today's events are written, then given its height, as the menu opens on them; a window lays its rows out later.
