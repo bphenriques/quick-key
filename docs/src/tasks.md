@@ -47,7 +47,7 @@ A task is never edited or deleted here. Tick a mistyped add off, or fix it in yo
 
 A tick shows at once, and its commands run in turn. A second press while a task's command waits takes that command back.
 
-When a command fails, the level shows the file's state again with the last line the command wrote to stderr, until the menu next opens. A failed add gives its text back to the input, selected, at the next opening after `C-S-RET`. A tick the file still lacks five seconds after its command shows the file's state again too.
+When a command fails, the level shows the file's state again with the last line the command wrote to stderr, until the menu next opens. A failed add gives its text back to the input, selected, at the next opening after `C-S-RET`. A tick the file still lacks five seconds after its command shows the file's state again too. A tick a sync gives back, another client's change winning, says so.
 
 ## The status
 

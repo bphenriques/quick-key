@@ -212,6 +212,12 @@ Fixture {
         }
       },
       {
+        name: "a sync that gives ticks back, another client's change winning, says which and to tick them again; one it keeps says nothing",
+        start: () => root.tasks("write", Qt.formatDateTime(new Date(Date.now() + 60000), "yyyy-MM-ddTHH:mm")),
+        until: () => Plugins.get("tasks").unsynced.length === 0
+          && Plugins.get("tasks").error === "Could not reopen \"Ticked\": changed elsewhere, tick it again\nCould not tick off \"Today\": changed elsewhere, tick it again"
+      },
+      {
         name: "the add action opens the input for it, the rows as they were; a key path stays open in it and every row's key dims",
         start: () => {
           Config.menu.entries = [{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "n", desc: "New task...", action: "add" }] }];

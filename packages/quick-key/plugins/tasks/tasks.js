@@ -101,6 +101,16 @@ function waiting(pending, tasks, queue, running) {
   return kept(pending, (id, done) => ticking(queue, running, id) || tasks.find(task => task.id === id)?.done !== done);
 }
 
+// Of the ticks run here ({ id, title, done as ticked, updated: the file's then}), those a sync since (the file's `updated`) gave back as they were,
+// and those left to check; a sync can lose a tick to another client's change, the server's winning.
+function undone(ticks, tasks, updated) {
+  const synced = ticks.filter(tick => tick.updated !== updated);
+  return {
+    undone: synced.filter(tick => tasks.some(task => task.id === tick.id && task.title === tick.title && !!task.done !== tick.done)),
+    ticks: ticks.filter(tick => !synced.includes(tick))
+  };
+}
+
 function listed(tasks, title) {
   return tasks.filter(task => task.title === title).length;
 }

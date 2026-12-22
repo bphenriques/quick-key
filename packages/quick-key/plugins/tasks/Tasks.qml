@@ -21,7 +21,8 @@ Plugin {
     // Each with its command's last line on stderr, the reason, when it gave one.
     addFailed: (what, why) => "Could not add \"" + what + "\"" + (why ? ": " + why : ""),
     tickFailed: (what, why) => "Could not tick off \"" + what + "\"" + (why ? ": " + why : ""),
-    reopenFailed: (what, why) => "Could not reopen \"" + what + "\"" + (why ? ": " + why : "")
+    reopenFailed: (what, why) => "Could not reopen \"" + what + "\"" + (why ? ": " + why : ""),
+    changedElsewhere: "changed elsewhere, tick it again"
   })
   // A tick shows before the file has it.
   readonly property var allTasks: {
@@ -43,6 +44,8 @@ Plugin {
   // Not in the file yet; their commands run one at a time.
   property var pending: ({})
   property var queue: []
+  // Ticks the file has, each until a sync is in (Lib.undone).
+  property var unsynced: []
   // Until the next one or opening: it shows above the file's own error.
   property string failure: ""
   // An add failed with the menu closed (C-S-RET): its failure and text stay over the next opening.
@@ -207,9 +210,20 @@ Plugin {
     sent = found.sent;
   }
 
+  // A tick a sync gave back says so, as a failed one does.
+  function synced() {
+    const found = Lib.undone(unsynced, Array.from(state.tasks ?? []), state.updated ?? "");
+    if (found.ticks.length === unsynced.length) return;
+    unsynced = found.ticks;
+    if (found.undone.length === 0) return;
+    failure = found.undone.map(tick => (tick.done ? words.tickFailed : words.reopenFailed)(tick.title, words.changedElsewhere)).join("\n");
+    unseen = Panels.top === null;
+  }
+
   onStateChanged: {
     landed();
     arrived();
+    synced();
     // Once `tasks` has the change: a task the file adds already due reminds without waiting for the minute.
     Qt.callLater(root.remind);
   }
@@ -292,6 +306,7 @@ Plugin {
     onExited: code => {
       if (code === 0) {
         if (job.add) job.add.running = false;
+        else root.unsynced = root.unsynced.filter(tick => tick.id !== job.arg).concat([{ id: job.arg, title: job.title, done: job.verb === "done", updated: root.state.updated ?? "" }]);
         root.landed();
         root.arrived();
         settle.restart();

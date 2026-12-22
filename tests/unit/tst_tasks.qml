@@ -135,6 +135,15 @@ TestCase {
     compare(Tasks.kept(pending, (id, done) => done), { a: true, b: true });
   }
 
+  // Once a sync is in, a tick it gave back is undone; one it kept, or whose task is gone, is not; those before it wait.
+  function test_undone() {
+    const ticks = [{ id: "a", title: "A", done: true, updated: "T1" }, { id: "b", title: "B", done: false, updated: "T1" },
+      { id: "c", title: "C", done: true, updated: "T1" }, { id: "d", title: "D", done: true, updated: "T2" }];
+    const file = [{ id: "a", title: "A", done: false }, { id: "b", title: "B" }, { id: "d", title: "D" }];
+    compare(Tasks.undone(ticks, file, "T2"), { undone: [ticks[0]], ticks: [ticks[3]] });
+    compare(Tasks.undone(ticks.slice(0, 3), file, "T1"), { undone: [], ticks: ticks.slice(0, 3) });
+  }
+
   // An add leaves the top once its command is done and the file lists its title once more than when sent.
   function test_arrived() {
     const file = [{ title: "Pay rent" }, { title: "Pay rent" }, { title: "Call" }];
