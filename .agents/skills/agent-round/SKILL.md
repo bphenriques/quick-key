@@ -9,6 +9,8 @@ quick-key is trimming: major features are closed (README's Scope). A round finds
 
 Read [decisions.md](../../decisions.md) first and put it in every brief: what is settled or declined there is out of scope, and a finding that repeats one is dropped unless it brings new evidence (a bug, a measured cost). A round starts from the owner's bug log from daily use, not from a fresh look at everything; with no bugs to start from, ask the owner whether a round is wanted at all. Add what the owner settles to decisions.md in the same change.
 
+After a run of feature work, a maintainability pass asks a different question: what makes the code hard for the owner to hold in mind (a file doing too much, one idea done two ways, a decision in QML that belongs in a tested library). Moving code there may add lines; the net-lines-down rule applies to cuts, not to such moves.
+
 ## Reviewers
 
 Read-only. A reviewer's brief says:
