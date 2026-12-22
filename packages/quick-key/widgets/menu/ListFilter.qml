@@ -1,6 +1,7 @@
 import QtQuick
 import qs.ui
 import "../../ui/cursor.js" as Steps
+import "filter.js" as Filter
 
 // `/`: labels holding every word typed, digits on the page holding the cursor, a cursor staying on its item as the list changes.
 QtObject {
@@ -15,27 +16,20 @@ QtObject {
   // The level's own at rest, so its body keeps its height.
   property int size: Metrics.digits
   // Folded once per change of the list, not per key.
-  readonly property var labels: items.map(item => fold(String(item.desc ?? "")))
-  readonly property var words: fold(query).split(/\s+/).filter(word => word !== "")
-  readonly property var found: words.length === 0 ? items.filter(item => !item.hidden) : items.filter((item, i) => root.words.every(word => root.labels[i].includes(word)))
+  readonly property var labels: items.map(item => Filter.fold(String(item.desc ?? "")))
+  readonly property var found: Filter.found(items, labels, query)
   readonly property int at: found.findIndex(item => item.id === current)
   // Else the first row shown, so the cursor never leaves the rows.
   readonly property int index: at >= 0 ? at : first
   readonly property var item: found[index] ?? null
   // The page holding the cursor, else the one last shown.
   readonly property int first: Steps.pageOf(found.length, size, at >= 0 ? at : internal.first)
-  // A tenth row on 0, as the digits run on the keyboard.
-  readonly property var rows: found.slice(first, first + size).map((item, i) => Object.assign({}, item, { key: String((i + 1) % 10), listed: true, current: first + i === index }))
+  readonly property var rows: Filter.rows(found, first, size, index)
   // As a pager says it, on the key that pages to the rest (PgDn 1-9 of 11, PgUp 10-11 of 11), while more match than show.
   readonly property var range: MenuKeys.range(first + size < found.length ? "Page_Down" : "Page_Up", first, rows.length, found.length)
   readonly property string emptyText: items.length > 0 && found.length === 0 ? Words.noMatch(query.trim()) : ""
   // Only what the state changes; the menu adds what its item takes on Return, which the digits do too, and Escape while it clears.
   readonly property var legend: rows.length > 0 ? [{ key: ["Up", "Down"], what: Words.move }] : []
-
-  // Case and accents aside, so "cafe" finds "Café".
-  function fold(text) {
-    return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  }
 
   // False for a `/` alone typed into it empty, the habit of starting a filter, which it leaves out.
   function search(text) {
