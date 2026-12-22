@@ -149,6 +149,10 @@ pkgs.runCommand "quick-key-calendar-sync"
     yesterday="[\"$(date -d yesterday +%F)\"]"
     [ "$(copies "Water the plants")" = "$yesterday" ] && [ "$(copies "Feed the cat")" = "$yesterday" ] && [ "$(copies Sweep | jq length)" = 2 ] \
       || fail "of a series' done copies only the latest is listed, by the series' title or wristlist's UID; plain tasks alike all are"
+    cp state/vdirs/personal/wristlist-done-0000000b-00000002.ics cat.ics
+    ! tick reopen "$(jq -r '.tasks[] | select(.title == "Feed the cat") | .id' state/tasks.json)" "Feed the cat" 2> err \
+      && [ "$(tail -n 1 err)" = "Feed the cat is a repeat's done copy: untick it in the app that ticked it" ] && cmp cat.ics state/vdirs/personal/wristlist-done-0000000b-00000002.ics \
+      || fail "a reopen of wristlist's done copy of a series fails and says so, touching it not"
 
     # Whatever wrote the file since, it says when the lists last synced and how.
     jq -c '.updated = "2026-01-01T00:00" | .error = "personal: could not sync"' state/tasks.json > state/old.json && mv state/old.json state/tasks.json
