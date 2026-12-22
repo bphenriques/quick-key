@@ -87,6 +87,49 @@ TestCase {
     compare(Tasks.lists([{ list: "home" }], [], []), []);
   }
 
+  // A press queues its task's tick, a second takes it back; an add of the same title never counts as its tick.
+  function test_toggle() {
+    const open = { id: "a", title: "Pay rent" };
+    const add = { verb: "add", add: { title: "Pay rent" }, args: ["Pay rent", "", ""] };
+    const queued = Tasks.toggle([add], open);
+    compare(queued, [add, { verb: "done", arg: "a", title: "Pay rent", args: ["a", "Pay rent"] }]);
+    compare(Tasks.toggle(queued, open), [add]);
+    compare(Tasks.toggle([], { id: "b", title: "Call", done: true })[0].verb, "reopen");
+  }
+
+  function test_ticking() {
+    const job = { verb: "done", arg: "a", title: "A", args: ["a", "A"] };
+    verify(Tasks.ticking([job], null, "a"));
+    verify(Tasks.ticking([], job, "a"));
+    verify(!Tasks.ticking([job], null, "b"));
+    verify(!Tasks.ticking([{ verb: "add", add: {}, arg: "a" }], null, "a"));
+  }
+
+  // Ticked under `hidden` since `leave` last fired: a tick joins, an untick or any tick while shown leaves.
+  function test_ticked() {
+    compare(Tasks.ticked(["b"], { id: "a" }, true), ["b", "a"]);
+    compare(Tasks.ticked(["a", "b"], { id: "a", done: true }, true), ["b"]);
+    compare(Tasks.ticked(["a", "b"], { id: "a" }, false), ["b"]);
+  }
+
+  // A tick stays pending while its task has a command left or the file says otherwise.
+  function test_waiting() {
+    const pending = { a: true, b: true, c: false };
+    const file = [{ id: "a", done: true }, { id: "b" }, { id: "c", done: true }];
+    compare(Tasks.waiting(pending, file, [], null), { b: true, c: false });
+    compare(Tasks.waiting(pending, file, [], { arg: "a" }), pending);
+    compare(Tasks.waiting({ d: true }, file, [], null), { d: true });
+    compare(Tasks.kept(pending, (id, done) => done), { a: true, b: true });
+  }
+
+  // An add leaves the top once its command is done and the file lists its title once more than when sent.
+  function test_arrived() {
+    const file = [{ title: "Pay rent" }, { title: "Pay rent" }, { title: "Call" }];
+    const sent = [{ title: "Pay rent", listed: 1 }, { title: "Call", listed: 1 }, { title: "Mail", listed: 0 }, { title: "Pay rent", listed: 1, running: true }];
+    compare(Tasks.arrived(sent, file), { landed: ["Pay rent"], sent: sent.slice(1) });
+    compare(Tasks.arrived([], file), { landed: [], sent: [] });
+  }
+
   function test_flip() {
     compare(Tasks.flip([], "home"), ["home"]);
     compare(Tasks.flip(["home", "work"], "home"), ["work"]);

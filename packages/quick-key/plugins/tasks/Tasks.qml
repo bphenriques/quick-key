@@ -160,26 +160,17 @@ Plugin {
     if (!task) return;
     failure = "";
     pending = Object.assign({}, pending, { [id]: !task.done });
-    ticked = task.done || completed !== "hidden" ? ticked.filter(other => other !== id) : ticked.concat([id]);
+    ticked = Lib.ticked(ticked, task, completed === "hidden");
     leave.restart();
-    queue = queue.some(job => ticks(job, id)) ? queue.filter(job => !ticks(job, id)) : queue.concat([{ verb: task.done ? "reopen" : "done", arg: id, title: task.title, args: [id, task.title] }]);
+    queue = Lib.toggle(queue, task);
     next();
-  }
-
-  function ticks(job, id) {
-    return !job.add && job.arg === id;
-  }
-
-  // A tick stays shown while its task has a command queued or running.
-  function ticking(id) {
-    return queue.some(job => ticks(job, id)) || toggler.running && ticks(toggler.job, id);
   }
 
   // Busy at the top until the file lists it; refused without a title, so the input keeps the text.
   function submit(text) {
     const add = Object.assign({ text, running: true }, Lib.split(text));
     if (!add.title) return false;
-    add.listed = listed(add.title);
+    add.listed = Lib.listed(Array.from(state.tasks ?? []), add.title);
     failure = "";
     givenBack = "";
     // An add goes to the first list (Settings.add), shown if hidden, else the task would vanish as it lands; only a file naming its lists says which.
@@ -199,20 +190,21 @@ Plugin {
     toggler.running = true;
   }
 
-  // Once the file says the same with no command of its task left.
-  function landed() {
-    pending = kept((id, done) => ticking(id) || Array.from(state.tasks ?? []).find(task => task.id === id)?.done !== done);
+  // A tick stays shown while its task has a command queued or running.
+  function ticking(id) {
+    return Lib.ticking(queue, toggler.running ? toggler.job : null, id);
   }
 
-  function listed(title) {
-    return Array.from(state.tasks ?? []).filter(task => task.title === title).length;
+  // Once the file says the same with no command of its task left.
+  function landed() {
+    pending = Lib.waiting(pending, Array.from(state.tasks ?? []), queue, toggler.running ? toggler.job : null);
   }
 
   // A sent task leaves the top once its command is done and the file lists its title once more, a title already listed included.
   function arrived() {
-    const landed = sent.filter(add => !add.running && listed(add.title) > add.listed);
-    if (landed.length > 0) added = new Set([...added, ...landed.map(add => add.title)]);
-    sent = sent.filter(add => !landed.includes(add));
+    const found = Lib.arrived(sent, Array.from(state.tasks ?? []));
+    if (found.landed.length > 0) added = new Set([...added, ...found.landed]);
+    sent = found.sent;
   }
 
   onStateChanged: {
@@ -220,10 +212,6 @@ Plugin {
     arrived();
     // Once `tasks` has the change: a task the file adds already due reminds without waiting for the minute.
     Qt.callLater(root.remind);
-  }
-
-  function kept(test) {
-    return Object.keys(pending).reduce((kept, id) => test(id, pending[id]) ? Object.assign(kept, { [id]: pending[id] }) : kept, {});
   }
 
   // A sync when the file is old (syncAfter), and what is done by then hides; a failed tick is old news by then.
@@ -291,7 +279,7 @@ Plugin {
     id: settle
     interval: 5000
     onTriggered: {
-      root.pending = root.kept(id => root.ticking(id));
+      root.pending = Lib.kept(root.pending, id => root.ticking(id));
       root.sent = root.sent.filter(add => add.running);
     }
   }
@@ -314,8 +302,8 @@ Plugin {
         root.unseen = Panels.top === null;
       } else {
         // Its queued reverse goes too, which would run against the file's state and fail again.
-        root.queue = root.queue.filter(other => !root.ticks(other, job.arg));
-        root.pending = root.kept(id => id !== job.arg);
+        root.queue = root.queue.filter(other => !Lib.ticks(other, job.arg));
+        root.pending = Lib.kept(root.pending, id => id !== job.arg);
         root.failure = (job.verb === "done" ? root.words.tickFailed : root.words.reopenFailed)(job.title, toggler.complaint);
       }
       if (root.queue.length > 0) root.next();

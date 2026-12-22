@@ -65,6 +65,47 @@ function lists(tasks, named, hidden) {
   return names.map(name => ({ id: name, desc: name, dot: colours.get(name), active: !hidden.includes(name) }));
 }
 
+// The commands' queue, run one at a time: each job a tick ({ verb: done or reopen, arg: its task's id, title, args }) or an add ({ verb, add, args }).
+function ticks(job, id) {
+  return !job.add && job.arg === id;
+}
+
+// `queue` with `task`'s queued tick taken back, else its tick queued, so a task has at most one running and one queued.
+function toggle(queue, task) {
+  if (queue.some(job => ticks(job, task.id))) return queue.filter(job => !ticks(job, task.id));
+  return queue.concat([{ verb: task.done ? "reopen" : "done", arg: task.id, title: task.title, args: [task.id, task.title] }]);
+}
+
+// Whether `id` has a tick queued or `running` (the job running, else null).
+function ticking(queue, running, id) {
+  return queue.some(job => ticks(job, id)) || !!running && ticks(running, id);
+}
+
+// Those ticked under `hidden` since the last leave, given a press on `task`.
+function ticked(ticked, task, hiding) {
+  return task.done || !hiding ? ticked.filter(other => other !== task.id) : ticked.concat([task.id]);
+}
+
+// The ticks shown before the file has them (`pending`, id to done) that `keep(id, done)` keeps.
+function kept(pending, keep) {
+  return Object.keys(pending).reduce((kept, id) => keep(id, pending[id]) ? Object.assign(kept, { [id]: pending[id] }) : kept, {});
+}
+
+// Those still waiting: the file's `tasks` saying otherwise, or a command of their task left.
+function waiting(pending, tasks, queue, running) {
+  return kept(pending, (id, done) => ticking(queue, running, id) || tasks.find(task => task.id === id)?.done !== done);
+}
+
+function listed(tasks, title) {
+  return tasks.filter(task => task.title === title).length;
+}
+
+// Of the adds `sent`, the titles of those whose command is done and the file lists once more than it did (`listed`), and the rest.
+function arrived(sent, tasks) {
+  const landed = sent.filter(add => !add.running && listed(tasks, add.title) > add.listed);
+  return { landed: landed.map(add => add.title), sent: sent.filter(add => !landed.includes(add)) };
+}
+
 // `hidden` with the list `name` shown if hidden, else hidden.
 function flip(hidden, name) {
   return hidden.includes(name) ? hidden.filter(other => other !== name) : hidden.concat([name]);
