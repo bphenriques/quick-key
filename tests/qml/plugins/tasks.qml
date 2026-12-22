@@ -39,7 +39,7 @@ Fixture {
             root.dueMinute = tasks.now;
             root.tasks("write", "", tasks.now);
           }
-          return tasks.items.map(item => item.id).join() === "a,e,f,b,c,d" && tasks.text === "" && tasks.fields.title === "Late" && tasks.detail === "1"
+          return tasks.items.map(item => item.id).join() === "a,e,b,f,c,d" && tasks.text === "" && tasks.fields.title === "Late" && tasks.detail === "1"
             && tasks.tone === "warning" && item("e").done && item("e").icon === Glyphs.checkboxChecked
             && ["a", "e", "f", "c", "d"].map(id => item(id).class).join() === "warning,,,," && item("e").glyphs.length === 0
             && JSON.stringify(item("a").glyphs) === JSON.stringify([Glyphs.priorities.medium, Glyphs.late]) && item("b").glyphs[0] === Glyphs.priorities.high
@@ -50,7 +50,7 @@ Fixture {
         name: "a task done as the menu opens is hidden for the visit, off the rows and still in the list, after the open ones",
         start: () => Plugins.get("tasks").refresh(),
         until: () => Plugins.get("tasks").items.find(item => item.id === "e").hidden && !Plugins.get("tasks").items.find(item => item.id === "a").hidden
-          && Plugins.get("tasks").items.map(item => item.id).join() === "a,f,b,c,d,e"
+          && Plugins.get("tasks").items.map(item => item.id).join() === "a,b,f,c,d,e"
       },
       {
         name: "the sort action picks due or priority (none last), the done ones last under each, the one in use its value; completed hides or shows the done ones",
@@ -70,7 +70,7 @@ Fixture {
             tasks.actions.completed.choose(id);
             shows.push(tasks.actions.completed.detail() + " " + shown());
           }
-          return sorts.join() === "by priority b,a,f,c,d,e Late,by due date a,f,b,c,d,e Late" && shows.join() === "shown a,f,b,c,d,e,hidden a,f,b,c,d"
+          return sorts.join() === "by priority b,a,f,c,d,e Late,by due date a,b,f,c,d,e Late" && shows.join() === "shown a,b,f,c,d,e,hidden a,b,f,c,d"
             && tasks.items.find(item => item.id === "e").detail === "yesterday"
             && tasks.actions.completed.icon() === tasks.settings.completedIcons.hidden && tasks.actions.sort.icon() === tasks.settings.sortIcons.due;
         }

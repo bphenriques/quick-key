@@ -34,10 +34,23 @@ TestCase {
       { id: "f", title: "Today", list: "home", due: today }
     ];
     const sorted = (sort, settled, added) => tasks.slice().sort((a, b) => Tasks.compare(a, b, sort, new Set(settled), added && new Set(added))).map(task => task.id).join();
-    compare(sorted("due", []), "a,e,f,b,c,d");
-    compare(sorted("due", ["e"], ["Undated"]), "d,a,f,b,c,e");
-    compare(sorted("due", ["e"]), "a,f,b,c,d,e");
+    compare(sorted("due", []), "a,e,b,f,c,d");
+    compare(sorted("due", ["e"], ["Undated"]), "d,a,b,f,c,e");
+    compare(sorted("due", ["e"]), "a,b,f,c,d,e");
     compare(sorted("priority", ["e"]), "b,a,f,c,d,e");
+  }
+
+  // By level, not by rank: of two high, the sooner first; in a day, the level before the time.
+  function test_compare_levels() {
+    const tasks = [
+      { id: "a", title: "Top", priority: 1, due: "2026-11-27" },
+      { id: "b", title: "High", priority: 4, due: "2026-11-26" },
+      { id: "c", title: "Low", priority: 9, due: "2026-11-26T09:00" },
+      { id: "d", title: "Medium", priority: 5, due: "2026-11-26T18:00" }
+    ];
+    const sorted = sort => tasks.slice().sort((a, b) => Tasks.compare(a, b, sort, new Set())).map(task => task.id).join();
+    compare(sorted("priority"), "b,a,d,c");
+    compare(sorted("due"), "b,d,c,a");
   }
 
   // The done ones as the menu opens; the same Set while they are the same, so nothing sorts again.

@@ -55,7 +55,7 @@ The status counts the late tasks beside an alarm, in the warning colour, when th
 
 ## Sort and done
 
-`sort` orders the tasks: `due` (undated last) or `priority` (highest first, unset last). Under each, those done before the menu opened come after the open ones.
+`sort` orders the tasks: `due` (by day, undated last, then priority) or `priority` (highest first, unset last, then due). Under each, those done before the menu opened come after the open ones.
 
 `completed` says whether the done ones show: `hidden` hides those done before the menu opened or ticked in it, which filtering still finds; `shown` shows them.
 

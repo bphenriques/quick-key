@@ -18,19 +18,24 @@ function priorityOf(task) {
   return rank <= 0 || rank > 9 ? "" : rank < 5 ? "high" : rank === 5 ? "medium" : "low";
 }
 
-// Titles in the Set `added` first, those in the Set `settled` (done as the menu opened) last, then by `sort`, then by due (undated last), then by title;
-// priority 1 first, none last. The title only on a tie: localeCompare is a sort's dearest step.
+// Titles in the Set `added` first, those in the Set `settled` (done as the menu opened) last, then by `sort`: the level, or the due's day
+// (undated last) then the level, as wristlist orders a day; then by due, then by title. The title only on a tie: localeCompare is a sort's dearest step.
 function compare(a, b, sort, settled, added = new Set()) {
   const fresh = added.has(b.title) - added.has(a.title);
   if (fresh) return fresh;
   const done = settled.has(a.id) - settled.has(b.id);
   if (done) return done;
-  const due = order(a.due ?? "~", b.due ?? "~");
-  return (sort === "priority" ? rank(a) - rank(b) : 0) || due || a.title.localeCompare(b.title);
+  const level = rank(a) - rank(b);
+  return (sort === "priority" ? level : order(dayOf(a), dayOf(b)) || level) || order(a.due ?? "~", b.due ?? "~") || a.title.localeCompare(b.title);
 }
 
+function dayOf(task) {
+  return (task.due ?? "~").slice(0, 10);
+}
+
+// High first, none last.
 function rank(task) {
-  return task.priority > 0 ? task.priority : 10;
+  return ["high", "medium", "low", ""].indexOf(priorityOf(task));
 }
 
 // The done ones' ids as a Set, `settled` itself when it holds the same, so a reopened menu sorts nothing again.
