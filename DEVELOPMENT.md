@@ -16,4 +16,6 @@ The docs' images come from the `docs-shots` skill, which runs a second instance 
 
 Work delegated to agents follows the `agent-round` skill: reviewers report verified findings, implementers work in worktrees, and their commits are merged one at a time.
 
+Updating dependencies, the likeliest break: `nix flake update`, then `nix flake check -L`, then press through the keys in the preview (`preview-check`, compared with the last release), then switch the desktop and open the menu once. The suites run on this flake's `pkgs.quickshell`; the session runs the module's `programs.quickshell.package`, from the desktop's nixpkgs, so after a switch check that `qs --version` matches the flake's.
+
 Releases are tags (`v0.1.0`) with GitHub release notes that list option changes first. While on 0.x, a change that breaks a config bumps the minor version.
