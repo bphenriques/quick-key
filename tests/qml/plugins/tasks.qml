@@ -463,6 +463,10 @@ Fixture {
         until: () => Plugins.get("tasks").error.endsWith("personal: could not sync")
       },
       {
+        name: "a tasks file never written says not synced, not a clear list; one with no tasks says none",
+        until: () => Plugins.get("unwritten")?.empty === Words.notSynced && Plugins.get("unwritten").warned && !Plugins.get("tasks").warned && Plugins.get("tasks").state.tasks?.length === 0 && Plugins.get("tasks").empty === "No tasks"
+      },
+      {
         name: "a task titled as a name every object has (constructor), its id, reads as the file says",
         start: () => root.tasks("titled"),
         until: () => Plugins.get("tasks").items.length === 1 && Plugins.get("tasks").items[0].id === "constructor" && !Plugins.get("tasks").items[0].done

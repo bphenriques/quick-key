@@ -139,6 +139,10 @@
       "type": "tasks",
       "file": "tasks"
     },
+    "unwritten": {
+      "type": "tasks",
+      "file": "unwritten"
+    },
     "ran": {
       "type": "command",
       "file": "ran"

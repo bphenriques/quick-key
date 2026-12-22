@@ -41,9 +41,11 @@ The app gives its icon by name and no pixmap, and the tray fails to draw it. Sol
 
 A file rewritten in place (`>`) can be read while empty, and a second write right after is then missed. Write a temporary file and rename it over the old one (see [Sources](plugins.md#sources)).
 
-## The calendar says "Not synced"
+## The calendar or tasks say "Not synced"
 
 The day lies outside the range the events file covers (calendarSync writes 62 days back and a year ahead), or no sync has written it yet.
+
+Tasks says it while the file `plugins.tasks.file` names does not exist; the log names the path.
 
 Run calendarSync's sync (`exec.sync`) and read its service's log, `journalctl --user -u quick-key-calendar-sync`. A failed sync also says why under the events (see [calendarSync](calendar.md#calendarsync)).
 

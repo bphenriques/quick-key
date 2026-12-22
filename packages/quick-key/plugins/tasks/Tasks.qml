@@ -52,6 +52,8 @@ Plugin {
   property bool unseen: false
   // A failed add's text, back in the input (`add`'s text) until the next add or opening.
   property string givenBack: ""
+  // Once a run, so the log is not one line an opening.
+  property bool warned: false
   // Each a busy row at the top until its command is done and the file lists its title once more: Lib.split's, its text, `running` and `listed`.
   property var sent: []
   // Titles landed in the visit, first where their sent rows stood, so a task never lands past a docked list's limit.
@@ -76,7 +78,8 @@ Plugin {
 
   text: ""
   verbs: ["tick", "untick"]
-  empty: lists.some(list => !list.active) ? words.noneShown : words.none
+  // A file never written is no sync, not a clear list.
+  empty: !state.tasks ? Words.notSynced : lists.some(list => !list.active) ? words.noneShown : words.none
   // Two each, so a press switches; an entry's `cycle = false` opens them as choices.
   actions: ({
     sort: {
@@ -231,6 +234,8 @@ Plugin {
 
   // A sync when the file is old (syncAfter), and what is done by then hides; a failed tick is old news by then.
   function refresh() {
+    if (!state.tasks && !warned) console.warn("tasks:", settings.file + ": no tasks file; it was never synced, or names the wrong file");
+    warned = warned || !state.tasks;
     failure = unseen ? failure : "";
     givenBack = unseen ? givenBack : "";
     unseen = false;
