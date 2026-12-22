@@ -247,8 +247,8 @@ Fixture {
         }
       },
       {
-        name: "the add action has no glyph, its key + reading as one, so a bar short of room keeps every label",
-        until: () => Plugins.get("tasks").actions.add.icon() === "" && Plugins.get("tasks").actions.sort.icon() !== ""
+        name: "the add action has a glyph, as every tasks action does, so a bar short of room folds to glyphs",
+        until: () => ["add", "sort", "completed", "lists"].every(name => Plugins.get("tasks").actions[name].icon() !== "") && Plugins.get("tasks").actions.add.icon() === Glyphs.add
       },
       {
         name: "a leading ! shows the high glyph on the input's right as typed, beside the first list's swatch, where the task lands",

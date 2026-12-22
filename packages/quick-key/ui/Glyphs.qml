@@ -40,6 +40,7 @@ Singleton {
   readonly property string checkboxChecked: Config.glyphs.checkboxChecked ?? "\u{F0132}" // md-checkbox_marked
   readonly property string tasks: Config.glyphs.tasks ?? "\u{F0756}" // md-format_list_checks
   readonly property string lists: Config.glyphs.lists ?? "\u{F0279}" // md-format_list_bulleted
+  readonly property string add: Config.glyphs.add ?? "\u{F0415}" // md-plus
   readonly property string late: Config.glyphs.late ?? "\u{F0020}" // md-alarm
   readonly property string load: Config.glyphs.load ?? "\u{F029A}" // md-gauge
   readonly property string memory: Config.glyphs.memory ?? "\u{F035B}" // md-memory
