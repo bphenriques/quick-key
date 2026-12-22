@@ -41,7 +41,7 @@ What the menu changes while it shows, each written only where it lives; everythi
 - `InputModel`: the drafts, in `Kept`, and the given text dropped since the last send.
 - `BarModel`: `narrowed`, folded for want of room for the visit, and `fitted` and `settled`, a bar alone's width, only growing once drawn.
 - `MenuBar`: `pushed`, the centre moved aside for the visit, and `valueWidest`; latches set by hand, as a binding over widths that follow them loops.
-- The tasks plugin: `pending` ticks, the command `queue`, `sent` adds, `unsynced` ticks, the visit's `settled`, `ticked` and `added`, and `failure`; written by `select`, `submit`, its timers and its command's exit.
+- The tasks plugin: `work`, its write path (`pending` ticks, the command `queue`, `sent` adds, `unsynced` ticks, the visit's `settled`, `ticked` and `added`, and the failures), written only by `feed`, which takes each event (a press, an add, the file, its timers, its command's exit) through `tasks.js`'s `step` and runs the effects it returns.
 
 `MenuModel` holds the other models, and each reads `menu` back: its levels, layout, focus and `asking`. `BarModel` reads the focused `LevelModel`'s actions and legends, `LevelModel` reads `menu.bar.fitted` for a bar alone's width, and `MenuBar` reads `BarModel` and sets its latches through `crowd`, `fit` and `settle`.
 

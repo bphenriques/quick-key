@@ -41,23 +41,24 @@ Plugin {
   // Kept over a reload or a restart once the level's actions step it.
   readonly property string sort: keptSort.value ?? settings.sort
   readonly property string completed: keptCompleted.value ?? settings.completed
+  // The write path's state (Lib.step), written only by `feed`; the properties below read it.
+  property var work: Lib.initial()
   // Not in the file yet; their commands run one at a time.
-  property var pending: ({})
-  property var queue: []
+  readonly property var pending: work.pending
+  readonly property var queue: work.queue
   // Ticks the file has, each until a sync is in (Lib.undone).
-  property var unsynced: []
-  // Until the next one or opening: it shows above the file's own error.
-  property string failure: ""
-  // An add failed with the menu closed (C-S-RET): its failure and text stay over the next opening.
-  property bool unseen: false
+  readonly property var unsynced: work.unsynced
+  // Until the next one or opening: it shows above the file's own error. An add failed with the menu closed (C-S-RET) keeps it and its text over the next opening.
+  readonly property string failure: work.failures.map(failed => ({ add: words.addFailed, done: words.tickFailed, reopen: words.reopenFailed })[failed.verb](failed.title,
+    failed.elsewhere ? words.changedElsewhere : failed.why)).join("\n")
   // A failed add's text, back in the input (`add`'s text) until the next add or opening.
-  property string givenBack: ""
+  readonly property string givenBack: work.givenBack
   // Once a run, so the log is not one line an opening.
-  property bool warned: false
+  readonly property bool warned: work.warned
   // Each a busy row at the top until its command is done and the file lists its title once more: Lib.split's, its text, `running` and `listed`.
-  property var sent: []
+  readonly property var sent: work.sent
   // Titles landed in the visit, first where their sent rows stood, so a task never lands past a docked list's limit.
-  property var added: new Set()
+  readonly property var added: work.added
   readonly property var due: tasks.filter(task => !task.done && task.due && task.due.slice(0, 10) <= today)
   readonly property var late: due.filter(task => Lib.isLate(task, root.now, root.today))
   // A string notifies only when it changes: the rows rebuild as a task turns late, never on a minute alone.
@@ -66,9 +67,7 @@ Plugin {
   readonly property date day: Clock.parse(today)
   readonly property var updated: state.updated ? Clock.parse(state.updated) : null
   // Hidden for the visit; one ticked in it joins them as `leave` fires, the same key unticking it meanwhile.
-  property var settled: new Set()
-  // Ticked off under `hidden` since `leave` last fired.
-  property var ticked: []
+  readonly property var settled: work.settled
   // By title and due, kept so a restart repeats none; unset before the first check.
   readonly property var reminded: keptReminded.value
   // With one list, its colour shows on no row.
@@ -159,88 +158,48 @@ Plugin {
     return settings.choices[setting].map(id => ({ id, desc: words[setting][id], brief: words.briefs[setting]?.[id], icon: glyphs[id] ?? "", active: id === root[setting] }));
   }
 
-  // A tick shows at once; its command queues, as each takes the calendar's lock, which a sync may hold too.
   // A press takes back its task's queued tick, so a task has at most one running and one queued.
   function select(id) {
-    const task = tasks.find(task => task.id === id);
-    if (!task) return;
-    failure = "";
-    pending = Object.assign({}, pending, { [id]: !task.done });
-    ticked = Lib.ticked(ticked, task, completed === "hidden");
-    leave.restart();
-    queue = Lib.toggle(queue, task);
-    next();
+    feed({ on: "press", id, tasks, hiding: completed === "hidden" });
   }
 
-  // Busy at the top until the file lists it; refused without a title, so the input keeps the text.
+  // Refused without a title, so the input keeps the text.
   function submit(text) {
-    const add = Object.assign({ text, running: true }, Lib.split(text));
-    if (!add.title) return false;
-    add.listed = Lib.listed(Array.from(state.tasks ?? []), add.title);
-    failure = "";
-    givenBack = "";
-    // An add goes to the first list (Settings.add), shown if hidden, else the task would vanish as it lands; only a file naming its lists says which.
-    const first = state.lists?.[0]?.name;
-    if (hiddenLists.includes(first)) Kept.set(name + ".hiddenLists", Lib.flip(hiddenLists, first));
-    sent = sent.concat([add]);
-    queue = queue.concat([{ verb: "add", add, args: [add.title, add.due, add.high ? "high" : ""] }]);
-    next();
-    return true;
+    const from = work;
+    feed({ on: "submit", text, tasks: Array.from(state.tasks ?? []), first: state.lists?.[0]?.name, hidden: hiddenLists });
+    return work !== from;
   }
 
-  function next() {
-    if (toggler.running || queue.length === 0) return;
-    toggler.job = queue[0];
-    queue = queue.slice(1);
-    toggler.command = commandLine(settings[toggler.job.verb], ...toggler.job.args);
-    toggler.running = true;
-  }
-
-  // A tick stays shown while its task has a command queued or running.
-  function ticking(id) {
-    return Lib.ticking(queue, toggler.running ? toggler.job : null, id);
-  }
-
-  // Once the file says the same with no command of its task left.
-  function landed() {
-    pending = Lib.waiting(pending, Array.from(state.tasks ?? []), queue, toggler.running ? toggler.job : null);
-  }
-
-  // A sent task leaves the top once its command is done and the file lists its title once more, a title already listed included.
-  function arrived() {
-    const found = Lib.arrived(sent, Array.from(state.tasks ?? []));
-    if (found.landed.length > 0) added = new Set([...added, ...found.landed]);
-    sent = found.sent;
-  }
-
-  // A tick a sync gave back says so, as a failed one does.
-  function synced() {
-    const found = Lib.undone(unsynced, Array.from(state.tasks ?? []), state.updated ?? "");
-    if (found.ticks.length === unsynced.length) return;
-    unsynced = found.ticks;
-    if (found.undone.length === 0) return;
-    failure = found.undone.map(tick => (tick.done ? words.tickFailed : words.reopenFailed)(tick.title, words.changedElsewhere)).join("\n");
-    unseen = Panels.top === null;
+  // Lib.step's next state, then its effects in order; a list shown first, as the add's row lands in it.
+  function feed(event) {
+    const next = Lib.step(work, event);
+    for (const effect of next.effects.filter(effect => effect.show)) Kept.set(name + ".hiddenLists", Lib.flip(hiddenLists, effect.show));
+    work = next.state;
+    for (const effect of next.effects) {
+      if (effect.run) {
+        toggler.command = commandLine(settings[effect.run.verb], ...effect.run.args);
+        toggler.running = true;
+      } else if (effect.restart) {
+        (effect.restart === "leave" ? leave : settle).restart();
+      } else if (effect.sync) {
+        exec(settings.sync);
+      } else if (effect.prune) {
+        pruned++;
+      } else if (effect.warn) {
+        console.warn("tasks:", settings.file + ": no tasks file; it was never synced, or names the wrong file");
+      }
+    }
   }
 
   onStateChanged: {
-    landed();
-    arrived();
-    synced();
+    feed({ on: "file", tasks: Array.from(state.tasks ?? []), updated: state.updated ?? "", closed: Panels.top === null });
     // Once `tasks` has the change: a task the file adds already due reminds without waiting for the minute.
     Qt.callLater(root.remind);
   }
 
   // A sync when the file is old (syncAfter), and what is done by then hides; a failed tick is old news by then.
   function refresh() {
-    if (!state.tasks && !warned) console.warn("tasks:", settings.file + ": no tasks file; it was never synced, or names the wrong file");
-    warned = warned || !state.tasks;
-    failure = unseen ? failure : "";
-    givenBack = unseen ? givenBack : "";
-    unseen = false;
-    if (added.size > 0) added = new Set();
-    const done = Lib.settle(tasks, settled);
-    if (done !== settled) settled = done;
+    feed({ on: "open", tasks, listed: !!state.tasks });
     if (!updated || Clock.stale(updated, settings.syncAfter)) exec(settings.sync);
   }
 
@@ -284,50 +243,17 @@ Plugin {
   Timer {
     id: leave
     interval: 2000
-    onTriggered: {
-      const gone = root.tasks.filter(task => task.done && root.ticked.includes(task.id)).map(task => task.id);
-      root.ticked = [];
-      if (gone.length === 0) return;
-      root.settled = new Set([...root.settled, ...gone]);
-      root.pruned++;
-    }
+    onTriggered: root.feed({ on: "leave", tasks: root.tasks })
   }
 
-  // The file never saying so, the tick is dropped and the file's state shown again.
   Timer {
     id: settle
     interval: 5000
-    onTriggered: {
-      root.pending = Lib.kept(root.pending, id => root.ticking(id));
-      root.sent = root.sent.filter(add => add.running);
-    }
+    onTriggered: root.feed({ on: "settle" })
   }
 
-  // In turn; the sync after the last takes them to the server.
   CommandProcess {
     id: toggler
-    // { verb, args }: done or reopen with `arg` its id and `title`, or add with `add`, its row's.
-    property var job: null
-    onExited: code => {
-      if (code === 0) {
-        if (job.add) job.add.running = false;
-        else root.unsynced = root.unsynced.filter(tick => tick.id !== job.arg).concat([{ id: job.arg, title: job.title, done: job.verb === "done", updated: root.state.updated ?? "" }]);
-        root.landed();
-        root.arrived();
-        settle.restart();
-      } else if (job.add) {
-        root.sent = root.sent.filter(add => add !== job.add);
-        root.failure = root.words.addFailed(job.add.title, toggler.complaint);
-        root.givenBack = job.add.text;
-        root.unseen = Panels.top === null;
-      } else {
-        // Its queued reverse goes too, which would run against the file's state and fail again.
-        root.queue = root.queue.filter(other => !Lib.ticks(other, job.arg));
-        root.pending = Lib.kept(root.pending, id => id !== job.arg);
-        root.failure = (job.verb === "done" ? root.words.tickFailed : root.words.reopenFailed)(job.title, toggler.complaint);
-      }
-      if (root.queue.length > 0) root.next();
-      else root.exec(root.settings.sync);
-    }
+    onExited: code => root.feed({ on: "exited", code, complaint: toggler.complaint, tasks: Array.from(root.state.tasks ?? []), updated: root.state.updated ?? "", closed: Panels.top === null })
   }
 }

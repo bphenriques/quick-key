@@ -344,7 +344,7 @@ Fixture {
           const tasks = Plugins.get("tasks");
           const busy = Array.from(tasks.state.tasks).filter(task => task.title === "Later").length === 1 && tasks.sent.length === 1 && !tasks.sent[0].running && tasks.items[0].busy;
           // The file never lists it: dropped here, not by the settle timer in the next case.
-          if (busy) tasks.sent = [];
+          if (busy) tasks.work = Object.assign({}, tasks.work, { sent: [] });
           return busy;
         }
       },
