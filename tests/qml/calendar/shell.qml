@@ -37,7 +37,7 @@ ShellRoot {
         name: "the month's title starts as low as a day's heading beside it",
         until: () => {
           const title = Array.from(month.children).find(child => child.text === month.title);
-          return title.y + title.topPadding === events.headingPadding && events.headingPadding > 0;
+          return title.y + title.topPadding === Metrics.headingPadding && Metrics.headingPadding > 0;
         }
       },
       {

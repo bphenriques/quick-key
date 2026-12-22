@@ -12,6 +12,8 @@ Singleton {
   readonly property real line: fontMetrics.height
   readonly property int itemPaddingX: 8
   readonly property int itemPaddingY: 5
+  // Above a heading, so the month's title and a day's beside it start on one line.
+  readonly property real headingPadding: Config.theme.spacing / 2
   // With its icon and label (a Label rounds its line up): what a level's height counts in.
   readonly property real row: Math.max(Math.ceil(line), Config.theme.iconSize) + 2 * itemPaddingY
   // A row's, less its island's padding past a bar's (half the theme's), so an input island is as tall as the bar.

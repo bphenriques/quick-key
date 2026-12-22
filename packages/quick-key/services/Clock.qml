@@ -47,15 +47,16 @@ Singleton {
     return Lib.dayAfter(moment, from, timed, names);
   }
 
-  // Never for none.
   function stale(moment, minutes) {
-    return !!moment && date - moment >= minutes * 60000;
+    return Lib.stale(moment, minutes, date);
   }
 
-  // November 2026, in sentence case as `heading` is.
   function monthHeading(moment) {
-    const text = locale.standaloneMonthName(moment.getMonth()) + " " + moment.getFullYear();
-    return text[0].toUpperCase() + text.slice(1);
+    return Lib.monthHeading(moment, names);
+  }
+
+  function monthDays(year, month) {
+    return Lib.monthDays(year, month, firstDayOfWeek);
   }
 
   SystemClock {

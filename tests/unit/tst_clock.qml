@@ -80,6 +80,29 @@ TestCase {
     compare(Clock.dayKey(Clock.moved(new Date(2026, 10, 25), 0, 0, -7)), "2026-11-18");
   }
 
+  // Six weeks from the one holding the 1st, from the week's first day: November 2026 starts on a Sunday.
+  function test_monthDays() {
+    const keys = days => days.map(Clock.dayKey);
+    const monday = Clock.monthDays(2026, 10, 1);
+    compare(monday.length, 42);
+    compare([keys(monday)[0], keys(monday)[6], keys(monday)[41]], ["2026-10-26", "2026-11-01", "2026-12-06"]);
+    compare(keys(Clock.monthDays(2026, 10, 0)).slice(0, 2), ["2026-11-01", "2026-11-02"]);
+    // Across Europe/Lisbon's change of clock, each a day apart at midnight.
+    verify(Clock.monthDays(2026, 2, 1).every(day => day.getHours() === 0));
+  }
+
+  function test_monthHeading() {
+    compare(Clock.monthHeading(now, names), "November 2026");
+    compare(Clock.monthHeading(now, Clock.names(Qt.locale("pt_PT"), Locale.ShortFormat)), "Novembro 2026");
+  }
+
+  // Never for none.
+  function test_stale() {
+    verify(Clock.stale(new Date(2026, 10, 25, 12, 0), 120, now));
+    verify(!Clock.stale(new Date(2026, 10, 25, 12, 1), 120, now));
+    verify(!Clock.stale(null, 120, now));
+  }
+
   // As local time, both ways: Date would read a bare date as UTC.
   function test_keys() {
     compare(Clock.parse("2026-11-12").getTime(), new Date(2026, 10, 12).getTime());

@@ -30,12 +30,7 @@ Item {
   // By month, so a day picked within it rebuilds nothing.
   readonly property int year: selected.getFullYear()
   readonly property int month: selected.getMonth()
-  // Six weeks from the one holding the 1st, so the grid never changes height.
-  readonly property var days: {
-    const first = new Date(year, month, 1);
-    const lead = (first.getDay() - firstDay + 7) % 7;
-    return Array.from({ length: 42 }, (_, i) => new Date(first.getFullYear(), first.getMonth(), 1 - lead + i));
-  }
+  readonly property var days: Clock.monthDays(year, month)
 
   // The half its cells give up added back, so the last week ends on a menu row's padding.
   implicitHeight: titleLabel.implicitHeight + Metrics.itemPaddingY + grid.implicitHeight + cellPadding
@@ -43,8 +38,7 @@ Item {
   Label {
     id: titleLabel
     x: Metrics.itemPaddingX
-    // So it starts on one line with a day's heading beside it.
-    topPadding: Config.theme.spacing / 2
+    topPadding: Metrics.headingPadding
     strong: true
     text: root.title
   }
@@ -83,7 +77,7 @@ Item {
       ListItem {
         id: cell
         required property date modelData
-        readonly property bool isToday: modelData.toDateString() === Clock.date.toDateString()
+        readonly property bool isToday: Clock.dayKey(modelData) === Clock.dayKey(Clock.date)
         readonly property bool inMonth: modelData.getMonth() === root.month
         readonly property var colors: Calendar.enabled ? Calendar.colorsOn(modelData) : []
         // Past the dots there is room for, the last says there are more.
@@ -92,7 +86,7 @@ Item {
         Layout.fillWidth: true
         Layout.preferredWidth: 1
         verticalPadding: root.cellPadding
-        current: modelData.toDateString() === root.selected.toDateString()
+        current: Clock.dayKey(modelData) === Clock.dayKey(root.selected)
         onActivated: root.picked(cell.modelData)
 
         ColumnLayout {

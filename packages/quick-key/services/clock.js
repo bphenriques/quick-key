@@ -88,8 +88,28 @@ function recent(moment, now, names) {
 
 // Yesterday, Today, Tomorrow, else in full (Wednesday 26 November), its year if not this one, in sentence case where names are lowercase (pt).
 function heading(moment, now, names) {
-  const text = nearDays[daysFrom(moment, now)] ?? format(moment, moment.getFullYear() === now.getFullYear() ? "%A %-d %B" : "%A %-d %B %Y", names);
+  return sentence(nearDays[daysFrom(moment, now)] ?? format(moment, moment.getFullYear() === now.getFullYear() ? "%A %-d %B" : "%A %-d %B %Y", names));
+}
+
+// November 2026, in sentence case as `heading` is.
+function monthHeading(moment, names) {
+  return sentence(names.locale.standaloneMonthName(moment.getMonth()) + " " + moment.getFullYear());
+}
+
+function sentence(text) {
   return text[0].toUpperCase() + text.slice(1);
+}
+
+// Six weeks from the one holding the 1st of `month`, weeks starting on `firstDay` (0 Sunday), so a month's grid never changes height.
+function monthDays(year, month, firstDay) {
+  const first = new Date(year, month, 1);
+  const lead = (first.getDay() - firstDay + 7) % 7;
+  return Array.from({ length: 42 }, (_, i) => new Date(first.getFullYear(), first.getMonth(), 1 - lead + i));
+}
+
+// Whether `minutes` have passed since `moment`; never for none.
+function stale(moment, minutes, now) {
+  return !!moment && now - moment >= minutes * 60000;
 }
 
 // Under the heading of `from`: its weekday within a week, with its time when `timed` (Sat 18:00); beyond, its date alone (3 Dec).

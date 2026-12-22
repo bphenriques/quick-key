@@ -110,8 +110,7 @@ ListView {
     return y >= contentY - 1 && y + height <= contentY + root.height + 1;
   }
 
-  readonly property real headingPadding: Config.theme.spacing / 2
-  readonly property real headingHeight: Metrics.line + headingPadding
+  readonly property real headingHeight: Metrics.line + Metrics.headingPadding
   // The footer lets it scroll to the top as any other day does.
   readonly property real lastDayHeight: {
     const last = rows.length ? rows[rows.length - 1].key : "";
@@ -152,7 +151,7 @@ ListView {
     required property var day
 
     leftPadding: Metrics.itemPaddingX
-    topPadding: root.headingPadding
+    topPadding: Metrics.headingPadding
     tone: "dim"
     strong: true
     text: Clock.heading(day)
