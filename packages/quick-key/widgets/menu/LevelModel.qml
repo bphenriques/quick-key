@@ -89,8 +89,9 @@ Scope {
     .concat(MenuKeys.pick(menu.help, level?.entry?.legend))
   readonly property var cursorLegend: !focused ? [] : (cursorItem && (content || filtering) ? [{ key: "Return", what: cursorItem.verb || Words.pick, clickable: true }] : [])
     .concat(Keymap.hasMenu(cursorItem) ? [{ key: "Alt+Return", what: Words.menu, clickable: true }] : [])
-  // Each the cursor may add, one per verb, so the bar keeps room for the widest wherever the cursor is (MenuBar.compact).
-  readonly property var cursorLegends: !content || cursorRows.length === 0 ? [[]] : [...new Set(cursorRows.map(row => row.verb || Words.pick))].map(verb => [{ key: "Return", what: verb }]
+  // Each the cursor may add, one per verb its rows or plugin may show, so the bar keeps room for the widest wherever the cursor is (MenuBar.compact).
+  readonly property var cursorLegends: !content || cursorRows.length === 0 ? [[]] : [...new Set(cursorRows.map(row => row.verb || Words.pick)
+    .concat(Plugins.get(level?.entry?.list ?? "")?.verbs ?? []))].map(verb => [{ key: "Return", what: verb }]
     .concat(cursorRows.some(Keymap.hasMenu) ? [{ key: "Alt+Return", what: Words.menu }] : []))
   // Without an input to show it, a filter past its rows says its range here.
   readonly property var pageLegend: menu.layout.includes("input") ? [] : filter.range

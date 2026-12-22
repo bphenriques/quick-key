@@ -75,6 +75,7 @@ Plugin {
   readonly property string swatch: manyLists ? state.lists?.[0]?.color ?? "" : ""
 
   text: ""
+  verbs: ["tick", "untick"]
   empty: lists.some(list => !list.active) ? words.noneShown : words.none
   // Two each, so a press switches; an entry's `cycle = false` opens them as choices.
   actions: ({

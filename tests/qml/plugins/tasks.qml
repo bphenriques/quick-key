@@ -53,6 +53,17 @@ Fixture {
           && Plugins.get("tasks").items.map(item => item.id).join() === "a,b,f,c,d,e"
       },
       {
+        name: "with no done task shown, the bar holds room for untick already, so a tick moves nothing on it",
+        until: () => suite.withEntries([{ key: "k", desc: "Tasks", list: "tasks", submenu: [{ key: "s", desc: "Sort", action: "sort" }] }], () => {
+          menu.show();
+          menu.dispatch("k");
+          const shown = menu.body.rows.filter(row => row.id !== undefined).map(row => row.verb);
+          const held = menu.bar.legends.some(legend => legend.some(key => key.what === "untick"));
+          menu.hide();
+          return suite.holds({ open: shown.length > 0 && shown.every(verb => verb === "tick"), held }, shown);
+        })
+      },
+      {
         name: "the sort action picks due or priority (none last), the done ones last under each, the one in use its value; completed hides or shows the done ones",
         until: () => {
           const tasks = Plugins.get("tasks");
