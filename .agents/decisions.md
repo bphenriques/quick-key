@@ -29,7 +29,7 @@ The rules that stand, settled with the owner up to v0.46.1 (2026-12-14); git kee
 - **Theme looks:** `theme.highlight` (`"normal"` grey, `"primary"`), `theme.islandGap` 6, `theme.dividerOpacity` 0.64, `itemRadius` 8. One font, opaque bordered islands; no blur, badges, footer, shadows or two-line rows.
 - **A bar spacer has two spellings:** `"spacer"` for one item gap, `{ spacer = N; }` for N pixels.
 - **What acts elsewhere closes the menu**; what changes what the menu shows keeps it open; a key path that opened the menu closes it at its end. The entry field `closes` overrides either way. `RET` in an `input.cmd` stays open. A shown menu or panel closes when the compositor focuses another output (with focus-follows-mouse, a pointer onto another monitor).
-- **The minimalism round's defaults:** `menu.keysHint`, an entry's `legend`, no year, no single-layout status, no medium priority glyph.
+- **The minimalism round's defaults:** `menu.keysHint`, an entry's `legend`, no year, no single-layout status. Medium priority (5) has its glyph after all, so a watch's `!!` shows (2026-12-22).
 
 ### Layout of islands
 

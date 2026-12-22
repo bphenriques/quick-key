@@ -22,7 +22,7 @@ menu.entries = [ { key = "t"; desc = "Tasks"; list = "tasks"; submenu = [
 
 ## A task's row
 
-A task's due date is on its right, whole, a long title shortening instead. Before it sits its priority as an icon (the `glyphs` setting's `priorities`: `high` for 1 to 4, `low` for 6 to 9, as iCalendar groups them; medium, 5, shows none). After it sits its list's colour as a dot, while the file holds more than one list.
+A task's due date is on its right, whole, a long title shortening instead. Before it sits its priority as an icon (the `glyphs` setting's `priorities`: `high` for 1 to 4, `medium` for 5, `low` for 6 to 9, as iCalendar groups them). After it sits its list's colour as a dot, while the file holds more than one list.
 
 A task is late once its time has passed, or the day after its date when it has no time. A late task shows in the warning colour, with an alarm before its date.
 
