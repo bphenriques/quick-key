@@ -8,6 +8,27 @@ timeformat = %H:%M
 datetimeformat = %Y-%m-%dT%H:%M
 longdatetimeformat = %Y-%m-%dT%H:%M"
 
+# The state folder's files, named once: `lists` is the folder of task lists todoman reads, `tasks` the file the shell reads.
+def paths [state: path]: nothing -> record {
+  {
+    vdirs: ($state | path join vdirs)
+    status: ($state | path join status)
+    vdirsyncer: ($state | path join vdirsyncer.conf)
+    khal: ($state | path join khal.conf)
+    khal_db: ($state | path join khal.db)
+    todoman: ($state | path join todoman.py)
+    todoman_db: ($state | path join todoman.db)
+    lists: ($state | path join tasks)
+    tasks: ($state | path join tasks.json)
+    changed: ($state | path join changed)
+    lock: ($state | path join lock)
+  }
+}
+
+def stamp []: nothing -> string {
+  date now | format date "%Y-%m-%dT%H:%M"
+}
+
 def is-record [value]: nothing -> bool {
   ($value | describe) =~ '^record'
 }
@@ -47,6 +68,10 @@ def read-calendars [file: path]: nothing -> list {
   $calendars
 }
 
+def task-lists [calendars: list]: nothing -> list {
+  $calendars | where {|c| $c.tasks? == true }
+}
+
 # The remote's login, if any; a passwordFile is read at each sync, so it can be a secret managed elsewhere.
 def vdirsyncer-auth [auth]: nothing -> string {
   if $auth == null { return "" }
@@ -59,31 +84,45 @@ def vdirsyncer-auth [auth]: nothing -> string {
 }
 
 # A calendar of tasks syncs both ways, so a tick here reaches its server, the server winning a conflict; the rest are only read.
-def vdirsyncer-config [calendars: list, state: path]: nothing -> string {
-  $calendars | each {|c| $"
+def vdirsyncer-config [calendars: list, at: record]: nothing -> string {
+  $calendars | each {|c|
+    let tasks = $c.tasks? == true
+    $"
 [pair ($c.name)]
 a = \"($c.name)_remote\"
 b = \"($c.name)_local\"
-collections = null(if $c.tasks? == true { (char nl) + 'conflict_resolution = "a wins"' } else { '' })
+collections = null(if $tasks { (char nl) + 'conflict_resolution = "a wins"' } else { '' })
 
 [storage ($c.name)_remote]
-type = \"(if $c.tasks? == true { 'caldav' } else { 'http' })\"
+type = \"(if $tasks { 'caldav' } else { 'http' })\"
 url = ($c.url | to json --raw)(vdirsyncer-auth $c.basicAuth?)
 
 [storage ($c.name)_local]
 type = \"filesystem\"
-path = ($state | path join vdirs $c.name | to json --raw)
+path = ($at.vdirs | path join $c.name | to json --raw)
 fileext = \".ics\""
-  } | prepend $"[general]\nstatus_path = ($state | path join status | to json --raw)" | str join "\n"
+  } | prepend $"[general]\nstatus_path = ($at.status | to json --raw)" | str join "\n"
 }
 
-def khal-config [calendars: list, state: path]: nothing -> string {
+def khal-config [calendars: list, at: record]: nothing -> string {
   $calendars
-  | each {|c| $"[[($c.name)]]\npath = ($state | path join vdirs $c.name | to json --raw)\ncolor = \"($c.color)\"\nreadonly = True" }
+  | each {|c| $"[[($c.name)]]\npath = ($at.vdirs | path join $c.name | to json --raw)\ncolor = \"($c.color)\"\nreadonly = True" }
   | prepend "[calendars]"
-  | append $"[sqlite]\npath = ($state | path join khal.db | to json --raw)"
+  | append $"[sqlite]\npath = ($at.khal_db | to json --raw)"
   | append $KHAL_LOCALE
   | str join "\n"
+}
+
+def todoman-config [lists: list, at: record]: nothing -> string {
+  [
+    $"path = ($at.lists | path join '*' | to json --raw)"
+    $"cache_path = ($at.todoman_db | to json --raw)"
+    $"default_list = ($lists | first | get name | to json --raw)"
+    'date_format = "%Y-%m-%d"'
+    'time_format = "%H:%M"'
+    # A task added here has no due date, where todoman's default is a day later.
+    'default_due = 0'
+  ] | str join "\n"
 }
 
 # The first and last day the events cover, which the file says so the shell can tell a day without events from one past them.
@@ -124,68 +163,19 @@ def events [config: path, synced: record]: nothing -> list {
   }
 }
 
-def todoman-config [state: path]: nothing -> path {
-  $state | path join todoman.py
-}
-
-# Only the calendars of tasks, linked into a folder of their own: todoman reads every calendar its glob finds.
-def write-todoman-config [calendars: list, relative: path] {
-  # Whole, as the links and todoman both read it from elsewhere.
-  let state = $relative | path expand
-  let lists = $state | path join tasks
-  rm -rf $lists
-  mkdir $lists
-  for c in $calendars { ^ln -s ($state | path join vdirs $c.name) ($lists | path join $c.name) }
-  [
-    $"path = ($lists | path join '*' | to json --raw)"
-    $"cache_path = ($state | path join todoman.db | to json --raw)"
-    $"default_list = ($calendars | first | get name | to json --raw)"
-    'date_format = "%Y-%m-%d"'
-    'time_format = "%H:%M"'
-    # A task added here has no due date, where todoman's default is a day later.
-    'default_due = 0'
-  ] | str join "\n" | save -f (todoman-config $state)
-}
-
 # todoman gives seconds since the epoch, a day's own as midnight; coreutils, as nushell's local time keeps today's offset all year.
 def local-time [seconds: int]: nothing -> string {
   let time = ^date --date $"@($seconds)" "+%Y-%m-%dT%H:%M"
   if ($time | str ends-with "T00:00") { $time | str substring 0..9 } else { $time }
 }
 
-# Open tasks, and those done in the last 14 days, so a tick stays to be undone and the done ones can be shown.
-def shown [state: path]: nothing -> list {
+# Open tasks, and those done in the last 14 days, so a tick stays to be undone and the done ones can be shown; a due in local time.
+def shown [at: record]: nothing -> list {
   let since = (date now) - 14day | format date "%Y-%m-%d"
-  ^todo --config (todoman-config $state) --porcelain list --status ANY
+  ^todo --config $at.todoman --porcelain list --status ANY
   | from json
   | where {|t| not $t.completed or ($t.completed_at != null and (local-time $t.completed_at) >= $since) }
-}
-
-def write-tasks [calendars: list, state: path, --synced, --error: string] {
-  let colors = $calendars | reduce --fold {} {|c, colors| $colors | insert $c.name $c.color }
-  let shown = shown $state
-  # A title names a task over a tick, which todoman numbers anew; two of one title take todoman's number, so a tick can tell them apart.
-  let twins = $shown.summary | uniq --repeated
-  let tasks = $shown | each {|t| {
-    id: (if $t.summary in $twins { $t.id | into string } else { $t.summary })
-    title: $t.summary
-    due: (if $t.due == null { null } else { local-time $t.due })
-    done: $t.completed
-    list: $t.list
-    priority: ($t.priority | default 0)
-    color: ($colors | get --optional $t.list | default "")
-  } }
-  let file = $state | path join tasks.json
-  # `updated` is when the lists last synced and `error` the last sync's, so a tick or a failed sync never makes stale tasks look fresh.
-  let previous = try { open $file } catch { {} }
-  let updated = if $synced { date now | format date "%Y-%m-%dT%H:%M" } else { $previous.updated? }
-  let error = if $synced { $error } else { $error | default $previous.error? }
-  # In calendars.yaml's order, so a list keeps its digit while it shows no task, and the first is where an add lands.
-  let lists = $calendars | each {|c| { name: $c.name, color: $c.color } }
-  let content = { updated: $updated, error: $error, lists: $lists, tasks: $tasks }
-  # One line, as quick-key reads a plugin's file.
-  $content | reject ...($content | columns | where {|c| ($content | get $c) == null }) | to json --raw | save -f $"($file).tmp"
-  mv -f $"($file).tmp" $file
+  | update due {|t| if $t.due == null { null } else { local-time $t.due } }
 }
 
 # vdirsyncer's first error line, its addresses left out: one can be secret. A URL, a bare host:port, and Python's ('host', port).
@@ -196,20 +186,95 @@ def reason [stderr: string]: nothing -> string {
   $errors | first | str replace --all --regex $address '<address>' | str replace --regex '^.*?error:\s*' '' | str trim
 }
 
+def failure [failures: list]: nothing -> string {
+  $failures | group-by reason | items {|reason, failed| $"($failed.name | str join ', '): ($reason)" } | str join "; "
+}
+
+# `updated` is when the lists last synced and `error` the last sync's, so a tick or a failed sync never makes stale tasks look fresh.
+def tasks-file [lists: list, shown: list, previous: record, now: string, --synced, --error: string]: nothing -> record {
+  let colors = $lists | reduce --fold {} {|c, colors| $colors | insert $c.name $c.color }
+  # A title names a task over a tick, which todoman numbers anew; two of one title take todoman's number, so a tick can tell them apart.
+  let twins = $shown.summary | uniq --repeated
+  let tasks = $shown | each {|t| {
+    id: (if $t.summary in $twins { $t.id | into string } else { $t.summary })
+    title: $t.summary
+    due: $t.due
+    done: $t.completed
+    list: $t.list
+    priority: ($t.priority | default 0)
+    color: ($colors | get --optional $t.list | default "")
+  } }
+  let updated = if $synced { $now } else { $previous.updated? }
+  let error = if $synced { $error } else { $error | default $previous.error? }
+  # In calendars.yaml's order, so a list keeps its digit while it shows no task, and the first is where an add lands.
+  let content = { updated: $updated, error: $error, lists: ($lists | each {|c| { name: $c.name, color: $c.color } }), tasks: $tasks }
+  $content | reject ...($content | columns | where {|c| ($content | get $c) == null })
+}
+
 # Replaced whole, so the shell never reads half a file.
-def write-events [file: path, content: record] {
-  $content | to json | save -f $"($file).tmp"
+def save-whole [file: path] {
+  $in | save -f $"($file).tmp"
   mv -f $"($file).tmp" $file
+}
+
+def drop-tasks [at: record] {
+  rm -rf $at.lists $at.tasks
+}
+
+# Only the calendars of tasks, linked into a folder of their own: todoman reads every calendar its glob finds.
+def write-todoman-config [lists: list, relative: path] {
+  # Whole, as the links and todoman both read it from elsewhere.
+  let at = paths ($relative | path expand)
+  rm -rf $at.lists
+  mkdir $at.lists
+  for c in $lists { ^ln -s ($at.vdirs | path join $c.name) ($at.lists | path join $c.name) }
+  todoman-config $lists $at | save -f $at.todoman
+}
+
+def write-tasks [lists: list, state: path, --synced, --error: string] {
+  let at = paths $state
+  let previous = try { open $at.tasks } catch { {} }
+  # One line, as quick-key reads a plugin's file.
+  tasks-file $lists (shown $at) $previous (stamp) --synced=$synced --error=$error | to json --raw | save-whole $at.tasks
+}
+
+def write-events [file: path, content: record] {
+  $content | to json | save-whole $file
+}
+
+# One at a time, so a failure names its calendar and keeps its last events; discover is a no-op once the pairs are known.
+def sync-calendars [config: path, calendars: list]: nothing -> list {
+  let discovered = ^vdirsyncer -c $config discover | complete
+  if $discovered.exit_code != 0 {
+    return ($calendars | each {|c| { name: $c.name, reason: (reason $discovered.stderr) } })
+  }
+  $calendars | each {|c|
+    let run = ^vdirsyncer -c $config sync $c.name | complete
+    if $run.exit_code != 0 { { name: $c.name, reason: (reason $run.stderr) } }
+  } | compact
+}
+
+# This script's subcommand, under the state's lock: a tick and a sync's rewrite of the tasks file never interleave, and neither waits on the network.
+def locked [events_file: path, ...args] {
+  # Callers pass "--" quoted, so it reaches the inner call: a bare one would end this command's own flags.
+  ^flock (paths ($events_file | path dirname)).lock nu $env.CURRENT_FILE ...$args
+}
+
+# Why a tick or an add failed, alone on stderr's last line, which the tasks plugin shows; nushell's own report would end in its frame.
+def refuse [msg: string] {
+  print -e $msg
+  exit 1
 }
 
 def main [calendars_file: path, events_file: path] {
   # It holds the calendars' addresses and logins.
   let state = $events_file | path dirname
+  let at = paths $state
   mkdir $state
   ^chmod 700 $state
   let previous = if ($events_file | path exists) { try { open $events_file } catch { {} } } else { {} }
   let kept = {
-    updated: ($previous.updated? | default (date now | format date "%Y-%m-%dT%H:%M")), synced: $previous.synced?, calendars: ($previous.calendars? | default []), events: ($previous.events? | default [])
+    updated: ($previous.updated? | default (stamp)), synced: $previous.synced?, calendars: ($previous.calendars? | default []), events: ($previous.events? | default [])
   }
 
   let calendars = try { read-calendars $calendars_file } catch {|e|
@@ -218,7 +283,7 @@ def main [calendars_file: path, events_file: path] {
   }
   if ($calendars | is-empty) {
     print $"No calendars in ($calendars_file), so no events."
-    rm -rf ($state | path join tasks) ($state | path join tasks.json)
+    drop-tasks $at
     rm -f $events_file
     return
   }
@@ -226,27 +291,24 @@ def main [calendars_file: path, events_file: path] {
   let listed = $calendars | each {|c| { name: $c.name, color: $c.color, hidden: ($c.hidden? == true) } }
   write-events $events_file ($kept | upsert calendars $listed | insert syncing true)
 
-  for c in $calendars { mkdir ($state | path join vdirs $c.name) }
-  let vdirsyncer = $state | path join vdirsyncer.conf
-  let khal = $state | path join khal.conf
-  vdirsyncer-config $calendars $state | save -f $vdirsyncer
-  khal-config $calendars $state | save -f $khal
+  for c in $calendars { mkdir ($at.vdirs | path join $c.name) }
+  vdirsyncer-config $calendars $at | save -f $at.vdirsyncer
+  khal-config $calendars $at | save -f $at.khal
 
   # A tick or an add while this syncs asks for a sync that systemd folds into this one: sync again, once, so it reaches its server now.
-  let changed = $state | path join changed
-  rm -f $changed
-  let first = sync-calendars $vdirsyncer $calendars
-  let failures = if ($changed | path exists) {
-    rm -f $changed
-    sync-calendars $vdirsyncer $calendars
+  rm -f $at.changed
+  let first = sync-calendars $at.vdirsyncer $calendars
+  let failures = if ($at.changed | path exists) {
+    rm -f $at.changed
+    sync-calendars $at.vdirsyncer $calendars
   } else { $first }
   # A khal that fails keeps the last events and fails the sync, as vdirsyncer's would.
-  let read = try { let synced = synced-range; { synced: $synced, events: (events $khal $synced) } } catch {|e| $kept | insert error $e.msg }
-  let now = date now | format date "%Y-%m-%dT%H:%M"
+  let read = try { let synced = synced-range; { synced: $synced, events: (events $at.khal $synced) } } catch {|e| $kept | insert error $e.msg }
+  let now = stamp
 
-  let lists = $calendars | where {|c| $c.tasks? == true }
+  let lists = task-lists $calendars
   if ($lists | is-empty) {
-    rm -rf ($state | path join tasks) ($state | path join tasks.json)
+    drop-tasks $at
   } else {
     let failed = $failures | where name in $lists.name
     # Only a sync that fetched a list makes the tasks newer, as the events.
@@ -265,42 +327,10 @@ def main [calendars_file: path, events_file: path] {
   }
 }
 
-# One at a time, so a failure names its calendar and keeps its last events; discover is a no-op once the pairs are known.
-def sync-calendars [config: path, calendars: list]: nothing -> list {
-  let discovered = ^vdirsyncer -c $config discover | complete
-  if $discovered.exit_code != 0 {
-    return ($calendars | each {|c| { name: $c.name, reason: (reason $discovered.stderr) } })
-  }
-  $calendars | each {|c|
-    let run = ^vdirsyncer -c $config sync $c.name | complete
-    if $run.exit_code != 0 { { name: $c.name, reason: (reason $run.stderr) } }
-  } | compact
-}
-
-def failure [failures: list]: nothing -> string {
-  $failures | group-by reason | items {|reason, failed| $"($failed.name | str join ', '): ($reason)" } | str join "; "
-}
-
-def task-lists [calendars_file: path]: nothing -> list {
-  read-calendars $calendars_file | where {|c| $c.tasks? == true }
-}
-
-# This script's subcommand, under the state's lock: a tick and a sync's rewrite of the tasks file never interleave, and neither waits on the network.
-def locked [events_file: path, ...args] {
-  # Callers pass "--" quoted, so it reaches the inner call: a bare one would end this command's own flags.
-  ^flock ($events_file | path dirname | path join lock) nu $env.CURRENT_FILE ...$args
-}
-
-# Why a tick or an add failed, alone on stderr's last line, which the tasks plugin shows; nushell's own report would end in its frame.
-def refuse [msg: string] {
-  print -e $msg
-  exit 1
-}
-
 # Writes the tasks file from what is already synced, without syncing: `--synced` after a sync that fetched the lists, `--error` after one that failed.
 def "main tasks" [calendars_file: path, events_file: path, --synced, --error: string] {
   let state = $events_file | path dirname
-  let lists = task-lists $calendars_file
+  let lists = task-lists (read-calendars $calendars_file)
   write-todoman-config $lists $state
   write-tasks $lists $state --synced=$synced --error=$error
 }
@@ -318,13 +348,13 @@ def "main reopen" [calendars_file: path, events_file: path, id: string, title: s
 # Of two alike, the one todoman numbers `id`, else the first, as they read the same.
 def "main tick" [how: string, calendars_file: path, events_file: path, id: string, title: string] {
   let state = $events_file | path dirname
-  let config = todoman-config $state
-  let alike = shown $state | where {|t| $t.summary == $title and $t.completed == ($how == "reopen") }
+  let at = paths $state
+  let alike = shown $at | where {|t| $t.summary == $title and $t.completed == ($how == "reopen") }
   if ($alike | is-empty) { refuse "tasks changed, try again" }
   let task = $alike | where {|t| ($t.id | into string) == $id } | append $alike | first
   let id = $task.id
   # A series with instances of its own in one file, which todoman lists as one and an edit would change whole.
-  let file = ^todo --config $config path $id | str trim
+  let file = ^todo --config $at.todoman path $id | str trim
   let ics = open --raw $file
   if ($ics | parse --regex '(?m)^(BEGIN:VTODO)\r?$' | length) > 1 { refuse $"the file of ($title) holds more than one task: tick it in your calendar app" }
   # todoman's done writes the next one anew, losing what it does not read; an edit in place would end the series.
@@ -337,10 +367,9 @@ def "main tick" [how: string, calendars_file: path, events_file: path, id: strin
   $ics
   | str replace --all --regex '(?m)^(STATUS|COMPLETED|PERCENT-COMPLETE|LAST-MODIFIED)[:;].*\n([ \t].*\n)*' ''
   | str replace --regex '(?m)^BEGIN:VTODO(\r?)\n' ($set | prepend BEGIN:VTODO | each { $in + '${1}' + "\n" } | str join)
-  | save -f $"($file).tmp"
-  mv -f $"($file).tmp" $file
-  touch ($state | path join changed)
-  write-tasks (task-lists $calendars_file) $state
+  | save-whole $file
+  touch $at.changed
+  write-tasks (task-lists (read-calendars $calendars_file)) $state
 }
 
 # Adds a task to the first list by its title, its due as typed and `high` or nothing, and writes the tasks file again; the next sync takes it to its server.
@@ -351,10 +380,11 @@ def "main add" [calendars_file: path, events_file: path, title: string, due: str
 # What add runs under the lock; todoman's default list is the first, and todoman reads the due, refusing one it cannot.
 def "main create" [calendars_file: path, events_file: path, title: string, due: string = "", priority: string = ""] {
   let state = $events_file | path dirname
+  let at = paths $state
   let flags = (if $due != "" { [--due $due] } else { [] }) ++ (if $priority != "" { [--priority $priority] } else { [] })
-  let run = ^todo --config (todoman-config $state) new ...$flags -- $title | complete
+  let run = ^todo --config $at.todoman new ...$flags -- $title | complete
   if $run.exit_code != 0 { refuse ($run.stderr | str trim | lines | last | default "" | str replace --regex '^Error: ' '') }
-  touch ($state | path join changed)
+  touch $at.changed
   # Said, so a retry does not add it twice.
-  try { write-tasks (task-lists $calendars_file) $state } catch {|e| refuse $"added, but the tasks file was not written: ($e.msg)" }
+  try { write-tasks (task-lists (read-calendars $calendars_file)) $state } catch {|e| refuse $"added, but the tasks file was not written: ($e.msg)" }
 }
