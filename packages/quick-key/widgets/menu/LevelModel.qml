@@ -96,7 +96,8 @@ Scope {
   // Without an input to show it, a filter past its rows says its range here.
   readonly property var pageLegend: menu.layout.includes("input") ? [] : filter.range
   readonly property var legend: filtering ? filter.legend.concat(pageLegend, cursorLegend, filter.query ? [{ key: "Escape", what: Words.clear, clickable: true }] : [])
-    : asking ? [{ key: "Return", what: Words.send }].concat(menu.input.draft ? [{ key: "Escape", what: Words.clear, clickable: true }] : []) : levelLegend.concat(cursorLegend)
+    // Asking, ESC clear shows on the input alone.
+    : asking ? [{ key: "Return", what: Words.send }] : levelLegend.concat(cursorLegend)
   readonly property string error: viewModel ? viewModel.error : Plugins.get(level?.entry?.list ?? "")?.error ?? (level ? "" : Config.broken)
 
   function itemOf(entry) {
