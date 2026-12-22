@@ -280,8 +280,19 @@ ShellRoot {
         start: () => write({ events: [{ uid: "late", title: "Late", start: "2026-11-12T23:00", end: "2026-11-12T23:30" }], updated: "2026-11-12T08:30", error: "work: could not sync" }),
         until: () => suite.holds({ error: Calendar.error !== "", event: nextRow.text !== "" && nextRow.valueTone !== "alert", sync: syncRow.valueTone === "alert" },
           nextRow.text, nextRow.valueTone, syncRow.valueTone)
+      },
+      {
+        name: "with no events file the level says not synced where the events go",
+        start: () => Quickshell.execDetached(["rm", Config.calendar.file]),
+        until: () => !Calendar.enabled && Array.from(view.children).some(child => child.visible && child.text === Words.notSynced)
       }
     ]
+  }
+
+  CalendarView {
+    id: view
+    width: 600
+    model: calendar
   }
 
   FileView {

@@ -26,7 +26,18 @@ RowLayout {
 
   Divider {
     Layout.fillHeight: true
-    visible: events.visible
+  }
+
+  // Where the events go, as high as the month's title.
+  Label {
+    visible: !Calendar.enabled
+    Layout.fillWidth: true
+    Layout.preferredWidth: 3
+    Layout.alignment: Qt.AlignTop
+    leftPadding: Metrics.itemPaddingX
+    topPadding: Metrics.headingPadding
+    tone: "dim"
+    text: Words.notSynced
   }
 
   CalendarEvents {

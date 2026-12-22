@@ -10,7 +10,7 @@ import "calendar.js" as Lib
 Singleton {
   id: root
 
-  // Until then the month shows alone.
+  // Until then the events say they are not synced.
   readonly property bool enabled: store.loaded
   readonly property var updated: store.updated
   // And why the last sync failed ("" when it did not): the file's own word.
