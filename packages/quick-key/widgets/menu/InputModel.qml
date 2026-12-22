@@ -26,6 +26,14 @@ QtObject {
   readonly property string draftKey: !input ? "" : JSON.stringify((owner === menu.body ? levels.map(level => level.entry?.key ?? "")
     : menu.levels.slice(0, menu.levels.indexOf(menu.home) + 1).map(level => level.entry?.key ?? "").concat(owner.island)).concat(input.entry ? [input.entry.key] : []))
   readonly property string draft: draftOf(draftKey)
+  // Text its action gave back (a failed add), read apart from the typed text, which setting it changes.
+  readonly property string given: input?.action?.prompt("").given ?? ""
+  // What the empty input takes: the given text, unless cleared since the last send or opening.
+  readonly property string giving: given !== internal.dropped ? given : ""
+
+  readonly property QtObject internal: QtObject {
+    property string dropped: ""
+  }
 
   // For the prompt to step back as the key does.
   signal escaped
@@ -39,6 +47,16 @@ QtObject {
     if (!input.action) Commands.run(input.cmd, text);
     if (background) menu.hide();
     return true;
+  }
+
+  // The input cleared: what it was given stays gone.
+  function drop() {
+    internal.dropped = given;
+  }
+
+  // On a send or an opening, it may be given back again.
+  function undrop() {
+    internal.dropped = "";
   }
 
   function draftOf(key) {

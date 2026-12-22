@@ -37,11 +37,8 @@ ColumnLayout {
     onOwnerChanged: if (!filter) load()
     onFilterChanged: load()
     Component.onCompleted: load()
-    // Text its action gave back (a failed add), selected, unless another is typed; read apart from the text, which setting it changes.
-    readonly property string given: root.model.input?.action?.prompt("").given ?? ""
-    // Cleared, it stays gone until the next send or opening.
-    property string dropped: ""
-    readonly property string giving: given !== dropped ? given : ""
+    // Text its action gave back, selected, unless another is typed.
+    readonly property string giving: root.model.giving
     onGivingChanged: if (giving && text === "") set(giving, true)
 
     function load() {
@@ -51,7 +48,7 @@ ColumnLayout {
     }
     onTextChanged: {
       if (!filter) root.model.keepDraft(text);
-      if (!filter && text === "" && given) dropped = given;
+      if (!filter && text === "" && root.model.given) root.model.drop();
       else if (!root.menu.focused.filter.search(text)) clear();
     }
     sends: !filter
@@ -67,7 +64,7 @@ ColumnLayout {
       const text = prompt.text;
       prompt.clear();
       if (!root.model.submit(text, background)) prompt.set(text);
-      prompt.dropped = "";
+      root.model.undrop();
     }
 
     // The draft, the caret at its end.
@@ -75,7 +72,7 @@ ColumnLayout {
       target: root.menu
 
       function onOpened() {
-        prompt.dropped = "";
+        root.model.undrop();
         prompt.load();
       }
     }
