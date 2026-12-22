@@ -32,8 +32,10 @@ Singleton {
   Component.onCompleted: {
     try {
       const values = JSON.parse(file.text() || "{}");
-      internal.values = values && typeof values === "object" && !Array.isArray(values) ? values : {};
+      if (!values || typeof values !== "object" || Array.isArray(values)) throw new Error("not an object");
+      internal.values = values;
     } catch (error) {
+      console.warn("kept:", file.path + ":", error.message + ", so nothing kept is restored");
       internal.values = {};
     }
   }
