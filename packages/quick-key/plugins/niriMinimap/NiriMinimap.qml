@@ -13,6 +13,8 @@ Plugin {
   // At most this many workspaces, the focused one and two each side, so it never crowds the bar.
   readonly property int limit: 5
   property var map: null
+  // The width of the output the map was built for, which its columns are scaled to.
+  property real screen: 0
 
   barView: "MinimapBar.qml"
   icon: map ? Glyphs.window : ""
@@ -25,7 +27,8 @@ Plugin {
 
   // Called as the menu opens.
   function refresh() {
-    const next = Lib.map(internal.tracked, Compositor.focusedOutput, root.widthOf(Compositor.focusedOutput), limit);
+    screen = root.widthOf(Compositor.focusedOutput);
+    const next = Lib.map(internal.tracked, Compositor.focusedOutput, screen, limit);
     if (JSON.stringify(next) !== JSON.stringify(map)) map = next;
   }
 

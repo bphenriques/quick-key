@@ -122,13 +122,13 @@ function around(length, at, limit) {
   return { start, before: start > 0, after: start + limit < length };
 }
 
-// Where the strips' columns (each strip its columns' widths on a screen `screen` wide) draw in a map `width` wide: a peek `peek` wide at each
+// Where the strips' columns (by name, each its columns' widths on a screen `screen` wide) draw in a map `width` wide: a peek `peek` wide at each
 // edge, then, `gap` apart, the columns left-aligned, a screen-wide one `unit` wide, all scaled alike to fit; in whole physical pixels at `ratio`.
-// An empty strip gets a ghost (ghosts): where a screen-wide column would draw, room for a window.
-function layout(strips, screen, width, unit, peek, gap, ratio) {
+// The ghost is where a screen-wide column would draw: room for a window.
+function layout({ strips, screen, width, unit, peek, gap, ratio }) {
   const start = peek + gap;
   const end = width - start;
-  const fit = Math.min(...strips.map(widths => (end - start - gap * (widths.length - 1)) / Math.max(1, widths.reduce((sum, w) => sum + w, 0))));
+  const fit = Math.min(...Object.values(strips).map(widths => (end - start - gap * (widths.length - 1)) / Math.max(1, widths.reduce((sum, w) => sum + w, 0))));
   const scale = Math.min(unit / Math.max(1, screen), fit);
   const place = widths => {
     let x = start;
@@ -139,7 +139,9 @@ function layout(strips, screen, width, unit, peek, gap, ratio) {
       return { x: at, width: size };
     });
   };
-  return { width, peeks: [0, width - peek], strips: strips.map(place), ghosts: strips.map(widths => widths.length ? null : place([screen])[0]) };
+  const placed = {};
+  for (const name in strips) placed[name] = place(strips[name]);
+  return { width, peeks: [0, width - peek], strips: placed, ghost: place([screen])[0] };
 }
 
 // A size or place to whole physical pixels, at the window's ratio of physical to logical.

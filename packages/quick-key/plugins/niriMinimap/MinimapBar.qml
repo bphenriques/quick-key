@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs
-import qs.services
 import qs.ui
 import "minimap.js" as Lib
 
@@ -16,14 +15,27 @@ Row {
   readonly property real ratio: Metrics.ratio(QsWindow.window)
   // Sizes in whole physical pixels, so each dot and outline draws alike wherever it lands.
   readonly property real line: snap(Metrics.line)
+  // A neighbour workspace's height and a dot's: an eighth of a line, at least a physical pixel.
   readonly property real strip: Math.max(1 / ratio, snap(Metrics.line / 8))
   readonly property real outline: snap(Config.theme.borderWidth)
   readonly property real gap: snap(2 * Config.theme.borderWidth)
-  readonly property var screen: Quickshell.screens.find(screen => screen.name === Compositor.focusedOutput) ?? Quickshell.screens[0] ?? null
+  // A column's end fading out, three strips long.
   readonly property real peek: 3 * strip
+  readonly property color faint: Tone.wash("normal", 2)
   // One width whatever it shows, so its peeks hold still: six lines of columns, a screen-wide one two, and a peek each side.
-  readonly property var frame: Lib.layout(["above", "active", "below"].map(name => (map?.[name].columns ?? []).map(column => column.width)),
-    screen?.width ?? 0, snap(6 * Metrics.line) + 2 * (peek + gap), 2 * Metrics.line, peek, gap, ratio)
+  readonly property var frame: Lib.layout({
+    strips: { above: widths("above"), active: widths("active"), below: widths("below") },
+    screen: plugin?.screen ?? 0,
+    width: snap(6 * Metrics.line) + 2 * (peek + gap),
+    unit: 2 * Metrics.line,
+    peek,
+    gap,
+    ratio
+  })
+
+  function widths(name) {
+    return (map?.[name].columns ?? []).map(column => column.width);
+  }
 
   function snap(size) {
     return Lib.snap(size, ratio);
@@ -50,7 +62,7 @@ Row {
     property bool shown: false
     property bool outlined: false
     property bool mirrored: false
-    readonly property color tone: outlined ? Tone.color("dim") : Tone.wash("normal", 2)
+    readonly property color tone: outlined ? Tone.color("dim") : view.faint
 
     width: view.peek
     height: parent.height
@@ -67,6 +79,7 @@ Row {
       height: parent.height
       clip: true
 
+      // Wider than its clip, so only its rounded end shows.
       Rectangle {
         width: 4 * parent.width
         height: parent.height
@@ -111,7 +124,7 @@ Row {
 
     property string name
     readonly property var strip: view.map?.[name] ?? { columns: [], before: false, after: false }
-    readonly property var places: view.frame.strips[["above", "active", "below"].indexOf(name)]
+    readonly property var places: view.frame.strips[name] ?? []
     readonly property bool active: name === "active"
 
     width: view.frame.width
@@ -135,7 +148,7 @@ Row {
         width: place.width ?? 0
         height: workspace.height
         radius: Config.theme.borderWidth
-        color: !workspace.active ? Tone.wash("normal", 2) : column.focused ? Tone.color("primary") : "transparent"
+        color: !workspace.active ? view.faint : column.focused ? Tone.color("primary") : "transparent"
         border.width: workspace.active ? view.outline : 0
         border.color: Tone.color(column.focused ? "primary" : "dim")
       }
@@ -145,11 +158,11 @@ Row {
     Item {
       id: ghost
 
-      readonly property var place: view.frame.ghosts[1]
+      readonly property var place: view.frame.ghost
 
-      visible: workspace.active && place !== null
-      x: place?.x ?? 0
-      width: place?.width ?? 0
+      visible: workspace.active && workspace.strip.columns.length === 0
+      x: place.x
+      width: place.width
       height: workspace.height
 
       // Its edges top, bottom, left, right, each dashes a strip long, a strip apart, centred so both ends match.
@@ -180,7 +193,7 @@ Row {
               y: edge.vertical ? at : 0
               width: edge.vertical ? view.outline : view.strip
               height: edge.vertical ? view.strip : view.outline
-              color: Tone.wash("normal", 2)
+              color: view.faint
             }
           }
         }
@@ -205,7 +218,7 @@ Row {
 
     Column {
       y: view.snap((parent.height - height) / 2)
-      spacing: Math.max(0, view.snap(view.line / (view.plugin?.limit ?? 5) - view.strip))
+      spacing: view.plugin ? Math.max(0, view.snap(view.line / view.plugin.limit - view.strip)) : 0
 
       Repeater {
         model: dots.shown.count
@@ -218,13 +231,15 @@ Row {
           width: active ? 2 * view.strip : view.strip
           height: view.strip
           radius: view.strip / 2
-          color: active ? Tone.color("primary") : end ? Tone.wash("normal", 2) : Tone.color("dim")
+          color: active ? Tone.color("primary") : end ? view.faint : Tone.color("dim")
         }
       }
     }
   }
 
   Column {
+    id: workspaces
+
     spacing: view.strip
 
     Workspace {
@@ -234,7 +249,7 @@ Row {
 
     Workspace {
       name: "active"
-      height: view.line - 4 * view.strip
+      height: view.line - 2 * (view.strip + workspaces.spacing)
     }
 
     Workspace {

@@ -164,26 +164,26 @@ TestCase {
 
   // A map 140 wide at scale 1: peeks 6 wide, columns 4 apart, a screen-wide column 40 wide, so 120 of room for columns.
   function laid(strips) {
-    return Minimap.layout(strips, 1920, 140, 40, 6, 4, 1);
+    return Minimap.layout({ strips, screen: 1920, width: 140, unit: 40, peek: 6, gap: 4, ratio: 1 });
   }
 
   function test_layout() {
     // Its width and peeks hold whatever it shows.
-    for (const strips of [[[]], [[960]], [[640, 1280, 960], [1920]], [[1920, 1920, 1920, 1920]]]) {
+    for (const strips of [{ active: [] }, { active: [960] }, { active: [640, 1280, 960], below: [1920] }, { active: [1920, 1920, 1920, 1920] }]) {
       const frame = laid(strips);
       compare([frame.width, frame.peeks], [140, [0, 134]]);
-      for (const strip of frame.strips) for (const place of strip) verify(place.x >= 10 && place.x + place.width <= 130);
+      for (const strip of Object.values(frame.strips)) for (const place of strip) verify(place.x >= 10 && place.x + place.width <= 130);
     }
     // Narrower than the room: proportional, left-aligned.
-    compare(laid([[960, 1920]]).strips, [[{ x: 10, width: 20 }, { x: 34, width: 40 }]]);
+    compare(laid({ active: [960, 1920] }).strips, { active: [{ x: 10, width: 20 }, { x: 34, width: 40 }] });
     // Wider: every strip scaled alike so the widest fits, 120 less its gaps.
-    compare(laid([[1920, 1920, 1920, 1920], [1920]]).strips, [[10, 41, 72, 103].map(x => ({ x, width: 27 })), [{ x: 10, width: 27 }]]);
+    compare(laid({ active: [1920, 1920, 1920, 1920], below: [1920] }).strips, { active: [10, 41, 72, 103].map(x => ({ x, width: 27 })), below: [{ x: 10, width: 27 }] });
   }
 
-  // An empty strip, and only it, gets a screen-wide column's place, scaled as the frame's columns are.
+  // A screen-wide column's place, scaled as the frame's columns are.
   function test_ghost() {
-    compare(laid([[960], []]).ghosts, [null, { x: 10, width: 40 }]);
-    compare(laid([[1920, 1920, 1920, 1920], []]).ghosts, [null, { x: 10, width: 27 }]);
+    compare(laid({ above: [960], active: [] }).ghost, { x: 10, width: 40 });
+    compare(laid({ above: [1920, 1920, 1920, 1920], active: [] }).ghost, { x: 10, width: 27 });
   }
 
   // At scale 1.75, 10.3 logical pixels round to the 18th physical one.
