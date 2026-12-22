@@ -1,0 +1,7 @@
+{
+  "name": "a list emptied here refuses to sync, the server keeping its tasks",
+  "runs": [
+    { "expect": { "count": 1 } },
+    { "emptyHere": true, "expect": { "status": 1, "error": "^personal: .*completely emptied", "count": 1, "server": { "milk": { "STATUS": "NEEDS-ACTION" } } } }
+  ]
+}

@@ -78,6 +78,7 @@ check() {
         edit "$(jq -r .edit <<< "$b")" "$(jq -c .set <<< "$b")" || fail "another client edits $b"
       fi
     done
+    if jq -e '.emptyHere' <<< "$run" > /dev/null; then rm -f "$work"/state/vdirs/personal/*.ics; fi
 
     rm -rf "$work/before" && mkdir "$work/before"
     for f in "$dir"/input/*.ics; do

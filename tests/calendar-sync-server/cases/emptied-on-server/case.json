@@ -1,11 +1,8 @@
 {
   "name": "the last task of a list deleted on the server leaves the tasks file, the list syncing on",
-  "bug": {
-    "doc": "vdirsyncer refuses a storage emptied since the last sync, so every sync after fails until its status is deleted by hand",
-    "fails": "was completely emptied"
-  },
   "runs": [
     { "expect": { "count": 1 } },
-    { "before": [{ "remove": "milk" }], "expect": { "count": 0, "server": { "milk": null }, "tasks": { "Buy milk": null } } }
+    { "before": [{ "remove": "milk" }], "expect": { "count": 0, "server": { "milk": null }, "tasks": { "Buy milk": null } } },
+    { "ops": [{ "add": "Buy bread" }], "expect": { "count": 1, "tasks": { "Buy bread": { "done": false } } } }
   ]
 }

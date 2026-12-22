@@ -270,6 +270,10 @@ def sync-calendars [config: path, calendars: list]: nothing -> list {
   }
   $calendars | each {|c|
     let run = ^vdirsyncer -c $config sync $c.name | complete
+    # The server wins, so a list emptied there empties here; one emptied here still refuses, as forcing it would empty the server.
+    let run = if ($run.stderr | str contains $'Storage "($c.name)_remote" was completely emptied') {
+      ^vdirsyncer -c $config sync --force-delete $c.name | complete
+    } else { $run }
     if $run.exit_code != 0 { { name: $c.name, reason: (reason $run.stderr) } }
   } | compact
 }
