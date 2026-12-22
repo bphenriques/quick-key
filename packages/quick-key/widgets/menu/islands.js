@@ -4,13 +4,17 @@
 
 // The last open level whose layout lists the body, or the one showing (`under`) with any layout: where it opens; null for menu.layout's.
 function home(levels, under) {
-  const listed = value => value !== null && typeof value === "object" && (Array.isArray(value) || typeof value.length === "number");
-  return levels.filter(level => level.kind !== "choices" && listed(level.entry?.layout) && (level === under || Array.from(level.entry.layout).includes("body"))).pop() ?? null;
+  const listed = value => value !== null && typeof value === "object"
+    && (Array.isArray(value) || typeof value.length === "number");
+  const opens = level => level.kind !== "choices" && listed(level.entry?.layout)
+    && (level === under || Array.from(level.entry.layout).includes("body"));
+  return levels.filter(opens).pop() ?? null;
 }
 
 // Top to bottom, each once, a docked level by its entry's key, among the keys there that open a level (`opening`).
 function parts(layout, opening) {
-  return Array.from(layout).map(part => typeof part === "string" ? part : opening.includes(part?.level) ? part.level : "").filter((name, index, all) => name && all.indexOf(name) === index);
+  const name = part => typeof part === "string" ? part : opening.includes(part?.level) ? part.level : "";
+  return [...new Set(Array.from(layout, name))].filter(Boolean);
 }
 
 // A docked level shows on its declaring level (`onHome`) only, stepping aside on those opened from it.

@@ -23,8 +23,10 @@ function glyphsAlone(at) {
 // `labelled` and `folded` its actions' widths, `glyphs` which fold, `legends` each legend's, `actionsShown` and `count` its actions,
 // and each slot's { shown, wanted, least } (`left`, `centre`, `right`). Each decision below reads one step of the latches MenuBar keeps between them.
 
+const sides = ["left", "centre", "right"];
+
 function slotWidths(w) {
-  return [w.left, w.centre, w.right].filter(slot => slot.shown).map(slot => slot.wanted);
+  return sides.map(side => w[side]).filter(slot => slot.shown).map(slot => slot.wanted);
 }
 
 // The widest legend the cursor may add, an action gap past any action.
@@ -40,36 +42,55 @@ function half(w, room) {
 
 // Whether each side's least fits its half, the actions' name and widest legend on the left's.
 function halvesFit(w, half) {
-  return Math.max(w.left.least + (w.actionsShown ? legendRoom(w) + w.head + w.gap : 0), w.right.least) <= half;
+  const actions = w.actionsShown ? legendRoom(w) + w.head + w.gap : 0;
+  return Math.max(w.left.least + actions, w.right.least) <= half;
 }
 
 // Glyphs alone, the labels not fitting `room`, or centred their side's `half`; `at`: { room, centred, half }.
 function crowded(w, at) {
-  return glyphsAlone({ room: at.centred ? at.half : at.room, head: w.head, actions: w.labelled, glyphs: w.glyphs, gap: w.actionGap, legends: w.legends,
-    slots: at.centred ? [w.left.wanted] : slotWidths(w), slotGap: w.gap });
+  const room = at.centred ? at.half : at.room;
+  const slots = at.centred ? [w.left.wanted] : slotWidths(w);
+  return glyphsAlone({
+    room, head: w.head, actions: w.labelled, glyphs: w.glyphs, gap: w.actionGap, legends: w.legends, slots, slotGap: w.gap
+  });
 }
 
 // What the bar takes whole, as its level's `fold` folds it.
 function wanted(w, fold) {
-  return wants({ head: w.head, actions: fold === "icons" ? w.folded : w.labelled, gap: w.actionGap, legends: w.legends, slots: slotWidths(w), slotGap: w.gap });
+  const actions = fold === "icons" ? w.folded : w.labelled;
+  return wants({ head: w.head, actions, gap: w.actionGap, legends: w.legends, slots: slotWidths(w), slotGap: w.gap });
 }
 
 // Every text shortened, what the bar still takes: centred, the centre whole and the right its half.
 function needed(w, centred, half) {
-  const least = { left: w.left.least, centre: centred ? w.centre.wanted : w.centre.least, right: centred ? half : w.right.least };
-  return ["left", "centre", "right"].reduce((sum, side) => sum + (w[side].shown ? least[side] + w.gap : 0), w.actionsShown ? legendRoom(w) + w.head : -w.gap);
+  const least = {
+    left: w.left.least,
+    centre: centred ? w.centre.wanted : w.centre.least,
+    right: centred ? half : w.right.least
+  };
+  let sum = w.actionsShown ? legendRoom(w) + w.head : -w.gap;
+  for (const side of sides) {
+    if (w[side].shown) sum += least[side] + w.gap;
+  }
+  return sum;
 }
 
 // What each value keeps (waterline), in the whole bar and, centred, each side in its half: { all, left, right }.
 // `at`: { room, centred, half, compact, values: each part's value widths ({ actions, left, centre, right }) }.
 function keeps(w, at) {
-  const actions = wants({ head: w.head, actions: at.compact ? w.folded : w.labelled, gap: w.actionGap, legends: w.legends });
-  const within = (values, wanted, room) => waterline(values, values.reduce((sum, width) => sum + width, room - wanted));
-  const values = ["left", "centre", "right"].reduce((all, side) => w[side].shown ? all.concat(at.values[side]) : all, at.values.actions);
-  const all = within(values, slotWidths(w).reduce((sum, width) => sum + width + w.gap, 0) + (w.actionsShown ? actions : -w.gap), at.room);
+  const within = (values, wanted, room) =>
+    waterline(values, values.reduce((left, width) => left + width, room - wanted));
+  const labels = at.compact ? w.folded : w.labelled;
+  const actions = wants({ head: w.head, actions: labels, gap: w.actionGap, legends: w.legends });
+  const slots = slotWidths(w).reduce((sum, width) => sum + width + w.gap, 0);
+  const shown = sides.filter(side => w[side].shown);
+  const values = at.values.actions.concat(...shown.map(side => at.values[side]));
+  const all = within(values, slots + (w.actionsShown ? actions : -w.gap), at.room);
   if (!at.centred) return { all, left: all, right: all };
-  const left = within(at.values.actions.concat(at.values.left), (w.actionsShown ? actions + w.gap : 0) + w.left.wanted, at.half);
-  return { all, left, right: within(at.values.right, w.right.wanted, at.half) };
+  const beforeLeft = w.actionsShown ? actions + w.gap : 0;
+  const left = within(at.values.actions.concat(at.values.left), beforeLeft + w.left.wanted, at.half);
+  const right = within(at.values.right, w.right.wanted, at.half);
+  return { all, left, right };
 }
 
 // Beside a glyph shown alone, the value stays while it warns, or counts what a show-or-hide list leaves out (`2/3`): state the keys never hide.

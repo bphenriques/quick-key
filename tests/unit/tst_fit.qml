@@ -110,6 +110,8 @@ TestCase {
     // Centred, each side within its half: the left the actions' values and its own past 280 + 8 + 50, the right its own past 70.
     compare(Fit.keeps(measures(), at({ centred: true, half: 300 })), { all: Infinity, left: 52, right: Infinity });
     compare(Fit.keeps(measures(), at({ centred: true, half: 60 })).right, 590);
+    // Centred without actions, the left's values within its half past its slot alone: 40 - 50 + 90.
+    compare(Fit.keeps(measures({ actionsShown: false }), at({ centred: true, half: 40 })).left, 80);
     // Without actions, the slots alone, no gap before the first.
     compare(Fit.keeps(measures({ actionsShown: false }), at({ room: 216, values: { actions: [], left: [], centre: [], right: [600] } })).all, Infinity);
     compare(Fit.keeps(measures({ actionsShown: false }), at({ room: 215, values: { actions: [], left: [], centre: [], right: [600] } })).all, 599);
