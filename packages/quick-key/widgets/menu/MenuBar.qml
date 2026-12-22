@@ -13,22 +13,23 @@ RowLayout {
   required property MenuModel menu
   // The Stack's room past its padding: deciding from its laid-out width, which follows what it decides, loops.
   required property real room
+  // What it measures, none of it following what fit.js decides from it.
+  readonly property var widths: ({ gap: spacing, actionGap: actions.spacing, head: headRoom, labelled: labelledWidths, folded: measured.folded, glyphs: measured.glyphs,
+    legends: legendWidths, actionsShown: actions.visible, count: menu.bar.actions.length, left: side(leftSlot), centre: side(centreSlot), right: side(rightSlot) })
   // The centre holds the middle: each side, the actions on the left's, shortens and folds within its half; pushed once a side's least outgrows it, for the visit.
-  readonly property real half: (room - centreSlot.wanted) / 2 - spacing
-  readonly property real leftWanted: (actions.visible ? actionsWanted + spacing : 0) + leftSlot.wanted
-  readonly property bool halvesFit: Math.max(leftSlot.contentMinimum + (actions.visible ? legendRoom + headRoom + spacing : 0), rightSlot.contentMinimum) <= half
+  readonly property real half: Fit.half(widths, room)
+  readonly property bool halvesFit: Fit.halvesFit(widths, half)
   // Pushed by hand: a side's least follows what its half leaves its text, so a binding would loop.
   readonly property bool centred: centreSlot.visible && !menu.focused.barOnly && !pushed
   property bool pushed: false
   onHalvesFitChanged: if (!halvesFit) pushed = true
-  readonly property var slotWidths: [leftSlot, centreSlot, rightSlot].filter(slot => slot.visible).map(slot => slot.wanted)
+  readonly property var slotWidths: Fit.slotWidths(widths)
   readonly property alias labelledWidths: measured.labelled
   readonly property var legendWidths: Array.from(legends.children).filter(legend => legend.keys !== undefined).map(legend => legend.implicitWidth)
   // With less than every label needs, the actions show their glyphs alone, wherever the cursor is.
-  readonly property bool crowded: Fit.glyphsAlone({ room: centred ? half : room, head: headRoom, actions: labelledWidths, glyphs: measured.glyphs, gap: actions.spacing, legends: legendWidths,
-    slots: centred ? [leftSlot.wanted] : slotWidths, slotGap: spacing })
+  readonly property bool crowded: Fit.crowded(widths, { room, centred, half })
   // What it takes whole, as its level folds it; a level of a bar alone is as wide (BarModel.fit).
-  readonly property real wanted: Fit.wants({ head: headRoom, actions: menu.focused.fold === "icons" ? measured.folded : labelledWidths, gap: actions.spacing, legends: legendWidths, slots: slotWidths, slotGap: spacing })
+  readonly property real wanted: Fit.wanted(widths, menu.focused.fold)
   // The name of a level of a bar alone, which never folds or shortens; from its parts, each rounded up as a layout does, which waits for its next layout.
   readonly property real headRoom: !menu.bar.head ? 0 : 2 * Metrics.itemPaddingX + actions.spacing + Math.ceil(headName.implicitWidth)
     + (headIcon.glyph !== "" ? Math.ceil(headIcon.implicitWidth) + Config.theme.spacing : 0) + (valueHeld > 0 ? valueHeld + Config.theme.spacing : 0)
@@ -68,11 +69,7 @@ RowLayout {
   }
   // Every text shortened: past it the bar overflows, which only a wider menu or fewer items mends, so the log says so.
   // The widest legend the cursor may add counts, as a legend never shortens.
-  readonly property real needed: [leftSlot, centreSlot, rightSlot].reduce((sum, slot) => sum + (slot.visible ? slot.Layout.minimumWidth + spacing : 0), actions.visible ? legendRoom + headRoom : -spacing)
-  readonly property real legendRoom: {
-    const widest = Math.max(0, ...legendWidths);
-    return widest > 0 && menu.bar.actions.length > 0 ? widest + actions.spacing : widest;
-  }
+  readonly property real needed: Fit.needed(widths, centred, half)
   readonly property bool overflows: width > 0 && needed > width + 1
   onOverflowsChanged: if (overflows) settle.restart()
 
@@ -85,17 +82,16 @@ RowLayout {
   }
 
   // Short values last: the actions' and slots' values share the room past their own widths, the widest legend whether it shows or not, the gaps and the rest.
-  readonly property var values: [leftSlot, centreSlot, rightSlot].reduce((all, slot) => slot.visible ? all.concat(slot.values) : all, actionValues)
+  // Centred, each half's values share its own room.
+  readonly property var shares: Fit.keeps(widths, { room, centred, half, compact, values: { actions: actionValues, left: leftSlot.values, centre: centreSlot.values, right: rightSlot.values } })
   // The rows' alone: the legend's visibility follows `keeps`, so reading it would loop.
   readonly property var actionValues: Array.from(actions.children).reduce((all, row) => row.values && row.visible ? all.concat(row.values) : all, [])
-  readonly property real keeps: keepsIn(values, slotWidths.reduce((sum, width) => sum + width + spacing, 0) + (actions.visible ? actionsWanted : -spacing), room)
-  readonly property real actionsWanted: Fit.wants({ head: headRoom, actions: compact ? measured.folded : labelledWidths, gap: actions.spacing, legends: legendWidths })
-  // Centred, each half's values share its own room.
-  readonly property real leftKeeps: centred ? keepsIn(actionValues.concat(leftSlot.values), leftWanted, half) : keeps
-  readonly property real rightKeeps: centred ? keepsIn(rightSlot.values, rightSlot.wanted, half) : keeps
+  readonly property real keeps: shares.all
+  readonly property real leftKeeps: shares.left
+  readonly property real rightKeeps: shares.right
 
-  function keepsIn(values, wanted, room) {
-    return Fit.waterline(values, values.reduce((sum, width) => sum + width, room - wanted));
+  function side(slot) {
+    return { shown: slot.visible, wanted: slot.wanted, least: slot.contentMinimum };
   }
 
   // With `menu.splitBar`, each island draws its part apart: the actions, then each slot's runs.

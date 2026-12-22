@@ -19,6 +19,59 @@ function glyphsAlone(at) {
   return actions.length > 0 && actions.every((_, i) => at.glyphs?.[i]) && wants(at) > at.room;
 }
 
+// A bar's measures, which never follow what it decides (MenuBar.widths): `gap` between its parts, `actionGap` between actions, `head` a bar alone's name,
+// `labelled` and `folded` its actions' widths, `glyphs` which fold, `legends` each legend's, `actionsShown` and `count` its actions,
+// and each slot's { shown, wanted, least } (`left`, `centre`, `right`). Each decision below reads one step of the latches MenuBar keeps between them.
+
+function slotWidths(w) {
+  return [w.left, w.centre, w.right].filter(slot => slot.shown).map(slot => slot.wanted);
+}
+
+// The widest legend the cursor may add, an action gap past any action.
+function legendRoom(w) {
+  const widest = Math.max(0, ...Array.from(w.legends ?? []));
+  return widest > 0 && w.count > 0 ? widest + w.actionGap : widest;
+}
+
+// Centred, what each side has of `room`.
+function half(w, room) {
+  return (room - w.centre.wanted) / 2 - w.gap;
+}
+
+// Whether each side's least fits its half, the actions' name and widest legend on the left's.
+function halvesFit(w, half) {
+  return Math.max(w.left.least + (w.actionsShown ? legendRoom(w) + w.head + w.gap : 0), w.right.least) <= half;
+}
+
+// Glyphs alone, the labels not fitting `room`, or centred their side's `half`; `at`: { room, centred, half }.
+function crowded(w, at) {
+  return glyphsAlone({ room: at.centred ? at.half : at.room, head: w.head, actions: w.labelled, glyphs: w.glyphs, gap: w.actionGap, legends: w.legends,
+    slots: at.centred ? [w.left.wanted] : slotWidths(w), slotGap: w.gap });
+}
+
+// What the bar takes whole, as its level's `fold` folds it.
+function wanted(w, fold) {
+  return wants({ head: w.head, actions: fold === "icons" ? w.folded : w.labelled, gap: w.actionGap, legends: w.legends, slots: slotWidths(w), slotGap: w.gap });
+}
+
+// Every text shortened, what the bar still takes: centred, the centre whole and the right its half.
+function needed(w, centred, half) {
+  const least = { left: w.left.least, centre: centred ? w.centre.wanted : w.centre.least, right: centred ? half : w.right.least };
+  return ["left", "centre", "right"].reduce((sum, side) => sum + (w[side].shown ? least[side] + w.gap : 0), w.actionsShown ? legendRoom(w) + w.head : -w.gap);
+}
+
+// What each value keeps (waterline), in the whole bar and, centred, each side in its half: { all, left, right }.
+// `at`: { room, centred, half, compact, values: each part's value widths ({ actions, left, centre, right }) }.
+function keeps(w, at) {
+  const actions = wants({ head: w.head, actions: at.compact ? w.folded : w.labelled, gap: w.actionGap, legends: w.legends });
+  const within = (values, wanted, room) => waterline(values, values.reduce((sum, width) => sum + width, room - wanted));
+  const values = ["left", "centre", "right"].reduce((all, side) => w[side].shown ? all.concat(at.values[side]) : all, at.values.actions);
+  const all = within(values, slotWidths(w).reduce((sum, width) => sum + width + w.gap, 0) + (w.actionsShown ? actions : -w.gap), at.room);
+  if (!at.centred) return { all, left: all, right: all };
+  const left = within(at.values.actions.concat(at.values.left), (w.actionsShown ? actions + w.gap : 0) + w.left.wanted, at.half);
+  return { all, left, right: within(at.values.right, w.right.wanted, at.half) };
+}
+
 // Beside a glyph shown alone, the value stays while it warns, or counts what a show-or-hide list leaves out (`2/3`): state the keys never hide.
 function keepsValue(tone, hides) {
   return tone === "warning" || tone === "alert" || !!hides;
