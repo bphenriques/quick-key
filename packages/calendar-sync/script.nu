@@ -96,7 +96,13 @@ def events [config: path, synced: record]: nothing -> list {
   # A day past the last, whether khal's end is a day it lists or not.
   let end = ($synced.to | into datetime) + 1day | format date "%F"
   let fields = [uid title start-date start-time end-date end-time all-day location calendar calendar-color cancelled]
-  ^khal -c $config list ...($fields | each {|f| [--json $f] } | flatten) $synced.from $end
+  # Its exit checked here: mid-pipeline, a failure would read as no events.
+  let run = ^khal -c $config list ...($fields | each {|f| [--json $f] } | flatten) $synced.from $end | complete
+  if $run.exit_code != 0 {
+    print -e $run.stderr
+    error make --unspanned { msg: "khal could not read the events" }
+  }
+  $run.stdout
   | lines
   | each { from json }
   | flatten
@@ -234,7 +240,8 @@ def main [calendars_file: path, events_file: path] {
     rm -f $changed
     sync-calendars $vdirsyncer $calendars
   } else { $first }
-  let read = try { let synced = synced-range; { synced: $synced, events: (events $khal $synced) } } catch { $kept }
+  # A khal that fails keeps the last events and fails the sync, as vdirsyncer's would.
+  let read = try { let synced = synced-range; { synced: $synced, events: (events $khal $synced) } } catch {|e| $kept | insert error $e.msg }
   let now = date now | format date "%Y-%m-%dT%H:%M"
 
   let lists = $calendars | where {|c| $c.tasks? == true }
@@ -247,13 +254,13 @@ def main [calendars_file: path, events_file: path] {
     locked $events_file tasks $calendars_file $events_file ...$synced ...(if ($failed | is-empty) { [] } else { [--error (failure $failed)] })
   }
 
-  if ($failures | is-empty) {
+  let errors = [(if ($failures | is-not-empty) { failure $failures }) $read.error?] | compact
+  if ($errors | is-empty) {
     write-events $events_file { updated: $now, synced: $read.synced, calendars: $listed, events: $read.events }
   } else {
-    let error = failure $failures
-    # Only a sync that fetched something makes the events newer.
-    let updated = if ($failures | length) == ($calendars | length) { $kept.updated } else { $now }
-    write-events $events_file { updated: $updated, synced: $read.synced, calendars: $listed, events: $read.events, error: $error }
+    # Only a sync that fetched something, and read it, makes the events newer.
+    let updated = if $read.error? != null or ($failures | length) == ($calendars | length) { $kept.updated } else { $now }
+    write-events $events_file { updated: $updated, synced: $read.synced, calendars: $listed, events: $read.events, error: ($errors | str join "; ") }
     exit 1
   }
 }

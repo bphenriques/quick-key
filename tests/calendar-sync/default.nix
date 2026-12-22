@@ -178,6 +178,13 @@ pkgs.runCommand "quick-key-calendar-sync"
     ! quick-key-calendar-sync wrong.yaml events/events.json 2> err && grep -q "entry 1: hidden must be true or false" err && jq -e '.calendars[0].hidden == true' events/events.json > /dev/null \
       || efail "a hidden that is not true or false fails, keeping the calendars listed"
 
+    # khal unable to read what vdirsyncer fetched: its cache a folder.
+    jq '.updated = "2026-01-01T00:00"' events/events.json > old.json && mv old.json events/events.json
+    rm events/khal.db && mkdir events/khal.db
+    ! quick-key-calendar-sync work.yaml events/events.json && jq -e '.updated == "2026-01-01T00:00" and (.error | length > 0) and (.events | length == 1)' events/events.json > /dev/null \
+      || efail "a sync whose events khal cannot read fails, saying so, keeping the last events and when they synced"
+    rmdir events/khal.db
+
     printf -- '- name: work\n  url: http://127.0.0.1:1/secret-token/work.ics\n  color: "#3366ff"\n' > gone.yaml
     ! quick-key-calendar-sync gone.yaml events/events.json || efail "a sync whose server is gone fails"
     [ "$(events | wc -l)" = 1 ] || efail "a failed sync keeps the last events"
